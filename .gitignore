@@ -1,0 +1,33 @@
+# Godot caches and generated exports
+.godot/
+.import/
+/build/
+/builds/
+/exports/
+export_credentials.cfg
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.mobileprovision
+*.pem
+*.key
+
+# Development machine files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
+*.tmp
+*.bak
+/.local/
+/tmp/
+
+# Local agent configuration
+/.codex/
+/.agents/
