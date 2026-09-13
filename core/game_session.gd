@@ -1,0 +1,188 @@
+class_name GameSession
+extends RefCounted
+
+var state: Dictionary
+var queued: Array = []
+var next_id = 1
+var save_path = "user://campaign.json"
+
+func _init(seed_value: int = 42) -> void:
+	state = Simulation.create_world(seed_value)
+
+func preview() -> Dictionary:
+	var copy = state.duplicate(true)
+	for c in queued:
+		Simulation.command(copy, c)
+	return copy
+
+func queue_command(c: Dictionary) -> String:
+	var candidate = queued.duplicate(true)
+	if c.get("type", "") in ["tax", "trade", "event"]:
+		candidate = candidate.filter(func(old): return old.type != c.type)
+	var cmd = c.duplicate(true)
+	cmd.country = 0
+	cmd.turn = int(state.turn)
+	cmd.command_id = "%d:%d" % [int(state.turn), next_id]
+	candidate.append(cmd)
+	var copy = state.duplicate(true)
+	for item in candidate:
+		var error = Simulation.command(copy, item)
+		if not error.is_empty():
+			return error
+	next_id += 1
+	queued = candidate
+	return ""
+
+func advance() -> String:
+	if int(state.turn) >= Catalog.MAX_TURNS:
+		return "Кампания завершена. Откройте итоги или начните новый мир."
+	var result = Simulation.step(state, queued)
+	if not result.ok:
+		return result.error
+	state = result.state
+	queued.clear()
+	return ""
+
+func save_game() -> String:
+	var data = {"schema": 1, "state": state, "queued": queued, "next_id": next_id}
+	var text = JSON.stringify(data)
+	var temp = save_path + ".tmp"
+	var file = FileAccess.open(temp, FileAccess.WRITE)
+	if file == null:
+		return "Не удалось записать сохранение."
+	file.store_string(text)
+	file.flush()
+	file.close()
+	if not JSON.parse_string(FileAccess.get_file_as_string(temp)) is Dictionary:
+		return "Проверка сохранения не пройдена."
+	var backup = save_path + ".bak"
+	if FileAccess.file_exists(save_path):
+		if FileAccess.file_exists(backup):
+			DirAccess.remove_absolute(backup)
+		var rotated = DirAccess.rename_absolute(save_path, backup)
+		if rotated != OK:
+			return "Не удалось создать резервную копию."
+	var replaced = DirAccess.rename_absolute(temp, save_path)
+	if replaced != OK:
+		if FileAccess.file_exists(backup):
+			DirAccess.rename_absolute(backup, save_path)
+		return "Не удалось завершить сохранение."
+	return ""
+
+static func integers(value):
+	if value is Dictionary:
+		var result = {}
+		for key in value:
+			result[key] = integers(value[key])
+		return result
+	if value is Array:
+		var result = []
+		for item in value:
+			result.append(integers(item))
+		return result
+	if value is float:
+		return int(value) if is_finite(value) and value == floor(value) else value
+	return value
+
+static func valid_state(s) -> bool:
+	if not s is Dictionary:
+		return false
+	for key in ["version", "seed", "rng", "turn", "treasury", "firms", "households", "external", "debt", "tax", "wellbeing", "trust"]:
+		if not s.get(key) is int or absi(s[key]) > 2147483647:
+			return false
+	if s.version != Catalog.RULES_VERSION or s.turn < 0 or s.turn > Catalog.MAX_TURNS or s.rng <= 0 or s.rng >= 2147483647:
+		return false
+	if s.tax not in [10, 20, 30] or s.get("trade") not in ["balanced", "food", "exports"]:
+		return false
+	for key in ["treasury", "firms", "households", "debt", "wellbeing", "trust"]:
+		if s[key] < 0:
+			return false
+	if s.wellbeing > 100 or s.trust > 100 or s.debt > 300:
+		return false
+	if not s.get("stocks") is Dictionary or not s.get("regions") is Array or s.regions.size() != 3:
+		return false
+	for good in Catalog.GOODS:
+		if not s.stocks.get(good) is int or s.stocks[good] < 0 or s.stocks[good] > 1000000:
+			return false
+	for i in range(3):
+		var r = s.regions[i]
+		if not r is Dictionary or not r.get("name") is String or not r.get("role") is String or not r.get("last_limit") is String or not r.get("last_output") is Dictionary:
+			return false
+		for key in ["id", "population", "farm", "power", "industry", "service", "access", "condition", "education", "upkeep"]:
+			if not r.get(key) is int or r[key] < 0 or r[key] > 100000:
+				return false
+		if r.id != i or r.access > 100 or r.condition > 100 or r.education > 100:
+			return false
+	for key in ["projects", "shocks", "seen", "history", "log"]:
+		if not s.get(key) is Array or s[key].size() > 200:
+			return false
+	if not s.get("event") is Dictionary or not s.get("report") is Dictionary:
+		return false
+	if not s.report.is_empty():
+		for key in ["taxes", "upkeep", "support", "interest", "balance", "borrowed"]:
+			if not s.report.get(key) is int:
+				return false
+	var project_regions = []
+	for p in s.projects:
+		if not p is Dictionary or not Catalog.PROJECTS.has(p.get("key")) or not p.get("region") is int or p.region not in [0, 1, 2] or p.region in project_regions:
+			return false
+		if not p.get("remaining") is int or p.remaining < 1 or p.remaining > 4:
+			return false
+		project_regions.append(p.region)
+	for shock in s.shocks:
+		if not shock is Dictionary or shock.get("kind") not in ["food", "energy", "imports", "services", "materials"]:
+			return false
+		if not shock.get("factor") is int or shock.factor < 0 or shock.factor > 100 or not shock.get("remaining") is int or shock.remaining < 1 or shock.remaining > 10:
+			return false
+	if not s.event.is_empty():
+		var found = false
+		for definition in Catalog.events():
+			if definition.id == s.event.get("id") and integers(definition) == s.event:
+				found = true
+		if not found:
+			return false
+	for line in s.log:
+		if not line is String:
+			return false
+	return true
+
+func load_game() -> String:
+	var loaded = _read_save(save_path)
+	var recovered = false
+	if loaded.is_empty():
+		loaded = _read_save(save_path + ".bak")
+		recovered = not loaded.is_empty()
+	if loaded.is_empty():
+		return "Нет корректного сохранения этой версии. Текущая партия сохранена в памяти."
+	state = loaded.state
+	queued = loaded.queued
+	next_id = loaded.next_id
+	if recovered:
+		state.log.append("Основной файл недоступен: загружена резервная копия.")
+	return ""
+
+func _read_save(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var file = FileAccess.open(path, FileAccess.READ)
+	if file == null or file.get_length() > 2000000:
+		return {}
+	var parser = JSON.new()
+	var parse_error = parser.parse(file.get_as_text())
+	file.close()
+	if parse_error != OK:
+		return {}
+	var data = integers(parser.data)
+	if not data is Dictionary or data.get("schema") != 1 or not valid_state(data.get("state")):
+		return {}
+	if not data.get("queued") is Array or data.queued.size() > 8 or not data.get("next_id") is int or data.next_id < 1:
+		return {}
+	var copy = data.state.duplicate(true)
+	var ids = {}
+	for c in data.queued:
+		if not c is Dictionary or not c.get("command_id") is String or ids.has(c.command_id):
+			return {}
+		ids[c.command_id] = true
+		if not Simulation.command(copy, c).is_empty():
+			return {}
+	return data

@@ -1,0 +1,17 @@
+param([switch]$Editor, [switch]$Tests)
+$ErrorActionPreference = 'Stop'
+$taskRoot = Split-Path -Parent $PSScriptRoot
+$taskGodot = Join-Path $taskRoot '.local\godot\Godot_v4.7.2-stable_win64_console.exe'
+if (-not (Test-Path -LiteralPath $taskGodot)) {
+    throw 'Godot 4.7.2 not found. Run tools/setup.ps1 once, or open project.godot in Godot 4.7.2.'
+}
+if ($Tests) {
+    & $taskGodot --headless --path $taskRoot --editor --import
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    & $taskGodot --headless --path $taskRoot --script res://tests/test_simulation.gd
+} elseif ($Editor) {
+    & $taskGodot --path $taskRoot --editor
+} else {
+    & $taskGodot --path $taskRoot --audio-driver Dummy
+}
+exit $LASTEXITCODE
