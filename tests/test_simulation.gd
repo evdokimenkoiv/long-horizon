@@ -61,6 +61,7 @@ func run() -> void:
 	expect(future.points[0].turn == 20 and future.points[1].turn == 40, "Epilogue horizon incorrect")
 	expect(future == Simulation.epilogue(original), "Epilogue is not reproducible")
 	test_budget_v2(original)
+	test_explanations_v3(original)
 
 	var session = GameSession.new(7)
 	session.save_path = "res://.local/test-campaign.json"
@@ -213,3 +214,44 @@ func test_budget_v2(original: Dictionary) -> void:
 	var copy = GameSession.new(9)
 	copy.save_path = path
 	expect(copy.load_game().is_empty() and copy.state == session.state, "Migrated save roundtrip failed")
+
+func test_explanations_v3(original: Dictionary) -> void:
+	var explain = preload("res://ui/explanations.gd")
+	var source = original.duplicate(true)
+	for region in source.regions: region.condition = 55
+	var before = source.duplicate(true)
+	var maintained = Simulation.epilogue(source, true)
+	expect(source == before, "Maintenance scenario mutated live state")
+	expect(maintained == Simulation.epilogue(source, true), "Maintenance scenario is not reproducible")
+	expect(maintained.repairs > 0 and maintained.repair_spending == maintained.repairs * 35, "Repairs not funded or accounted")
+	expect(Simulation.epilogue(source).repairs == 0, "Default scenario silently repairs")
+	var no_resources = source.duplicate(true)
+	no_resources.stocks.equipment = 0
+	no_resources.stocks.materials = 0
+	for region in no_resources.regions: region.industry = 0
+	expect(Simulation.epilogue(no_resources, true).repairs == 0, "Scenario builds without materials")
+	var state = original.duplicate(true)
+	for i in range(12):
+		state = Simulation.step(state,no_cost_event(state)).state
+		var r = state.report
+		expect(r.food_sold == mini(r.food_need,mini(r.food_available,r.food_affordable)), "Food explanation differs from purchases")
+		expect(r.services_sold == mini(r.service_need,mini(r.service_available,r.service_affordable)), "Service explanation differs from purchases")
+		if r.energy_available >= r.energy_need:
+			for line in state.log:
+				expect(not line.contains("Нехватка ограничивает"), "False energy warning")
+	var fixture = {"food_sold":2,"food_need":10,"food_available":20,"food_affordable":2}
+	expect(explain.needs(fixture,"food").contains("денег"), "Money shortage hidden")
+	fixture.food_available = 2
+	expect(explain.needs(fixture,"food").contains("и предложения, и денег"), "Combined shortage hidden")
+	fixture.food_affordable = 20
+	expect(explain.needs(fixture,"food").contains("Еды доступно меньше"), "Supply shortage hidden")
+	fixture.erase("food_available")
+	expect(explain.needs(fixture,"food").contains("уточнится"), "Legacy report invents a cause")
+	var legacy = GameSession.new(42)
+	legacy.state = state
+	for key in ["food_available","food_affordable","service_available","service_affordable"]: legacy.state.report.erase(key)
+	legacy.save_path = "res://.local/v2-compatible.json"
+	expect(legacy.save_game().is_empty(), "v2-shaped save failed")
+	var loaded = GameSession.new(1)
+	loaded.save_path = legacy.save_path
+	expect(loaded.load_game().is_empty() and loaded.state == legacy.state, "v2 save incompatible with v3 UI")

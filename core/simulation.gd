@@ -276,11 +276,15 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	var support = mini(int(s.support_limit), int(s.treasury))
 	move_money(s, "treasury", "households", support, "social_support")
 	var food_need = population / 5
+	var food_available = int(s.stocks.food)
+	var food_affordable = int(s.households) / 2
 	var food_sold = mini(food_need, mini(int(s.stocks.food), int(s.households) / 2))
 	move_money(s, "households", "firms", food_sold * 2, "food_purchase")
 	s.stocks.food -= food_sold
 	used.food += food_sold
 	var service_need = population / 10
+	var service_available = int(s.stocks.services)
+	var service_affordable = int(s.households) / 2
 	var services_sold = mini(service_need, mini(int(s.stocks.services), int(s.households) / 2))
 	move_money(s, "households", "firms", services_sold * 2, "service_purchase")
 	s.stocks.services -= services_sold
@@ -331,7 +335,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 			options = Catalog.events()
 		s.event = options[random_int(s, 0, options.size() - 1)].duplicate(true)
 		s.seen.append(s.event.id)
-	s.log.append("Энергия: доступно %d, нужно %d. Не хватает %d. Это ограничивает выпуск; запас топлива и мощность станций — разные вещи." % [total_power, demand, maxi(0, demand - total_power)])
+	s.log.append(("Энергии хватает: доступно %d, нужно %d." if total_power >= demand else "Не хватает энергии: доступно %d, нужно %d. Нехватка ограничивает выпуск.") % [total_power, demand])
 	s.log.append("Жители приобрели: еда %d из %d, услуги %d из %d. Благополучие: %d → %d; оно зависит от покупок, а не напрямую от ставки налога." % [food_sold, food_need, services_sold, service_need, source.wellbeing, s.wellbeing])
 	s.log.append("Казна %d → %d (%+d). Налоги +%d, содержание −%d, выплаты жителям −%d, проценты −%d, решения −%d, займы +%d, погашение −%d." % [before_money, s.treasury, s.treasury - before_money, income_tax + profit_tax, maintenance_paid, support, interest_paid, command_spending, borrowed + manual_borrowed, repaid])
 	if support < s.support_limit:
@@ -344,17 +348,35 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		"treasury_open": before_money, "treasury_close": int(s.treasury), "income_tax": income_tax, "business_levy": profit_tax,
 		"manual_borrowed": manual_borrowed, "repaid": repaid, "support_limit": s.support_limit, "unmet": unmet,
 		"interest_due": interest, "energy_available": total_power, "energy_need": demand, "wages": wages,
+		"food_available": food_available, "food_affordable": food_affordable,
+		"service_available": service_available, "service_affordable": service_affordable,
 		"ledger": s._ledger.duplicate(true)}
 	s.erase("_ledger")
 	s.history.append(metrics(s))
 	return {"ok": true, "state": s}
 
-static func epilogue(source: Dictionary) -> Dictionary:
+static func epilogue(source: Dictionary, maintain: bool = false) -> Dictionary:
 	var s = source.duplicate(true)
 	var points = []
 	var interventions = 0
+	var repairs = 0
+	var maintenance_spent = 0
 	for i in range(40):
 		var commands = []
+		if maintain and s.treasury >= 35 and s.stocks.materials >= 5 and s.stocks.equipment >= 1:
+			var region_id = -1
+			var lowest = 70
+			for region in s.regions:
+				var busy = false
+				for project in s.projects:
+					if project.region == region.id: busy = true
+				if not busy and region.condition < lowest:
+					lowest = region.condition
+					region_id = region.id
+			if region_id >= 0:
+				commands.append({"country":0,"turn":s.turn,"type":"project","project":"repair","region":region_id,"command_id":"maintenance:%d" % i})
+				repairs += 1
+				maintenance_spent += 35
 		if not s.event.is_empty():
 			# Continue course without inventing new discretionary spending.
 			commands.append({"country": 0, "turn": int(s.turn), "type": "event", "id": s.event.id, "choice": "wait", "command_id": "future:%d" % i})
@@ -365,5 +387,5 @@ static func epilogue(source: Dictionary) -> Dictionary:
 			interventions += 1
 		if i in [19, 39]:
 			points.append(metrics(s))
-	return {"start": metrics(source), "points": points, "borrowing_turns": interventions,
-		"assumptions": "Один условный сценарий: налоги, торговля, лимит выплат и режим аварийного кредита сохраняются. Начатые проекты завершаются. Новые проекты, ручные займы, погашения и платные ответы на события не выбираются. Это результат модели, а не предсказание."}
+	return {"start": metrics(source), "points": points, "borrowing_turns": interventions, "repairs": repairs, "repair_spending": maintenance_spent,
+		"assumptions": ("Включено обслуживание: один доступный ремонт худшего свободного региона ниже 70% за квартал. " if maintain else "Без новых ремонтов. ") + "Один условный сценарий: налоги, торговля, лимит выплат и режим аварийного кредита сохраняются. Начатые проекты завершаются. Кроме указанного обслуживания, новые проекты, ручные займы, погашения и платные ответы на события не выбираются. Это результат модели, а не предсказание."}
