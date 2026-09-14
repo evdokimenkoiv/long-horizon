@@ -17,7 +17,7 @@ func preview() -> Dictionary:
 
 func queue_command(c: Dictionary) -> String:
 	var candidate = queued.duplicate(true)
-	if c.get("type", "") in ["tax", "trade", "event", "support", "auto_credit"]:
+	if c.get("type", "") in ["tax", "trade", "event", "support", "auto_credit", "security"]:
 		candidate = candidate.filter(func(old): return old.type != c.type)
 	var cmd = c.duplicate(true)
 	cmd.country = 0
@@ -103,6 +103,7 @@ static func valid_state(s) -> bool:
 			return false
 	if s.version != Catalog.RULES_VERSION or s.turn < 0 or s.turn > Catalog.MAX_TURNS or s.rng <= 0 or s.rng >= 2147483647:
 		return false
+	if not Simulation.Security.valid(s.get("security")): return false
 	if s.tax not in [10, 20, 30] or s.get("trade") not in ["balanced", "food", "exports"]:
 		return false
 	if not s.get("support_limit") is int or s.support_limit not in [0, 15, 35] or not s.get("auto_credit") is bool:
@@ -180,9 +181,10 @@ func load_game() -> String:
 		return "Нет корректного сохранения этой версии. Текущая партия сохранена в памяти."
 	if loaded.get("migrated", false):
 		var original_path = save_path + ".bak" if recovered else save_path
-		var archive = save_path + ".rules-v1.json"
+		var suffix = ".rules-v%d" % loaded.get("migrated_from",1)
+		var archive = save_path + suffix + ".json"
 		if FileAccess.file_exists(archive) and FileAccess.get_file_as_bytes(archive) != FileAccess.get_file_as_bytes(original_path):
-			archive = save_path + ".rules-v1-" + FileAccess.get_file_as_string(original_path).sha256_text().substr(0, 12) + ".json"
+			archive = save_path + suffix + "-" + FileAccess.get_file_as_string(original_path).sha256_text().substr(0, 12) + ".json"
 		if not FileAccess.file_exists(archive) and DirAccess.copy_absolute(original_path, archive) != OK:
 			return "Не удалось сохранить копию старой версии. Загрузка отменена."
 	state = loaded.state
@@ -205,12 +207,18 @@ func _read_save(path: String) -> Dictionary:
 		return {}
 	var data = integers(parser.data)
 	if data is Dictionary and data.get("state") is Dictionary and data.state.get("version") == 1:
-		data.state.version = Catalog.RULES_VERSION
+		data.state.version = 2
+		data.migrated_from = 1
 		data.state.support_limit = 35
 		data.state.auto_credit = true
 		data.state.report = {}
 		if data.state.get("log") is Array:
 			data.state.log = ["Сохранение 0.1 обновлено: лимит выплат оставлен 35, аварийный заём включён. Выплаты теперь поступают до покупок. Старый отчёт скрыт; новая сверка появится после хода. Исходный файл сохранён отдельно."]
+		data.migrated = true
+	if data is Dictionary and data.get("state") is Dictionary and data.state.get("version") == 2:
+		if not data.has("migrated_from"): data.migrated_from = 2
+		data.state.version = Catalog.RULES_VERSION
+		data.state.security = Simulation.Security.initial()
 		data.migrated = true
 	if not data is Dictionary or data.get("schema") != 1 or not valid_state(data.get("state")):
 		return {}

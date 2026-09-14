@@ -1,5 +1,7 @@
 extends Control
 
+const Mood = preload("res://ui/country_mood.gd")
+const Security = preload("res://core/security.gd")
 const MapView = preload("res://ui/world_map.gd")
 const Explain = preload("res://ui/explanations.gd")
 const Symbol = preload("res://ui/resource_symbol.gd")
@@ -34,7 +36,11 @@ var forecast_result: Dictionary = {}
 var future_overlay: Control
 var endgame_view = false
 var guide_view = false
+var war_view = false
 var overlay_kind = ""
+var detailed = false
+var selected_project = ""
+var selected_security = ""
 
 func _ready() -> void:
 	# Container layout follows actual available space, including foldable resize events.
@@ -55,6 +61,13 @@ func _ready() -> void:
 		if arg == "--budget-view":
 			current_tab = 1
 			narrow_page = 2
+		if arg == "--security-view":
+			current_tab = 3
+			narrow_page = 4
+		if arg == "--war-view":
+			war_view = true
+			current_tab = 3
+			narrow_page = 4
 	narrow = size.x < 1000
 	compact = size.x < 520
 	resized.connect(on_resize)
@@ -83,6 +96,14 @@ func _ready() -> void:
 		render()
 		show_epilogue()
 	if guide_view: show_guide()
+	if war_view:
+		for action in ["recruit","recruit","recruit","train","campaign"]:
+			if not session.state.event.is_empty():
+				assert(session.queue_command({"type":"event","id":session.state.event.id,"choice":"wait"}).is_empty())
+			assert(session.queue_command({"type":"security","action":action}).is_empty())
+			assert(session.advance().is_empty())
+		selected_security = "train"
+		render()
 	if ui_test:
 		call_deferred("run_ui_test")
 	elif not capture_path.is_empty():
@@ -206,32 +227,28 @@ func render() -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 	title.add_child(label("ДОЛГИЙ ГОРИЗОНТ", 20 if narrow else 26, INK))
-	if not narrow:
+	if not narrow and detailed:
 		title.add_child(label("Развивайте страну. Думайте на годы вперёд.", 15, MUTED))
 	if not compact:
-		header.add_child(label("ПРОТОТИП / 0.3" if narrow else "ЭКОНОМИЧЕСКИЙ ПРОТОТИП  /  0.3", 11, ACCENT))
+		header.add_child(label("ПРОТОТИП / 0.4" if narrow else "ЭКОНОМИЧЕСКИЙ ПРОТОТИП  /  0.4", 11, ACCENT))
 	var s = session.state
 	var view = session.preview()
 	forecast_result = session.forecast() if s.turn < Catalog.MAX_TURNS else {"ok": false, "error": "Кампания завершена."}
+	render_status(root_box)
 	if narrow:
-		root_box.add_child(label("Сейчас: казна %d · благополучие %d/100 · ход %d/20 · долг %d" % [s.treasury, s.wellbeing, mini(20, int(s.turn) + 1), s.debt], 14, GREEN, true))
-		var navigation: Container = GridContainer.new() if compact else HBoxContainer.new()
-		if compact: navigation.columns = 2
+		var navigation = GridContainer.new()
+		navigation.columns = 3
 		root_box.add_child(navigation)
-		for i in range(4):
+		for i in range(5):
 			var page_index = i
-			var b = button(["Карта", "Развитие", "Бюджет", "События"][i], func(): narrow_page = page_index; current_tab = maxi(0, page_index - 1); render(), narrow_page == i)
+			var b = button(["Карта", "Развитие", "Бюджет", "События!" if not s.event.is_empty() else "События", "Соседи"][i], func(): narrow_page = page_index; current_tab = maxi(0,page_index-1); render(), narrow_page == i)
+			b.add_theme_font_size_override("font_size",14)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			navigation.add_child(b)
-	else:
-		var metrics_row = GridContainer.new()
-		metrics_row.columns = 4
-		root_box.add_child(metrics_row)
-		stat_card(metrics_row, "КАЗНА · ден. ед.", "%d" % s.treasury, "Нажмите: бюджет и прогноз", ACCENT, func(): open_budget(0))
-		stat_card(metrics_row, "БЛАГОПОЛУЧИЕ", "%d / 100" % s.wellbeing, "Нажмите: еда и услуги", GREEN, show_living)
-		stat_card(metrics_row, "КВАРТАЛ", "%d / %d" % [s.turn + 1 if s.turn < Catalog.MAX_TURNS else s.turn, Catalog.MAX_TURNS], "Пять лет завершены" if s.turn >= Catalog.MAX_TURNS else "Год %d · сезон %d" % [int(s.turn) / 4 + 1, int(s.turn) % 4 + 1], INK)
-		stat_card(metrics_row, "ДОЛГ · ден. ед.", "%d" % s.debt, "Нажмите: заём и погашение", MUTED, func(): open_budget(2))
-	if (not narrow and current_tab != 1) or (narrow and narrow_page == 0):
+		var detail_button = button("Скрыть" if detailed else "Детали",func(): detailed = not detailed; render(),detailed)
+		detail_button.add_theme_font_size_override("font_size",14)
+		navigation.add_child(detail_button)
+	if detailed and ((not narrow and current_tab in [0,2]) or (narrow and narrow_page == 0)):
 		render_advisor(root_box)
 	var body: Container = VBoxContainer.new() if narrow else HBoxContainer.new()
 	body.add_theme_constant_override("separation", 20)
@@ -240,7 +257,7 @@ func render() -> void:
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left.size_flags_stretch_ratio = 1.5
 	body.add_child(left)
-	left.visible = (not narrow and current_tab != 1) or (narrow and narrow_page == 0)
+	left.visible = (not narrow and current_tab in [0,2]) or (narrow and narrow_page == 0)
 	var map_panel = panel(left)
 	var map_header = HBoxContainer.new()
 	map_panel.add_child(map_header)
@@ -250,21 +267,22 @@ func render() -> void:
 	map_header.add_child(heading)
 	map_header.add_child(label("Мир № %d" % s.seed, 13, MUTED))
 	world_map = MapView.new()
-	world_map.custom_minimum_size.y = 245 if narrow else (265 if size.y < 900 else 320)
+	world_map.custom_minimum_size.y = 245 if narrow else clampf(size.y*0.28,190,300)
 	world_map.set_regions(view.regions, selected_region)
 	world_map.region_selected.connect(select_region)
 	map_panel.add_child(world_map)
-	map_panel.add_child(label("Выберите регион на карте. Здания — условное изображение специализации.", 12, MUTED, true))
-	var regions_row: Container = VBoxContainer.new() if compact else HBoxContainer.new()
+	if detailed: map_panel.add_child(label("Выберите регион. Здания условно показывают специализацию.", 12, MUTED, true))
+	var regions_row: Container = HBoxContainer.new()
 	map_panel.add_child(regions_row)
 	for r in s.regions:
 		var id = int(r.id)
-		var b = button(("%d · %s" % [id+1,r.name]) if compact else r.name, func(): select_region(id), id == selected_region)
+		var b = button((["Поля","Город","Порт"][id]) if compact else r.name, func(): select_region(id), id == selected_region)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 14)
 		regions_row.add_child(b)
 	render_needs(left)
 	var goods_panel = panel(left)
+	goods_panel.get_parent().visible = detailed
 	goods_panel.add_child(label("ЗАПАСЫ И ПОТОКИ", 13, ACCENT))
 	var goods = GridContainer.new()
 	goods.columns = 2 if narrow else 3
@@ -291,9 +309,9 @@ func render() -> void:
 	var tabs = HBoxContainer.new()
 	right.add_child(tabs)
 	tabs.visible = not narrow
-	for i in range(3):
+	for i in range(4):
 		var index = i
-		var b = button(["Развитие", "Бюджет", "События"][i], func(): current_tab = index; render(), current_tab == i)
+		var b = button(["Развитие", "Бюджет", "События!" if not s.event.is_empty() else "События", "Соседи"][i], func(): current_tab = index; render(), current_tab == i)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 14)
 		tabs.add_child(b)
@@ -302,16 +320,17 @@ func render() -> void:
 		0: render_region(detail, view)
 		1: render_policy(detail, view)
 		2: render_event(detail, s)
+		3: render_security(detail,view)
 	if not s.event.is_empty() and current_tab != 2:
-		var event_button = button("СОБЫТИЕ: " + s.event.title, func(): current_tab = 2; narrow_page = 3; render())
+		var event_button = button("Событие требует ответа", func(): current_tab = 2; narrow_page = 3; render())
 		event_button.add_theme_font_size_override("font_size", 14)
 		right.add_child(event_button)
 	var actions = panel(outer, Color("dcece9"))
-	if not compact or status_error:
+	if detailed or status_error:
 		actions.add_child(label(status_text, 13 if narrow else 15, Color("ad482e") if status_error else GREEN, true))
 	if forecast_result.ok:
 		var f = forecast_result.planned
-		actions.add_child(label("Прогноз: казна %d → %d (%+d), долг %d. Без новых событий." % [s.treasury, f.treasury, f.report.balance, f.debt], 14, ACCENT, true))
+		actions.add_child(label("После хода: казна %d → %d (%+d) · долг %d" % [s.treasury, f.treasury, f.report.balance, f.debt], 14, ACCENT, true))
 	var action_row: Container = VBoxContainer.new() if compact else HBoxContainer.new()
 	actions.add_child(action_row)
 	var decision_row: Container = HBoxContainer.new() if compact else action_row
@@ -325,6 +344,7 @@ func render() -> void:
 	next_button = button(("Завершить квартал" if compact else "Завершить квартал  →") if s.turn < Catalog.MAX_TURNS else "Посмотреть итоги", next_turn if s.turn < Catalog.MAX_TURNS else show_epilogue, true)
 	action_row.add_child(next_button)
 	var journal = panel(root_box)
+	journal.get_parent().visible = detailed
 	journal.add_child(label("ЧТО ПРОИСХОДИТ И ПОЧЕМУ", 13, ACCENT))
 	for line in s.log:
 		journal.add_child(label("• " + line, 15, MUTED, true))
@@ -333,6 +353,7 @@ func render() -> void:
 		footer.columns = 1 if compact else 3
 	root_box.add_child(footer)
 	footer.add_child(button("Как играть", show_guide))
+	if not narrow: footer.add_child(button("Свернуть детали" if detailed else "Показать детали",func(): detailed = not detailed; render()))
 	footer.add_child(button("Сохранить", save_game))
 	footer.add_child(button("Загрузить", load_game))
 	footer.add_child(button("Итоги и будущее", show_epilogue))
@@ -348,6 +369,101 @@ func render() -> void:
 	footer.add_child(seed_input)
 	footer.add_child(button("Новый мир", func(): confirm_new.popup_centered(Vector2i(440, 160))))
 	render_busy = false
+
+func render_status(parent: Node) -> void:
+	var s = session.state
+	var mood = Mood.assess(s)
+	var v = panel(parent)
+	var row = HBoxContainer.new()
+	v.add_child(row)
+	var face = Mood.new()
+	face.score = mood.score
+	row.add_child(face)
+	var words = VBoxContainer.new()
+	words.size_flags_horizontal = SIZE_EXPAND_FILL
+	row.add_child(words)
+	var status = button(mood.name,show_mood)
+	status.add_theme_font_size_override("font_size",16)
+	words.add_child(status)
+	words.add_child(label(mood.reason,13,MUTED,true))
+	if not narrow:
+		row.add_child(button("Казна %d\nДолг %d" % [s.treasury,s.debt],func(): open_budget(0)))
+		row.add_child(label("Квартал %d/20" % mini(20,s.turn+1),16,MUTED))
+	else:
+		var numbers = HBoxContainer.new()
+		v.add_child(numbers)
+		var cash = button("Казна %d · долг %d" % [s.treasury,s.debt],func(): open_budget(0))
+		cash.add_theme_font_size_override("font_size",14)
+		cash.size_flags_horizontal = SIZE_EXPAND_FILL
+		numbers.add_child(cash)
+		numbers.add_child(label("%d/20" % mini(20,s.turn+1),14,MUTED))
+
+func show_mood() -> void:
+	var s = session.state
+	var mood = Mood.assess(s)
+	show_text("Почему такой смайлик?", "%s\nСлабое место: %s.\n\nУсловия жизни: %d/100\nСостояние объектов: %d/100\nКазна: %d · долг: %d\nОтношения с соседом: %d/100\nАрмия: %d · дисциплина: %d/100\n\nСмайлик — сигнал по самому слабому из четырёх направлений: жизнь, объекты, финансы, безопасность. Он не заменяет индекс благополучия.\n\nФинансы: 100 минус долг/3; при казне меньше 30 оценка не выше 35. Безопасность: 25 во время войны или при беспорядках армии; 40 при отношениях ниже 35; иначе 100.\n\nОт 70 — улыбка; 40–69 — внимание; ниже 40 — тревога. Это подсказка модели, не оценка реальной страны." % [mood.name,mood.reason,s.wellbeing,Simulation.average(s,"condition"),s.treasury,s.debt,s.security.relations,s.security.army,s.security.discipline])
+
+func render_security(v: VBoxContainer, view: Dictionary) -> void:
+	var m = view.security
+	v.add_child(label("Соседняя страна",24,INK,true))
+	var action_parent = v
+	if not narrow:
+		var columns = HBoxContainer.new()
+		columns.add_theme_constant_override("separation",28)
+		v.add_child(columns)
+		v = VBoxContainer.new()
+		v.size_flags_horizontal = SIZE_EXPAND_FILL
+		columns.add_child(v)
+		action_parent = VBoxContainer.new()
+		action_parent.size_flags_horizontal = SIZE_EXPAND_FILL
+		columns.add_child(action_parent)
+	v.add_child(label("Идёт кампания" if m.war else ("Торговый партнёр" if m.relations >= 80 else "Мир · отношения требуют внимания" if m.relations < 35 else "Мир · нейтральные отношения"),16,ACCENT,true))
+	var grid = GridContainer.new()
+	grid.columns = 3
+	v.add_child(grid)
+	for item in [["Армия",m.army,60],["Дисциплина",m.discipline,100],["Отношения",m.relations,100]]:
+		var cell = VBoxContainer.new()
+		cell.size_flags_horizontal = SIZE_EXPAND_FILL
+		grid.add_child(cell)
+		progress_row(cell,item[0],item[1],item[2],GREEN)
+	v.add_child(label("Боеспособность %d · военное содержание %d/кв." % [Security.strength(view),Security.upkeep(view)],16,INK,true))
+	if m.war:
+		progress_row(v,"Кампания %d/4 · цель" % m.elapsed,m.progress,55,Color("cb7951"))
+		v.add_child(label("Мощности товаров −20% · импорт −50% · потери 3/кв.",15,ACCENT,true))
+	elif m.relations < 35:
+		v.add_child(label("Риск налёта: нужна боеспособность от 18 или переговоры",15,ACCENT,true))
+	if m.army >= 8 and m.discipline < 40:
+		v.add_child(label("Беспорядки армии: обучение или возвращение солдат к работе",15,Color("ad482e"),true))
+	v = action_parent
+	var cards = GridContainer.new()
+	cards.columns = 2
+	v.add_child(cards)
+	for key in Security.ACTIONS:
+		var action_key = key
+		var d = Security.ACTIONS[key]
+		var short_name = {"recruit":"Набор","train":"Обучение","talk":"Переговоры","campaign":"Кампания","ceasefire":"Перемирие","reintegrate":"К мирной жизни"}[key]
+		var b = button("%s\n%d денег" % [short_name,d.cost],func(): selected_security = action_key; render(),selected_security == key)
+		b.add_theme_font_size_override("font_size",14)
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		cards.add_child(b)
+	if not selected_security.is_empty():
+		var d = Security.ACTIONS[selected_security]
+		var info = panel(v,Color("fff0dc") if selected_security == "campaign" else Color("e4eff8"))
+		info.add_child(label(d.effect,18,INK,true))
+		info.add_child(label(d.detail,15,MUTED,true))
+		# Replacement of a queued security decision is validated against the other commands.
+		var candidate = session.state.duplicate(true)
+		for c in session.queued:
+			if c.type != "security": Simulation.command(candidate,c)
+		var error = Security.validate(candidate,selected_security)
+		var choice = button("Подготовить решение",func(): queue({"type":"security","action":selected_security}),true)
+		choice.disabled = not error.is_empty() or session.state.turn >= Catalog.MAX_TURNS
+		info.add_child(choice)
+		if not error.is_empty(): info.add_child(label(error,14,ACCENT,true))
+	for c in session.queued:
+		if c.type == "security": v.add_child(label("Выбрано: " + Security.ACTIONS[c.action].name,15,GREEN,true))
+	if not session.state.report.is_empty(): v.add_child(label(session.state.security.last,14,MUTED,true))
+	v.add_child(button("Баланс и правила угрозы",func(): show_text("Сила, мир и экономика", "Выберите одно решение безопасности за квартал. Стройки и бюджет можно менять одновременно.\n\nПереговоры: отношения +15. От 80 предприятия получают 5 за экспорт материала вместо 4.\n\nОборона: боеспособность = армия × дисциплина / 100. При отношениях ниже 35 и боеспособности ниже 18 раз в 4 квартала возможен налёт: состояние приграничного региона −6. В этой модели он происходит по этому правилу, без случайного броска. После кампании или прекращения огня действует пауза 8 кварталов.\n\nКампания: 4 квартала, прогресс каждого хода = (боеспособность −18)/2 +12, в пределах 3–30. От 55 при ненулевой армии — успех: 24 материала и 4 оборудования со склада. Каждый ход армия теряет 3, дисциплина −6. При поражении состояние региона −8.\n\nМирная армия теряет 1 дисциплины за квартал. Если обязательства не оплачены — ещё −8. При армии от 8 и дисциплине ниже 40 беспорядки снижают состояние региона на 3 каждый квартал. Возвращение солдат снижает армию на 12, дисциплина +10.\n\nАрмия требует денег даже после победы. Сосед пока моделируется этими правилами: тактики и присоединения территорий нет.")))
 
 func stat_card(parent: Node, title: String, value: String, subtitle: String, color: Color, action: Callable = Callable()) -> void:
 	var v = panel(parent)
@@ -367,25 +483,48 @@ func stat_card(parent: Node, title: String, value: String, subtitle: String, col
 
 func render_region(v: VBoxContainer, view: Dictionary) -> void:
 	var r = view.regions[selected_region]
-	v.add_child(label(r.name, 24, INK))
-	v.add_child(label(r.role, 14, MUTED))
-	v.add_child(label("Дороги %d%%  ·  Состояние %d%%\nКвалификация %d  ·  Жители %d" % [r.access, r.condition, r.education, r.population], 15, GREEN))
-	v.add_child(label(r.last_limit, 13, MUTED, true))
+	v.add_child(label(r.name,24,INK,true))
+	var gauges = GridContainer.new()
+	gauges.columns = 3
+	v.add_child(gauges)
+	for item in [["Дороги",r.access],["Объекты",r.condition],["Навыки",r.education]]:
+		var cell = VBoxContainer.new()
+		cell.size_flags_horizontal = SIZE_EXPAND_FILL
+		gauges.add_child(cell)
+		progress_row(cell,item[0],item[1],100,GREEN)
 	var busy = false
 	for p in view.projects:
 		if int(p.region) == selected_region:
 			busy = true
-			v.add_child(label("В РАБОТЕ · %s\nОсталось кварталов: %d" % [Catalog.PROJECTS[p.key].name, p.remaining], 16, ACCENT, true))
+			var started = false
+			for existing in session.state.projects:
+				if existing.region == selected_region: started = true
+			v.add_child(label(("Строится: " if started else "В плане: ") + "%s · %d кв." % [Catalog.PROJECTS[p.key].name,p.remaining],16,ACCENT,true))
+	var cards = GridContainer.new()
+	cards.columns = 2
+	v.add_child(cards)
+	var titles = {"power":"Энергия","roads":"Дороги","school":"Колледж","repair":"Ремонт"}
 	for key in Catalog.PROJECTS:
 		var project_key = key
 		var d = Catalog.PROJECTS[key]
-		var b = button("%s\nКазна −%d · %d кв. · затем −%d/кв." % [d.name, d.cost, d.turns, d.upkeep], func(): queue({"type": "project", "project": project_key, "region": selected_region}))
-		b.add_theme_font_size_override("font_size", 15)
-		b.custom_minimum_size.y = 66
-		b.tooltip_text = "%s\nМатериалы: %d. Оборудование: %d." % [d.description, d.materials, d.equipment]
+		var b = button("%s\n%d денег" % [titles[key],d.cost],func(): selected_project = project_key; render(),selected_project == key)
+		b.add_theme_font_size_override("font_size",14)
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		b.disabled = busy or session.state.turn >= Catalog.MAX_TURNS
-		v.add_child(b)
-		v.add_child(label(d.description + " Нужно: %d материалов, %d оборудования." % [d.materials, d.equipment], 14, MUTED, true))
+		if selected_project != key:
+			b.add_theme_stylebox_override("normal",box({"power":Color("fff0cd"),"roads":Color("deedf8"),"school":Color("eae1f6"),"repair":Color("ddf0e4")}[key],8,12))
+		cards.add_child(b)
+	if not selected_project.is_empty():
+		var d = Catalog.PROJECTS[selected_project]
+		var info = panel(v,Color("e4eff8"))
+		info.add_child(label(d.description,16,INK,true))
+		info.add_child(label("Сейчас: −%d денег · %d материалов · %d оборудования\nСрок %d кв. · затем содержание %d/кв." % [d.cost,d.materials,d.equipment,d.turns,d.upkeep],14,MUTED,true))
+		var build = button("Подготовить проект",func(): queue({"type":"project","project":selected_project,"region":selected_region}),true)
+		build.disabled = busy or session.state.turn >= Catalog.MAX_TURNS
+		info.add_child(build)
+	elif not busy:
+		v.add_child(label("Выберите, что улучшить",15,MUTED))
+	if detailed: v.add_child(label(r.last_limit,14,MUTED,true))
 
 func render_policy(outer_v: VBoxContainer, view: Dictionary) -> void:
 	var v = outer_v
@@ -419,14 +558,14 @@ func render_policy(outer_v: VBoxContainer, view: Dictionary) -> void:
 		for rate in [10, 20, 30]:
 			var value = rate
 			taxes.add_child(button("%d%%" % rate, func(): queue({"type": "tax", "value": value}), view.tax == rate))
-		v.add_child(label("Из выплаченной зарплаты часть идёт в казну. Остальное остаётся жителям на покупки.", 14, MUTED, true))
+		v.add_child(label("Больше налог → больше казне, меньше жителям",14,MUTED,true))
 		v.add_child(label("Социальные выплаты · план на квартал", 16, ACCENT, true))
 		var support_row = HBoxContainer.new()
 		v.add_child(support_row)
 		for amount in [0, 15, 35]:
 			var value = amount
 			support_row.add_child(button(str(amount), func(): queue({"type": "support", "value": value}), view.support_limit == amount))
-		v.add_child(label("Казна → жители, до покупок. План действует каждый квартал. При нехватке денег выплата будет меньше; налоги сами план не повышают.", 14, MUTED, true))
+		v.add_child(label("Из казны → жителям на покупки, каждый квартал",14,MUTED,true))
 	elif policy_page == 1:
 		var options = {"balanced": "Только базовое топливо", "food": "+ Импорт продовольствия", "exports": "+ Экспорт материалов"}
 		for key in options:
@@ -436,7 +575,8 @@ func render_policy(outer_v: VBoxContainer, view: Dictionary) -> void:
 		v.add_child(button("Откуда берётся топливо?", func(): show_resource("fuel")))
 		if forecast_result.ok:
 			var r = forecast_result.planned.report
-			v.add_child(label("Ожидаемые поставки\nТопливо: %d × 2 = %d денег предприятий.\nЕда: %d × 3 = %d денег предприятий.\nЭкспорт: %d материалов × 4 = %d выручки предприятий." % [r.imports.fuel, r.imports.fuel * 2, r.imports.food, r.imports.food * 3, r.exports.materials, r.exports.materials * 4], 15, INK, true))
+			var price = int(r.get("material_price",4))
+			v.add_child(label("Ожидаемые поставки\nТопливо: %d × 2 = %d денег предприятий.\nЕда: %d × 3 = %d денег предприятий.\nЭкспорт: %d материалов × %d = %d выручки предприятий." % [r.imports.fuel, r.imports.fuel * 2, r.imports.food, r.imports.food * 3, r.exports.materials, price, r.exports.materials * price], 15, INK, true))
 			v.add_child(label("Прямой доход казны от экспорта: 0. В бюджет поступает отдельный сбор с прироста денег предприятий. Резерв материалов для обычного экспорта — 25.", 14, MUTED, true))
 			if view.trade == "exports" and r.exports.materials == 0:
 				v.add_child(label("Продажи не ожидаются: после производства нет материалов сверх резерва.", 15, ACCENT, true))
@@ -490,7 +630,7 @@ func render_forecast(v: VBoxContainer) -> void:
 		v.add_child(label("Сравнение: текущий курс → выбранные решения\nКазна %d → %d (%+d)\nДеньги жителей %d → %d (%+d)\nБлагополучие %d → %d / 100" % [a.treasury, b.treasury, b.treasury-a.treasury, a.households, b.households, b.households-a.households, a.wellbeing, b.wellbeing], 15, GREEN, true))
 	else:
 		v.add_child(label("Сравнение с текущим курсом недоступно: без подготовленного финансирования нельзя оплатить выбранный ответ на событие. Прогноз пакета выше рассчитан.", 15, ACCENT, true))
-	v.add_child(label("Один и тот же старт и ответ на текущее событие. Прогноз учитывает весь пакет решений; новые случайные события не раскрываются. Благополучие меняется через доступные покупки, а не напрямую от ставки.", 14, MUTED, true))
+	v.add_child(label("Прогноз без новых случайных событий. Подробная сверка — в «Отчёте».",14,MUTED,true))
 
 func budget_lines(r: Dictionary) -> String:
 	return "Было в казне: %d\nНалог с зарплат: +%d\nСбор с прироста денег предприятий: +%d\nСодержание: −%d\nСоциальные выплаты: −%d (план %d)\nПроценты: −%d (начислено %d)\nСтройки и ответы на события: −%d\nРучные займы: +%d\nАварийный заём: +%d\nПогашение основной суммы: −%d\nОсталось: %d · изменение %+d" % [r.treasury_open, r.income_tax, r.business_levy, r.upkeep, r.support, r.support_limit, r.interest, r.interest_due, r.command_spending, r.manual_borrowed, r.borrowed, r.repaid, r.treasury_close, r.balance]
@@ -499,6 +639,7 @@ func render_budget_report(v: VBoxContainer) -> void:
 	if not session.state.report.is_empty():
 		v.add_child(label("ФАКТ · последний квартал", 15, ACCENT))
 		v.add_child(label(budget_lines(session.state.report), 16, INK, true))
+		v.add_child(label("Военные обязательства в составе содержания: %d" % session.state.report.get("security_upkeep",0),14,MUTED,true))
 	else:
 		v.add_child(label("Фактический отчёт появится после хода.", 15, MUTED, true))
 	if forecast_result.ok:
@@ -510,7 +651,7 @@ func render_budget_report(v: VBoxContainer) -> void:
 		var names = {"treasury": "Казна", "firms": "Предприятия", "households": "Жители", "external": "Внешний мир"}
 		var reasons = {"loan":"Ручной заём", "repayment":"Погашение", "emergency_loan":"Аварийный заём", "fuel_import":"Импорт топлива", "food_import":"Импорт еды", "wages":"Зарплаты", "income_tax":"Налог с зарплат", "upkeep":"Содержание", "interest":"Проценты", "social_support":"Социальные выплаты", "food_purchase":"Покупка еды", "service_purchase":"Покупка услуг", "material_export":"Экспорт материалов", "business_levy":"Сбор предприятий", "event_export":"Экспорт по событию"}
 		for e in session.state.report.ledger:
-			var reason = reasons.get(e.reason, "Стройка" if e.reason.begins_with("project:") else "Ответ на событие")
+			var reason = reasons.get(e.reason, "Стройка" if e.reason.begins_with("project:") else (Security.ACTIONS[e.reason.trim_prefix("security:")].name if e.reason.begins_with("security:") else "Ответ на событие"))
 			v.add_child(label("%s: %s → %s · %d" % [reason, names[e.from], names[e.to], e.amount], 14, MUTED, true))
 
 func show_text(title: String, text: String) -> void:
@@ -537,11 +678,11 @@ func show_resource(good: String, use_forecast: bool = false) -> void:
 	else:
 		text += "На складе сейчас: %d ед.\nПосле подготовленных решений: %d ед.\n\n" % [s.stocks[good], session.preview().stocks[good]]
 		if not r.is_empty():
-			text += "Начало %d · решения %+d\nИмпорт +%d · производство +%d\nРасход −%d · экспорт −%d\nКонец квартала: %d ед.\n\n" % [r.opening[good], r.command_stock_delta[good], r.imports[good], r.produced[good], r.used[good], r.exports[good], r.closing[good]]
+			text += "Начало %d · решения %+d\nИзвне +%d · производство +%d\nРасход −%d · экспорт −%d\nКонец квартала: %d ед.\n\n" % [r.opening[good], r.command_stock_delta[good], r.imports[good], r.produced[good], r.used[good], r.exports[good], r.closing[good]]
 		if good == "fuel":
-			text += "Источник — внешние поставщики; своей добычи пока нет. Во всех торговых режимах предприятия покупают до 18 ед. по 2. Объём ограничен их деньгами и событиями. Платят предприятия, прямой расход казны — 0. Топливо расходуют электростанции."
+			text += "Источник — внешние поставщики; своей добычи пока нет. Во всех торговых режимах предприятия покупают до 18 ед. по 2. Объём ограничен их деньгами, событиями и войной. Платят предприятия, прямой расход казны — 0. Топливо расходуют электростанции."
 		elif good == "materials":
-			text += "Производятся промышленностью. Нужны для оборудования и строек. Обычный экспорт продаёт до 20 по 4, оставляя 25 в резерве; выручку получают предприятия."
+			text += "Производятся промышленностью. Нужны для оборудования и строек. Экспорт — до 20 по 4 (по 5 при отношениях от 80 в мирное время), с резервом 25. Выручка идёт предприятиям. Поступления извне также включают трофеи успешной кампании."
 		elif good == "food":
 			text += "Еду производят аграрные предприятия; возможен импорт. Жители покупают по 2 за единицу в пределах денег и предложения. Нехватка еды снижает благополучие."
 		else:
@@ -677,7 +818,7 @@ func show_epilogue() -> void:
 			card.add_child(label("Квалификация: %d / 100" % point.education, 14, MUTED, true))
 		card.add_child(label("Ремонтов за 10 лет: %d · разовые затраты: %d\nКварталов с аварийным займом: %d" % [result.repairs,result.repair_spending,result.borrowing_turns], 15, MUTED, true))
 	content.add_child(label("Почему результаты различаются? Износ уменьшает выпуск → доступных покупок становится меньше → благополучие снижается. Ремонты поддерживают выпуск, но требуют денег, материалов и постоянного содержания. Это простое правило, а не оптимальная стратегия: при нехватке средств оно тоже может не спасти страну.", 17, INK, true))
-	content.add_child(label("В обоих вариантах сохраняются налоги, торговля, выплаты и автозаём. Новых электростанций и колледжей, ручных займов и погашений нет; ответы на события — бесплатные. Ремонт: 35 денег, 5 материалов, 1 оборудование; содержание +1 за квартал после завершения. События следуют тому же коду мира.", 14, MUTED, true))
+	content.add_child(label("В обоих вариантах сохраняются налоги, торговля, выплаты и автозаём. Начатая кампания продолжается, новые решения безопасности не выбираются. Новых электростанций и колледжей, ручных займов и погашений нет; ответы на события — бесплатные. Ремонт: 35 денег, 5 материалов, 1 оборудование; содержание +1 за квартал после завершения. События следуют тому же коду мира.", 14, MUTED, true))
 	frame.add_child(button("Вернуться в страну", close_future, true))
 
 func icon_heading(v: Node, kind: String, text: String) -> void:
@@ -690,7 +831,7 @@ func icon_heading(v: Node, kind: String, text: String) -> void:
 	row.add_child(label(text, 14, INK, true))
 
 func progress_row(v: Node, text: String, value: int, total: int, color: Color) -> void:
-	v.add_child(label("%s · %d / %d" % [text,value,total], 16, INK, true))
+	v.add_child(label(("%d / %d" % [value,total]) if text.is_empty() else ("%s · %d/%d" % [text,value,total]), 16, INK, true))
 	var bar = ProgressBar.new()
 	bar.max_value = maxi(1,total)
 	bar.value = value
@@ -706,12 +847,21 @@ func render_needs(parent: Node) -> void:
 	if prediction: r = forecast_result.planned.report
 	if r.is_empty(): return
 	var v = panel(parent)
-	v.add_child(label("ПОТРЕБНОСТИ · " + ("ПРОГНОЗ" if prediction else "ПОСЛЕДНИЙ КВАРТАЛ"), 13, MUTED))
-	for good in ["food", "services"]:
-		var food = good == "food"
-		progress_row(v, "Еда куплена" if food else "Услуги получены", r.food_sold if food else r.services_sold, r.food_need if food else r.service_need, Color("c8932d") if food else Color("8b69b4"))
-		v.add_child(label(Explain.needs(r,good), 14, MUTED, true))
-	v.add_child(button("Что влияет на благополучие?", show_living))
+	v.add_child(label("ПРОГНОЗ ПОТРЕБНОСТЕЙ" if prediction else "ПОСЛЕДНИЙ КВАРТАЛ",12,MUTED))
+	var grid = GridContainer.new()
+	grid.columns = 3
+	v.add_child(grid)
+	for item in [["food","Еда",r.food_sold,r.food_need,Color("c8932d")],["services","Услуги",r.services_sold,r.service_need,Color("8b69b4")],["energy","Энергия",r.energy_available,r.energy_need,Color("358bc0")]]:
+		var cell = VBoxContainer.new()
+		cell.size_flags_horizontal = SIZE_EXPAND_FILL
+		grid.add_child(cell)
+		icon_heading(cell,item[0],item[1])
+		progress_row(cell,"",item[2],item[3],item[4])
+		var good = item[0]
+		var b = button("Почему?",func(): show_resource(good,prediction))
+		b.add_theme_font_size_override("font_size",14)
+		cell.add_child(b)
+		if detailed and good != "energy": cell.add_child(label(Explain.needs(r,good),14,MUTED,true))
 
 func render_advisor(parent: Node) -> void:
 	var r = forecast_result.planned.report if forecast_result.ok else session.state.report
@@ -874,9 +1024,11 @@ func run_ui_test() -> void:
 					overflow = true
 					print("OVERFLOW ", page_index, " ", node.get_class(), " ", node.get_global_rect(), " ", node.text if node is Button or node is Label else "")
 		assert(not overflow, "Budget exceeds window")
-	for page_index in [0,1,3]:
+	for page_index in [0,1,3,4]:
 		narrow_page = page_index
 		current_tab = maxi(0,page_index-1)
+		selected_project = "school"
+		selected_security = "campaign"
 		render()
 		await get_tree().process_frame
 		await get_tree().process_frame
@@ -894,6 +1046,20 @@ func run_ui_test() -> void:
 				assert(node.get_global_rect().end.x <= size.x+1,"Explanation exceeds window")
 		assert(session.state == before and session.queued == pending_before)
 		close_future()
+	show_mood()
+	assert(report_content.text.contains("Слабое место"))
+	report_dialog.hide()
+	current_tab = 3
+	narrow_page = 4
+	queue({"type":"security","action":"recruit"})
+	assert(session.preview().security.army == 12 and session.state.security.army == 0)
+	assert(forecast_result.ok and forecast_result.planned.report.security_upkeep == 2)
+	detailed = true
+	render()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	for node in content_margin.find_children("*","Control",true,false):
+		if node.is_visible_in_tree(): assert(node.get_global_rect().end.x <= size.x+1,"Detailed security exceeds window")
 	get_window().size = Vector2i(2560,1440)
 	await get_tree().process_frame
 	await get_tree().process_frame

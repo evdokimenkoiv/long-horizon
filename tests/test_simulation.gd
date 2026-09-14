@@ -208,7 +208,7 @@ func test_budget_v2(original: Dictionary) -> void:
 	session = GameSession.new(8)
 	session.save_path = path
 	expect(session.load_game().is_empty(), "Legacy save failed to migrate")
-	expect(session.state.version == 2 and session.state.support_limit == 35 and session.state.auto_credit, "Legacy policy not preserved")
+	expect(session.state.version == Catalog.RULES_VERSION and session.state.support_limit == 35 and session.state.auto_credit, "Legacy policy not preserved")
 	expect(FileAccess.file_exists(path+".rules-v1.json") and JSON.parse_string(FileAccess.get_file_as_string(path)).state.version == 1, "Migration overwrote original")
 	expect(session.save_game().is_empty(), "Migrated save cannot be written")
 	var copy = GameSession.new(9)

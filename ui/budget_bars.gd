@@ -10,7 +10,7 @@ func _draw() -> void:
 	var rows = [
 		["Доходы: налоги",int(report.taxes),Color("21846b")],
 		["Текущие расходы",int(report.upkeep+report.support+report.interest),Color("358dc0")],
-		["Стройки и события",int(report.command_spending),Color("8a65ba")],
+		["Разовые решения",int(report.command_spending),Color("8a65ba")],
 		["Займы — не доход",int(report.manual_borrowed+report.borrowed),Color("c48225")]]
 	var ceiling = 1
 	for row in rows: ceiling = maxi(ceiling,row[1])

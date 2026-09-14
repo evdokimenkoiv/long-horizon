@@ -1,6 +1,8 @@
 class_name Simulation
 extends RefCounted
 
+const Security = preload("res://core/security.gd")
+
 static func random_int(state: Dictionary, low: int, high: int) -> int:
 	state.rng = (int(state.rng) * 48271) % 2147483647
 	return low + int(state.rng) % (high - low + 1)
@@ -10,7 +12,7 @@ static func create_world(seed_value: int) -> Dictionary:
 	var s = {"version": Catalog.RULES_VERSION, "seed": seed_value, "rng": normalized,
 		"turn": 0, "treasury": 250, "firms": 1500, "households": 700,
 		"external": 0, "debt": 0, "tax": 20, "trade": "balanced", "wellbeing": 60,
-		"support_limit": 15, "auto_credit": true,
+		"support_limit": 15, "auto_credit": true, "security": Security.initial(),
 		"trust": 55, "regions": [], "projects": [], "shocks": [], "event": {}, "seen": [],
 		"stocks": {"food": 95, "fuel": 75, "energy": 0, "materials": 80, "equipment": 35, "services": 0},
 		"history": [], "report": {}, "log": ["Добро пожаловать. Найдите ограничение роста и выберите первый проект."]}
@@ -116,6 +118,13 @@ static func command(s: Dictionary, c: Dictionary) -> String:
 					return "Погашение ограничено долгом и доступной казной."
 				s.debt -= c.amount
 				move_money(s, "treasury", "external", c.amount, "repayment")
+		"security":
+			var error = Security.validate(s,c.get("action"))
+			if not error.is_empty(): return error
+			var d = Security.ACTIONS[c.action]
+			move_money(s,"treasury","firms",d.cost,"security:"+c.action)
+			s.stocks.equipment -= d.equipment
+			Security.apply(s,c.action)
 		"event":
 			if not c.get("id") is String or not c.get("choice") is String:
 				return "Некорректный ответ на событие."
@@ -157,6 +166,9 @@ static func factor(s: Dictionary, kind: String) -> int:
 	for shock in s.shocks:
 		if shock.kind == kind:
 			value = value * int(shock.factor) / 100
+	if s.security.war:
+		if kind == "imports": value = value / 2
+		elif kind in ["food","materials","services"]: value = value * 80 / 100
 	return value
 
 static func step(source: Dictionary, commands: Array = [], reveal_next_event: bool = true) -> Dictionary:
@@ -197,7 +209,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	s.stocks.fuel += fuel_buy
 	imports.fuel = fuel_buy
 	if s.trade == "food":
-		var food_buy = mini(22, int(s.firms) / 3)
+		var food_buy = mini(22 * factor(s,"imports") / 100, int(s.firms) / 3)
 		move_money(s, "firms", "external", food_buy * 3, "food_import")
 		s.stocks.food += food_buy
 		imports.food = food_buy
@@ -251,7 +263,8 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	var income_tax = wages * int(s.tax) / 100
 	move_money(s, "households", "treasury", income_tax, "income_tax")
 	var population = 0
-	var upkeep = 16
+	var security_upkeep = Security.upkeep(s)
+	var upkeep = 16 + security_upkeep
 	for r in s.regions:
 		population += int(r.population)
 		upkeep += int(r.upkeep)
@@ -289,11 +302,12 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	move_money(s, "households", "firms", services_sold * 2, "service_purchase")
 	s.stocks.services -= services_sold
 	used.services += services_sold
+	var material_price = 5 if s.security.relations >= 80 and not s.security.war else 4
 	if s.trade == "exports":
 		var material_sale = mini(20, maxi(0, int(s.stocks.materials) - 25))
 		s.stocks.materials -= material_sale
 		exports.materials = material_sale
-		move_money(s, "external", "firms", material_sale * 4, "material_export")
+		move_money(s, "external", "firms", material_sale * material_price, "material_export")
 	var profit_tax = maxi(0, int(s.firms) - firm_open) / 10
 	move_money(s, "firms", "treasury", profit_tax, "business_levy")
 	var target = food_sold * 65 / maxi(food_need, 1) + services_sold * 35 / maxi(service_need, 1)
@@ -301,6 +315,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	s.trust = clampi(int(s.trust) + (1 if target >= 80 else -2), 0, 100)
 	for r in s.regions:
 		r.condition = maxi(20, int(r.condition) - (3 if unmet > 0 else 1))
+	Security.tick(s, imports, unmet)
 	var completed = []
 	for p in s.projects:
 		p.remaining -= 1
@@ -350,7 +365,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		"interest_due": interest, "energy_available": total_power, "energy_need": demand, "wages": wages,
 		"food_available": food_available, "food_affordable": food_affordable,
 		"service_available": service_available, "service_affordable": service_affordable,
-		"ledger": s._ledger.duplicate(true)}
+		"material_price":material_price, "security_upkeep":security_upkeep, "ledger": s._ledger.duplicate(true)}
 	s.erase("_ledger")
 	s.history.append(metrics(s))
 	return {"ok": true, "state": s}
@@ -388,4 +403,4 @@ static func epilogue(source: Dictionary, maintain: bool = false) -> Dictionary:
 		if i in [19, 39]:
 			points.append(metrics(s))
 	return {"start": metrics(source), "points": points, "borrowing_turns": interventions, "repairs": repairs, "repair_spending": maintenance_spent,
-		"assumptions": ("Включено обслуживание: один доступный ремонт худшего свободного региона ниже 70% за квартал. " if maintain else "Без новых ремонтов. ") + "Один условный сценарий: налоги, торговля, лимит выплат и режим аварийного кредита сохраняются. Начатые проекты завершаются. Кроме указанного обслуживания, новые проекты, ручные займы, погашения и платные ответы на события не выбираются. Это результат модели, а не предсказание."}
+		"assumptions": ("Включено обслуживание: один доступный ремонт худшего свободного региона ниже 70% за квартал. " if maintain else "Без новых ремонтов. ") + "Один условный сценарий: налоги, торговля, лимит выплат и режим аварийного кредита сохраняются. Начатые проекты завершаются. Начатая кампания продолжается по правилам; новые решения безопасности не выбираются. Кроме указанного обслуживания, новые проекты, ручные займы, погашения и платные ответы на события не выбираются. Это результат модели, а не предсказание."}

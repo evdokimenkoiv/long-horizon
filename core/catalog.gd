@@ -1,7 +1,7 @@
 class_name Catalog
 extends RefCounted
 
-const RULES_VERSION = 2
+const RULES_VERSION = 3
 const MAX_TURNS = 20
 const GOODS = ["food", "fuel", "energy", "materials", "equipment", "services"]
 const GOOD_NAMES = {"food": "Продовольствие", "fuel": "Топливо", "energy": "Энергия", "materials": "Материалы", "equipment": "Оборудование", "services": "Услуги"}

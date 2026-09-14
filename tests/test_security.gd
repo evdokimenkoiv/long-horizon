@@ -1,0 +1,128 @@
+extends SceneTree
+const Security = preload("res://core/security.gd")
+const Mood = preload("res://ui/country_mood.gd")
+var checks = 0
+var failures = 0
+
+func expect(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok: failures += 1; push_error(message)
+
+func _init() -> void:
+	call_deferred("run")
+
+func commands(s: Dictionary, action: String = "") -> Array:
+	var result = []
+	if not action.is_empty(): result.append({"country":0,"turn":s.turn,"type":"security","action":action,"command_id":"security:%d" % s.turn})
+	if not s.event.is_empty(): result.append({"country":0,"turn":s.turn,"type":"event","id":s.event.id,"choice":"wait","command_id":"event:%d" % s.turn})
+	return result
+
+func advance(s: Dictionary, action: String = "") -> Dictionary:
+	var result = Simulation.step(s,commands(s,action))
+	expect(result.ok,"Valid security decision rejected: "+action)
+	return result.state if result.ok else s
+
+func reconcile(s: Dictionary) -> void:
+	var r = s.report
+	expect(s.treasury+s.firms+s.households+s.external == 2450,"Security created money")
+	expect(r.treasury_open+r.taxes-r.upkeep-r.support-r.interest-r.command_spending+r.manual_borrowed+r.borrowed-r.repaid == s.treasury,"Security costs missing from treasury")
+	for good in Catalog.GOODS:
+		var opening = 0 if good in ["energy","services"] else r.opening[good]+r.command_stock_delta[good]
+		expect(opening+r.imports[good]+r.produced[good]-r.used[good]-r.exports[good] == r.closing[good],"Security goods missing: "+good)
+	expect(Security.valid(s.security),"Security state invalid")
+
+func run() -> void:
+	var source = Simulation.create_world(42)
+	var before = source.duplicate(true)
+	var recruit = advance(source,"recruit")
+	expect(source == before,"Recruitment mutated source")
+	expect(recruit.security.army == 12 and recruit.report.security_upkeep == 2,"Army or upkeep wrong")
+	expect(recruit.report.command_spending == 35 and recruit.report.command_stock_delta.equipment == -2,"Recruitment cost lost")
+	reconcile(recruit)
+	expect(not Security.validate(source,"campaign").is_empty(),"War without army allowed")
+	expect(not Security.validate(source,"ceasefire").is_empty(),"Ceasefire in peace allowed")
+	var poor = source.duplicate(true)
+	poor.treasury = 0
+	expect(not Security.validate(poor,"recruit").is_empty(),"Free recruitment")
+	poor = source.duplicate(true); poor.stocks.equipment = 0
+	expect(not Security.validate(poor,"recruit").is_empty(),"Recruitment without equipment")
+	var trained = advance(recruit,"train")
+	expect(trained.security.discipline > recruit.security.discipline,"Training has no effect")
+	var diplomatic = advance(advance(source,"talk"),"talk")
+	expect(diplomatic.security.relations == 90,"Negotiations do not affect relations")
+	diplomatic.event = {}; diplomatic.trade = "exports"; diplomatic.stocks.materials = 100
+	var trade = advance(diplomatic)
+	for e in trade.report.ledger:
+		if e.reason == "material_export": expect(e.amount == trade.report.exports.materials*5,"Diplomatic export price wrong")
+	var army = source.duplicate(true)
+	army.security.army = 36; army.security.discipline = 100
+	var war = advance(army,"campaign")
+	expect(war.security.war and war.security.relations == 25,"War not started")
+	expect(war.report.security_upkeep == 18,"Campaign upkeep missing")
+	expect(war.report.imports.fuel < advance(army).report.imports.fuel,"War does not restrict imports")
+	expect(war.report.produced.food < advance(army).report.produced.food,"War does not restrict production")
+	reconcile(war)
+	var stopped = advance(war,"ceasefire")
+	expect(not stopped.security.war and stopped.security.cooldown > 0,"Ceasefire failed")
+	expect(stopped.report.security_upkeep < war.report.security_upkeep,"Peace retains campaign surcharge")
+	var future_source = war.duplicate(true)
+	Simulation.epilogue(war,true)
+	expect(war == future_source,"Wartime epilogue modified campaign")
+	for i in range(3): war = advance(war); reconcile(war)
+	expect(not war.security.war and war.security.progress >= 55,"Prepared campaign cannot succeed")
+	expect(war.report.imports.materials == 24 and war.report.imports.equipment == 4,"Spoils missing or repeated")
+	var after = advance(war,"reintegrate")
+	expect(after.security.army == war.security.army-12 and after.report.security_upkeep < war.report.security_upkeep,"Reintegration not reducing army and cost")
+	expect(after.report.imports.materials == 0,"Spoils granted twice")
+	var weak = source.duplicate(true); weak.security.army = 24; weak.security.discipline = 40
+	weak = advance(weak,"campaign")
+	for i in range(3): weak = advance(weak)
+	expect(not weak.security.war and weak.security.progress < 55 and weak.report.imports.materials == 0,"Unprepared campaign incorrectly rewarded")
+	var disorder = source.duplicate(true); disorder.security.army = 12; disorder.security.discipline = 20
+	var damaged = advance(disorder)
+	expect(damaged.regions[0].condition == disorder.regions[0].condition-4,"Undisciplined army has no peace cost")
+	var border = source.duplicate(true); border.turn = 3; border.security.relations = 20
+	expect(advance(border).regions[0].condition == border.regions[0].condition-7,"Hostile border risk missing")
+	border.security.army = 24; border.security.discipline = 100
+	expect(advance(border).regions[0].condition == border.regions[0].condition-1,"Defence does not deter raid")
+	var session = GameSession.new(42)
+	expect(session.queue_command({"type":"security","action":"recruit"}).is_empty(),"Security queue rejected")
+	expect(session.queue_command({"type":"security","action":"talk"}).is_empty() and session.queued.size() == 1,"Security choices stack in one turn")
+	var forecast = session.forecast()
+	expect(forecast.ok and session.state == source,"Security forecast changed live state")
+	session.advance()
+	expect(session.state == forecast.planned,"Security forecast differs from execution")
+	session.state = future_source; session.queued.clear(); session.save_path = "res://.local/security-save.json"
+	expect(session.save_game().is_empty(),"Wartime save failed")
+	var copy = GameSession.new(3); copy.save_path = session.save_path
+	expect(copy.load_game().is_empty() and copy.state == future_source,"War not preserved by load")
+	var legacy = source.duplicate(true); legacy.version = 2; legacy.erase("security")
+	var path = "res://.local/security-migration-v2.json"
+	var file = FileAccess.open(path,FileAccess.WRITE)
+	file.store_string(JSON.stringify({"schema":1,"state":legacy,"queued":[],"next_id":1})); file.close()
+	copy.save_path = path
+	expect(copy.load_game().is_empty() and copy.state.security == Security.initial(),"v2 migration failed")
+	expect(copy.state.version == Catalog.RULES_VERSION and JSON.parse_string(FileAccess.get_file_as_string(path)).state.version == 2,"Migration overwrote original")
+	expect(FileAccess.file_exists(path+".rules-v2.json"),"Migration archive missing")
+	var invalid = source.duplicate(true); invalid.security.army = 900
+	expect(not GameSession.valid_state(invalid),"Invalid military save accepted")
+	var happy = source.duplicate(true); happy.wellbeing = 90
+	for r in happy.regions: r.condition = 90
+	expect(Mood.assess(happy).score >= 70,"Healthy country never smiles")
+	happy.debt = 300
+	expect(Mood.assess(happy).score < 40 and Mood.assess(happy).reason == "Казна и долг","Smile hides debt crisis")
+	# Exercise mixed peaceful and military decisions under economic constraints, with replay.
+	for seed_value in range(12):
+		var s = Simulation.create_world(seed_value)
+		for turn_index in range(40):
+			var actions = Security.ACTIONS.keys()
+			var action = actions[(turn_index+seed_value)%actions.size()]
+			if not Security.validate(s,action).is_empty(): action = ""
+			var snapshot = s.duplicate(true)
+			var a = advance(s,action)
+			var b = Simulation.step(s,commands(s,action))
+			expect(b.ok and a == b.state and s == snapshot,"Military replay not deterministic or mutates source")
+			reconcile(a)
+			s = a
+	print("SECURITY_TESTS: ",checks," checks, ",failures," failures")
+	quit(0 if failures == 0 else 1)
