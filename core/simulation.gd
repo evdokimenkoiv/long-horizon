@@ -10,6 +10,7 @@ static func create_world(seed_value: int) -> Dictionary:
 	var s = {"version": Catalog.RULES_VERSION, "seed": seed_value, "rng": normalized,
 		"turn": 0, "treasury": 250, "firms": 1500, "households": 700,
 		"external": 0, "debt": 0, "tax": 20, "trade": "balanced", "wellbeing": 60,
+		"support_limit": 15, "auto_credit": true,
 		"trust": 55, "regions": [], "projects": [], "shocks": [], "event": {}, "seen": [],
 		"stocks": {"food": 95, "fuel": 75, "energy": 0, "materials": 80, "equipment": 35, "services": 0},
 		"history": [], "report": {}, "log": ["Добро пожаловать. Найдите ограничение роста и выберите первый проект."]}
@@ -41,11 +42,13 @@ static func average(s: Dictionary, key: String) -> int:
 		total += int(r[key])
 	return total / maxi(s.regions.size(), 1)
 
-static func move_money(s: Dictionary, from: String, to: String, amount: int) -> void:
+static func move_money(s: Dictionary, from: String, to: String, amount: int, reason: String = "transfer") -> void:
 	assert(amount >= 0)
 	assert(from == "external" or int(s[from]) >= amount)
 	s[from] = int(s[from]) - amount
 	s[to] = int(s[to]) + amount
+	if s.has("_ledger") and amount > 0:
+		s._ledger.append({"from": from, "to": to, "amount": amount, "reason": reason})
 
 static func command(s: Dictionary, c: Dictionary) -> String:
 	if not c.get("country") is int or not c.get("type") is String:
@@ -74,7 +77,7 @@ static func command(s: Dictionary, c: Dictionary) -> String:
 			for good in ["materials", "equipment"]:
 				if int(s.stocks[good]) < int(definition[good]):
 					return "Не хватает ресурса: " + Catalog.GOOD_NAMES[good]
-			move_money(s, "treasury", "firms", int(definition.cost))
+			move_money(s, "treasury", "firms", int(definition.cost), "project:" + key)
 			for good in ["materials", "equipment"]:
 				s.stocks[good] -= int(definition[good])
 			s.projects.append({"key": key, "region": region_id, "remaining": int(definition.turns)})
@@ -92,6 +95,27 @@ static func command(s: Dictionary, c: Dictionary) -> String:
 			if str(c.get("value", "")) not in ["balanced", "food", "exports"]:
 				return "Неизвестная торговая политика."
 			s.trade = c.value
+		"support":
+			if not c.get("value") is int or c.value not in [0, 15, 35]:
+				return "Выберите выплаты 0, 15 или 35 за квартал."
+			s.support_limit = c.value
+		"auto_credit":
+			if not c.get("value") is bool:
+				return "Некорректный режим аварийного займа."
+			s.auto_credit = c.value
+		"borrow", "repay":
+			if not c.get("amount") is int or c.amount <= 0 or c.amount > 300:
+				return "Сумма должна быть целым числом от 1 до 300."
+			if c.type == "borrow":
+				if s.debt + c.amount > 300:
+					return "Общий долг не может превышать 300."
+				s.debt += c.amount
+				move_money(s, "external", "treasury", c.amount, "loan")
+			else:
+				if c.amount > s.debt or c.amount > s.treasury:
+					return "Погашение ограничено долгом и доступной казной."
+				s.debt -= c.amount
+				move_money(s, "treasury", "external", c.amount, "repayment")
 		"event":
 			if not c.get("id") is String or not c.get("choice") is String:
 				return "Некорректный ответ на событие."
@@ -104,7 +128,7 @@ static func command(s: Dictionary, c: Dictionary) -> String:
 				if int(s.treasury) < int(e.cost):
 					return "Недостаточно средств для этого ответа."
 				var recipient = "external" if e.get("reward", "") in ["food", "equipment", "education"] else "firms"
-				move_money(s, "treasury", recipient, int(e.cost))
+				move_money(s, "treasury", recipient, int(e.cost), "event:" + str(e.id))
 				match e.get("reward", ""):
 					"education":
 						for r in s.regions:
@@ -117,7 +141,7 @@ static func command(s: Dictionary, c: Dictionary) -> String:
 					"export":
 						var units = mini(15, maxi(0, int(s.stocks.materials) - 20))
 						s.stocks.materials -= units
-						move_money(s, "external", "firms", units * 4)
+						move_money(s, "external", "firms", units * 4, "event_export")
 				s.log.append("%s: %s (−%d из казны)." % [e.title, e.help, e.cost])
 			else:
 				if e.kind != "opportunity":
@@ -135,9 +159,11 @@ static func factor(s: Dictionary, kind: String) -> int:
 			value = value * int(shock.factor) / 100
 	return value
 
-static func step(source: Dictionary, commands: Array = []) -> Dictionary:
+static func step(source: Dictionary, commands: Array = [], reveal_next_event: bool = true) -> Dictionary:
 	var s = source.duplicate(true)
 	s.log = []
+	s._ledger = []
+	var before_money = int(source.treasury)
 	var ids = {}
 	for c in commands:
 		if not c is Dictionary or not c.has("command_id") or ids.has(str(c.command_id)):
@@ -149,8 +175,16 @@ static func step(source: Dictionary, commands: Array = []) -> Dictionary:
 	if not s.event.is_empty():
 		return {"ok": false, "error": "Сначала выберите ответ на событие."}
 	var opening = s.stocks.duplicate(true)
-	var before_money = int(s.treasury)
-	var cash_after_commands = int(s.treasury)
+	var command_delta = {}
+	for good in Catalog.GOODS:
+		command_delta[good] = int(opening[good]) - int(source.stocks[good])
+	var command_spending = 0
+	var manual_borrowed = 0
+	var repaid = 0
+	for entry in s._ledger:
+		if entry.reason == "loan": manual_borrowed += entry.amount
+		elif entry.reason == "repayment": repaid += entry.amount
+		elif entry.from == "treasury": command_spending += entry.amount
 	var firm_open = int(s.firms)
 	var imports = {"food": 0, "fuel": 0, "energy": 0, "materials": 0, "equipment": 0, "services": 0}
 	var exports = imports.duplicate()
@@ -159,12 +193,12 @@ static func step(source: Dictionary, commands: Array = []) -> Dictionary:
 	var wages = 0
 	# External suppliers are an explicit boundary of this early model.
 	var fuel_buy = mini(18 * factor(s, "imports") / 100, int(s.firms) / 2)
-	move_money(s, "firms", "external", fuel_buy * 2)
+	move_money(s, "firms", "external", fuel_buy * 2, "fuel_import")
 	s.stocks.fuel += fuel_buy
 	imports.fuel = fuel_buy
 	if s.trade == "food":
 		var food_buy = mini(22, int(s.firms) / 3)
-		move_money(s, "firms", "external", food_buy * 3)
+		move_money(s, "firms", "external", food_buy * 3, "food_import")
 		s.stocks.food += food_buy
 		imports.food = food_buy
 	s.stocks.energy = 0
@@ -213,9 +247,9 @@ static func step(source: Dictionary, commands: Array = []) -> Dictionary:
 	s.stocks.equipment += equipment
 	produced.equipment = equipment
 	wages = mini(wages * 2, int(s.firms))
-	move_money(s, "firms", "households", wages)
+	move_money(s, "firms", "households", wages, "wages")
 	var income_tax = wages * int(s.tax) / 100
-	move_money(s, "households", "treasury", income_tax)
+	move_money(s, "households", "treasury", income_tax, "income_tax")
 	var population = 0
 	var upkeep = 16
 	for r in s.regions:
@@ -225,36 +259,39 @@ static func step(source: Dictionary, commands: Array = []) -> Dictionary:
 	var obligation = upkeep + interest
 	var borrowed = maxi(0, obligation - int(s.treasury))
 	borrowed = mini(borrowed, maxi(0, 300 - int(s.debt)))
+	if not s.auto_credit:
+		borrowed = 0
 	if borrowed > 0:
 		s.debt += borrowed
-		move_money(s, "external", "treasury", borrowed)
+		move_money(s, "external", "treasury", borrowed, "emergency_loan")
 		s.log.append("Для обязательных расходов взят заём %d; долг теперь %d." % [borrowed, s.debt])
 	var maintenance_paid = mini(upkeep, int(s.treasury))
-	move_money(s, "treasury", "firms", maintenance_paid)
+	move_money(s, "treasury", "firms", maintenance_paid, "upkeep")
 	var interest_paid = mini(interest, int(s.treasury))
-	move_money(s, "treasury", "external", interest_paid)
+	move_money(s, "treasury", "external", interest_paid, "interest")
 	var unmet = obligation - maintenance_paid - interest_paid
 	if unmet > 0:
 		s.log.append("Не профинансировано обязательств: %d. Состояние активов снижается быстрее." % unmet)
+	# An explicit budget limit, paid BEFORE household purchases in rules v2.
+	var support = mini(int(s.support_limit), int(s.treasury))
+	move_money(s, "treasury", "households", support, "social_support")
 	var food_need = population / 5
 	var food_sold = mini(food_need, mini(int(s.stocks.food), int(s.households) / 2))
-	move_money(s, "households", "firms", food_sold * 2)
+	move_money(s, "households", "firms", food_sold * 2, "food_purchase")
 	s.stocks.food -= food_sold
 	used.food += food_sold
 	var service_need = population / 10
 	var services_sold = mini(service_need, mini(int(s.stocks.services), int(s.households) / 2))
-	move_money(s, "households", "firms", services_sold * 2)
+	move_money(s, "households", "firms", services_sold * 2, "service_purchase")
 	s.stocks.services -= services_sold
 	used.services += services_sold
 	if s.trade == "exports":
 		var material_sale = mini(20, maxi(0, int(s.stocks.materials) - 25))
 		s.stocks.materials -= material_sale
 		exports.materials = material_sale
-		move_money(s, "external", "firms", material_sale * 4)
-	var support = mini(35, int(s.treasury))
-	move_money(s, "treasury", "households", support)
+		move_money(s, "external", "firms", material_sale * 4, "material_export")
 	var profit_tax = maxi(0, int(s.firms) - firm_open) / 10
-	move_money(s, "firms", "treasury", profit_tax)
+	move_money(s, "firms", "treasury", profit_tax, "business_levy")
 	var target = food_sold * 65 / maxi(food_need, 1) + services_sold * 35 / maxi(service_need, 1)
 	s.wellbeing = clampi((int(s.wellbeing) * 2 + target) / 3, 0, 100)
 	s.trust = clampi(int(s.trust) + (1 if target >= 80 else -2), 0, 100)
@@ -284,7 +321,7 @@ static func step(source: Dictionary, commands: Array = []) -> Dictionary:
 			active.append(shock)
 	s.shocks = active
 	s.turn += 1
-	if int(s.turn) % 3 == 2:
+	if reveal_next_event and int(s.turn) % 3 == 2:
 		var options = []
 		for event in Catalog.events():
 			if not event.id in s.seen:
@@ -294,14 +331,21 @@ static func step(source: Dictionary, commands: Array = []) -> Dictionary:
 			options = Catalog.events()
 		s.event = options[random_int(s, 0, options.size() - 1)].duplicate(true)
 		s.seen.append(s.event.id)
-	s.log.append("Энергоснабжение: %d из %d; использовано %d топлива." % [total_power, demand, used.fuel])
-	s.log.append("Потребности жителей: продовольствие %d/%d, услуги %d/%d." % [food_sold, food_need, services_sold, service_need])
-	s.log.append("Казна: налоги +%d; содержание −%d; помощь −%d; проценты −%d." % [income_tax + profit_tax, maintenance_paid, support, interest_paid])
-	s.report = {"opening": opening, "imports": imports, "exports": exports, "produced": produced, "used": used,
+	s.log.append("Энергия: доступно %d, нужно %d. Не хватает %d. Это ограничивает выпуск; запас топлива и мощность станций — разные вещи." % [total_power, demand, maxi(0, demand - total_power)])
+	s.log.append("Жители приобрели: еда %d из %d, услуги %d из %d. Благополучие: %d → %d; оно зависит от покупок, а не напрямую от ставки налога." % [food_sold, food_need, services_sold, service_need, source.wellbeing, s.wellbeing])
+	s.log.append("Казна %d → %d (%+d). Налоги +%d, содержание −%d, выплаты жителям −%d, проценты −%d, решения −%d, займы +%d, погашение −%d." % [before_money, s.treasury, s.treasury - before_money, income_tax + profit_tax, maintenance_paid, support, interest_paid, command_spending, borrowed + manual_borrowed, repaid])
+	if support < s.support_limit:
+		s.log.append("Выплаты жителям: план %d, выплачено %d. Не хватает %d; займами социальные выплаты автоматически не покрываются." % [s.support_limit, support, s.support_limit - support])
+	s.report = {"opening": source.stocks.duplicate(true), "command_stock_delta": command_delta, "imports": imports, "exports": exports, "produced": produced, "used": used,
 		"closing": s.stocks.duplicate(), "energy_ratio": energy_ratio, "food_sold": food_sold, "food_need": food_need,
 		"services_sold": services_sold, "service_need": service_need, "taxes": income_tax + profit_tax,
 		"upkeep": maintenance_paid, "support": support, "interest": interest_paid, "borrowed": borrowed,
-		"balance": int(s.treasury) - before_money, "command_spending": int(source.treasury) - cash_after_commands}
+		"balance": int(s.treasury) - before_money, "command_spending": command_spending,
+		"treasury_open": before_money, "treasury_close": int(s.treasury), "income_tax": income_tax, "business_levy": profit_tax,
+		"manual_borrowed": manual_borrowed, "repaid": repaid, "support_limit": s.support_limit, "unmet": unmet,
+		"interest_due": interest, "energy_available": total_power, "energy_need": demand, "wages": wages,
+		"ledger": s._ledger.duplicate(true)}
+	s.erase("_ledger")
 	s.history.append(metrics(s))
 	return {"ok": true, "state": s}
 
@@ -322,4 +366,4 @@ static func epilogue(source: Dictionary) -> Dictionary:
 		if i in [19, 39]:
 			points.append(metrics(s))
 	return {"start": metrics(source), "points": points, "borrowing_turns": interventions,
-		"assumptions": "Один условный сценарий: налоги и торговля сохраняются, начатые проекты завершаются при уже выделенных ресурсах. Новые проекты и платные ответы на события не выбираются. Обязательства финансируются из казны и ограниченных займов. Это результат модели, а не предсказание."}
+		"assumptions": "Один условный сценарий: налоги, торговля, лимит выплат и режим аварийного кредита сохраняются. Начатые проекты завершаются. Новые проекты, ручные займы, погашения и платные ответы на события не выбираются. Это результат модели, а не предсказание."}

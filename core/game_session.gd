@@ -17,13 +17,15 @@ func preview() -> Dictionary:
 
 func queue_command(c: Dictionary) -> String:
 	var candidate = queued.duplicate(true)
-	if c.get("type", "") in ["tax", "trade", "event"]:
+	if c.get("type", "") in ["tax", "trade", "event", "support", "auto_credit"]:
 		candidate = candidate.filter(func(old): return old.type != c.type)
 	var cmd = c.duplicate(true)
 	cmd.country = 0
 	cmd.turn = int(state.turn)
 	cmd.command_id = "%d:%d" % [int(state.turn), next_id]
 	candidate.append(cmd)
+	if candidate.size() > 32:
+		return "Слишком много решений в одном квартале. Завершите ход или отмените выборы."
 	var copy = state.duplicate(true)
 	for item in candidate:
 		var error = Simulation.command(copy, item)
@@ -32,6 +34,15 @@ func queue_command(c: Dictionary) -> String:
 	next_id += 1
 	queued = candidate
 	return ""
+
+func forecast() -> Dictionary:
+	# Same current event answer in both alternatives; never draw or disclose a future event.
+	var common = queued.filter(func(c): return c.type == "event")
+	var baseline = Simulation.step(state, common, false)
+	var planned = Simulation.step(state, queued, false)
+	if not planned.ok:
+		return {"ok": false, "error": "Прогноз недоступен: " + planned.error}
+	return {"ok": true, "baseline_available": baseline.ok, "baseline": baseline.state if baseline.ok else {}, "planned": planned.state}
 
 func advance() -> String:
 	if int(state.turn) >= Catalog.MAX_TURNS:
@@ -94,6 +105,8 @@ static func valid_state(s) -> bool:
 		return false
 	if s.tax not in [10, 20, 30] or s.get("trade") not in ["balanced", "food", "exports"]:
 		return false
+	if not s.get("support_limit") is int or s.support_limit not in [0, 15, 35] or not s.get("auto_credit") is bool:
+		return false
 	for key in ["treasury", "firms", "households", "debt", "wellbeing", "trust"]:
 		if s[key] < 0:
 			return false
@@ -119,8 +132,19 @@ static func valid_state(s) -> bool:
 	if not s.get("event") is Dictionary or not s.get("report") is Dictionary:
 		return false
 	if not s.report.is_empty():
-		for key in ["taxes", "upkeep", "support", "interest", "balance", "borrowed"]:
+		for key in ["taxes", "upkeep", "support", "interest", "balance", "borrowed", "treasury_open", "treasury_close", "command_spending", "income_tax", "business_levy", "manual_borrowed", "repaid", "support_limit", "unmet", "interest_due", "energy_available", "energy_need", "wages", "food_sold", "food_need", "services_sold", "service_need"]:
 			if not s.report.get(key) is int:
+				return false
+		for key in ["opening", "command_stock_delta", "imports", "exports", "produced", "used", "closing"]:
+			if not s.report.get(key) is Dictionary:
+				return false
+			for good in Catalog.GOODS:
+				if not s.report[key].get(good) is int:
+					return false
+		if not s.report.get("ledger") is Array or s.report.ledger.size() > 100:
+			return false
+		for entry in s.report.ledger:
+			if not entry is Dictionary or not entry.get("reason") is String or not entry.get("amount") is int or entry.amount < 0 or entry.get("from") not in ["treasury", "firms", "households", "external"] or entry.get("to") not in ["treasury", "firms", "households", "external"]:
 				return false
 	var project_regions = []
 	for p in s.projects:
@@ -154,6 +178,13 @@ func load_game() -> String:
 		recovered = not loaded.is_empty()
 	if loaded.is_empty():
 		return "Нет корректного сохранения этой версии. Текущая партия сохранена в памяти."
+	if loaded.get("migrated", false):
+		var original_path = save_path + ".bak" if recovered else save_path
+		var archive = save_path + ".rules-v1.json"
+		if FileAccess.file_exists(archive) and FileAccess.get_file_as_bytes(archive) != FileAccess.get_file_as_bytes(original_path):
+			archive = save_path + ".rules-v1-" + FileAccess.get_file_as_string(original_path).sha256_text().substr(0, 12) + ".json"
+		if not FileAccess.file_exists(archive) and DirAccess.copy_absolute(original_path, archive) != OK:
+			return "Не удалось сохранить копию старой версии. Загрузка отменена."
 	state = loaded.state
 	queued = loaded.queued
 	next_id = loaded.next_id
@@ -173,9 +204,17 @@ func _read_save(path: String) -> Dictionary:
 	if parse_error != OK:
 		return {}
 	var data = integers(parser.data)
+	if data is Dictionary and data.get("state") is Dictionary and data.state.get("version") == 1:
+		data.state.version = Catalog.RULES_VERSION
+		data.state.support_limit = 35
+		data.state.auto_credit = true
+		data.state.report = {}
+		if data.state.get("log") is Array:
+			data.state.log = ["Сохранение 0.1 обновлено: лимит выплат оставлен 35, аварийный заём включён. Выплаты теперь поступают до покупок. Старый отчёт скрыт; новая сверка появится после хода. Исходный файл сохранён отдельно."]
+		data.migrated = true
 	if not data is Dictionary or data.get("schema") != 1 or not valid_state(data.get("state")):
 		return {}
-	if not data.get("queued") is Array or data.queued.size() > 8 or not data.get("next_id") is int or data.next_id < 1:
+	if not data.get("queued") is Array or data.queued.size() > 32 or not data.get("next_id") is int or data.next_id < 1:
 		return {}
 	var copy = data.state.duplicate(true)
 	var ids = {}

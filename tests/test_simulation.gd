@@ -60,6 +60,7 @@ func run() -> void:
 	expect(original == future_before, "Epilogue modified live state")
 	expect(future.points[0].turn == 20 and future.points[1].turn == 40, "Epilogue horizon incorrect")
 	expect(future == Simulation.epilogue(original), "Epilogue is not reproducible")
+	test_budget_v2(original)
 
 	var session = GameSession.new(7)
 	session.save_path = "res://.local/test-campaign.json"
@@ -118,6 +119,7 @@ func run() -> void:
 			expect(a == b, "Replay mismatch seed %d turn %d" % [seed_value, turn])
 			expect(int(a.treasury) + int(a.firms) + int(a.households) + int(a.external) == money, "Money created without counterparty")
 			expect(a.treasury >= 0 and a.firms >= 0 and a.households >= 0 and a.debt <= 300, "Financial invariant failed")
+			expect(a.report.treasury_open + a.report.taxes - a.report.upkeep - a.report.support - a.report.interest - a.report.command_spending + a.report.manual_borrowed + a.report.borrowed - a.report.repaid == a.treasury, "Treasury reconciliation failed")
 			for good in Catalog.GOODS:
 				expect(a.stocks[good] >= 0, "Negative stock " + good)
 				var opening = 0 if good in ["energy", "services"] else int(a.report.opening[good])
@@ -125,3 +127,89 @@ func run() -> void:
 				expect(expected == int(a.stocks[good]), "Goods accounting mismatch: " + good)
 	print("TESTS: %d checks, %d failures, %d ms; 100 seeds x 120 turns with replay" % [checks, failures, Time.get_ticks_msec() - start_time])
 	quit(0 if failures == 0 else 1)
+
+func test_budget_v2(original: Dictionary) -> void:
+	var session = GameSession.new(42)
+	session.state.treasury = 0
+	var money_before = session.state.treasury + session.state.firms + session.state.households + session.state.external
+	expect(session.queue_command({"type":"borrow", "amount":100}).is_empty(), "Manual loan rejected")
+	expect(session.queue_command({"type":"project", "project":"power", "region":0}).is_empty(), "Borrowing cannot fund project")
+	expect(session.queue_command({"type":"support", "value":0}).is_empty(), "Support policy rejected")
+	var live = session.state.duplicate(true)
+	var queued = session.queued.duplicate(true)
+	var forecast = session.forecast()
+	expect(forecast.ok and session.state == live and session.queued == queued, "Forecast mutated campaign")
+	expect(forecast.planned.report.manual_borrowed == 100 and forecast.planned.report.command_spending == 90, "Loan mixed with income or project cost")
+	expect(forecast.planned.report.interest_due == 5, "Manual loan timing wrong")
+	expect(session.advance().is_empty(), "Funded plan failed")
+	expect(session.state.report == forecast.planned.report, "Forecast differs from actual report")
+	var s = session.state
+	expect(s.treasury + s.firms + s.households + s.external == money_before, "Loan generated money without lender")
+	var treasury_delta = 0
+	for e in s.report.ledger:
+		if e.to == "treasury": treasury_delta += e.amount
+		if e.from == "treasury": treasury_delta -= e.amount
+	expect(treasury_delta == s.report.balance and s.treasury == live.treasury + treasury_delta, "Ledger misses command spending")
+	for good in ["materials", "equipment"]:
+		var r = s.report
+		expect(r.opening[good] + r.command_stock_delta[good] + r.imports[good] + r.produced[good] - r.used[good] - r.exports[good] == r.closing[good], "Project goods absent from report")
+	expect(not session.queue_command({"type":"borrow", "amount":301}).is_empty(), "Debt cap bypassed")
+	expect(not session.queue_command({"type":"borrow", "amount":-1}).is_empty(), "Negative loan accepted")
+	expect(not session.queue_command({"type":"repay", "amount":101}).is_empty(), "Overpayment accepted")
+	session = GameSession.new(42)
+	session.state.debt = 50
+	expect(session.queue_command({"type":"repay", "amount":50}).is_empty(), "Repayment rejected")
+	forecast = session.forecast()
+	expect(forecast.planned.debt == 0 and forecast.planned.report.repaid == 50 and forecast.planned.report.interest_due == 0, "Repayment does not remove interest")
+	var household_poor = original.duplicate(true)
+	household_poor.households = 0
+	household_poor.firms = 0
+	household_poor.support_limit = 35
+	var supported = Simulation.step(household_poor).state
+	household_poor.support_limit = 0
+	var unsupported = Simulation.step(household_poor).state
+	expect(supported.report.food_sold > unsupported.report.food_sold, "Support arrives after purchases")
+	var broke = original.duplicate(true)
+	broke.treasury = 0
+	broke.firms = 0
+	var emergency = Simulation.step(broke).state
+	expect(emergency.report.borrowed == 16, "Emergency credit not covering upkeep")
+	broke.auto_credit = false
+	var unfunded = Simulation.step(broke).state
+	expect(unfunded.report.borrowed == 0 and unfunded.report.unmet == 16, "Disabled emergency credit still borrows")
+	expect(unfunded.regions[0].condition == original.regions[0].condition-3, "Unfunded upkeep not reflected")
+	session = GameSession.new(42)
+	session.state = Simulation.step(original).state
+	var rng_before = session.state.rng
+	forecast = session.forecast()
+	expect(forecast.planned.event.is_empty() and forecast.planned.rng == rng_before and session.state.rng == rng_before, "Forecast revealed next event or consumed RNG")
+	session.advance()
+	expect(not session.state.event.is_empty() and session.state.report == forecast.planned.report, "Event boundary changes forecast accounting")
+	expect(not session.forecast().ok, "Unanswered event silently assumed")
+	session.queue_command({"type":"event", "id":session.state.event.id, "choice":"help"})
+	forecast = session.forecast()
+	expect(forecast.ok and forecast.baseline.report.command_spending == forecast.planned.report.command_spending, "Event answer differs between alternatives")
+	session.queued.clear()
+	session.state.treasury = 0
+	session.queue_command({"type":"borrow", "amount":100})
+	session.queue_command({"type":"event", "id":session.state.event.id, "choice":"help"})
+	forecast = session.forecast()
+	expect(forecast.ok and not forecast.baseline_available and forecast.planned.report.manual_borrowed == 100, "Loan-funded event has no honest forecast")
+	# A real v1-shaped file, migrated without overwriting its original bytes.
+	var legacy = original.duplicate(true)
+	legacy.version = 1
+	legacy.erase("support_limit")
+	legacy.erase("auto_credit")
+	var path = "res://.local/migration-v1.json"
+	var file = FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(JSON.stringify({"schema":1,"state":legacy,"queued":[],"next_id":1}))
+	file.close()
+	session = GameSession.new(8)
+	session.save_path = path
+	expect(session.load_game().is_empty(), "Legacy save failed to migrate")
+	expect(session.state.version == 2 and session.state.support_limit == 35 and session.state.auto_credit, "Legacy policy not preserved")
+	expect(FileAccess.file_exists(path+".rules-v1.json") and JSON.parse_string(FileAccess.get_file_as_string(path)).state.version == 1, "Migration overwrote original")
+	expect(session.save_game().is_empty(), "Migrated save cannot be written")
+	var copy = GameSession.new(9)
+	copy.save_path = path
+	expect(copy.load_game().is_empty() and copy.state == session.state, "Migrated save roundtrip failed")
