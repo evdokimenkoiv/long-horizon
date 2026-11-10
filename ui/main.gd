@@ -618,8 +618,15 @@ func show_market_reason(key: String, effect: Dictionary) -> void:
 		reason = Simulation.MarketFeedback.purchase_limit(session.state.report,{})
 	if reason.is_empty(): reason = "В этом сохранении есть стрелки, но причина расхождения не записана."
 	content.add_child(label(reason,16,INK,true))
+	var focus_target = close
+	if world_map.market_can_act():
+		var caption = "Помочь с покупкой" if world_map.market.food == "Мало денег" else "Пополнить прилавок"
+		var help = button(caption,func(): open_utility("market"),true)
+		help.custom_minimum_size.y = 44
+		content.add_child(help)
+		focus_target = help
 	world_map.show_reason(card,effect)
-	close.grab_focus()
+	focus_target.grab_focus()
 
 func show_mood() -> void:
 	var s = session.state
