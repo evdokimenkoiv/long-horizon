@@ -62,6 +62,15 @@ static func command(s: Dictionary, c: Dictionary) -> String:
 	if not c.get("turn") is int or c.turn != int(s.turn):
 		return "Команда относится к другому кварталу."
 	match c.get("type", ""):
+		"market_payout":
+			if s.treasury < Catalog.MARKET_PAYOUT: return "Не хватает денег в казне."
+			move_money(s,"treasury","households",Catalog.MARKET_PAYOUT,"market_payout")
+		"market_order":
+			var units = Catalog.MARKET_ORDER_UNITS * factor(s,"imports") / 100
+			if units == 0: return "Поставки недоступны."
+			if s.treasury < units * 3: return "Не хватает денег в казне."
+			move_money(s,"treasury","external",units * 3,"market_order")
+			s.stocks.food += units
 		"project":
 			if not c.get("project") is String or not c.get("region") is int:
 				return "Некорректные параметры проекта."
@@ -181,6 +190,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	var news: Array = []
 	var decisions: Array = []
 	var ids = {}
+	var market_choice = {}
 	for c in commands:
 		if not c is Dictionary or not c.has("command_id") or ids.has(str(c.command_id)):
 			return {"ok": false, "error": "Повторная или некорректная команда."}
@@ -188,6 +198,10 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		var error = command(s, c)
 		if not error.is_empty():
 			return {"ok": false, "error": error}
+		if c.get("market",false):
+			if not market_choice.is_empty() or not Catalog.MARKET_ACTIONS.has(c.type):
+				return {"ok":false,"error":"Выберите одну меру для рынка."}
+			market_choice = c
 		match c.type:
 			"project": decisions.append("%s: начат проект «%s». Из казны — %d монет." % [s.regions[c.region].name,Catalog.PROJECTS[c.project].name,Catalog.PROJECTS[c.project].cost])
 			"security": decisions.append("%s: %s" % [Security.ACTIONS[c.action].name,Security.ACTIONS[c.action].effect])
@@ -405,6 +419,12 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		"material_price":material_price, "security_upkeep":security_upkeep, "ledger": s._ledger.duplicate(true),"news":news}
 	s.erase("_ledger")
 	s.history.append(metrics(s))
+	if not market_choice.is_empty():
+		# Same opening stocks, other orders and event answer. Do not draw another event.
+		var other = commands.filter(func(c): return not c.get("market",false))
+		var without = step(source,other,false)
+		if without.ok:
+			s.report.market_effect = {"action":market_choice.type,"difference":food_sold-without.state.report.food_sold}
 	return {"ok": true, "state": s}
 
 static func epilogue(source: Dictionary, maintain: bool = false) -> Dictionary:

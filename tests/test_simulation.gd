@@ -17,8 +17,31 @@ func no_cost_event(s: Dictionary, suffix: int = 0) -> Array:
 func _init() -> void:
 	call_deferred("run")
 
+func check_market_orders() -> void:
+	var game = GameSession.new(42)
+	for i in range(2): game.advance()
+	game.state.stocks.food = 0
+	for r in game.state.regions: r.farm = 0
+	game.queue_command({"type":"event","id":game.state.event.id,"choice":"wait"})
+	game.queue_command({"type":"market_order","market":true})
+	game.queue_command({"type":"trade","value":"food","market":true})
+	expect(game.queued.size() == 2, "Changing market choice retained the cancelled order")
+	var start = game.state.duplicate(true)
+	var orders = game.queued.duplicate(true)
+	var baseline = Simulation.step(start,[orders[0]],false)
+	expect(game.advance().is_empty(), "Import choice blocked the event answer")
+	var effect = game.state.report.market_effect
+	expect(effect.action == "trade" and effect.difference > 0 and effect.difference == game.state.report.food_sold-baseline.state.report.food_sold, "Wrong import attribution")
+	expect(Simulation.step(start,orders).state == game.state, "Market effect lost on replay")
+	game = GameSession.new(42)
+	game.queue_command({"type":"tax","value":10,"market":true})
+	expect(game.advance().is_empty() and game.state.report.market_effect.difference == 0, "Tax cut credited for food people could already buy")
+	game.advance()
+	expect(not game.state.report.has("market_effect"), "Stale market result on a later turn")
+
 func run() -> void:
 	var start_time = Time.get_ticks_msec()
+	check_market_orders()
 	var original = Simulation.create_world(42)
 	expect(original == Simulation.create_world(42), "Same seed differs")
 	expect(original != Simulation.create_world(43), "Different seeds identical")

@@ -16,15 +16,20 @@ func preview() -> Dictionary:
 		Simulation.command(copy, c)
 	return copy
 
-func queue_command(c: Dictionary) -> String:
+func proposed_plan(c: Dictionary) -> Array:
 	var candidate = queued.duplicate(true)
-	if c.get("type", "") in ["tax", "trade", "event", "support", "auto_credit", "security"]:
+	if c.get("market",false):
+		candidate = candidate.filter(func(old): return not old.get("market",false))
+	if c.get("type", "") in ["tax", "trade", "event", "support", "auto_credit", "security","market_payout","market_order"]:
 		candidate = candidate.filter(func(old): return old.type != c.type)
 	var cmd = c.duplicate(true)
 	cmd.country = 0
 	cmd.turn = int(state.turn)
 	cmd.command_id = "%d:%d" % [int(state.turn), next_id]
 	candidate.append(cmd)
+	return candidate
+
+func plan_error(candidate: Array) -> String:
 	if candidate.size() > 32:
 		return "Слишком много решений в одном квартале. Завершите ход или отмените выборы."
 	var copy = state.duplicate(true)
@@ -32,6 +37,12 @@ func queue_command(c: Dictionary) -> String:
 		var error = Simulation.command(copy, item)
 		if not error.is_empty():
 			return error
+	return ""
+
+func queue_command(c: Dictionary) -> String:
+	var candidate = proposed_plan(c)
+	var error = plan_error(candidate)
+	if not error.is_empty(): return error
 	next_id += 1
 	queued = candidate
 	return ""
@@ -138,6 +149,9 @@ static func valid_state(s) -> bool:
 	if not s.get("event") is Dictionary or not s.get("report") is Dictionary:
 		return false
 	if not s.report.is_empty():
+		if s.report.has("market_effect"):
+			var effect = s.report.market_effect
+			if not effect is Dictionary or not Catalog.MARKET_ACTIONS.has(effect.get("action")) or not effect.get("difference") is int: return false
 		if s.report.has("news"):
 			if not s.report.news is Array or s.report.news.size() > 80: return false
 			for line in s.report.news:

@@ -3,6 +3,9 @@ extends RefCounted
 
 const RULES_VERSION = 3
 const MAX_TURNS = 20
+const MARKET_ACTIONS = {"market_payout":"Выплата","market_order":"Закупка","tax":"Налог","trade":"Импорт"}
+const MARKET_PAYOUT = 30
+const MARKET_ORDER_UNITS = 10
 const GOODS = ["food", "fuel", "energy", "materials", "equipment", "services"]
 const GOOD_NAMES = {"food": "Продовольствие", "fuel": "Топливо", "energy": "Энергия", "materials": "Материалы", "equipment": "Оборудование", "services": "Услуги"}
 const PROJECTS = {

@@ -155,7 +155,7 @@ func on_resize() -> void:
 		if is_instance_valid(future_overlay):
 			if overlay_kind == "guide": show_guide.call_deferred()
 			elif overlay_kind == "future": show_epilogue.call_deferred()
-	if is_instance_valid(future_overlay) and overlay_kind in ["menu","details","plan","country"]:
+	if is_instance_valid(future_overlay) and overlay_kind in ["menu","details","plan","country","market"]:
 		open_utility.call_deferred(overlay_kind)
 	if is_instance_valid(report_dialog) and report_dialog.visible:
 		report_dialog.popup_centered(Vector2i(mini(760, int(size.x) - 40), mini(550, int(size.y) - 40)))
@@ -295,6 +295,7 @@ func render() -> void:
 	if not is_instance_valid(world_map):
 		world_map = MapView.new()
 		world_map.region_selected.connect(select_region)
+		world_map.market_pressed.connect(func(): open_utility("market"))
 	world_map.size_flags_vertical = SIZE_EXPAND_FILL
 	world_map.custom_minimum_size.y = 185 if narrow else 200
 	world_map.set_regions(s,selected_region,session.queued)
@@ -350,6 +351,12 @@ func render_toolbar(parent: Node) -> void:
 	status.add_child(label("Кв. %d/20" % mini(20,s.turn+1),13,MUTED))
 
 func render_map_story(parent: Node) -> void:
+	if world_map.market_pending:
+		parent.add_child(label("Решение в плане. Завершите квартал, чтобы увидеть результат.",16,INK,true))
+		return
+	if world_map.market_note:
+		parent.add_child(label("Рынок сравнивает покупки с тем же кварталом без этой меры.",16,INK,true))
+		return
 	if not lesson.is_empty():
 		world_map.coach_region = lesson.region
 		world_map.coach_label = {"choose":"Построить дорогу" if lesson.region == 0 else "Построить станцию","planned":"Ваш заказ","work":"Идёт стройка","ready":"Ждём свет","lit":"Есть свет!","blocked":"Пока недоступно","busy":"Здесь стройка"}[lesson.stage]
@@ -439,6 +446,7 @@ func render_turn_bar(parent: Node) -> void:
 	controls.add_child(next_button)
 
 func guided_choice() -> bool:
+	if world_map.market_pending: return false
 	if lesson.get("stage","") != "choose" or current_tab != 0: return false
 	if narrow_page == 0 and not project_list: return true
 	return selected_region == lesson.region and not project_list and (selected_project.is_empty() or selected_project == lesson.project)
@@ -458,6 +466,8 @@ func turn_action() -> void:
 
 func plan_line(c: Dictionary) -> String:
 	match c.type:
+		"market_order": return "Разовая закупка еды для рынка"
+		"market_payout": return "Разовая выплата жителям · %d монет" % Catalog.MARKET_PAYOUT
 		"project": return "%s · %s (−%d)" % [session.state.regions[c.region].name,Catalog.PROJECTS[c.project].name,Catalog.PROJECTS[c.project].cost]
 		"tax": return "Налог с зарплат: %d%%" % c.value
 		"trade": return "Торговля: " + {"balanced":"базовое топливо","food":"импорт еды","exports":"экспорт материалов"}[c.value]
@@ -490,6 +500,30 @@ func render_plan(v: VBoxContainer) -> void:
 	if not session.queued.is_empty():
 		v.add_child(button("Снять все решения",func(): close_future(); session.queued.clear(); show_status("План очищен.")))
 
+func render_market_choices(v: VBoxContainer) -> void:
+	var view = session.preview()
+	var money = world_map.market.food == "Мало денег"
+	v.add_child(label("Еда есть. Как помочь с покупкой?" if money else "Чем пополнить прилавки?",16,INK,true))
+	if money:
+		market_option(v,"Выплатить семьям","Разово из казны · %d монет" % Catalog.MARKET_PAYOUT,{"type":"market_payout"})
+		market_option(v,"Снизить налог","С зарплат — 10% каждый ход. В казну поступит меньше.",{"type":"tax","value":10},view.tax == 10)
+	else:
+		market_option(v,"Закупить еду","Разово из казны · до %d монет" % (Catalog.MARKET_ORDER_UNITS*3),{"type":"market_order"})
+		market_option(v,"Включить импорт","Предприятия покупают еду каждый ход вместо прежней торговой политики.",{"type":"trade","value":"food"},view.trade == "food")
+	if world_map.market_pending:
+		v.add_child(button("Снять решение рынка",func(): close_future(); session.queued = session.queued.filter(func(c): return not c.get("market",false)); render()))
+
+func market_option(v: VBoxContainer, title: String, detail: String, cmd: Dictionary, active: bool = false) -> void:
+	cmd.market = true
+	var selected = world_map.market_pending == Catalog.MARKET_ACTIONS[cmd.type]
+	var reason = session.plan_error(session.proposed_plan(cmd))
+	var suffix = "В плане" if selected else ("Уже действует" if active else reason)
+	var b = button(title + "\n" + (suffix if suffix else detail),func(): close_future(); narrow_page = 0; queue(cmd))
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.custom_minimum_size.y = 64
+	b.disabled = not suffix.is_empty()
+	v.add_child(b)
+
 func show_mood() -> void:
 	var s = session.state
 	var mood = Mood.assess(s)
@@ -497,6 +531,7 @@ func show_mood() -> void:
 
 func open_utility(kind: String) -> void:
 	close_future()
+	if kind == "market" and not world_map.market_can_act(): return
 	var focused = get_viewport().gui_get_focus_owner()
 	return_focus = weakref(focused) if is_instance_valid(focused) else null
 	for node in content_margin.find_children("*","Control",true,false):
@@ -515,6 +550,7 @@ func open_utility(kind: String) -> void:
 	var card = PanelContainer.new()
 	var width = minf(680 if kind == "details" else 420,size.x-24)
 	var height = minf(650 if kind == "details" else 510,size.y-24)
+	if kind == "market": height = minf(340,size.y-24)
 	card.position = Vector2((size.x-width)/2,(size.y-height)/2)
 	card.size = Vector2(width,height)
 	card.add_theme_stylebox_override("panel",box(PAPER,12,16))
@@ -523,7 +559,7 @@ func open_utility(kind: String) -> void:
 	card.add_child(frame)
 	var heading = HBoxContainer.new()
 	frame.add_child(heading)
-	var title = label({"details":"Детали страны","plan":"План квартала","menu":"Меню","country":"Страна"}[kind],20,INK,true)
+	var title = label({"details":"Детали страны","plan":"План квартала","menu":"Меню","country":"Страна","market":world_map.market.get("food","Рынок")}[kind],20,INK,true)
 	heading.add_child(title)
 	var close = button("Закрыть",close_future)
 	heading.add_child(close)
@@ -535,6 +571,9 @@ func open_utility(kind: String) -> void:
 	var v = VBoxContainer.new()
 	v.size_flags_horizontal = SIZE_EXPAND_FILL
 	scroll.add_child(v)
+	if kind == "market":
+		render_market_choices(v)
+		return
 	if kind == "country":
 		for item in [["Развитие регионов",0],["Бюджет и торговля",1],["События",2],["Соседи и безопасность",3]]:
 			var index: int = item[1]
@@ -547,7 +586,7 @@ func open_utility(kind: String) -> void:
 		frame.add_child(button(turn_caption(),func(): close_future(); turn_action(),true))
 		return
 	if kind == "menu":
-		v.add_child(label("Долгий горизонт · версия 0.9",14,MUTED,true))
+		v.add_child(label("Долгий горизонт · " + str(ProjectSettings.get_setting("application/config/version")).trim_suffix("-prototype"),14,MUTED,true))
 		v.add_child(button("Сохранить партию",func(): close_future(); save_game()))
 		v.add_child(button("Загрузить партию",func(): close_future(); load_game()))
 		v.add_child(button("Итоги и будущее",show_epilogue))
@@ -839,7 +878,7 @@ func render_forecast(v: VBoxContainer) -> void:
 	v.add_child(button("Из чего сложился прогноз?",func(): show_text("Расчёт бюджета",details)))
 
 func budget_lines(r: Dictionary) -> String:
-	return "Было в казне: %d\nНалог с зарплат: +%d\nСбор с прироста денег предприятий: +%d\nСодержание: −%d\nСоциальные выплаты: −%d (план %d)\nПроценты: −%d (начислено %d)\nСтройки и ответы на события: −%d\nРучные займы: +%d\nАварийный заём: +%d\nПогашение основной суммы: −%d\nОсталось: %d · изменение %+d" % [r.treasury_open, r.income_tax, r.business_levy, r.upkeep, r.support, r.support_limit, r.interest, r.interest_due, r.command_spending, r.manual_borrowed, r.borrowed, r.repaid, r.treasury_close, r.balance]
+	return "Было в казне: %d\nНалог с зарплат: +%d\nСбор с прироста денег предприятий: +%d\nСодержание: −%d\nСоциальные выплаты: −%d (план %d)\nПроценты: −%d (начислено %d)\nСтройки, помощь рынку и события: −%d\nРучные займы: +%d\nАварийный заём: +%d\nПогашение основной суммы: −%d\nОсталось: %d · изменение %+d" % [r.treasury_open, r.income_tax, r.business_levy, r.upkeep, r.support, r.support_limit, r.interest, r.interest_due, r.command_spending, r.manual_borrowed, r.borrowed, r.repaid, r.treasury_close, r.balance]
 
 func render_budget_report(v: VBoxContainer) -> void:
 	if not session.state.report.is_empty():
@@ -855,7 +894,7 @@ func render_budget_report(v: VBoxContainer) -> void:
 	if not session.state.report.is_empty():
 		v.add_child(label("Кто кому платил · факт", 16, ACCENT))
 		var names = {"treasury": "Казна", "firms": "Предприятия", "households": "Жители", "external": "Внешний мир"}
-		var reasons = {"loan":"Ручной заём", "repayment":"Погашение", "emergency_loan":"Аварийный заём", "fuel_import":"Импорт топлива", "food_import":"Импорт еды", "wages":"Зарплаты", "income_tax":"Налог с зарплат", "upkeep":"Содержание", "interest":"Проценты", "social_support":"Социальные выплаты", "food_purchase":"Покупка еды", "service_purchase":"Покупка услуг", "material_export":"Экспорт материалов", "business_levy":"Сбор предприятий", "event_export":"Экспорт по событию"}
+		var reasons = {"market_order":"Закупка еды для рынка","market_payout":"Разовая выплата семьям","loan":"Ручной заём", "repayment":"Погашение", "emergency_loan":"Аварийный заём", "fuel_import":"Импорт топлива", "food_import":"Импорт еды", "wages":"Зарплаты", "income_tax":"Налог с зарплат", "upkeep":"Содержание", "interest":"Проценты", "social_support":"Социальные выплаты", "food_purchase":"Покупка еды", "service_purchase":"Покупка услуг", "material_export":"Экспорт материалов", "business_levy":"Сбор предприятий", "event_export":"Экспорт по событию"}
 		for e in session.state.report.ledger:
 			var reason = reasons.get(e.reason, "Стройка" if e.reason.begins_with("project:") else (Security.ACTIONS[e.reason.trim_prefix("security:")].name if e.reason.begins_with("security:") else "Ответ на событие"))
 			v.add_child(label("%s: %s → %s · %d" % [reason, names[e.from], names[e.to], e.amount], 14, MUTED, true))
@@ -1246,8 +1285,55 @@ func test_first_moves() -> void:
 	await get_tree().process_frame
 	print("FIRST_MOVES_OK")
 
+func test_market_decisions() -> void:
+	var original_size = get_window().size
+	get_window().size = Vector2i(320,740)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	for money in [true,false]:
+		session = GameSession.new(42)
+		session.save_path = "res://.local/market-test.json"
+		session.queue_command({"type":"project","region":0,"project":"roads"})
+		assert(session.advance().is_empty() and session.advance().is_empty())
+		if money:
+			session.state.households = 0
+			session.state.firms = 0
+			session.state.support_limit = 0
+		else:
+			session.state.stocks.food = 0
+			for r in session.state.regions: r.farm = 0
+		session.queue_command({"type":"event","id":session.state.event.id,"choice":"wait"})
+		assert(session.advance().is_empty())
+		current_tab = 0
+		narrow_page = 0
+		render()
+		await get_tree().process_frame
+		world_map._process(3)
+		assert(world_map.market_button.is_visible_in_tree() and world_map.market_button.size.y >= 44)
+		var before = session.state.duplicate(true)
+		world_map.market_button.pressed.emit()
+		assert(overlay_kind == "market" and session.queued.is_empty())
+		var caption = "Выплатить семьям\nРазово из казны · 30 монет" if money else "Закупить еду\nРазово из казны · до 30 монет"
+		click_test_button(future_overlay,caption)
+		assert(session.state == before and session.queued.size() == 1 and next_button.text == "Завершить квартал")
+		assert(session.save_game().is_empty() and session.load_game().is_empty() and session.queued[0].market)
+		world_map.market_button.pressed.emit()
+		click_test_button(future_overlay,"Снять решение рынка")
+		assert(session.queued.is_empty() and world_map.market_note.is_empty())
+		world_map.market_button.pressed.emit()
+		click_test_button(future_overlay,caption)
+		next_button.pressed.emit()
+		assert(session.state.turn == before.turn + 1 and session.state.report.market_effect.difference > 0)
+		assert(world_map.market_note.contains("купили больше") and map_area.visible)
+		assert(session.load_game().is_empty() and session.state.report.has("market_effect"))
+	get_window().size = original_size
+	await get_tree().process_frame
+	await get_tree().process_frame
+	print("MARKET_DECISIONS_OK")
+
 func run_ui_test() -> void:
 	await test_first_moves()
+	await test_market_decisions()
 	session = GameSession.new(42)
 	session.tutorial_enabled = false
 	selected_project = ""

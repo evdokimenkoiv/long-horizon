@@ -1,6 +1,7 @@
 extends Control
 
 signal region_selected(index: int)
+signal market_pressed
 const ISLAND = preload("res://art/atlas-island.png")
 const ANCHORS = [Vector2(0.22,0.55),Vector2(0.80,0.50),Vector2(0.55,0.82)]
 # Landmarks in illustration coordinates; open water has no action.
@@ -38,6 +39,9 @@ var map_buttons: Array = []
 var road_age: Dictionary = {}
 var light_age: Dictionary = {}
 var market: Dictionary = {}
+var market_button = Button.new()
+var market_note = ""
+var market_pending = ""
 var market_turn = -1
 var market_seed = 0
 var frame_time = 0.0
@@ -60,6 +64,11 @@ func _ready() -> void:
 		pin.pressed.connect(func(): region_selected.emit(i))
 		add_child(pin)
 		map_buttons.append(pin)
+	market_button.flat = true
+	market_button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	for state in ["normal","hover","pressed","hover_pressed"]: market_button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
+	market_button.pressed.connect(func(): market_pressed.emit())
+	add_child(market_button)
 	resized.connect(place_buttons)
 	place_buttons()
 
@@ -69,7 +78,20 @@ func place_buttons() -> void:
 		var rect = badge(i,plate()).grow_individual(0,7,0,7)
 		map_buttons[i].position = rect.position
 		map_buttons[i].size = rect.size
+	place_market_button()
 	queue_redraw()
+
+func place_market_button() -> void:
+	market_button.visible = market_can_act() and (not market.crop or road_age.get(0,0.0) >= ARRIVAL+UNLOAD_TIME)
+	if market_button.visible:
+		var rect = market_bubble(plate())
+		market_button.position = rect.position
+		market_button.size = rect.size
+		market_button.accessibility_name = "%s. Выбрать решение на рынке" % market.food
+		market_button.tooltip_text = "Выбрать решение"
+
+func market_can_act() -> bool:
+	return not market.is_empty() and market.food != "Еды хватило" and market_turn < Catalog.MAX_TURNS
 
 func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 	regions = state.regions
@@ -87,6 +109,15 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 		road_age[0] = 0.0
 	market_turn = state.turn
 	market_seed = state.seed
+	market_pending = ""
+	for c in pending:
+		if c.get("market",false): market_pending = Catalog.MARKET_ACTIONS.get(c.type,"")
+	market_note = ""
+	var effect = state.report.get("market_effect",{})
+	if effect is Dictionary and Catalog.MARKET_ACTIONS.has(effect.get("action","")):
+		var change = ["купили меньше","без эффекта","купили больше"][signi(effect.difference)+1]
+		market_note = "%s · %s" % [Catalog.MARKET_ACTIONS[effect.action],change]
+	if market_pending: market_note = "В плане · " + market_pending
 	work.clear()
 	for p in state.projects: work[p.region] = {"key":p.key,"label":"Стройка · %d кв." % p.remaining,"planned":false}
 	for c in pending:
@@ -114,6 +145,7 @@ func _process(delta: float) -> void:
 		if i == 0: road_age[i] = minf(ARRIVAL + UNLOAD_TIME,road_age[i] + delta)
 		else: road_age[i] = fmod(road_age[i] + delta,5.4)
 	for i in light_age: light_age[i] = minf(1.6,light_age[i] + delta)
+	if market_can_act() and not market_button.visible: place_market_button()
 	var trips_done = road_age.is_empty() or (road_age.size() == 1 and road_age.get(0,0.0) >= ARRIVAL + UNLOAD_TIME)
 	if trips_done and light_age.values().all(func(age): return age >= 1.6):
 		set_process(false)
@@ -252,10 +284,24 @@ func draw_district(i: int, map: Rect2) -> void:
 		for k in range(1,route.size()): draw_dashed_line(route[k-1],route[k],Color("ffdc78"),maxf(2,w*.5),w,true,true)
 	draw_building(SPRITES.work,site,map,Color(1,1,1,.57) if job.planned else Color.WHITE)
 
-func draw_market(map: Rect2) -> void:
+func stall_rect(map: Rect2) -> Rect2:
 	var foot = map.position + map.size*ROADS[0][-1]
 	var width = clampf(map.size.x*.053,35,65)
-	var rect = Rect2(foot-Vector2(.48,.98)*width,Vector2.ONE*width)
+	return Rect2(foot-Vector2(.48,.98)*width,Vector2.ONE*width)
+
+func market_bubble(map: Rect2) -> Rect2:
+	var rect = stall_rect(map)
+	var tip = rect.position + Vector2(rect.size.x*.4,2)
+	var font = get_theme_default_font()
+	var w = ceilf(font.get_string_size("Жителям лучше",HORIZONTAL_ALIGNMENT_LEFT,-1,13).x)+48
+	if market_can_act(): w += 18
+	if market_note: w = maxf(w,font.get_string_size(market_note,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x+16)
+	var h = 44 + (19 if market_note else 0)
+	return Rect2(clampf(tip.x-w+13,2,size.x-w-2),clampf(tip.y-h-7,2,size.y-h-2),w,h)
+
+func draw_market(map: Rect2) -> void:
+	var rect = stall_rect(map)
+	var width = rect.size.x
 	draw_texture_rect(MARKET,rect,false)
 	var age: float = road_age[0]
 	var unload = clampf((age-ARRIVAL)/UNLOAD_TIME,0,1) if market.crop else 1.0
@@ -269,10 +315,8 @@ func draw_market(map: Rect2) -> void:
 	var caption: String = market.food
 	var trend: int = market.get("trend",0)
 	var reaction = ["Жителям хуже","Без перемен","Жителям лучше"][trend+1] if market.has("trend") else ""
-	var w = ceilf(maxf(font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x,font.get_string_size(reaction,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x))+45
-	var h = 42 if reaction else 29
 	var tip = rect.position + Vector2(width*.4,2)
-	var bubble = Rect2(clampf(tip.x-w+13,2,size.x-w-2),clampf(tip.y-h-7,2,size.y-h-2),w,h)
+	var bubble = market_bubble(map)
 	var style = StyleBoxFlat.new()
 	style.bg_color = PAPER
 	style.border_color = DARK
@@ -280,6 +324,12 @@ func draw_market(map: Rect2) -> void:
 	style.set_corner_radius_all(10)
 	draw_colored_polygon(PackedVector2Array([Vector2(tip.x-8,bubble.end.y-2),Vector2(tip.x+3,bubble.end.y-2),tip]),DARK)
 	draw_style_box(style,bubble)
+	if market_can_act():
+		var arrow = Vector2(bubble.end.x-14,bubble.position.y+16)
+		draw_circle(arrow,9,DARK,true,-1,true)
+		draw_polyline(PackedVector2Array([arrow+Vector2(-2,-4),arrow+Vector2(2,0),arrow+Vector2(-2,4)]),PAPER,2,true)
+	if market_note:
+		draw_string(font,bubble.position+Vector2(8,56),market_note,HORIZONTAL_ALIGNMENT_LEFT,-1,13,DARK)
 	var icon = bubble.position + Vector2(19,12)
 	if caption == "Мало денег":
 		draw_circle(icon,8,DARK,true,-1,true)
