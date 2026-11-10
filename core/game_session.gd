@@ -47,6 +47,15 @@ func queue_command(c: Dictionary) -> String:
 	queued = candidate
 	return ""
 
+func market_projection(c: Dictionary) -> Dictionary:
+	var plan = proposed_plan(c)
+	if not state.event.is_empty() and not plan.any(func(item): return item.type == "event"):
+		# Explicitly conditional in the picker; this answer is never queued for the player.
+		plan.append({"country":0,"type":"event","id":state.event.id,"choice":"wait","turn":state.turn,"command_id":"market-preview-event"})
+	var result = Simulation.step(state,plan,false)
+	if not result.ok: return {}
+	return result.state.report.get("market_effect",{}).get("actual",{})
+
 func forecast() -> Dictionary:
 	# Same current event answer in both alternatives; never draw or disclose a future event.
 	var common = queued.filter(func(c): return c.type == "event")
@@ -152,6 +161,8 @@ static func valid_state(s) -> bool:
 		if s.report.has("market_effect"):
 			var effect = s.report.market_effect
 			if not effect is Dictionary or not Catalog.MARKET_ACTIONS.has(effect.get("action")) or not effect.get("difference") is int: return false
+			for key in ["actual","outlook"]:
+				if effect.has(key) and not Simulation.valid_market_trends(effect[key]): return false
 		if s.report.has("news"):
 			if not s.report.news is Array or s.report.news.size() > 80: return false
 			for line in s.report.news:

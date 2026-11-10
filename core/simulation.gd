@@ -182,6 +182,12 @@ static func factor(s: Dictionary, kind: String) -> int:
 		elif kind in ["food","materials","services"]: value = value * 80 / 100
 	return value
 
+static func valid_market_trends(value) -> bool:
+	if not value is Dictionary or value.size() != 3: return false
+	for key in ["food","bought","treasury"]:
+		if not value.get(key) is int or value[key] not in [-1,0,1]: return false
+	return true
+
 static func step(source: Dictionary, commands: Array = [], reveal_next_event: bool = true) -> Dictionary:
 	var s = source.duplicate(true)
 	s.log = []
@@ -424,7 +430,12 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		var other = commands.filter(func(c): return not c.get("market",false))
 		var without = step(source,other,false)
 		if without.ok:
-			s.report.market_effect = {"action":market_choice.type,"difference":food_sold-without.state.report.food_sold}
+			var bought = food_sold-without.state.report.food_sold
+			var actual = {"food":signi(food_available-without.state.report.food_available),
+				"bought":signi(bought),"treasury":signi(s.treasury-without.state.treasury)}
+			s.report.market_effect = {"action":market_choice.type,"difference":bought,"actual":actual}
+			if valid_market_trends(market_choice.get("outlook")):
+				s.report.market_effect.outlook = market_choice.outlook.duplicate()
 	return {"ok": true, "state": s}
 
 static func epilogue(source: Dictionary, maintain: bool = false) -> Dictionary:

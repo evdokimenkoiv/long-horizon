@@ -39,9 +39,36 @@ func check_market_orders() -> void:
 	game.advance()
 	expect(not game.state.report.has("market_effect"), "Stale market result on a later turn")
 
+func check_market_projection() -> void:
+	var game = GameSession.new(42)
+	game.state.households = 110
+	game.state.firms = 0
+	game.state.support_limit = 0
+	var payout = {"type":"market_payout","market":true}
+	var opening = game.state.duplicate(true)
+	payout.outlook = game.market_projection(payout)
+	expect(payout.outlook == {"food":0,"bought":1,"treasury":-1}, "Cash assistance misrepresented as a shipment")
+	var order = {"type":"market_order","market":true}
+	var supply = game.market_projection(order)
+	expect(supply.food == 1 and supply.bought == 0 and supply.treasury == -1, "Food supply confused with affordable purchases")
+	expect(game.state == opening and game.queued.is_empty() and game.next_id == 1, "Viewing alternatives changed the game")
+	game.queue_command(payout)
+	game.queue_command({"type":"support","value":35})
+	expect(game.advance().is_empty(), "Could not execute modified plan")
+	var effect = game.state.report.market_effect
+	expect(effect.outlook.bought == 1 and effect.actual.bought == 0, "Later plan change erased the original forecast")
+	game.advance()
+	var event = game.state.event.duplicate(true)
+	var rng = game.state.rng
+	var conditional = game.market_projection(order)
+	expect(Simulation.valid_market_trends(conditional) and game.state.event == event and game.state.rng == rng and game.queued.is_empty(), "Conditional preview answered the event or advanced RNG")
+	game.queue_command(order)
+	expect(not game.advance().is_empty(), "Conditional preview bypassed event decision")
+
 func run() -> void:
 	var start_time = Time.get_ticks_msec()
 	check_market_orders()
+	check_market_projection()
 	var original = Simulation.create_world(42)
 	expect(original == Simulation.create_world(42), "Same seed differs")
 	expect(original != Simulation.create_world(43), "Different seeds identical")

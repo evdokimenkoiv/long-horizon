@@ -351,11 +351,18 @@ func render_toolbar(parent: Node) -> void:
 	status.add_child(label("Кв. %d/20" % mini(20,s.turn+1),13,MUTED))
 
 func render_map_story(parent: Node) -> void:
-	if world_map.market_pending:
-		parent.add_child(label("Решение в плане. Завершите квартал, чтобы увидеть результат.",16,INK,true))
-		return
+	for c in session.queued:
+		if c.get("market",false):
+			if Simulation.valid_market_trends(c.get("outlook")):
+				parent.add_child(label("Прогноз при выборе",15,INK))
+				market_strip(parent,c.outlook)
+			else:
+				parent.add_child(label("Завершите квартал, чтобы увидеть результат.",16,INK,true))
+			return
 	if world_map.market_note:
-		parent.add_child(label("Рынок сравнивает покупки с тем же кварталом без этой меры.",16,INK,true))
+		var effect: Dictionary = session.state.report.market_effect
+		if effect.has("actual"): render_market_comparison(parent,effect)
+		else: parent.add_child(label("Рынок сравнивает покупки с тем же кварталом без этой меры.",16,INK,true))
 		return
 	if not lesson.is_empty():
 		world_map.coach_region = lesson.region
@@ -503,13 +510,15 @@ func render_plan(v: VBoxContainer) -> void:
 func render_market_choices(v: VBoxContainer) -> void:
 	var view = session.preview()
 	var money = world_map.market.food == "Мало денег"
-	v.add_child(label("Еда есть. Как помочь с покупкой?" if money else "Чем пополнить прилавки?",16,INK,true))
+	v.add_child(label("Прогноз на квартал по сравнению с ходом без меры",15,INK,true))
+	if not session.state.event.is_empty() and not session.queued.any(func(c): return c.type == "event"):
+		v.add_child(label("При ответе «%s» на событие" % session.state.event.wait,14,MUTED,true))
 	if money:
-		market_option(v,"Выплатить семьям","Разово из казны · %d монет" % Catalog.MARKET_PAYOUT,{"type":"market_payout"})
-		market_option(v,"Снизить налог","С зарплат — 10% каждый ход. В казну поступит меньше.",{"type":"tax","value":10},view.tax == 10)
+		market_option(v,"Выплатить семьям","Разово из казны",{"type":"market_payout"})
+		market_option(v,"Снизить налог","С каждой зарплаты",{"type":"tax","value":10},view.tax == 10)
 	else:
-		market_option(v,"Закупить еду","Разово из казны · до %d монет" % (Catalog.MARKET_ORDER_UNITS*3),{"type":"market_order"})
-		market_option(v,"Включить импорт","Предприятия покупают еду каждый ход вместо прежней торговой политики.",{"type":"trade","value":"food"},view.trade == "food")
+		market_option(v,"Закупить еду","Разово из казны",{"type":"market_order"})
+		market_option(v,"Включить импорт","За счёт предприятий каждый ход",{"type":"trade","value":"food"},view.trade == "food")
 	if world_map.market_pending:
 		v.add_child(button("Снять решение рынка",func(): close_future(); session.queued = session.queued.filter(func(c): return not c.get("market",false)); render()))
 
@@ -518,11 +527,59 @@ func market_option(v: VBoxContainer, title: String, detail: String, cmd: Diction
 	var selected = world_map.market_pending == Catalog.MARKET_ACTIONS[cmd.type]
 	var reason = session.plan_error(session.proposed_plan(cmd))
 	var suffix = "В плане" if selected else ("Уже действует" if active else reason)
+	var card = panel(v,Color("f1ecda"))
+	if selected:
+		for queued in session.queued:
+			if queued.get("market",false) and Simulation.valid_market_trends(queued.get("outlook")):
+				market_strip(card,queued.outlook)
+	elif not suffix:
+		cmd.outlook = session.market_projection(cmd)
+		if not cmd.outlook.is_empty(): market_strip(card,cmd.outlook)
+		else: card.add_child(label("Прогноз пока недоступен",14,MUTED,true))
 	var b = button(title + "\n" + (suffix if suffix else detail),func(): close_future(); narrow_page = 0; queue(cmd))
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.custom_minimum_size.y = 64
+	b.custom_minimum_size.y = 48
 	b.disabled = not suffix.is_empty()
-	v.add_child(b)
+	card.add_child(b)
+
+const MARKET_METRICS = {"food":"Еда","bought":"Покупки","treasury":"Казна"}
+
+func market_cell(parent: Node, key: String, change: int, named: bool) -> void:
+	var cell = PanelContainer.new()
+	cell.size_flags_horizontal = SIZE_EXPAND_FILL
+	cell.add_theme_stylebox_override("panel",box([Color("f9ddc6"),Color("e4e9e2"),Color("c9ebd6")][change+1],6,3))
+	parent.add_child(cell)
+	var arrow = ["↓","=","↑"][change+1]
+	var l = label((MARKET_METRICS[key] + " " if named else "") + arrow,14 if named else 17,INK)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.accessibility_name = MARKET_METRICS[key] + " — " + ["меньше","без изменений","больше"][change+1]
+	cell.add_child(l)
+
+func market_strip(parent: Node, trends: Dictionary) -> void:
+	var row = HBoxContainer.new()
+	row.add_theme_constant_override("separation",3)
+	parent.add_child(row)
+	for key in MARKET_METRICS: market_cell(row,key,trends[key],true)
+
+func render_market_comparison(parent: Node, effect: Dictionary) -> void:
+	var has_prediction = effect.has("outlook")
+	var verdict = "Без прогноза"
+	if has_prediction: verdict = "Как ожидали" if effect.outlook == effect.actual else "Итог отличается"
+	parent.add_child(label("%s · %s" % [Catalog.MARKET_ACTIONS[effect.action],verdict],16,INK,true))
+	var grid = GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation",4)
+	grid.add_theme_constant_override("v_separation",2)
+	parent.add_child(grid)
+	grid.add_child(Control.new())
+	for key in MARKET_METRICS:
+		var heading = label(MARKET_METRICS[key],13,MUTED)
+		heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		grid.add_child(heading)
+	for row in ["outlook","actual"]:
+		if not effect.has(row): continue
+		grid.add_child(label("Прогноз" if row == "outlook" else "Итог",14,INK))
+		for key in MARKET_METRICS: market_cell(grid,key,effect[row][key],false)
 
 func show_mood() -> void:
 	var s = session.state
@@ -550,7 +607,7 @@ func open_utility(kind: String) -> void:
 	var card = PanelContainer.new()
 	var width = minf(680 if kind == "details" else 420,size.x-24)
 	var height = minf(650 if kind == "details" else 510,size.y-24)
-	if kind == "market": height = minf(340,size.y-24)
+	if kind == "market": height = minf(412,size.y-24)
 	card.position = Vector2((size.x-width)/2,(size.y-height)/2)
 	card.size = Vector2(width,height)
 	card.add_theme_stylebox_override("panel",box(PAPER,12,16))
@@ -1313,10 +1370,11 @@ func test_market_decisions() -> void:
 		var before = session.state.duplicate(true)
 		world_map.market_button.pressed.emit()
 		assert(overlay_kind == "market" and session.queued.is_empty())
-		var caption = "Выплатить семьям\nРазово из казны · 30 монет" if money else "Закупить еду\nРазово из казны · до 30 монет"
+		var caption = "Выплатить семьям\nРазово из казны" if money else "Закупить еду\nРазово из казны"
 		click_test_button(future_overlay,caption)
 		assert(session.state == before and session.queued.size() == 1 and next_button.text == "Завершить квартал")
-		assert(session.save_game().is_empty() and session.load_game().is_empty() and session.queued[0].market)
+		var outlook = session.queued[0].outlook.duplicate()
+		assert(session.save_game().is_empty() and session.load_game().is_empty() and session.queued[0].outlook == outlook)
 		world_map.market_button.pressed.emit()
 		click_test_button(future_overlay,"Снять решение рынка")
 		assert(session.queued.is_empty() and world_map.market_note.is_empty())
@@ -1324,6 +1382,7 @@ func test_market_decisions() -> void:
 		click_test_button(future_overlay,caption)
 		next_button.pressed.emit()
 		assert(session.state.turn == before.turn + 1 and session.state.report.market_effect.difference > 0)
+		assert(session.state.report.market_effect.actual == outlook and session.state.report.market_effect.outlook == outlook)
 		assert(world_map.market_note.contains("купили больше") and map_area.visible)
 		assert(session.load_game().is_empty() and session.state.report.has("market_effect"))
 	get_window().size = original_size
