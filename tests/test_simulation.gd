@@ -57,6 +57,7 @@ func check_market_projection() -> void:
 	expect(game.advance().is_empty(), "Could not execute modified plan")
 	var effect = game.state.report.market_effect
 	expect(effect.outlook.bought == 1 and effect.actual.bought == 0, "Later plan change erased the original forecast")
+	expect(effect.reasons.bought.contains("всю нужную еду") and not effect.reasons.has("food"), "Satisfied demand mistaken for a shortage")
 	game.advance()
 	var event = game.state.event.duplicate(true)
 	var rng = game.state.rng
@@ -65,10 +66,39 @@ func check_market_projection() -> void:
 	game.queue_command(order)
 	expect(not game.advance().is_empty(), "Conditional preview bypassed event decision")
 
+func check_market_explanation() -> void:
+	var game = GameSession.new(42)
+	game.state.stocks.food = 0
+	game.state.firms = 0
+	game.state.households = 0
+	for r in game.state.regions: r.farm = 0
+	var c = {"market":true,"type":"market_order"}
+	var estimate = game.market_estimate(c)
+	c.outlook = estimate.actual
+	c.forecast_evidence = estimate.evidence
+	game.queue_command(c)
+	game.queue_command({"type":"support","value":0})
+	expect(game.advance().is_empty(), "Could not exercise the affordability cap")
+	var effect = game.state.report.market_effect
+	expect(effect.actual.food == 1 and effect.actual.bought == 0 and effect.reasons.bought.contains("не хватило денег"), "Unsold food not linked to purchasing power")
+	game = GameSession.new(42)
+	game.state.firms = 0
+	c = {"market":true,"type":"trade","value":"food"}
+	estimate = game.market_estimate(c)
+	c.outlook = estimate.actual
+	c.forecast_evidence = estimate.evidence
+	game.queue_command(c)
+	game.queue_command({"type":"project","region":0,"project":"power"})
+	expect(game.advance().is_empty(), "Could not fund suppliers through a project")
+	effect = game.state.report.market_effect
+	expect(effect.actual.food == 1 and effect.reasons.food.contains("границы"), "Increased imports not explained")
+	expect(effect.reasons.has("treasury") and effect.reasons.treasury.contains("налог"), "Missing treasury driver")
+
 func run() -> void:
 	var start_time = Time.get_ticks_msec()
 	check_market_orders()
 	check_market_projection()
+	check_market_explanation()
 	var original = Simulation.create_world(42)
 	expect(original == Simulation.create_world(42), "Same seed differs")
 	expect(original != Simulation.create_world(43), "Different seeds identical")

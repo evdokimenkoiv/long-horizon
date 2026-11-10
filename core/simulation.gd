@@ -2,6 +2,7 @@ class_name Simulation
 extends RefCounted
 
 const Security = preload("res://core/security.gd")
+const MarketFeedback = preload("res://core/market_feedback.gd")
 
 static func random_int(state: Dictionary, low: int, high: int) -> int:
 	state.rng = (int(state.rng) * 48271) % 2147483647
@@ -433,9 +434,17 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 			var bought = food_sold-without.state.report.food_sold
 			var actual = {"food":signi(food_available-without.state.report.food_available),
 				"bought":signi(bought),"treasury":signi(s.treasury-without.state.treasury)}
-			s.report.market_effect = {"action":market_choice.type,"difference":bought,"actual":actual}
+			var evidence = MarketFeedback.evidence(s.report,without.state.report)
+			s.report.market_effect = {"action":market_choice.type,"difference":bought,"actual":actual,"evidence":evidence}
 			if valid_market_trends(market_choice.get("outlook")):
 				s.report.market_effect.outlook = market_choice.outlook.duplicate()
+				var reasons = {}
+				var expected = market_choice.get("forecast_evidence",{})
+				for key in actual:
+					var direction = signi(actual[key]-market_choice.outlook[key])
+					if direction:
+						reasons[key] = MarketFeedback.reason(key,direction,evidence,expected if expected is Dictionary else {},s.report,without.state.report)
+				s.report.market_effect.reasons = reasons
 	return {"ok": true, "state": s}
 
 static func epilogue(source: Dictionary, maintain: bool = false) -> Dictionary:

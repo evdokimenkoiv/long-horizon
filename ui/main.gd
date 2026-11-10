@@ -149,6 +149,7 @@ func on_resize() -> void:
 	if (new_narrow != narrow or new_compact != compact) and is_instance_valid(root_box):
 		if new_narrow:
 			narrow_page = 0 if not lesson.is_empty() and current_tab == 0 and selected_project.is_empty() else current_tab + 1
+			if is_instance_valid(world_map) and is_instance_valid(world_map.reason_card): narrow_page = 0
 		narrow = new_narrow
 		compact = new_compact
 		render.call_deferred()
@@ -533,7 +534,9 @@ func market_option(v: VBoxContainer, title: String, detail: String, cmd: Diction
 			if queued.get("market",false) and Simulation.valid_market_trends(queued.get("outlook")):
 				market_strip(card,queued.outlook)
 	elif not suffix:
-		cmd.outlook = session.market_projection(cmd)
+		var estimate = session.market_estimate(cmd)
+		cmd.outlook = estimate.get("actual",{})
+		cmd.forecast_evidence = estimate.get("evidence",{})
 		if not cmd.outlook.is_empty(): market_strip(card,cmd.outlook)
 		else: card.add_child(label("Прогноз пока недоступен",14,MUTED,true))
 	var b = button(title + "\n" + (suffix if suffix else detail),func(): close_future(); narrow_page = 0; queue(cmd))
@@ -579,7 +582,44 @@ func render_market_comparison(parent: Node, effect: Dictionary) -> void:
 	for row in ["outlook","actual"]:
 		if not effect.has(row): continue
 		grid.add_child(label("Прогноз" if row == "outlook" else "Итог",14,INK))
-		for key in MARKET_METRICS: market_cell(grid,key,effect[row][key],false)
+		for key in MARKET_METRICS:
+			if not has_prediction or effect.outlook[key] == effect.actual[key]:
+				market_cell(grid,key,effect[row][key],false)
+				continue
+			var change: int = effect[row][key]
+			var why = button(["↓","=","↑"][change+1] + "  ?",show_market_reason.bind(key,effect))
+			why.size_flags_horizontal = SIZE_EXPAND_FILL
+			why.custom_minimum_size.y = 44
+			why.accessibility_name = "%s. %s — %s. Почему итог отличается?" % ["Прогноз" if row == "outlook" else "Итог",MARKET_METRICS[key],["меньше","без изменений","больше"][change+1]]
+			why.tooltip_text = "Почему итог отличается?"
+			var highlight = ticket([Color("f9ddc6"),Color("e4e9e2"),Color("c9ebd6")][change+1])
+			highlight.border_color = ACCENT
+			why.add_theme_stylebox_override("normal",highlight)
+			grid.add_child(why)
+
+func show_market_reason(key: String, effect: Dictionary) -> void:
+	var card = PanelContainer.new()
+	var style = box(PAPER,12,9)
+	style.border_color = INK
+	style.set_border_width_all(2)
+	card.add_theme_stylebox_override("panel",style)
+	var content = VBoxContainer.new()
+	card.add_child(content)
+	content.add_theme_constant_override("separation",2)
+	var heading = HBoxContainer.new()
+	content.add_child(heading)
+	heading.add_child(label(MARKET_METRICS[key] + " · почему?",18,INK,true))
+	var close = button("×",world_map.close_reason)
+	close.custom_minimum_size = Vector2(44,44)
+	close.accessibility_name = "Закрыть подсказку"
+	heading.add_child(close)
+	var reason: String = effect.get("reasons",{}).get(key,"")
+	if reason.is_empty() and key == "bought" and effect.difference == 0:
+		reason = Simulation.MarketFeedback.purchase_limit(session.state.report,{})
+	if reason.is_empty(): reason = "В этом сохранении есть стрелки, но причина расхождения не записана."
+	content.add_child(label(reason,16,INK,true))
+	world_map.show_reason(card,effect)
+	close.grab_focus()
 
 func show_mood() -> void:
 	var s = session.state

@@ -44,6 +44,8 @@ var market_note = ""
 var market_pending = ""
 var market_turn = -1
 var market_seed = 0
+var reason_card: PanelContainer
+var reason_effect: Dictionary = {}
 var frame_time = 0.0
 var regions: Array = []
 var selected = 0
@@ -79,7 +81,32 @@ func place_buttons() -> void:
 		map_buttons[i].position = rect.position
 		map_buttons[i].size = rect.size
 	place_market_button()
+	place_reason()
 	queue_redraw()
+
+func place_reason() -> void:
+	if not is_instance_valid(reason_card): return
+	var half = minf(180,(size.x-8)/2)
+	reason_card.offset_left = -half
+	reason_card.offset_right = half
+
+func close_reason() -> void:
+	if is_instance_valid(reason_card):
+		remove_child(reason_card)
+		reason_card.queue_free()
+		reason_card = null
+	reason_effect = {}
+
+func show_reason(card: PanelContainer, effect: Dictionary) -> void:
+	close_reason()
+	reason_card = card
+	reason_effect = effect
+	add_child(card)
+	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	card.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	card.offset_top = -5
+	card.offset_bottom = -5
+	place_reason()
 
 func place_market_button() -> void:
 	market_button.visible = market_can_act() and (not market.crop or road_age.get(0,0.0) >= ARRIVAL+UNLOAD_TIME)
@@ -105,6 +132,8 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 			if not light_age.has(i): light_age[i] = 0.0
 		else: light_age.erase(i)
 	market = market_result(state)
+	if is_instance_valid(reason_card) and (state.turn != market_turn or state.seed != market_seed or reason_effect != state.report.get("market_effect",{}) or pending.any(func(c): return c.get("market",false))):
+		close_reason()
 	if road_age.has(0) and (state.turn != market_turn or state.seed != market_seed):
 		road_age[0] = 0.0
 	market_turn = state.turn
