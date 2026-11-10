@@ -234,9 +234,9 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		var previous_extra = int(r.extra_energy)
 		r.extra_energy = maxi(0,power-old_capacity)
 		if r.extra_energy > 0 and previous_extra == 0:
-			news.append("%s: зажглись фонари. Новая мощность дала ещё %d ед. энергии." % [r.name,r.extra_energy])
+			news.append("%s: в домах зажглись окна. Новая мощность дала ещё %d ед. энергии." % [r.name,r.extra_energy])
 		elif r.extra_energy == 0 and previous_extra > 0:
-			news.append("%s: фонари погасли. В этом квартале расширение станции не дало дополнительной энергии." % r.name)
+			news.append("%s: окна погасли. В этом квартале расширение станции не дало дополнительной энергии." % r.name)
 		s.stocks.fuel -= fuel_used
 		used.fuel += fuel_used
 		total_power += power

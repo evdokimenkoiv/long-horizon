@@ -2,7 +2,7 @@ extends Control
 
 signal region_selected(index: int)
 const ISLAND = preload("res://art/atlas-island.png")
-const ANCHORS = [Vector2(0.23,0.43),Vector2(0.76,0.43),Vector2(0.55,0.78)]
+const ANCHORS = [Vector2(0.22,0.55),Vector2(0.80,0.50),Vector2(0.55,0.82)]
 # Landmarks in illustration coordinates; open water has no action.
 const DISTRICTS = [
 	[Vector2(0.06,0.22),Vector2(0.18,0.10),Vector2(0.35,0.10),Vector2(0.45,0.34),Vector2(0.35,0.49),Vector2(0.15,0.54),Vector2(0.04,0.43)],
@@ -11,6 +11,8 @@ const DISTRICTS = [
 const DARK = Color("233e47")
 const PAPER = Color("fff4d8")
 const GOLD = Color("ffc456")
+const TRUCK = preload("res://art/map/produce-truck.svg")
+const MARKET = preload("res://art/map/market.svg")
 const SPRITES = {"power":preload("res://art/map/plant.svg"),"school":preload("res://art/map/college.svg"),"repair":preload("res://art/map/repair.svg"),"work":preload("res://art/map/crane.svg")}
 # Atlas coordinates stay attached to the same terrain at every aspect ratio.
 const SITES = [
@@ -18,18 +20,20 @@ const SITES = [
 	{"power":Vector2(.87,.31),"school":Vector2(.63,.30),"repair":Vector2(.71,.36)},
 	{"power":Vector2(.40,.70),"school":Vector2(.55,.63),"repair":Vector2(.64,.70)}]
 const ROADS = [
-	[Vector2(.233,.345),Vector2(.286,.362),Vector2(.329,.38),Vector2(.338,.397),Vector2(.321,.428),Vector2(.319,.445),Vector2(.343,.456),Vector2(.372,.457),Vector2(.407,.45),Vector2(.446,.432),Vector2(.484,.405),Vector2(.546,.386)],
+	[Vector2(.233,.345),Vector2(.286,.362),Vector2(.329,.38),Vector2(.338,.397),Vector2(.321,.428),Vector2(.319,.445),Vector2(.343,.456),Vector2(.372,.457),Vector2(.407,.45),Vector2(.446,.432),Vector2(.484,.405),Vector2(.546,.386),Vector2(.574,.365),Vector2(.609,.351),Vector2(.642,.356),Vector2(.667,.351)],
 	[Vector2(.682,.366),Vector2(.737,.388),Vector2(.777,.402),Vector2(.828,.410),Vector2(.864,.40),Vector2(.895,.392)],
 	[Vector2(.425,.457),Vector2(.431,.48),Vector2(.474,.51),Vector2(.49,.536),Vector2(.481,.554),Vector2(.447,.577),Vector2(.396,.595),Vector2(.355,.623),Vector2(.342,.663),Vector2(.343,.686),Vector2(.382,.726)]]
-const LAMPS = [
-	[Vector2(.295,.305),Vector2(.341,.231),Vector2(.391,.231)],
-	[Vector2(.651,.289),Vector2(.677,.29),Vector2(.767,.224),Vector2(.783,.303),Vector2(.892,.334)],
-	[Vector2(.471,.655),Vector2(.49,.66),Vector2(.574,.665),Vector2(.609,.662),Vector2(.705,.519)]]
+# Window centres on the façades, in the original 1536 × 1024 illustration.
+const WINDOWS = [
+	[Vector2(457,310),Vector2(524,237),Vector2(575,242),Vector2(603,237)],
+	[Vector2(895,261),Vector2(915,261),Vector2(982,192),Vector2(1009,212),Vector2(971,295),Vector2(1001,295),Vector2(1040,295),Vector2(1167,225)],
+	[Vector2(725,673),Vector2(753,673),Vector2(877,682),Vector2(903,682),Vector2(931,682)]]
 var work: Dictionary = {}
 var coach_region = -1
 var coach_label = ""
 var map_buttons: Array = []
-var elapsed = 0.0
+var road_age: Dictionary = {}
+var light_age: Dictionary = {}
 var frame_time = 0.0
 var regions: Array = []
 var selected = 0
@@ -64,18 +68,32 @@ func place_buttons() -> void:
 func set_regions(value: Array, selection: int, projects: Array, pending: Array) -> void:
 	regions = value
 	selected = selection
+	coach_region = -1
+	for i in range(regions.size()):
+		if regions[i].built.roads > 0:
+			if not road_age.has(i): road_age[i] = 0.0
+		else: road_age.erase(i)
+		if regions[i].extra_energy > 0:
+			if not light_age.has(i): light_age[i] = 0.0
+		else: light_age.erase(i)
 	work.clear()
 	for p in projects: work[p.region] = {"key":p.key,"label":"Стройка · %d кв." % p.remaining,"planned":false}
 	for c in pending:
 		if c.type == "project": work[c.region] = {"key":c.project,"label":"В плане","planned":true}
-	set_process(regions.any(func(r): return r.built.roads > 0 or r.extra_energy > 0))
+	set_process(not road_age.is_empty() or not light_age.is_empty())
+	place_buttons()
 	queue_redraw()
 
 func _process(delta: float) -> void:
 	if not is_visible_in_tree(): return
-	elapsed += delta
+	for i in road_age: road_age[i] = fmod(road_age[i] + delta,5.4)
+	for i in light_age: light_age[i] = minf(1.6,light_age[i] + delta)
+	if road_age.is_empty() and light_age.values().all(func(age): return age >= 1.6):
+		set_process(false)
+		queue_redraw()
+		return
 	frame_time += delta
-	if frame_time >= .10:
+	if frame_time >= 1.0/30:
 		frame_time = 0
 		queue_redraw()
 
@@ -111,7 +129,8 @@ func district_at(point: Vector2) -> int:
 func callout_rect(map: Rect2) -> Rect2:
 	var below = badge(coach_region,map)
 	var width = ceilf(get_theme_default_font().get_string_size(coach_label,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x)+18
-	return Rect2(clampf(below.get_center().x-width/2,2,size.x-width-2),maxf(2,below.position.y-31),width,24)
+	var y = below.end.y + (26 if work.has(coach_region) and size.x < 540 else 7)
+	return Rect2(clampf(below.get_center().x-width/2,2,size.x-width-2),minf(size.y-25,y),width,24)
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
@@ -167,8 +186,8 @@ func _draw() -> void:
 			draw_string(font,sub.position+Vector2(0,14),subtitle,HORIZONTAL_ALIGNMENT_CENTER,sub_width,12,DARK if active else PAPER)
 	if coach_region >= 0:
 		var chip = callout_rect(map)
-		var tail = Vector2(chip.get_center().x,chip.end.y)
-		draw_colored_polygon(PackedVector2Array([tail+Vector2(-5,-1),tail+Vector2(5,-1),tail+Vector2(0,6)]),Color("216a55"))
+		var tail = Vector2(chip.get_center().x,chip.position.y)
+		draw_colored_polygon(PackedVector2Array([tail+Vector2(-5,1),tail+Vector2(5,1),tail+Vector2(0,-6)]),Color("216a55"))
 		var style = StyleBoxFlat.new()
 		style.bg_color = Color("216a55")
 		style.border_color = PAPER
@@ -187,10 +206,10 @@ func draw_district(i: int, map: Rect2) -> void:
 		draw_polyline(route,Color("bac0ad"),w,true)
 		for k in range(1,route.size()):
 			draw_dashed_line(route[k-1],route[k],Color("fff3bc"),maxf(1,w*.15),w*.7,true,true)
-		var f = fmod(elapsed*.29+i,float(route.size()-1))
-		var wagon = route[int(f)].lerp(route[int(f)+1],fmod(f,1.0))
-		draw_circle(wagon,w*.52,DARK,true,-1,true)
-		draw_circle(wagon,w*.33,GOLD,true,-1,true)
+		if i == 0:
+			var stall = clampf(map.size.x*.044,22,58)
+			draw_texture_rect(MARKET,Rect2(route[-1]-Vector2(.48,.98)*stall,Vector2.ONE*stall),false)
+		draw_delivery(route,map,road_age[i])
 	for key in ["power","school","repair"]:
 		if r.built[key] > 0:
 			draw_building(SPRITES[key],SITES[i][key],map,Color.WHITE)
@@ -198,19 +217,43 @@ func draw_district(i: int, map: Rect2) -> void:
 				var pos = map.position+map.size*SITES[i][key]
 				draw_circle(pos,12,DARK,true,-1,true)
 				draw_string(get_theme_default_font(),pos+Vector2(-12,4),"×%d" % r.built[key],HORIZONTAL_ALIGNMENT_CENTER,24,11,PAPER)
-	if r.extra_energy > 0:
-		var radius = clampf(map.size.x*.008,3.2,10)
-		for uv in LAMPS[i]:
-			var pos = map.position + map.size*uv
-			draw_circle(pos,radius*(1.3+.12*sin(elapsed*1.7)),Color(1,.71,.13,.30),true,-1,true)
-			draw_circle(pos,radius*.68,Color("ffba42"),true,-1,true)
-			draw_circle(pos,radius*.33,Color("fff7bd"),true,-1,true)
+	if light_age.has(i): draw_windows(i,map)
 	if not work.has(i): return
 	var job = work[i]
 	var site = ROADS[i][ROADS[i].size()/2] if job.key == "roads" else SITES[i][job.key]
 	if job.key == "roads":
 		for k in range(1,route.size()): draw_dashed_line(route[k-1],route[k],Color("ffdc78"),maxf(2,w*.5),w,true,true)
 	draw_building(SPRITES.work,site,map,Color(1,1,1,.57) if job.planned else Color.WHITE)
+
+func draw_delivery(route: PackedVector2Array, map: Rect2, age: float) -> void:
+	var trip = clampf((age-.35)/4.3,0,1)
+	var length = 0.0
+	for k in range(1,route.size()): length += route[k-1].distance_to(route[k])
+	var remaining = length * trip
+	for k in range(1,route.size()):
+		var segment = route[k]-route[k-1]
+		if remaining <= segment.length() or k == route.size()-1:
+			var wheels = route[k-1] + segment.normalized()*remaining
+			var width = clampf(map.size.x*.062,37,72)
+			var extent = Vector2(width,width*.625)
+			var facing = -1.0 if segment.x < 0 else 1.0
+			draw_set_transform(wheels,clampf(atan2(segment.y*facing,absf(segment.x)),-.29,.29),Vector2(facing,1))
+			var opacity = minf(clampf(age/.16,0,1),clampf((5.4-age)/.3,0,1))
+			draw_texture_rect(TRUCK,Rect2(-extent*Vector2(.5,.82),extent),false,Color(1,1,1,opacity))
+			draw_set_transform(Vector2.ZERO)
+			return
+		remaining -= segment.length()
+
+func draw_windows(i: int, map: Rect2) -> void:
+	var width = clampf(map.size.x*.006,3.8,11)
+	for k in range(WINDOWS[i].size()):
+		var glow = clampf((light_age[i]-.12*k)/.38,0,1)
+		var center = map.position + map.size*WINDOWS[i][k]/ISLAND.get_size()
+		var pane = Rect2(center-Vector2(.5,.85)*width,Vector2(1,1.7)*width)
+		draw_circle(center,width*1.55,Color(1,.63,.09,.28*glow),true,-1,true)
+		draw_rect(pane.grow(1),Color(.23,.16,.10,glow))
+		draw_rect(pane,Color(1,.84,.23,glow))
+		draw_rect(Rect2(pane.position,pane.size*Vector2(.42,1)),Color(1,.97,.75,glow))
 
 func draw_building(tex: Texture2D, site: Vector2, map: Rect2, tint: Color) -> void:
 	var extent = clampf(map.size.x*.092,34,122)

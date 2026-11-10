@@ -8,7 +8,7 @@ static func tip(game: GameSession) -> Dictionary:
 	var city = s.regions[1]
 	if valley.built.roads and city.built.power:
 		if city.extra_energy > 0:
-			return card("lit",1,"Город зажёгся","Фонари горят · +%d энергии за ход" % city.extra_energy)
+			return card("lit",1,"Город зажёгся","В домах горит свет · +%d энергии за ход" % city.extra_energy)
 		return card("ready",1,"Станция готова","Станция построена. Первый свет — после выработки на топливе.")
 	var road = not valley.built.roads
 	var i = 0 if road else 1

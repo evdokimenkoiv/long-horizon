@@ -248,6 +248,9 @@ func panel(parent: Node, color: Color = Color("ffffff")) -> VBoxContainer:
 func render() -> void:
 	if render_busy: return
 	render_busy = true
+	# Keep a delivery in motion when a fold or a tab switch rebuilds the layout.
+	if is_instance_valid(world_map):
+		world_map.get_parent().remove_child(world_map)
 	if is_instance_valid(content_margin):
 		remove_child(content_margin)
 		content_margin.queue_free()
@@ -289,11 +292,12 @@ func render() -> void:
 	var region_name = label("Атлас страны",20,INK,true)
 	map_header.add_child(region_name)
 	map_header.add_child(label("МИР № %d" % s.seed,12,MUTED))
-	world_map = MapView.new()
+	if not is_instance_valid(world_map):
+		world_map = MapView.new()
+		world_map.region_selected.connect(select_region)
 	world_map.size_flags_vertical = SIZE_EXPAND_FILL
 	world_map.custom_minimum_size.y = 185 if narrow else 200
 	world_map.set_regions(s.regions,selected_region,s.projects,session.queued)
-	world_map.region_selected.connect(select_region)
 	map_box.add_child(world_map)
 	render_map_story(map_box)
 	var side = PanelContainer.new()
@@ -1183,6 +1187,7 @@ func test_first_moves() -> void:
 	click_test_button(content_margin,"В план · %d монет" % Catalog.PROJECTS[selected_project].cost)
 	next_button.pressed.emit()
 	assert(lesson.stage == "work" and session.state.projects[0].remaining == 1)
+	assert(world_map.road_age.is_empty())
 	assert(session.save_game().is_empty())
 	var keep = session.state.duplicate(true)
 	click_test_button(map_area,"Пропустить")
@@ -1198,6 +1203,11 @@ func test_first_moves() -> void:
 	assert(FirstMoves.tip(delayed).stage == "busy" and delayed.queued.size() == 1)
 	next_button.pressed.emit()
 	assert(lesson.project == "power" and lesson.message.contains(str(session.state.regions[0].access)))
+	assert(world_map.road_age.has(0))
+	world_map._process(1.2)
+	var travel_time = world_map.road_age[0]
+	render()
+	assert(world_map.road_age[0] == travel_time)
 	click_test_button(content_margin,"Выбрать станцию")
 	assert(selected_project == "power" and session.queued.is_empty())
 	click_test_button(content_margin,"В план · %d монет" % Catalog.PROJECTS[selected_project].cost)
@@ -1207,11 +1217,14 @@ func test_first_moves() -> void:
 			assert(current_tab == 2)
 			click_test_button(inspector,session.state.event.wait)
 		next_button.pressed.emit()
-		if i == 2: assert(lesson.stage == "ready" and session.state.regions[1].extra_energy == 0)
+		if i == 2: assert(lesson.stage == "ready" and world_map.light_age.is_empty())
 	assert(session.state.turn == 6 and lesson.stage == "lit" and lesson.message.contains(str(session.state.regions[1].extra_energy)))
+	assert(world_map.light_age.has(1))
 	var dry = GameSession.new(42)
 	dry.state = session.state.duplicate(true)
 	dry.state.regions[1].extra_energy = 0
+	world_map.set_regions(dry.state.regions,1,[],[])
+	assert(world_map.light_age.is_empty() and world_map.road_age.has(0))
 	assert(FirstMoves.tip(dry).stage == "ready")
 	click_test_button(map_area,"В игру")
 	assert(lesson.is_empty() and session.state.regions[0].built.roads == 1 and session.state.regions[1].built.power == 1)
