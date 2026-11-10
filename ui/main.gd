@@ -297,7 +297,7 @@ func render() -> void:
 		world_map.region_selected.connect(select_region)
 	world_map.size_flags_vertical = SIZE_EXPAND_FILL
 	world_map.custom_minimum_size.y = 185 if narrow else 200
-	world_map.set_regions(s.regions,selected_region,s.projects,session.queued)
+	world_map.set_regions(s,selected_region,session.queued)
 	map_box.add_child(world_map)
 	render_map_story(map_box)
 	var side = PanelContainer.new()
@@ -1202,12 +1202,25 @@ func test_first_moves() -> void:
 	delayed.queue_command({"type":"project","project":"school","region":0})
 	assert(FirstMoves.tip(delayed).stage == "busy" and delayed.queued.size() == 1)
 	next_button.pressed.emit()
-	assert(lesson.project == "power" and lesson.message.contains(str(session.state.regions[0].access)))
+	assert(lesson.project == "power" and world_map.market.crop and world_map.market.food == "Еды хватило")
 	assert(world_map.road_age.has(0))
 	world_map._process(1.2)
 	var travel_time = world_map.road_age[0]
 	render()
 	assert(world_map.road_age[0] == travel_time)
+	# The stall can be full while households struggle to afford food.
+	var lean = session.state.duplicate(true)
+	lean.report.merge({"food_available":90,"food_affordable":5,"food_sold":5},true)
+	lean.wellbeing = lean.history[-2].wellbeing - 1
+	var basket = MapView.market_result(lean)
+	assert(basket.crop and basket.on_sale and basket.food == "Мало денег" and basket.trend == -1)
+	lean.regions[0].last_output.food = 0
+	lean.report.merge({"food_available":0,"food_affordable":90,"food_sold":0},true)
+	lean.wellbeing = lean.history[-2].wellbeing
+	basket = MapView.market_result(lean)
+	assert(not basket.crop and not basket.on_sale and basket.food == "Мало еды" and basket.trend == 0)
+	lean.regions[0].built.roads = 0
+	assert(MapView.market_result(lean).is_empty())
 	click_test_button(content_margin,"Выбрать станцию")
 	assert(selected_project == "power" and session.queued.is_empty())
 	click_test_button(content_margin,"В план · %d монет" % Catalog.PROJECTS[selected_project].cost)
@@ -1223,7 +1236,7 @@ func test_first_moves() -> void:
 	var dry = GameSession.new(42)
 	dry.state = session.state.duplicate(true)
 	dry.state.regions[1].extra_energy = 0
-	world_map.set_regions(dry.state.regions,1,[],[])
+	world_map.set_regions(dry.state,1,[])
 	assert(world_map.light_age.is_empty() and world_map.road_age.has(0))
 	assert(FirstMoves.tip(dry).stage == "ready")
 	click_test_button(map_area,"В игру")

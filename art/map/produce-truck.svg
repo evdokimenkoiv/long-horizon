@@ -1,11 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="80" height="50" viewBox="0 0 80 50">
-  <path fill="#fff2ce" stroke="#fff2ce" stroke-width="6" stroke-linejoin="round" d="M4 24l2-7 7-8 8 2 5-5 12 6 5 7 4-2 1-9h15l11 13 2 13-6 3q-2 11-12 6l-4-6H25q-3 11-13 5l-3-6-5-4z"/>
+  <path fill="#fff2ce" stroke="#fff2ce" stroke-width="6" stroke-linejoin="round" d="M4 24l2-6h39l3-10h15l11 13 2 13-6 3q-2 11-12 6l-4-6H25q-3 11-13 5l-3-6-5-4z"/>
   <g stroke="#283d42" stroke-width="3" stroke-linejoin="round">
     <path fill="#208179" d="M4 24h42l2-16h15l11 13 2 13-5 3H9l-5-4z"/>
     <path fill="#c7eff3" d="M52 12h9l8 10H51z"/>
     <path fill="#bd7637" d="M6 18h36v12H6z"/>
-    <path fill="#efb457" d="M8 17v-4l7-5 6 3 5-5 7 3 6 6v3z"/>
-    <path fill="none" stroke="#82491e" stroke-width="2" d="M12 22h24m-22-8 3-3m10 3 3-3"/>
+    <path fill="none" stroke="#82491e" stroke-width="2" d="M12 22h24"/>
     <circle fill="#33464b" cx="17" cy="36" r="7"/><circle fill="#33464b" cx="61" cy="36" r="7"/>
   </g>
   <g fill="#fff2ce"><circle cx="17" cy="36" r="3"/><circle cx="61" cy="36" r="3"/><path d="M71 25h5v5h-5z"/></g>

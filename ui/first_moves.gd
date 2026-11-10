@@ -24,7 +24,7 @@ static func tip(game: GameSession) -> Dictionary:
 		return card("planned",i,noun + " в плане","%s в плане. Стройка начнётся в конце хода." % noun)
 	var hint = card("choose",i,"Первая дорога" if road else "От дороги к свету",
 		"Соедините поля с рынком." if road else
-		"Дорога открыта · доступность %d/100. Теперь дайте городу свет." % valley.access)
+		"Поля соединены с рынком. Теперь дайте городу свет.")
 	var reason = Simulation.command(game.preview(),{"type":"project","project":key,"country":0,"region":i,"turn":s.turn})
 	if not reason.is_empty(): return card("blocked",i,noun + " пока недоступна",reason + " Можно вернуться позже.")
 	hint.project = key
