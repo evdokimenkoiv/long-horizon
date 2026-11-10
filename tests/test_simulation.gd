@@ -33,6 +33,30 @@ func run() -> void:
 		built = Simulation.step(built, no_cost_event(built)).state
 	expect(built.regions[0].power == original.regions[0].power + 24, "Power completion failed")
 	expect(built.projects.is_empty(), "Completed project remains")
+	expect(started.state.regions[0].built.power == 0 and built.regions[0].built.power == 1, "Map shows unbuilt capacity")
+	expect(built.regions[0].extra_energy == 0 and built.report.news[0].contains("Станция готова"), "Completion incorrectly lights the city")
+	var lit = Simulation.step(built,no_cost_event(built)).state
+	expect(lit.regions[0].extra_energy > 0 and lit.report.news[0].contains("зажглись"), "Actual extra generation not shown")
+	var dry = lit.duplicate(true)
+	dry.stocks.fuel = 0
+	dry.firms = 0
+	var unlit = Simulation.step(dry,no_cost_event(dry)).state
+	expect(unlit.regions[0].extra_energy == 0 and unlit.regions[0].built.power == 1 and unlit.report.news[0].contains("погасли"), "Fuel shortage did not extinguish the lights")
+	var old = built.duplicate(true)
+	for r in old.regions:
+		r.erase("built")
+		r.erase("extra_energy")
+	var old_file = "res://.local/pre-atlas-save.json"
+	var legacy_file = FileAccess.open(old_file,FileAccess.WRITE)
+	legacy_file.store_string(JSON.stringify({"schema":1,"state":old,"queued":[],"next_id":2}))
+	legacy_file.close()
+	var legacy_session = GameSession.new(7)
+	legacy_session.save_path = old_file
+	expect(legacy_session.load_game().is_empty() and legacy_session.state.regions[0].built == built.regions[0].built, "Old saves lost completed infrastructure")
+	var roundtrip = GameSession.new(0)
+	roundtrip.state = lit
+	roundtrip.save_path = "res://.local/powered-atlas-save.json"
+	expect(roundtrip.save_game().is_empty() and roundtrip.load_game().is_empty() and roundtrip.state == lit,"Lit city did not survive save/load")
 	expect(not Simulation.step(original, [project, project]).ok, "Duplicate command executed")
 	expect(not Simulation.step(started.state, [project]).ok, "Stale command executed")
 	var alien = project.duplicate()

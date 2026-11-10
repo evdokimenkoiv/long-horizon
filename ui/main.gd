@@ -47,6 +47,7 @@ var map_area: Control
 var details_page = 0
 var suspended_focus: Array = []
 var return_focus: WeakRef
+var project_list = false
 var selected_project = ""
 var selected_security = ""
 
@@ -98,6 +99,14 @@ func _ready() -> void:
 	add_child(report_dialog)
 	get_tree().auto_accept_quit = false
 	render()
+	if not capture_path.is_empty() and "--atlas-demo" in OS.get_cmdline_user_args():
+		session.queue_command({"type":"project","region":0,"project":"roads"})
+		session.queue_command({"type":"project","region":1,"project":"power"})
+		for i in range(4):
+			if not session.state.event.is_empty(): session.queue_command({"type":"event","id":session.state.event.id,"choice":"wait"})
+			session.advance()
+		selected_region = 1
+		render()
 	if endgame_view:
 		for i in range(20):
 			if not session.state.event.is_empty():
@@ -114,7 +123,7 @@ func _ready() -> void:
 			assert(session.advance().is_empty())
 		selected_security = "train"
 		render()
-	if utility_view in ["menu","details","plan"]: open_utility(utility_view)
+	if utility_view in ["menu","details","plan","country"]: open_utility(utility_view)
 	if ui_test:
 		call_deferred("run_ui_test")
 	elif not capture_path.is_empty():
@@ -138,7 +147,7 @@ func on_resize() -> void:
 		if is_instance_valid(future_overlay):
 			if overlay_kind == "guide": show_guide.call_deferred()
 			elif overlay_kind == "future": show_epilogue.call_deferred()
-	if is_instance_valid(future_overlay) and overlay_kind in ["menu","details","plan"]:
+	if is_instance_valid(future_overlay) and overlay_kind in ["menu","details","plan","country"]:
 		open_utility.call_deferred(overlay_kind)
 	if is_instance_valid(report_dialog) and report_dialog.visible:
 		report_dialog.popup_centered(Vector2i(mini(760, int(size.x) - 40), mini(550, int(size.y) - 40)))
@@ -245,17 +254,8 @@ func render() -> void:
 	var view = session.preview()
 	forecast_result = session.forecast() if s.turn < Catalog.MAX_TURNS else {"ok":false,"error":"Кампания завершена."}
 	render_toolbar(root_box)
-	if narrow:
-		var nav = GridContainer.new()
-		nav.columns = 3 if compact else 6
-		root_box.add_child(nav)
-		for i in range(5):
-			var index = i
-			var b = button(["Карта","Развитие","Бюджет","События!" if not s.event.is_empty() else "События","Соседи"][i],func(): narrow_page = index; current_tab = maxi(0,index-1); render(),narrow_page == i)
-			b.add_theme_font_size_override("font_size",13)
-			b.size_flags_horizontal = SIZE_EXPAND_FILL
-			nav.add_child(b)
-		nav.add_child(button("Детали",func(): open_utility("details")))
+	if narrow and narrow_page != 0:
+		root_box.add_child(button("‹  Вернуться на карту",func(): narrow_page = 0; render()))
 	var body = HBoxContainer.new()
 	body.size_flags_vertical = SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation",12)
@@ -283,17 +283,10 @@ func render() -> void:
 	world_map = MapView.new()
 	world_map.size_flags_vertical = SIZE_EXPAND_FILL
 	world_map.custom_minimum_size.y = 185 if narrow else 200
-	world_map.set_regions(view.regions,selected_region)
+	world_map.set_regions(s.regions,selected_region,s.projects,session.queued)
 	world_map.region_selected.connect(select_region)
 	map_box.add_child(world_map)
-	var regions = HBoxContainer.new()
-	map_box.add_child(regions)
-	for i in range(3):
-		var index = i
-		var b = button("%d · %s" % [i+1,["Поля","Город","Порт"][i]],func(): select_region(index),selected_region == i)
-		b.size_flags_horizontal = SIZE_EXPAND_FILL
-		regions.add_child(b)
-	render_quick_needs(map_box)
+	render_map_story(map_box)
 	var side = PanelContainer.new()
 	inspector = side
 	side.custom_minimum_size.x = 0 if narrow else clampf(size.x*0.34,390,480)
@@ -303,16 +296,6 @@ func render() -> void:
 	body.add_child(side)
 	var side_box = VBoxContainer.new()
 	side.add_child(side_box)
-	if not narrow:
-		var tabs = GridContainer.new()
-		tabs.columns = 4
-		side_box.add_child(tabs)
-		for i in range(4):
-			var index = i
-			var b = button(["Развитие","Бюджет","События!" if not s.event.is_empty() else "События","Соседи"][i],func(): current_tab = index; render(),current_tab == i)
-			b.add_theme_font_size_override("font_size",13)
-			b.size_flags_horizontal = SIZE_EXPAND_FILL
-			tabs.add_child(b)
 	main_scroll = ScrollContainer.new()
 	main_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	main_scroll.size_flags_vertical = SIZE_EXPAND_FILL
@@ -325,8 +308,6 @@ func render() -> void:
 		1: render_policy(detail,view)
 		2: render_event(detail,s)
 		3: render_security(detail,view)
-	if not s.event.is_empty() and not forecast_result.ok and s.turn < Catalog.MAX_TURNS and current_tab != 2:
-		side_box.add_child(button("Событие ждёт ответа",func(): current_tab = 2; narrow_page = 3; render()))
 	render_turn_bar(root_box)
 	render_busy = false
 
@@ -337,8 +318,7 @@ func render_toolbar(parent: Node) -> void:
 	var title = label("Долгий горизонт",20 if narrow else 26,INK)
 	title.size_flags_horizontal = SIZE_EXPAND_FILL
 	top.add_child(title)
-	if not narrow: top.add_child(button("Детали",func(): open_utility("details")))
-	top.add_child(button("Меню",func(): open_utility("menu")))
+	top.add_child(button("Страна",func(): open_utility("country")))
 	var status = HBoxContainer.new()
 	if compact: parent.add_child(status)
 	else: top.add_child(status); top.move_child(status,1)
@@ -351,11 +331,25 @@ func render_toolbar(parent: Node) -> void:
 	mood_button.add_theme_font_size_override("font_size",13)
 	mood_button.tooltip_text = mood.name + ": " + mood.reason
 	status.add_child(mood_button)
-	var cash = button("Казна %d" % s.treasury,func(): open_budget(0))
-	cash.add_theme_font_size_override("font_size",13)
-	cash.tooltip_text = "Долг: %d. Открыть бюджет." % s.debt
-	status.add_child(cash)
+	status.add_child(label("Казна %d" % s.treasury,14,INK))
 	status.add_child(label("Кв. %d/20" % mini(20,s.turn+1),13,MUTED))
+
+func render_map_story(parent: Node) -> void:
+	var s = session.state
+	var news = s.report.get("news",[])
+	var row = HBoxContainer.new()
+	parent.add_child(row)
+	var has_plan = session.queued.any(func(c): return c.type == "project")
+	row.add_child(label("ПЛАН СТРОИТЕЛЬСТВА" if has_plan else ("НА КАРТЕ" if not s.turn else "ИТОГ КВАРТАЛА %d" % s.turn),13,GREEN,true))
+	if s.turn: row.add_child(button("Все итоги",func(): details_page = 1; open_utility("details")))
+	var story = "Выберите на острове поля, город или порт. У каждого района есть идея для развития."
+	if not news.is_empty(): story = news[0]
+	elif s.turn and not s.log.is_empty(): story = s.log[0]
+	for c in session.queued:
+		if c.type == "project":
+			story = "В плане: %s — %s. Строители приступят после завершения хода." % [s.regions[c.region].name,Catalog.PROJECTS[c.project].name.to_lower()]
+			break
+	parent.add_child(label(story,16,INK,true))
 
 func render_quick_needs(parent: Node) -> void:
 	var r = session.state.report
@@ -433,6 +427,9 @@ func render_plan(v: VBoxContainer) -> void:
 		var p = forecast_result.planned
 		var slip = panel(v,Color("e2edde"))
 		slip.add_child(label("К концу квартала",18,INK,true))
+		if forecast_result.baseline_available and not session.queued.is_empty():
+			var note = "При том же ответе на событие, без остальных решений" if not session.state.event.is_empty() else "Без новых решений"
+			slip.add_child(label("%s в казне было бы %d. С вашим планом — %d." % [note,forecast_result.baseline.treasury,p.treasury],15,INK,true))
 		for item in [["Казна",session.state.treasury,p.treasury],["Благополучие",session.state.wellbeing,p.wellbeing],["Долг",session.state.debt,p.debt]]:
 			slip.add_child(label("%s: %d → %d" % item,16,INK,true))
 		slip.add_child(label("Прогноз без новых случайных событий.",13,MUTED,true))
@@ -473,7 +470,7 @@ func open_utility(kind: String) -> void:
 	card.add_child(frame)
 	var heading = HBoxContainer.new()
 	frame.add_child(heading)
-	var title = label({"details":"Детали страны","plan":"План квартала","menu":"Меню"}[kind],20,INK,true)
+	var title = label({"details":"Детали страны","plan":"План квартала","menu":"Меню","country":"Страна"}[kind],20,INK,true)
 	heading.add_child(title)
 	var close = button("Закрыть",close_future)
 	heading.add_child(close)
@@ -485,12 +482,19 @@ func open_utility(kind: String) -> void:
 	var v = VBoxContainer.new()
 	v.size_flags_horizontal = SIZE_EXPAND_FILL
 	scroll.add_child(v)
+	if kind == "country":
+		for item in [["Развитие регионов",0],["Бюджет и торговля",1],["События",2],["Соседи и безопасность",3]]:
+			var index: int = item[1]
+			v.add_child(button(item[0],func(): close_future(); current_tab = index; narrow_page = index+1; render()))
+		v.add_child(button("Потребности, запасы и отчёты",func(): open_utility("details")))
+		v.add_child(button("Меню партии",func(): open_utility("menu")))
+		return
 	if kind == "plan":
 		render_plan(v)
 		frame.add_child(button(next_button.text,func(): close_future(); turn_action(),true))
 		return
 	if kind == "menu":
-		v.add_child(label("Долгий горизонт · версия 0.6",14,MUTED,true))
+		v.add_child(label("Долгий горизонт · версия 0.7",14,MUTED,true))
 		v.add_child(button("Сохранить партию",func(): close_future(); save_game()))
 		v.add_child(button("Загрузить партию",func(): close_future(); load_game()))
 		v.add_child(button("Итоги и будущее",show_epilogue))
@@ -514,11 +518,13 @@ func open_utility(kind: String) -> void:
 		b.add_theme_font_size_override("font_size",13)
 		tabs.add_child(b)
 	if details_page == 1:
+		for line in session.state.report.get("news",[]): v.add_child(label(line,15,INK,true))
 		for line in session.state.log: v.add_child(label(line,15,INK,true))
 	elif details_page == 2:
 		render_budget_report(v)
 	else:
 		var view = session.preview()
+		render_quick_needs(v)
 		v.add_child(label("Склады после подготовленных решений. Энергия и услуги — последний квартал.",14,MUTED,true))
 		var grid = GridContainer.new()
 		grid.columns = 2
@@ -592,15 +598,13 @@ func render_region(v: VBoxContainer, view: Dictionary) -> void:
 	var r = view.regions[selected_region]
 	v.add_child(label("РАЙОН %02d   /   %s" % [selected_region+1,r.role.to_upper()],12,ACCENT,true))
 	v.add_child(label(r.name,24,INK,true))
-	var gauges = GridContainer.new()
-	gauges.columns = 3
-	v.add_child(gauges)
-	for item in [["Дороги",r.access],["Объекты",r.condition],["Навыки",r.education]]:
-		var cell = VBoxContainer.new()
-		cell.size_flags_horizontal = SIZE_EXPAND_FILL
-		gauges.add_child(cell)
-		cell.add_child(label(item[0],14,MUTED))
-		progress_row(cell,"",item[1],100,GREEN)
+	var assets: Array[String] = []
+	var finished = session.state.regions[selected_region]
+	if finished.built.roads: assets.append("Дороги улучшены · доступность %d/100" % finished.access)
+	if finished.built.power: assets.append("Станция · дополнительно %d энергии за последний ход" % finished.extra_energy)
+	if finished.built.school: assets.append("Открыт колледж · навыки %d/100" % finished.education)
+	if finished.built.repair: assets.append("Проведён ремонт · состояние %d/100" % finished.condition)
+	if not assets.is_empty(): v.add_child(label("\n".join(assets),15,GREEN,true))
 	for p in view.projects:
 		if int(p.region) == selected_region:
 			var started = false
@@ -614,11 +618,12 @@ func render_region(v: VBoxContainer, view: Dictionary) -> void:
 			return
 	if not selected_project.is_empty():
 		var d = Catalog.PROJECTS[selected_project]
-		v.add_child(button("‹  Все проекты",func(): selected_project = ""; render()))
+		v.add_child(button("‹  Все проекты",func(): selected_project = ""; project_list = true; render()))
 		var info = panel(v,Color("f4ebd3"))
 		info.add_child(label(d.name,20,INK,true))
 		info.add_child(label(d.description,16,INK,true))
-		info.add_child(label("Из казны: %d монет\nСо склада: материалы × %d, оборудование × %d\nСтройка: %d кв. · затем содержание %d/кв." % [d.cost,d.materials,d.equipment,d.turns,d.upkeep],15,MUTED,true))
+		info.add_child(label("При заказе: %d монет из казны, %d материалов и %d оборудования." % [d.cost,d.materials,d.equipment],15,MUTED,true))
+		info.add_child(label("Срок: %d кв. После открытия: ещё %d монет на содержание за ход." % [d.turns,d.upkeep],15,MUTED,true))
 		var cmd = {"type":"project","project":selected_project,"region":selected_region,"country":0,"turn":session.state.turn}
 		var reason = Simulation.command(view.duplicate(true),cmd)
 		var build = button("Добавить в план",func(): queue(cmd),true)
@@ -626,7 +631,23 @@ func render_region(v: VBoxContainer, view: Dictionary) -> void:
 		if not reason.is_empty(): info.add_child(label(reason,15,ACCENT,true))
 		info.add_child(build)
 		return
-	v.add_child(label("Что улучшить?",20,INK,true))
+	if not project_list:
+		var key = suggest_project(view)
+		var detail = panel(v,Color("e5edda"))
+		detail.add_child(label("ИДЕЯ ДЛЯ РАЙОНА",12,GREEN))
+		if key != "":
+			var d = Catalog.PROJECTS[key]
+			var note = {"roads":"Доступность дорог — %d из 100. Улучшение поможет доставлять больше товаров." % r.access,"power":"Стране не хватает электричества. Станция поднимет мощность, если будет топливо.","school":"Колледж готовит специалистов для местных услуг.","repair":"Состояние объектов — %d из 100. Ремонт вернёт часть утраченной мощности." % r.condition}
+			if key == "power":
+				var report = forecast_result.planned.report if forecast_result.ok else session.state.report
+				if report.get("energy_available",0) >= report.get("energy_need",0): note.power = "Новая станция добавит резерв мощности. Для выработки понадобится топливо."
+			detail.add_child(label(note[key],17,INK,true))
+			detail.add_child(button("%s · %d монет" % [d.name,d.cost],func(): selected_project = key; render(),true))
+		else:
+			detail.add_child(label("Сейчас можно пропустить стройку и накопить ресурсы.",16,INK,true))
+		v.add_child(button("Все проекты",func(): project_list = true; render()))
+		return
+	v.add_child(label("Все проекты района",20,INK,true))
 	var cards = GridContainer.new()
 	cards.columns = 2
 	v.add_child(cards)
@@ -645,6 +666,18 @@ func render_region(v: VBoxContainer, view: Dictionary) -> void:
 		b.disabled = session.state.turn >= Catalog.MAX_TURNS
 		b.add_theme_stylebox_override("normal",ticket({"power":Color("fff0cd"),"roads":Color("deedf8"),"school":Color("eae1f6"),"repair":Color("ddf0e4")}[key]))
 		cards.add_child(b)
+
+func suggest_project(view: Dictionary) -> String:
+	if session.state.turn >= Catalog.MAX_TURNS: return ""
+	var r = view.regions[selected_region]
+	var report = forecast_result.planned.report if forecast_result.ok else session.state.report
+	var priorities = ["roads","repair","school","power"]
+	if r.condition < 65: priorities.push_front("repair")
+	elif report.get("energy_available",0) < report.get("energy_need",0): priorities.push_front("power")
+	elif selected_region == 2: priorities.push_front("school")
+	for key in priorities:
+		if Simulation.command(view.duplicate(true),{"country":0,"turn":view.turn,"type":"project","project":key,"region":selected_region}).is_empty(): return key
+	return ""
 
 func render_policy(outer_v: VBoxContainer, view: Dictionary) -> void:
 	var v = outer_v
@@ -831,7 +864,8 @@ func render_event(v: VBoxContainer, s: Dictionary) -> void:
 			v.add_child(label("Выбрано: " + (e.help if c.choice == "help" else e.wait) + ". Можно изменить до завершения хода.", 14, GREEN, true))
 
 func select_region(index: int) -> void:
-	if index != selected_region: selected_project = ""
+	selected_project = ""
+	project_list = false
 	selected_region = index
 	current_tab = 0
 	narrow_page = 1
@@ -843,7 +877,10 @@ func queue(c: Dictionary) -> void:
 		return
 	var scroll_position = main_scroll.scroll_vertical if is_instance_valid(main_scroll) else 0
 	var error = session.queue_command(c)
-	if error.is_empty() and c.type == "project": selected_project = ""
+	if error.is_empty() and c.type == "project":
+		selected_project = ""
+		project_list = false
+		if narrow: narrow_page = 0
 	show_status(error if not error.is_empty() else "Решение подготовлено. Можно добавить другие выборы или завершить квартал.", not error.is_empty())
 	main_scroll.set_deferred("scroll_vertical", scroll_position)
 
@@ -860,6 +897,10 @@ func next_turn() -> void:
 			narrow_page = 3
 		show_status(error, true)
 		return
+	current_tab = 0
+	narrow_page = 0
+	selected_project = ""
+	project_list = false
 	var saved = session.save_game()
 	show_status("Квартал завершён. " + ("Партия сохранена." if saved.is_empty() else saved), not saved.is_empty())
 
@@ -871,6 +912,10 @@ func load_game() -> void:
 	var error = session.load_game()
 	if error.is_empty():
 		seed_text = str(session.state.seed)
+		selected_project = ""
+		project_list = false
+		current_tab = 0
+		narrow_page = 0
 	show_status("Партия восстановлена." if error.is_empty() else error, not error.is_empty())
 
 func new_world() -> void:
@@ -884,6 +929,8 @@ func new_world() -> void:
 	var path = session.save_path
 	session = GameSession.new(int(seed_text))
 	session.save_path = path
+	selected_project = ""
+	project_list = false
 	selected_region = 0
 	current_tab = 0
 	narrow_page = 0
@@ -951,7 +998,6 @@ func icon_heading(v: Node, kind: String, text: String) -> void:
 	icon.tint = {"food":Color("c78b25"),"fuel":Color("758297"),"energy":Color("e1a323"),"materials":Color("cd7154"),"equipment":Color("6578c7"),"services":Color("8f62b4")}.get(kind, GREEN)
 	row.add_child(icon)
 	row.add_child(label(text, 14, INK, true))
-
 func progress_row(v: Node, text: String, value: int, total: int, color: Color) -> void:
 	v.add_child(label(("%d / %d" % [value,total]) if text.is_empty() else ("%s · %d/%d" % [text,value,total]), 16, INK, true))
 	var bar = ProgressBar.new()
@@ -1043,15 +1089,19 @@ func run_ui_test() -> void:
 	open_budget(3)
 	assert(forecast_result.ok)
 	session.queued.clear()
-	current_tab = 0
-	narrow_page = 1
 	render()
+	world_map.map_buttons[0].pressed.emit()
+	assert(current_tab == 0 and narrow_page == 1 and not project_list)
+	for b in inspector.find_children("*","Button",true,false):
+		if b.text == "Все проекты": b.pressed.emit(); break
+	assert(project_list)
 	for b in inspector.find_children("*","Button",true,false):
 		if b.text.begins_with("Дороги\n"): b.pressed.emit(); break
 	assert(selected_project == "roads")
 	for b in inspector.find_children("*","Button",true,false):
 		if b.text == "Добавить в план": b.pressed.emit(); break
 	assert(session.queued.size() == 1)
+	assert(world_map.work[0].planned and not session.state.regions[0].built.roads)
 	var planned_road = session.queued.duplicate(true)
 	open_utility("plan")
 	assert(plan_line(session.queued[0]).contains("Обновление дорог") and session.state.projects.is_empty())
@@ -1059,8 +1109,10 @@ func run_ui_test() -> void:
 	assert(session.queued == planned_road)
 	next_button.pressed.emit()
 	assert(session.state.turn == 1)
+	assert(not world_map.work[0].planned and session.state.projects[0].remaining == 1)
 	next_turn()
 	assert(session.state.turn == 2)
+	assert(not world_map.work.has(0) and world_map.regions[0].built.roads == 1 and session.state.report.news[0].contains("Дорога открыта"))
 	assert(not session.state.event.is_empty())
 	next_button.pressed.emit()
 	assert(current_tab == 2 and session.state.turn == 2)
@@ -1166,7 +1218,7 @@ func run_ui_test() -> void:
 		assert(world_map.get_global_rect().is_equal_approx(map_rect),"Map jumps between tabs")
 		assert(inspector.get_global_rect().is_equal_approx(panel_rect),"Inspector changes size between tabs")
 		assert(next_button.get_global_rect().end.y <= size.y,"Turn control below viewport")
-	for utility in ["menu","details","plan"]:
+	for utility in ["menu","details","plan","country"]:
 		open_utility(utility)
 		await get_tree().process_frame
 		await get_tree().process_frame
@@ -1175,7 +1227,7 @@ func run_ui_test() -> void:
 	get_window().size = Vector2i(320,740)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	for utility in ["menu","details","plan"]:
+	for utility in ["menu","details","plan","country"]:
 		for page in range(3):
 			details_page = page
 			open_utility(utility)

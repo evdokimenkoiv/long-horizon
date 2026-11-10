@@ -127,12 +127,20 @@ static func valid_state(s) -> bool:
 				return false
 		if r.id != i or r.access > 100 or r.condition > 100 or r.education > 100:
 			return false
+		if r.has("built"):
+			if not r.built is Dictionary or not r.get("extra_energy") is int or r.extra_energy < 0: return false
+			for key in Catalog.PROJECTS:
+				if not r.built.get(key) is int or r.built[key] < 0 or r.built[key] > 10000: return false
 	for key in ["projects", "shocks", "seen", "history", "log"]:
 		if not s.get(key) is Array or s[key].size() > 200:
 			return false
 	if not s.get("event") is Dictionary or not s.get("report") is Dictionary:
 		return false
 	if not s.report.is_empty():
+		if s.report.has("news"):
+			if not s.report.news is Array or s.report.news.size() > 80: return false
+			for line in s.report.news:
+				if not line is String: return false
 		for key in ["taxes", "upkeep", "support", "interest", "balance", "borrowed", "treasury_open", "treasury_close", "command_spending", "income_tax", "business_levy", "manual_borrowed", "repaid", "support_limit", "unmet", "interest_due", "energy_available", "energy_need", "wages", "food_sold", "food_need", "services_sold", "service_need"]:
 			if not s.report.get(key) is int:
 				return false
@@ -222,6 +230,16 @@ func _read_save(path: String) -> Dictionary:
 		data.migrated = true
 	if not data is Dictionary or data.get("schema") != 1 or not valid_state(data.get("state")):
 		return {}
+	# Older saves recorded capacity, access and upkeep, but not the drawing layer.
+	var initial = Simulation.create_world(data.state.seed)
+	for r in data.state.regions:
+		if r.has("built"): continue
+		var base = initial.regions[r.id]
+		var power = maxi(0,(r.power-base.power)/24)
+		var roads = maxi(0,ceili(float(r.access-base.access)/15))
+		var school = maxi(0,(r.service-base.service)/6)
+		r.built = {"power":power,"roads":roads,"school":school,"repair":maxi(0,r.upkeep-5*power-3*roads-4*school)}
+		r.extra_energy = 0
 	if not data.get("queued") is Array or data.queued.size() > 32 or not data.get("next_id") is int or data.next_id < 1:
 		return {}
 	var copy = data.state.duplicate(true)

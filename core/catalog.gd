@@ -6,7 +6,7 @@ const MAX_TURNS = 20
 const GOODS = ["food", "fuel", "energy", "materials", "equipment", "services"]
 const GOOD_NAMES = {"food": "Продовольствие", "fuel": "Топливо", "energy": "Энергия", "materials": "Материалы", "equipment": "Оборудование", "services": "Услуги"}
 const PROJECTS = {
-	"power": {"name": "Новая электростанция", "cost": 90, "turns": 3, "materials": 12, "equipment": 4, "upkeep": 5, "description": "+24 энергии за квартал. Требует топлива. Первое производство — на ход после завершения."},
+	"power": {"name": "Новая электростанция", "cost": 90, "turns": 3, "materials": 12, "equipment": 4, "upkeep": 5, "description": "Мощность вырастет на 24. Выпуск зависит от топлива и состояния объектов. Фонари загорятся, когда станция впервые даст дополнительную энергию."},
 	"roads": {"name": "Обновление дорог", "cost": 60, "turns": 2, "materials": 10, "equipment": 2, "upkeep": 3, "description": "+15 п.п. доступности мощностей региона, до 100%. Улучшает доставку и выпуск."},
 	"school": {"name": "Технический колледж", "cost": 75, "turns": 4, "materials": 6, "equipment": 3, "upkeep": 4, "description": "+12 квалификации; +6 мощности услуг. Результат созревает спустя год."},
 	"repair": {"name": "Ремонт инфраструктуры", "cost": 35, "turns": 1, "materials": 5, "equipment": 1, "upkeep": 1, "description": "+20 состояния активов, до 100. Износ постепенно снижает доступный выпуск."}

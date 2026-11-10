@@ -27,6 +27,8 @@ static func create_world(seed_value: int) -> Dictionary:
 		r.condition = random_int(s, 70, 90)
 		r.education = random_int(s, 35, 55)
 		r.upkeep = 0
+		r.built = {"power":0,"roads":0,"school":0,"repair":0}
+		r.extra_energy = 0
 		r.last_output = {}
 		r.last_limit = "Выберите проект для развития региона."
 		s.regions.append(r)
@@ -176,6 +178,8 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	s.log = []
 	s._ledger = []
 	var before_money = int(source.treasury)
+	var news: Array = []
+	var decisions: Array = []
 	var ids = {}
 	for c in commands:
 		if not c is Dictionary or not c.has("command_id") or ids.has(str(c.command_id)):
@@ -184,6 +188,10 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		var error = command(s, c)
 		if not error.is_empty():
 			return {"ok": false, "error": error}
+		match c.type:
+			"project": decisions.append("%s: начат проект «%s». Из казны — %d монет." % [s.regions[c.region].name,Catalog.PROJECTS[c.project].name,Catalog.PROJECTS[c.project].cost])
+			"security": decisions.append("%s: %s" % [Security.ACTIONS[c.action].name,Security.ACTIONS[c.action].effect])
+			"event": decisions.append("%s: %s" % [source.event.title,source.event.help if c.choice == "help" else source.event.wait])
 	if not s.event.is_empty():
 		return {"ok": false, "error": "Сначала выберите ответ на событие."}
 	var opening = s.stocks.duplicate(true)
@@ -221,6 +229,14 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		var fuel_needed = (capacity + 9) / 10
 		var fuel_used = mini(fuel_needed, int(s.stocks.fuel))
 		var power = mini(capacity, fuel_used * 10)
+		# Same fuel and conditions, counting only output above the pre-expansion capacity.
+		var old_capacity = maxi(0,int(r.power)-24*int(r.built.power))*int(r.condition)/100*factor(s,"energy")/100
+		var previous_extra = int(r.extra_energy)
+		r.extra_energy = maxi(0,power-old_capacity)
+		if r.extra_energy > 0 and previous_extra == 0:
+			news.append("%s: зажглись фонари. Новая мощность дала ещё %d ед. энергии." % [r.name,r.extra_energy])
+		elif r.extra_energy == 0 and previous_extra > 0:
+			news.append("%s: фонари погасли. В этом квартале расширение станции не дало дополнительной энергии." % r.name)
 		s.stocks.fuel -= fuel_used
 		used.fuel += fuel_used
 		total_power += power
@@ -321,6 +337,8 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		p.remaining -= 1
 		if int(p.remaining) <= 0:
 			var r = s.regions[int(p.region)]
+			var metric = {"power":"power","roads":"access","school":"education","repair":"condition"}[p.key]
+			var was = r[metric]
 			match p.key:
 				"power": r.power += 24
 				"roads": r.access = mini(100, int(r.access) + 15)
@@ -329,6 +347,9 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 					r.service += 6
 				"repair": r.condition = mini(100, int(r.condition) + 20)
 			r.upkeep += int(Catalog.PROJECTS[p.key].upkeep)
+			r.built[p.key] += 1
+			var change = {"power":"Станция готова. Мощность","roads":"Дорога открыта. Доступность","school":"Колледж открыт. Навыки","repair":"Ремонт завершён. Состояние"}[p.key]
+			news.push_front("%s: %s %d → %d. %s" % [r.name,change,was,r[metric],"Первый выпуск — со следующего хода, если хватит топлива." if p.key == "power" else "Производство учтёт это на следующем ходу."])
 			s.log.append("Завершён проект «%s» в регионе %s. Производственный эффект — со следующего квартала." % [Catalog.PROJECTS[p.key].name, r.name])
 			completed.append(p)
 	for p in completed:
@@ -355,6 +376,22 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	s.log.append("Казна %d → %d (%+d). Налоги +%d, содержание −%d, выплаты жителям −%d, проценты −%d, решения −%d, займы +%d, погашение −%d." % [before_money, s.treasury, s.treasury - before_money, income_tax + profit_tax, maintenance_paid, support, interest_paid, command_spending, borrowed + manual_borrowed, repaid])
 	if support < s.support_limit:
 		s.log.append("Выплаты жителям: план %d, выплачено %d. Не хватает %d; займами социальные выплаты автоматически не покрываются." % [s.support_limit, support, s.support_limit - support])
+	news.append_array(decisions)
+	for c in commands:
+		match c.type:
+			"tax": news.append("Налог %d%%: из зарплат в казну поступило %d монет." % [s.tax,income_tax])
+			"trade": news.append("Предприятия купили %d топлива и %d еды, продали %d материалов. Выручка %d — у предприятий." % [imports.fuel,imports.food,exports.materials,exports.materials*material_price])
+			"support": news.append("Жителям перевели %d из запланированных %d монет на покупки." % [support,s.support_limit])
+			"borrow","repay": news.append("Долг %d → %d. За квартал уплачено процентов: %d." % [source.debt,s.debt,interest_paid])
+			"auto_credit": news.append("Аварийный заём %s. Автоматически занято: %d." % ["включён" if s.auto_credit else "выключен",borrowed])
+	if news.is_empty() and not s.projects.is_empty():
+		var p = s.projects[0]
+		news.append("%s: строится %s. Осталось кварталов: %d." % [s.regions[p.region].name,Catalog.PROJECTS[p.key].name.to_lower(),p.remaining])
+	var budget = "Казна %d → %d. Налоги +%d, содержание −%d, выплаты −%d, проценты −%d" % [before_money,s.treasury,income_tax+profit_tax,maintenance_paid,support,interest_paid]
+	if command_spending: budget += ", решения −%d" % command_spending
+	if borrowed + manual_borrowed: budget += ", займы +%d" % (borrowed+manual_borrowed)
+	if repaid: budget += ", погашение −%d" % repaid
+	news.append(budget+".")
 	s.report = {"opening": source.stocks.duplicate(true), "command_stock_delta": command_delta, "imports": imports, "exports": exports, "produced": produced, "used": used,
 		"closing": s.stocks.duplicate(), "energy_ratio": energy_ratio, "food_sold": food_sold, "food_need": food_need,
 		"services_sold": services_sold, "service_need": service_need, "taxes": income_tax + profit_tax,
@@ -365,7 +402,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		"interest_due": interest, "energy_available": total_power, "energy_need": demand, "wages": wages,
 		"food_available": food_available, "food_affordable": food_affordable,
 		"service_available": service_available, "service_affordable": service_affordable,
-		"material_price":material_price, "security_upkeep":security_upkeep, "ledger": s._ledger.duplicate(true)}
+		"material_price":material_price, "security_upkeep":security_upkeep, "ledger": s._ledger.duplicate(true),"news":news}
 	s.erase("_ledger")
 	s.history.append(metrics(s))
 	return {"ok": true, "state": s}

@@ -10,6 +10,7 @@ if not exist "%TASK_GODOT%" (
 set "TASK_IMPORT="
 if not exist "%~dp0.godot\global_script_class_cache.cfg" set "TASK_IMPORT=1"
 for %%A in (atlas-island.png power.svg roads.svg school.svg repair.svg) do if not exist "%~dp0.godot\imported\%%A-*.ctex" set "TASK_IMPORT=1"
+for %%A in (plant college crane) do if not exist "%~dp0.godot\imported\%%A.svg-*.ctex" set "TASK_IMPORT=1"
 if defined TASK_IMPORT (
     "%TASK_CONSOLE%" --headless --editor --import --path "%~dp0."
     if errorlevel 1 (
