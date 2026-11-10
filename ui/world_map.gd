@@ -141,7 +141,6 @@ func _draw() -> void:
 			draw_circle(center,13,Color("316e73"),false,1,true)
 			draw_colored_polygon(PackedVector2Array([center+Vector2(0,-17),center+Vector2(4,1),center+Vector2(-4,1)]),DARK)
 			draw_colored_polygon(PackedVector2Array([center+Vector2(0,17),center+Vector2(4,1),center+Vector2(-4,1)]),PAPER)
-			draw_string(get_theme_default_font(),Vector2(16,center.y+5),"КАРТА   /   03 РАЙОНА",HORIZONTAL_ALIGNMENT_LEFT,-1,12,DARK)
 	draw_texture_rect(ISLAND,map,false)
 	for i in range(regions.size()): draw_district(i,map)
 	var font = get_theme_default_font()
