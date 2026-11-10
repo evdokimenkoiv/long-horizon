@@ -81,7 +81,7 @@ func _ready() -> void:
 			narrow_page = 4
 		if arg.begins_with("--utility-view="):
 			utility_view = arg.trim_prefix("--utility-view=")
-	narrow = size.x < 1000
+	narrow = use_narrow_layout()
 	compact = size.x < 520
 	resized.connect(on_resize)
 	confirm_new = ConfirmationDialog.new()
@@ -133,12 +133,18 @@ func _ready() -> void:
 
 func update_scale() -> void:
 	var factor = clampf(float(get_window().size.x) / 1500.0, 1.0, 1.7)
+	if OS.has_feature("android"):
+		factor = clampf(DisplayServer.screen_get_dpi() / 160.0, 1.0, 4.0)
 	if absf(get_window().content_scale_factor - factor) > 0.01:
 		get_window().content_scale_factor = factor
 
+func use_narrow_layout() -> bool:
+	var panel_threshold = 760 if OS.has_feature("android") else 1000
+	return size.x < panel_threshold
+
 func on_resize() -> void:
 	update_scale()
-	var new_narrow = size.x < 1000
+	var new_narrow = use_narrow_layout()
 	var new_compact = size.x < 520
 	if (new_narrow != narrow or new_compact != compact) and is_instance_valid(root_box):
 		if new_narrow:
@@ -1136,7 +1142,18 @@ func test_first_moves() -> void:
 	tap.pressed = false
 	world_map._gui_input(tap)
 	assert(session.queued.is_empty() and selected_project == "roads")
+	# Opening the inner screen with an unconfirmed card must not book a project.
+	get_window().size = Vector2i(1200,1000)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert(not narrow and map_area.visible and inspector.visible)
+	assert(selected_region == 0 and selected_project == "roads" and lesson.project == "roads")
+	assert(session.state.turn == 0 and session.queued.is_empty())
 	click_test_button(inspector,"Добавить в план")
+	get_window().size = Vector2i(320,740)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert(narrow and map_area.visible and session.queued.size() == 1 and session.state.turn == 0)
 	assert(lesson.stage == "planned" and world_map.work[0].planned)
 	open_utility("plan")
 	click_test_button(future_overlay,"Снять все решения")
