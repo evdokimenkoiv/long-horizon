@@ -26,6 +26,8 @@ const LAMPS = [
 	[Vector2(.651,.289),Vector2(.677,.29),Vector2(.767,.224),Vector2(.783,.303),Vector2(.892,.334)],
 	[Vector2(.471,.655),Vector2(.49,.66),Vector2(.574,.665),Vector2(.609,.662),Vector2(.705,.519)]]
 var work: Dictionary = {}
+var coach_region = -1
+var coach_label = ""
 var map_buttons: Array = []
 var elapsed = 0.0
 var frame_time = 0.0
@@ -98,12 +100,18 @@ func district_at(point: Vector2) -> int:
 	if not Rect2(Vector2.ZERO,size).has_point(point): return -1
 	var map = plate()
 	if map.size.x <= 0 or map.size.y <= 0: return -1
+	if coach_region >= 0 and callout_rect(map).has_point(point): return coach_region
 	for i in range(regions.size()):
 		if badge(i,map).grow_individual(0,7,0,7).has_point(point): return i
 	var uv = (point-map.position)/map.size
 	for i in range(regions.size()):
 		if Geometry2D.is_point_in_polygon(uv,PackedVector2Array(DISTRICTS[i])): return i
 	return -1
+
+func callout_rect(map: Rect2) -> Rect2:
+	var below = badge(coach_region,map)
+	var width = ceilf(get_theme_default_font().get_string_size(coach_label,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x)+18
+	return Rect2(clampf(below.get_center().x-width/2,2,size.x-width-2),maxf(2,below.position.y-31),width,24)
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
@@ -158,6 +166,17 @@ func _draw() -> void:
 			var sub = Rect2(rect.get_center().x-sub_width/2,rect.end.y,sub_width,19)
 			draw_style_box(tag,sub)
 			draw_string(font,sub.position+Vector2(0,14),subtitle,HORIZONTAL_ALIGNMENT_CENTER,sub_width,12,DARK if active else PAPER)
+	if coach_region >= 0:
+		var chip = callout_rect(map)
+		var tail = Vector2(chip.get_center().x,chip.end.y)
+		draw_colored_polygon(PackedVector2Array([tail+Vector2(-5,-1),tail+Vector2(5,-1),tail+Vector2(0,6)]),Color("216a55"))
+		var style = StyleBoxFlat.new()
+		style.bg_color = Color("216a55")
+		style.border_color = PAPER
+		style.set_border_width_all(1)
+		style.set_corner_radius_all(6)
+		draw_style_box(style,chip)
+		draw_string(font,chip.position+Vector2(0,17),coach_label,HORIZONTAL_ALIGNMENT_CENTER,chip.size.x,14,Color.WHITE)
 
 func draw_district(i: int, map: Rect2) -> void:
 	var r = regions[i]

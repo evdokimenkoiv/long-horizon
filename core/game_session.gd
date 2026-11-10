@@ -4,6 +4,7 @@ extends RefCounted
 var state: Dictionary
 var queued: Array = []
 var next_id = 1
+var tutorial_enabled = true
 var save_path = "user://campaign.json"
 
 func _init(seed_value: int = 42) -> void:
@@ -55,7 +56,7 @@ func advance() -> String:
 	return ""
 
 func save_game() -> String:
-	var data = {"schema": 1, "state": state, "queued": queued, "next_id": next_id}
+	var data = {"schema": 1, "state": state, "queued": queued, "next_id": next_id,"tutorial_enabled":tutorial_enabled}
 	var text = JSON.stringify(data)
 	var temp = save_path + ".tmp"
 	var file = FileAccess.open(temp, FileAccess.WRITE)
@@ -198,6 +199,8 @@ func load_game() -> String:
 	state = loaded.state
 	queued = loaded.queued
 	next_id = loaded.next_id
+	# Existing campaigns predate the coach: never interrupt them on upgrade.
+	tutorial_enabled = loaded.get("tutorial_enabled",false) == true
 	if recovered:
 		state.log.append("Основной файл недоступен: загружена резервная копия.")
 	return ""

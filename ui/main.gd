@@ -6,6 +6,7 @@ const MapView = preload("res://ui/world_map.gd")
 const Explain = preload("res://ui/explanations.gd")
 const Symbol = preload("res://ui/resource_symbol.gd")
 const BudgetBars = preload("res://ui/budget_bars.gd")
+const FirstMoves = preload("res://ui/first_moves.gd")
 const INK = Color("233e47")
 const MUTED = Color("506569")
 const ACCENT = Color("925120")
@@ -50,6 +51,7 @@ var return_focus: WeakRef
 var project_list = false
 var selected_project = ""
 var selected_security = ""
+var lesson: Dictionary = {}
 
 func _ready() -> void:
 	# Container layout follows actual available space, including foldable resize events.
@@ -140,7 +142,7 @@ func on_resize() -> void:
 	var new_compact = size.x < 520
 	if (new_narrow != narrow or new_compact != compact) and is_instance_valid(root_box):
 		if new_narrow:
-			narrow_page = current_tab + 1
+			narrow_page = 0 if not lesson.is_empty() and current_tab == 0 and selected_project.is_empty() else current_tab + 1
 		narrow = new_narrow
 		compact = new_compact
 		render.call_deferred()
@@ -252,6 +254,7 @@ func render() -> void:
 	content_margin.add_child(root_box)
 	var s = session.state
 	var view = session.preview()
+	lesson = FirstMoves.tip(session)
 	forecast_result = session.forecast() if s.turn < Catalog.MAX_TURNS else {"ok":false,"error":"Кампания завершена."}
 	render_toolbar(root_box)
 	if narrow and narrow_page != 0:
@@ -303,6 +306,8 @@ func render() -> void:
 	var detail = VBoxContainer.new()
 	detail.size_flags_horizontal = SIZE_EXPAND_FILL
 	main_scroll.add_child(detail)
+	if narrow and narrow_page != 0 and not lesson.is_empty():
+		render_coach(detail,true)
 	match current_tab:
 		0: render_region(detail,view)
 		1: render_policy(detail,view)
@@ -335,6 +340,11 @@ func render_toolbar(parent: Node) -> void:
 	status.add_child(label("Кв. %d/20" % mini(20,s.turn+1),13,MUTED))
 
 func render_map_story(parent: Node) -> void:
+	if not lesson.is_empty():
+		world_map.coach_region = lesson.region
+		world_map.coach_label = {"choose":"Построить дорогу" if lesson.region == 0 else "Построить станцию","planned":"Ваш заказ","work":"Идёт стройка","ready":"Ждём свет","lit":"Есть свет!","blocked":"Пока недоступно","busy":"Здесь стройка"}[lesson.stage]
+		render_coach(parent,false)
+		return
 	var s = session.state
 	var news = s.report.get("news",[])
 	var row = HBoxContainer.new()
@@ -350,6 +360,23 @@ func render_map_story(parent: Node) -> void:
 			story = "В плане: %s — %s. Строители приступят после завершения хода." % [s.regions[c.region].name,Catalog.PROJECTS[c.project].name.to_lower()]
 			break
 	parent.add_child(label(story,16,INK,true))
+
+func render_coach(parent: Node, in_panel: bool) -> void:
+	var strip = panel(parent,Color("e0efe2"))
+	var row = HBoxContainer.new()
+	strip.add_child(row)
+	row.add_child(label("Первые ходы  /  " + lesson.title,14,GREEN,true))
+	row.add_child(button("В игру" if lesson.stage == "lit" else "Пропустить",dismiss_coach))
+	var message = lesson.message
+	if in_panel and current_tab == 2 and not session.state.event.is_empty():
+		message = "Выберите ответ на событие. Стройка продолжится после хода."
+	elif (in_panel or not narrow) and current_tab == 0 and selected_region == lesson.region and selected_project == lesson.project and lesson.stage == "choose":
+		message = "Нажмите «Добавить в план». Проект начнётся, когда вы завершите квартал."
+	strip.add_child(label(message,16,INK,true))
+
+func dismiss_coach() -> void:
+	session.tutorial_enabled = false
+	render()
 
 func render_quick_needs(parent: Node) -> void:
 	var r = session.state.report
@@ -494,7 +521,7 @@ func open_utility(kind: String) -> void:
 		frame.add_child(button(next_button.text,func(): close_future(); turn_action(),true))
 		return
 	if kind == "menu":
-		v.add_child(label("Долгий горизонт · версия 0.7",14,MUTED,true))
+		v.add_child(label("Долгий горизонт · версия 0.8",14,MUTED,true))
 		v.add_child(button("Сохранить партию",func(): close_future(); save_game()))
 		v.add_child(button("Загрузить партию",func(): close_future(); load_game()))
 		v.add_child(button("Итоги и будущее",show_epilogue))
@@ -621,9 +648,14 @@ func render_region(v: VBoxContainer, view: Dictionary) -> void:
 		v.add_child(button("‹  Все проекты",func(): selected_project = ""; project_list = true; render()))
 		var info = panel(v,Color("f4ebd3"))
 		info.add_child(label(d.name,20,INK,true))
-		info.add_child(label(d.description,16,INK,true))
-		info.add_child(label("При заказе: %d монет из казны, %d материалов и %d оборудования." % [d.cost,d.materials,d.equipment],15,MUTED,true))
-		info.add_child(label("Срок: %d кв. После открытия: ещё %d монет на содержание за ход." % [d.turns,d.upkeep],15,MUTED,true))
+		if lesson.get("project","") == selected_project and lesson.get("region",-1) == selected_region:
+			var effect = "Доступность дорог: %d → %d из 100. Больше товаров сможет добраться до рынка." % [r.access,mini(100,r.access+15)] if selected_project == "roads" else "Мощность: %d → %d. После открытия станции потребуется топливо, чтобы зажечь фонари." % [r.power,r.power+24]
+			info.add_child(label(effect,16,INK,true))
+			info.add_child(label("%d монет · %d кв. стройки\nМатериалы: %d · оборудование: %d\nПосле открытия: %d монет за ход" % [d.cost,d.turns,d.materials,d.equipment,d.upkeep],14,MUTED,true))
+		else:
+			info.add_child(label(d.description,16,INK,true))
+			info.add_child(label("При заказе: %d монет из казны, %d материалов и %d оборудования." % [d.cost,d.materials,d.equipment],15,MUTED,true))
+			info.add_child(label("Срок: %d кв. После открытия: ещё %d монет на содержание за ход." % [d.turns,d.upkeep],15,MUTED,true))
 		var cmd = {"type":"project","project":selected_project,"region":selected_region,"country":0,"turn":session.state.turn}
 		var reason = Simulation.command(view.duplicate(true),cmd)
 		var build = button("Добавить в план",func(): queue(cmd),true)
@@ -669,6 +701,7 @@ func render_region(v: VBoxContainer, view: Dictionary) -> void:
 
 func suggest_project(view: Dictionary) -> String:
 	if session.state.turn >= Catalog.MAX_TURNS: return ""
+	if lesson.get("region",-1) == selected_region and lesson.get("project","") != "": return lesson.project
 	var r = view.regions[selected_region]
 	var report = forecast_result.planned.report if forecast_result.ok else session.state.report
 	var priorities = ["roads","repair","school","power"]
@@ -864,7 +897,7 @@ func render_event(v: VBoxContainer, s: Dictionary) -> void:
 			v.add_child(label("Выбрано: " + (e.help if c.choice == "help" else e.wait) + ". Можно изменить до завершения хода.", 14, GREEN, true))
 
 func select_region(index: int) -> void:
-	selected_project = ""
+	selected_project = str(lesson.get("project","")) if lesson.get("region",-1) == index else ""
 	project_list = false
 	selected_region = index
 	current_tab = 0
@@ -890,6 +923,7 @@ func show_status(text: String, error: bool = false) -> void:
 	render()
 
 func next_turn() -> void:
+	var finished_lesson = lesson.get("stage","") == "lit"
 	var error = session.advance()
 	if not error.is_empty():
 		if not session.state.event.is_empty():
@@ -897,6 +931,7 @@ func next_turn() -> void:
 			narrow_page = 3
 		show_status(error, true)
 		return
+	if finished_lesson or session.state.turn >= 8: session.tutorial_enabled = false
 	current_tab = 0
 	narrow_page = 0
 	selected_project = ""
@@ -1074,7 +1109,85 @@ func capture_and_exit() -> void:
 	print("CAPTURE_RESULT=", error, " SIZE=", size)
 	get_tree().quit(0 if error == OK else 1)
 
+func click_test_button(container: Node, caption: String) -> void:
+	for b in container.find_children("*","Button",true,false):
+		if b.text == caption and b.is_visible_in_tree() and not b.disabled:
+			b.pressed.emit()
+			return
+	assert(false,"Missing action: " + caption)
+
+func test_first_moves() -> void:
+	session.save_path = "res://.local/coach-test.json"
+	var original_size = get_window().size
+	get_window().size = Vector2i(320,740)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	narrow_page = 0
+	render()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert(lesson.stage == "choose" and lesson.project == "roads")
+	var spot = world_map.callout_rect(world_map.plate()).get_center()
+	assert(world_map.district_at(spot) == 0)
+	var tap = InputEventScreenTouch.new()
+	tap.position = spot
+	tap.pressed = true
+	world_map._gui_input(tap)
+	tap.pressed = false
+	world_map._gui_input(tap)
+	assert(session.queued.is_empty() and selected_project == "roads")
+	click_test_button(inspector,"Добавить в план")
+	assert(lesson.stage == "planned" and world_map.work[0].planned)
+	open_utility("plan")
+	click_test_button(future_overlay,"Снять все решения")
+	assert(lesson.stage == "choose" and session.queued.is_empty())
+	world_map.map_buttons[0].pressed.emit()
+	click_test_button(inspector,"Добавить в план")
+	next_button.pressed.emit()
+	assert(lesson.stage == "work" and session.state.projects[0].remaining == 1)
+	assert(session.save_game().is_empty())
+	var keep = session.state.duplicate(true)
+	click_test_button(map_area,"Пропустить")
+	assert(lesson.is_empty() and session.state == keep)
+	var resumed = GameSession.new(11)
+	resumed.save_path = session.save_path
+	assert(resumed.load_game().is_empty() and FirstMoves.tip(resumed).stage == "work")
+	assert(session.save_game().is_empty() and session.load_game().is_empty() and not session.tutorial_enabled)
+	session = resumed
+	render()
+	var delayed = GameSession.new(42)
+	delayed.queue_command({"type":"project","project":"school","region":0})
+	assert(FirstMoves.tip(delayed).stage == "busy" and delayed.queued.size() == 1)
+	next_button.pressed.emit()
+	assert(lesson.project == "power" and lesson.message.contains(str(session.state.regions[0].access)))
+	world_map.map_buttons[1].pressed.emit()
+	assert(selected_project == "power" and session.queued.is_empty())
+	click_test_button(inspector,"Добавить в план")
+	for i in range(4):
+		if not session.state.event.is_empty():
+			next_button.pressed.emit()
+			assert(current_tab == 2)
+			click_test_button(inspector,session.state.event.wait)
+		next_button.pressed.emit()
+		if i == 2: assert(lesson.stage == "ready" and session.state.regions[1].extra_energy == 0)
+	assert(session.state.turn == 6 and lesson.stage == "lit" and lesson.message.contains(str(session.state.regions[1].extra_energy)))
+	var dry = GameSession.new(42)
+	dry.state = session.state.duplicate(true)
+	dry.state.regions[1].extra_energy = 0
+	assert(FirstMoves.tip(dry).stage == "ready")
+	click_test_button(map_area,"В игру")
+	assert(lesson.is_empty() and session.state.regions[0].built.roads == 1 and session.state.regions[1].built.power == 1)
+	get_window().size = original_size
+	await get_tree().process_frame
+	await get_tree().process_frame
+	print("FIRST_MOVES_OK")
+
 func run_ui_test() -> void:
+	await test_first_moves()
+	session = GameSession.new(42)
+	session.tutorial_enabled = false
+	selected_project = ""
+	selected_region = 0
 	session.save_path = "res://.local/ui-test-save.json"
 	open_budget(0)
 	queue({"type":"support", "value":0})
