@@ -1,0 +1,65 @@
+extends SceneTree
+
+var failures = 0
+
+func expect(ok: bool, message: String) -> void:
+	if not ok:
+		push_error(message)
+		failures += 1
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	var path = "res://.local/title-test-%d.json" % Time.get_ticks_usec()
+	var game = preload("res://ui/main.tscn").instantiate()
+	game.session.save_path = path
+	root.add_child(game)
+	var menu = game.title_screen
+	expect(not game.playing and menu.progress.is_empty(),"Fresh launch must stop at menu")
+	game._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	expect(not FileAccess.file_exists(path),"Pausing the title created a save")
+	menu.finish_intro()
+	expect(not menu.skip.visible and not game.playing,"Skipping intro started the simulation")
+	menu.open_settings()
+	menu.seed_field.text = "abc"
+	menu.save_settings()
+	expect(menu.settings_sheet.visible and menu.settings_error.visible,"Invalid seed accepted")
+	menu.seed_field.text = "17"
+	menu.goals_toggle.button_pressed = false
+	menu.intro_toggle.button_pressed = false
+	menu.save_settings()
+	menu.request_new()
+	expect(game.playing and game.session.state.seed == 17 and not game.session.tutorial_enabled,"New game ignored settings")
+	game.session.queue_command({"type":"project","region":0,"project":"roads"})
+	var state = game.session.state.duplicate(true)
+	var orders = game.session.queued.duplicate(true)
+	game.open_title()
+	menu = game.title_screen
+	expect(menu.progress.seed == 17 and not menu.skip.visible,"Saved game missing from menu")
+	var bytes = FileAccess.get_file_as_bytes(path)
+	menu.request_new()
+	expect(menu.confirm.visible and not game.playing,"New game replaced the existing slot without confirmation")
+	menu.confirm.hide()
+	game._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	expect(FileAccess.get_file_as_bytes(path) == bytes,"Menu modified the save before a choice")
+	menu.resume_game.emit()
+	expect(game.playing and game.session.state == state and game.session.queued == orders,"Continue lost progress")
+	game.open_title()
+	# Cold start with a damaged primary and a valid backup.
+	game.free()
+	var file = FileAccess.open(path,FileAccess.WRITE)
+	file.store_string("{")
+	file.close()
+	game = preload("res://ui/main.tscn").instantiate()
+	game.session.save_path = path
+	root.add_child(game)
+	menu = game.title_screen
+	expect(menu.progress.seed == 17 and not menu.skip.visible,"Cold start ignored backup or intro preference")
+	menu.resume_game.emit()
+	expect(game.playing and game.session.queued == orders,"Backup failed to restore pending orders")
+	game.free()
+	for suffix in ["",".bak",".settings.cfg"]:
+		DirAccess.remove_absolute(path+suffix)
+	print("TITLE_TESTS: ",failures," failures")
+	quit(0 if failures == 0 else 1)

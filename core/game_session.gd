@@ -222,6 +222,12 @@ static func valid_state(s) -> bool:
 			return false
 	return true
 
+func saved_progress() -> Dictionary:
+	var loaded = _read_save(save_path)
+	if loaded.is_empty(): loaded = _read_save(save_path + ".bak")
+	if loaded.is_empty(): return {}
+	return {"turn":loaded.state.turn,"seed":loaded.state.seed}
+
 func load_game() -> String:
 	var loaded = _read_save(save_path)
 	var recovered = false

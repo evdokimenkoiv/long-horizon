@@ -7,6 +7,7 @@ const Explain = preload("res://ui/explanations.gd")
 const Symbol = preload("res://ui/resource_symbol.gd")
 const BudgetBars = preload("res://ui/budget_bars.gd")
 const FirstMoves = preload("res://ui/first_moves.gd")
+const TitleScreen = preload("res://ui/title_screen.gd")
 const INK = Color("233e47")
 const MUTED = Color("506569")
 const ACCENT = Color("925120")
@@ -60,6 +61,8 @@ var project_list = false
 var selected_project = ""
 var selected_security = ""
 var lesson: Dictionary = {}
+var title_screen
+var playing = false
 
 func _ready() -> void:
 	# Container layout follows actual available space, including foldable resize events.
@@ -108,6 +111,11 @@ func _ready() -> void:
 	report_dialog.add_child(report_content)
 	add_child(report_dialog)
 	get_tree().auto_accept_quit = false
+	var preview_mode = ui_test or endgame_view or guide_view or war_view or not utility_view.is_empty() or current_tab != 0 or not capture_path.is_empty()
+	if not preview_mode:
+		open_title()
+		return
+	playing = true
 	render()
 	if not capture_path.is_empty() and "--atlas-demo" in OS.get_cmdline_user_args():
 		session.queue_command({"type":"project","region":0,"project":"roads"})
@@ -139,6 +147,65 @@ func _ready() -> void:
 	elif not capture_path.is_empty():
 		call_deferred("capture_and_exit")
 
+func open_title() -> void:
+	var at_launch = not playing
+	if playing:
+		var error = session.save_game()
+		if error:
+			close_future()
+			show_status(error,true)
+			return
+	playing = false
+	close_future()
+	if is_instance_valid(content_margin):
+		remove_child(content_margin)
+		content_margin.queue_free()
+		content_margin = null
+		root_box = null
+		world_map = null
+	title_screen = TitleScreen.new()
+	title_screen.animate_on_entry = at_launch
+	title_screen.progress = session.saved_progress()
+	title_screen.existing_slot = FileAccess.file_exists(session.save_path) or FileAccess.file_exists(session.save_path+".bak")
+	if session.save_path != "user://campaign.json": title_screen.settings_path = session.save_path+".settings.cfg"
+	title_screen.play_new.connect(start_from_title)
+	title_screen.resume_game.connect(continue_from_title)
+	add_child(title_screen)
+
+func start_from_title(world_seed: int, goals: bool) -> void:
+	var fresh = GameSession.new(world_seed)
+	fresh.save_path = session.save_path
+	fresh.tutorial_enabled = goals
+	var error = fresh.save_game()
+	if error: title_screen.show_error(error); return
+	enter_game(fresh)
+
+func continue_from_title() -> void:
+	var loaded = GameSession.new(42)
+	loaded.save_path = session.save_path
+	var error = loaded.load_game()
+	if error: title_screen.show_error(error); return
+	enter_game(loaded)
+	if session.state.turn >= Catalog.MAX_TURNS: show_epilogue()
+
+func enter_game(game: GameSession) -> void:
+	remove_child(title_screen)
+	title_screen.queue_free()
+	title_screen = null
+	session = game
+	playing = true
+	seed_text = str(session.state.seed)
+	selected_region = 0
+	selected_project = ""
+	selected_security = ""
+	project_list = false
+	current_tab = 0
+	narrow_page = 0
+	status_error = false
+	narrow = use_narrow_layout()
+	compact = size.x < 520
+	render()
+
 func update_scale() -> void:
 	var factor = clampf(float(get_window().size.x) / 1500.0, 1.0, 1.7)
 	if OS.has_feature("android"):
@@ -152,6 +219,7 @@ func use_narrow_layout() -> bool:
 
 func on_resize() -> void:
 	update_scale()
+	if not playing: return
 	var new_narrow = use_narrow_layout()
 	var new_compact = size.x < 520
 	if (new_narrow != narrow or new_compact != compact) and is_instance_valid(root_box):
@@ -255,6 +323,7 @@ func panel(parent: Node, color: Color = Color("ffffff")) -> VBoxContainer:
 	return v
 
 func render() -> void:
+	if not playing: return
 	if render_busy: return
 	render_busy = true
 	# Keep a delivery in motion when a fold or a tab switch rebuilds the layout.
@@ -823,6 +892,7 @@ func open_utility(kind: String) -> void:
 		v.add_child(button("Загрузить партию",func(): close_future(); load_game()))
 		v.add_child(button("Итоги и будущее",show_epilogue))
 		v.add_child(button("Как играть",show_guide))
+		v.add_child(button("На главный экран",open_title))
 		v.add_child(HSeparator.new())
 		v.add_child(label("Код нового мира",14,MUTED))
 		seed_input = LineEdit.new()
@@ -1442,12 +1512,15 @@ func show_guide() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		if not playing:
+			get_tree().quit()
+			return
 		var error = session.save_game()
 		if error.is_empty():
 			get_tree().quit()
 		else:
 			show_status(error + " Закрытие отменено.", true)
-	elif what == NOTIFICATION_APPLICATION_PAUSED:
+	elif what == NOTIFICATION_APPLICATION_PAUSED and playing:
 		session.save_game()
 
 func capture_and_exit() -> void:
