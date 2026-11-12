@@ -14,6 +14,7 @@ const PAPER = Color("fff9e9")
 const GOLD = Color("ffc456")
 const PROJECT_ART = {"power":preload("res://art/power.svg"), "roads":preload("res://art/roads.svg"), "school":preload("res://art/school.svg"), "repair":preload("res://art/repair.svg")}
 const GREEN = Color("17785f")
+const GAME_REPO = "https://github.com/evdokimenkoiv/long-horizon"
 var session = GameSession.new(42)
 var selected_region = 0
 var current_tab = 0
@@ -125,7 +126,7 @@ func _ready() -> void:
 			assert(session.advance().is_empty())
 		selected_security = "train"
 		render()
-	if utility_view in ["menu","details","plan","country"]: open_utility(utility_view)
+	if utility_view in ["menu","details","plan","country","updates"]: open_utility(utility_view)
 	if ui_test:
 		call_deferred("run_ui_test")
 	elif not capture_path.is_empty():
@@ -156,7 +157,7 @@ func on_resize() -> void:
 		if is_instance_valid(future_overlay):
 			if overlay_kind == "guide": show_guide.call_deferred()
 			elif overlay_kind == "future": show_epilogue.call_deferred()
-	if is_instance_valid(future_overlay) and overlay_kind in ["menu","details","plan","country","market"]:
+	if is_instance_valid(future_overlay) and overlay_kind in ["menu","details","plan","country","market","updates"]:
 		open_utility.call_deferred(overlay_kind)
 	if is_instance_valid(report_dialog) and report_dialog.visible:
 		report_dialog.popup_centered(Vector2i(mini(760, int(size.x) - 40), mini(550, int(size.y) - 40)))
@@ -665,7 +666,7 @@ func open_utility(kind: String) -> void:
 	card.add_child(frame)
 	var heading = HBoxContainer.new()
 	frame.add_child(heading)
-	var title = label({"details":"Детали страны","plan":"План квартала","menu":"Меню","country":"Страна","market":world_map.market.get("food","Рынок")}[kind],20,INK,true)
+	var title = label({"details":"Детали страны","plan":"План квартала","menu":"Меню","country":"Страна","updates":"Обновления","market":world_map.market.get("food","Рынок")}[kind],20,INK,true)
 	heading.add_child(title)
 	var close = button("Закрыть",close_future)
 	heading.add_child(close)
@@ -677,6 +678,9 @@ func open_utility(kind: String) -> void:
 	var v = VBoxContainer.new()
 	v.size_flags_horizontal = SIZE_EXPAND_FILL
 	scroll.add_child(v)
+	if kind == "updates":
+		render_android_updates(v)
+		return
 	if kind == "market":
 		render_market_choices(v)
 		return
@@ -693,6 +697,8 @@ func open_utility(kind: String) -> void:
 		return
 	if kind == "menu":
 		v.add_child(label("Долгий горизонт · " + str(ProjectSettings.get_setting("application/config/version")).trim_suffix("-prototype"),14,MUTED,true))
+		if OS.has_feature("android"):
+			v.add_child(button("Автообновление игры",func(): open_utility("updates")))
 		v.add_child(button("Сохранить партию",func(): close_future(); save_game()))
 		v.add_child(button("Загрузить партию",func(): close_future(); load_game()))
 		v.add_child(button("Итоги и будущее",show_epilogue))
@@ -736,6 +742,25 @@ func open_utility(kind: String) -> void:
 				value = "Нет отчёта" if r.is_empty() else ("%d/%d" % ([r.energy_available,r.energy_need] if good == "energy" else [r.services_sold,r.service_need]))
 			var resource = good
 			cell.add_child(button(value,func(): show_resource(resource)))
+
+static func obtainium_link() -> String:
+	var config = JSON.parse_string(FileAccess.get_file_as_string("res://data/Fold-updates.json"))
+	return "obtainium://app/" + JSON.stringify(config.apps[0]).uri_encode()
+
+func render_android_updates(v: VBoxContainer) -> void:
+	v.add_child(label("Obtainium проверяет новые версии в фоне, даже когда игра закрыта.",16,INK,true))
+	var hint = label("",14,ACCENT,true)
+	var open_obtainium = func(link: String):
+		if OS.shell_open(link) != OK:
+			hint.text = "Установите Obtainium на телефон и попробуйте ещё раз."
+			hint.show()
+	v.add_child(button("Подключить в Obtainium",open_obtainium.bind(obtainium_link()),true))
+	v.add_child(button("Проверить обновление",open_obtainium.bind("obtainium://refresh?id=io.github.evdokimenkoiv.longhorizon")))
+	v.add_child(hint)
+	hint.hide()
+	v.add_child(label("При первой настройке добавьте в Obtainium токен GitHub с правом Contents: Read-only для репозитория long-horizon. Затем подключите игру и подтвердите обновление в Android.",14,MUTED,true))
+	v.add_child(button("Скачать Obtainium",func(): OS.shell_open("https://obtainium.imranr.dev/")))
+	v.add_child(button("Открыть релизы игры",func(): OS.shell_open(GAME_REPO + "/releases")))
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and is_instance_valid(future_overlay):
@@ -1616,7 +1641,7 @@ func run_ui_test() -> void:
 		assert(world_map.get_global_rect().is_equal_approx(map_rect),"Map jumps between tabs")
 		assert(inspector.get_global_rect().is_equal_approx(panel_rect),"Inspector changes size between tabs")
 		assert(next_button.get_global_rect().end.y <= size.y,"Turn control below viewport")
-	for utility in ["menu","details","plan","country"]:
+	for utility in ["menu","details","plan","country","updates"]:
 		open_utility(utility)
 		await get_tree().process_frame
 		await get_tree().process_frame
@@ -1625,7 +1650,7 @@ func run_ui_test() -> void:
 	get_window().size = Vector2i(320,740)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	for utility in ["menu","details","plan","country"]:
+	for utility in ["menu","details","plan","country","updates"]:
 		for page in range(3):
 			details_page = page
 			open_utility(utility)
