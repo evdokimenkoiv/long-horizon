@@ -161,6 +161,8 @@ static func valid_state(s) -> bool:
 	if not s.get("event") is Dictionary or not s.get("report") is Dictionary:
 		return false
 	if not s.report.is_empty():
+		if s.report.has("pact_food") or s.report.has("pact_note"):
+			if not s.report.get("pact_food") is int or s.report.pact_food < 0 or s.report.pact_food > 12 or not s.report.get("pact_note") is String: return false
 		if s.report.has("market_effect"):
 			var effect = s.report.market_effect
 			if not effect is Dictionary or not Catalog.MARKET_ACTIONS.has(effect.get("action")) or not effect.get("difference") is int: return false

@@ -2,6 +2,7 @@ extends RefCounted
 
 # One abstract neighbouring country; no tactical units or territorial annexation.
 const ACTIONS = {
+	"food_pact": {"name":"Договор о поставках", "cost":0, "equipment":0, "effect":"Сосед поставляет еду три квартала.", "detail":"Каждый квартал предприятия могут купить до 12 ед. еды по 2 монеты. Поставки начинаются в ход подписания. Война прекращает договор."},
 	"recruit": {"name":"Набрать войска", "cost":35, "equipment":2, "effect":"Армия +12 · дисциплина −5", "detail":"Содержание армии: 1 за каждые 6 бойцов, округление вверх, каждый квартал. Максимум 60."},
 	"train": {"name":"Обучить армию", "cost":15, "equipment":0, "effect":"Дисциплина +20", "detail":"Боеспособность = численность × дисциплина / 100. В мирное время дисциплина убывает на 1, на войне — на 6 за квартал."},
 	"talk": {"name":"Переговоры", "cost":20, "equipment":0, "effect":"Отношения +15", "detail":"При отношениях от 80 экспорт материалов идёт по 5 вместо 4. Доход получают предприятия. Во время войны сначала нужно прекратить огонь."},
@@ -33,6 +34,10 @@ static func validate(s: Dictionary, action) -> String:
 		"talk":
 			if m.war: return "Сначала прекратите огонь."
 			if m.relations >= 100: return "Отношения уже на максимуме."
+		"food_pact":
+			if m.war: return "Сначала прекратите огонь."
+			if m.get("pact_turns",0) > 0: return "Договор уже действует."
+			if m.relations < 60: return "Сначала проведите переговоры. Нужно 60 отношений."
 		"campaign":
 			if m.war: return "Кампания уже идёт."
 			if m.cooldown > 0: return "До новой кампании: %d кв." % m.cooldown
@@ -49,7 +54,10 @@ static func apply(s: Dictionary, action: String) -> void:
 		"recruit": m.army += 12; m.discipline = maxi(0,m.discipline-5)
 		"train": m.discipline = mini(100,m.discipline+20)
 		"talk": m.relations = mini(100,m.relations+15)
-		"campaign": m.war = true; m.elapsed = 0; m.progress = 0; m.relations = maxi(0,m.relations-35)
+		"food_pact": m.pact_turns = 3
+		"campaign":
+			m.erase("pact_turns")
+			m.war = true; m.elapsed = 0; m.progress = 0; m.relations = maxi(0,m.relations-35)
 		"ceasefire": m.war = false; m.cooldown = 8; m.relations = mini(100,m.relations+10)
 		"reintegrate": m.army = maxi(0,m.army-12); m.discipline = mini(100,m.discipline+10)
 	m.last = ACTIONS[action].name + ": " + ACTIONS[action].effect
@@ -88,6 +96,7 @@ static func tick(s: Dictionary, imports: Dictionary, unpaid: int) -> void:
 
 static func valid(m) -> bool:
 	if not m is Dictionary or not m.get("war") is bool or not m.get("last") is String: return false
+	if m.has("pact_turns") and (not m.pact_turns is int or m.pact_turns < 1 or m.pact_turns > 3 or m.war): return false
 	for key in ["army","discipline","relations","elapsed","progress","cooldown"]:
 		if not m.get(key) is int or m[key] < 0: return false
 	return m.army <= 60 and m.discipline <= 100 and m.relations <= 100 and m.elapsed <= 4 and m.progress <= 100 and m.cooldown <= 8 and (not m.war or (m.elapsed < 4 and m.army > 0))

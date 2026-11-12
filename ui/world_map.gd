@@ -43,6 +43,8 @@ var market_button = Button.new()
 var market_note = ""
 var market_pending = ""
 var market_turn = -1
+var pact_cargo = -1
+var ship_age = 0.0
 var market_seed = 0
 var reason_card: PanelContainer
 var reason_effect: Dictionary = {}
@@ -132,6 +134,8 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 			if not light_age.has(i): light_age[i] = 0.0
 		else: light_age.erase(i)
 	market = market_result(state)
+	pact_cargo = state.report.get("pact_food",-1)
+	if state.turn != market_turn or state.seed != market_seed: ship_age = 0.0
 	if is_instance_valid(reason_card) and (state.turn != market_turn or state.seed != market_seed or reason_effect != state.report.get("market_effect",{}) or pending.any(func(c): return c.get("market",false))):
 		close_reason()
 	if road_age.has(0) and (state.turn != market_turn or state.seed != market_seed):
@@ -151,7 +155,7 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 	for p in state.projects: work[p.region] = {"key":p.key,"label":"Стройка · %d кв." % p.remaining,"planned":false}
 	for c in pending:
 		if c.type == "project": work[c.region] = {"key":c.project,"label":"В плане","planned":true}
-	set_process(not road_age.is_empty() or not light_age.is_empty())
+	set_process(not road_age.is_empty() or not light_age.is_empty() or pact_cargo > 0)
 	place_buttons()
 	queue_redraw()
 
@@ -170,13 +174,14 @@ static func market_result(state: Dictionary) -> Dictionary:
 
 func _process(delta: float) -> void:
 	if not is_visible_in_tree(): return
+	if pact_cargo > 0: ship_age = minf(2.0,ship_age+delta)
 	for i in road_age:
 		if i == 0: road_age[i] = minf(ARRIVAL + UNLOAD_TIME,road_age[i] + delta)
 		else: road_age[i] = fmod(road_age[i] + delta,5.4)
 	for i in light_age: light_age[i] = minf(1.6,light_age[i] + delta)
 	if market_can_act() and not market_button.visible: place_market_button()
 	var trips_done = road_age.is_empty() or (road_age.size() == 1 and road_age.get(0,0.0) >= ARRIVAL + UNLOAD_TIME)
-	if trips_done and light_age.values().all(func(age): return age >= 1.6):
+	if trips_done and (pact_cargo <= 0 or ship_age >= 2.0) and light_age.values().all(func(age): return age >= 1.6):
 		set_process(false)
 		queue_redraw()
 		return
@@ -193,6 +198,7 @@ func plate() -> Rect2:
 
 func badge_text(i: int) -> String:
 	var title = str(regions[i].name) if size.x > 490 else ["Поля","Город","Порт"][i]
+	if i == 2 and pact_cargo >= 0: return title + (" · Еда от соседа" if pact_cargo > 0 else " · Нет поставки")
 	return title if not work.has(i) or size.x < 540 else "%s · %s" % [title,work[i].label]
 
 func badge(i: int, map: Rect2) -> Rect2:
@@ -249,6 +255,7 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([center+Vector2(0,-17),center+Vector2(4,1),center+Vector2(-4,1)]),DARK)
 			draw_colored_polygon(PackedVector2Array([center+Vector2(0,17),center+Vector2(4,1),center+Vector2(-4,1)]),PAPER)
 	draw_texture_rect(ISLAND,map,false)
+	if pact_cargo > 0: draw_cargo_ship(map)
 	for i in range(regions.size()): draw_district(i,map)
 	if not market.is_empty(): draw_market(map)
 	var font = get_theme_default_font()
@@ -284,6 +291,21 @@ func _draw() -> void:
 		style.set_corner_radius_all(6)
 		draw_style_box(style,chip)
 		draw_string(font,chip.position+Vector2(0,17),coach_label,HORIZONTAL_ALIGNMENT_CENTER,chip.size.x,14,Color.WHITE)
+
+func draw_cargo_ship(map: Rect2) -> void:
+	var berth = Vector2(.31,.91)
+	var uv = Vector2(.08,.96).lerp(berth,smoothstep(0.0,2.0,ship_age))
+	var center = map.position + map.size*uv
+	var scale_factor = clampf(map.size.x/400.0,.9,2.2)
+	draw_set_transform(center,0,Vector2.ONE*scale_factor)
+	var hull = PackedVector2Array([Vector2(-18,0),Vector2(18,-2),Vector2(11,7),Vector2(-12,7)])
+	draw_colored_polygon(hull,Color("e88b50"))
+	hull.append(hull[0])
+	draw_polyline(hull,DARK,2,true)
+	draw_rect(Rect2(-13,-10,9,10),PAPER)
+	draw_rect(Rect2(-11,-8,5,4),DARK)
+	draw_texture_rect(HARVEST,Rect2(-4,-13,18,13),false)
+	draw_set_transform(Vector2.ZERO)
 
 func draw_district(i: int, map: Rect2) -> void:
 	var r = regions[i]

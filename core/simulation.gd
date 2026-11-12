@@ -237,11 +237,30 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	move_money(s, "firms", "external", fuel_buy * 2, "fuel_import")
 	s.stocks.fuel += fuel_buy
 	imports.fuel = fuel_buy
+	var pact_food = 0
+	var pact_note = ""
+	if s.security.has("pact_turns"):
+		var capacity = 12 * factor(s,"imports") / 100
+		pact_food = mini(capacity, int(s.firms) / 2)
+		move_money(s,"firms","external",pact_food * 2,"pact_food")
+		imports.food += pact_food
+		s.stocks.food += pact_food
+		if pact_food > 0:
+			s.security.relations = mini(100,s.security.relations+2)
+			pact_note = "Сосед привёз еду. Предприятия купили %d ед. за %d монет." % [pact_food,pact_food*2]
+		else:
+			pact_note = "Груз не пришёл. " + ("Поставки перекрыты." if capacity == 0 else "Предприятиям не хватило денег на закупку.")
+		s.security.pact_turns -= 1
+		if s.security.pact_turns == 0:
+			s.security.erase("pact_turns")
+			pact_note += " Договор завершён."
+	elif source.security.has("pact_turns") and s.security.war:
+		pact_note = "Поставки прекращены из-за войны."
 	if s.trade == "food":
 		var food_buy = mini(22 * factor(s,"imports") / 100, int(s.firms) / 3)
 		move_money(s, "firms", "external", food_buy * 3, "food_import")
 		s.stocks.food += food_buy
-		imports.food = food_buy
+		imports.food += food_buy
 	s.stocks.energy = 0
 	s.stocks.services = 0
 	var total_power = 0
@@ -398,6 +417,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	if support < s.support_limit:
 		s.log.append("Выплаты жителям: план %d, выплачено %d. Не хватает %d; займами социальные выплаты автоматически не покрываются." % [s.support_limit, support, s.support_limit - support])
 	news.append_array(decisions)
+	if pact_note: news.push_front(pact_note)
 	for c in commands:
 		match c.type:
 			"tax": news.append("Налог %d%%: из зарплат в казну поступило %d монет." % [s.tax,income_tax])
@@ -425,6 +445,9 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		"service_available": service_available, "service_affordable": service_affordable,
 		"material_price":material_price, "security_upkeep":security_upkeep, "ledger": s._ledger.duplicate(true),"news":news}
 	s.erase("_ledger")
+	if pact_note:
+		s.report.pact_food = pact_food
+		s.report.pact_note = pact_note
 	s.history.append(metrics(s))
 	if not market_choice.is_empty():
 		# Same opening stocks, other orders and event answer. Do not draw another event.

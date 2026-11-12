@@ -352,6 +352,8 @@ func render_toolbar(parent: Node) -> void:
 	status.add_child(label("Кв. %d/20" % mini(20,s.turn+1),13,MUTED))
 
 func render_map_story(parent: Node) -> void:
+	if session.queued.any(func(c): return c.get("action") == "food_pact"):
+		parent.add_child(label("В плане · первая поставка еды от соседа",15,GREEN,true))
 	for c in session.queued:
 		if c.get("market",false):
 			if Simulation.valid_market_trends(c.get("outlook")):
@@ -454,7 +456,7 @@ func render_turn_bar(parent: Node) -> void:
 	controls.add_child(next_button)
 
 func guided_choice() -> bool:
-	if world_map.market_pending: return false
+	if world_map.market_pending or session.queued.any(func(c): return c.get("action") == "food_pact"): return false
 	if lesson.get("stage","") != "choose" or current_tab != 0: return false
 	if narrow_page == 0 and not project_list: return true
 	return selected_region == lesson.region and not project_list and (selected_project.is_empty() or selected_project == lesson.project)
@@ -744,6 +746,21 @@ func render_security(v: VBoxContainer, view: Dictionary) -> void:
 	var m = view.security
 	v.add_child(label("Соседняя страна",24,INK,true))
 	v.add_child(label("Идёт кампания" if m.war else ("Торговый партнёр" if m.relations >= 80 else "Мир · отношения требуют внимания" if m.relations < 35 else "Мир · нейтральные отношения"),16,ACCENT,true))
+	var offer = panel(v,Color("e0efdf"))
+	offer.add_child(label("Еда от соседа",18,INK,true))
+	var remaining = int(m.get("pact_turns",0))
+	if remaining > 0:
+		offer.add_child(label("В плане · первая поставка" if remaining == 3 else "До конца договора: %d кв." % remaining,15,GREEN,true))
+	else:
+		offer.add_child(label("Три квартала предприятия покупают до 12 ед. еды по 2 монеты. При начале войны поставки прекратятся.",15,INK,true))
+		var already_chosen = session.queued.any(func(c): return c.type == "security")
+		var error = Security.validate(session.state,"food_pact")
+		var sign_pact = button("Заменить решение на договор" if already_chosen else "В план · договор о еде",func(): queue({"type":"security","action":"food_pact"}))
+		sign_pact.disabled = not error.is_empty() or session.state.turn >= Catalog.MAX_TURNS
+		offer.add_child(sign_pact)
+		if error: offer.add_child(label(error,14,ACCENT,true))
+	if session.state.report.has("pact_note"):
+		offer.add_child(label(session.state.report.pact_note,14,INK,true))
 	var grid = GridContainer.new()
 	grid.columns = 3
 	v.add_child(grid)
@@ -751,7 +768,11 @@ func render_security(v: VBoxContainer, view: Dictionary) -> void:
 		var cell = VBoxContainer.new()
 		cell.size_flags_horizontal = SIZE_EXPAND_FILL
 		grid.add_child(cell)
-		progress_row(cell,item[0],item[1],item[2],GREEN)
+		if compact:
+			cell.add_child(label(item[0],13,INK))
+			progress_row(cell,"",item[1],item[2],GREEN)
+		else:
+			progress_row(cell,item[0],item[1],item[2],GREEN)
 	v.add_child(label("Боеспособность %d · военное содержание %d/кв." % [Security.strength(view),Security.upkeep(view)],16,INK,true))
 	if m.war:
 		progress_row(v,"Кампания %d/4 · цель" % m.elapsed,m.progress,55,Color("cb7951"))
@@ -764,6 +785,7 @@ func render_security(v: VBoxContainer, view: Dictionary) -> void:
 	cards.columns = 2
 	v.add_child(cards)
 	for key in Security.ACTIONS:
+		if key == "food_pact": continue
 		var action_key = key
 		var d = Security.ACTIONS[key]
 		var short_name = {"recruit":"Набор","train":"Обучение","talk":"Переговоры","campaign":"Кампания","ceasefire":"Перемирие","reintegrate":"К мирной жизни"}[key]
@@ -927,7 +949,11 @@ func render_policy(outer_v: VBoxContainer, view: Dictionary) -> void:
 		if forecast_result.ok:
 			var r = forecast_result.planned.report
 			var price = int(r.get("material_price",4))
-			v.add_child(label("Ожидаемые поставки\nТопливо: %d × 2 = %d денег предприятий.\nЕда: %d × 3 = %d денег предприятий.\nЭкспорт: %d материалов × %d = %d выручки предприятий." % [r.imports.fuel, r.imports.fuel * 2, r.imports.food, r.imports.food * 3, r.exports.materials, price, r.exports.materials * price], 15, INK, true))
+			var pact_units = int(r.get("pact_food",0))
+			var ordinary_food = r.imports.food - pact_units
+			var supply = "Ожидаемые поставки\nТопливо: %d × 2 = %d денег предприятий.\nЕда: %d × 3 = %d денег предприятий." % [r.imports.fuel,r.imports.fuel*2,ordinary_food,ordinary_food*3]
+			if pact_units: supply += "\nЕда по договору: %d × 2 = %d денег предприятий." % [pact_units,pact_units*2]
+			v.add_child(label(supply + "\nЭкспорт: %d материалов × %d = %d выручки предприятий." % [r.exports.materials,price,r.exports.materials*price],15,INK,true))
 			v.add_child(label("Прямой доход казны от экспорта: 0. В бюджет поступает отдельный сбор с прироста денег предприятий. Резерв материалов для обычного экспорта — 25.", 14, MUTED, true))
 			if view.trade == "exports" and r.exports.materials == 0:
 				v.add_child(label("Продажи не ожидаются: после производства нет материалов сверх резерва.", 15, ACCENT, true))
@@ -998,7 +1024,7 @@ func render_budget_report(v: VBoxContainer) -> void:
 	if not session.state.report.is_empty():
 		v.add_child(label("Кто кому платил · факт", 16, ACCENT))
 		var names = {"treasury": "Казна", "firms": "Предприятия", "households": "Жители", "external": "Внешний мир"}
-		var reasons = {"market_order":"Закупка еды для рынка","market_payout":"Разовая выплата семьям","loan":"Ручной заём", "repayment":"Погашение", "emergency_loan":"Аварийный заём", "fuel_import":"Импорт топлива", "food_import":"Импорт еды", "wages":"Зарплаты", "income_tax":"Налог с зарплат", "upkeep":"Содержание", "interest":"Проценты", "social_support":"Социальные выплаты", "food_purchase":"Покупка еды", "service_purchase":"Покупка услуг", "material_export":"Экспорт материалов", "business_levy":"Сбор предприятий", "event_export":"Экспорт по событию"}
+		var reasons = {"pact_food":"Еда по договору с соседом","market_order":"Закупка еды для рынка","market_payout":"Разовая выплата семьям","loan":"Ручной заём", "repayment":"Погашение", "emergency_loan":"Аварийный заём", "fuel_import":"Импорт топлива", "food_import":"Импорт еды", "wages":"Зарплаты", "income_tax":"Налог с зарплат", "upkeep":"Содержание", "interest":"Проценты", "social_support":"Социальные выплаты", "food_purchase":"Покупка еды", "service_purchase":"Покупка услуг", "material_export":"Экспорт материалов", "business_levy":"Сбор предприятий", "event_export":"Экспорт по событию"}
 		for e in session.state.report.ledger:
 			var reason = reasons.get(e.reason, "Стройка" if e.reason.begins_with("project:") else (Security.ACTIONS[e.reason.trim_prefix("security:")].name if e.reason.begins_with("security:") else "Ответ на событие"))
 			v.add_child(label("%s: %s → %s · %d" % [reason, names[e.from], names[e.to], e.amount], 14, MUTED, true))
@@ -1087,6 +1113,9 @@ func queue(c: Dictionary) -> void:
 	if error.is_empty() and c.type == "project":
 		selected_project = ""
 		project_list = false
+		if narrow: narrow_page = 0
+	if error.is_empty() and c.get("action") == "food_pact":
+		selected_security = ""
 		if narrow: narrow_page = 0
 	show_status(error if not error.is_empty() else "Решение подготовлено. Можно добавить другие выборы или завершить квартал.", not error.is_empty())
 	main_scroll.set_deferred("scroll_vertical", scroll_position)

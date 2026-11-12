@@ -33,6 +33,7 @@ func reconcile(s: Dictionary) -> void:
 
 func run() -> void:
 	var source = Simulation.create_world(42)
+	test_food_pact(source)
 	var before = source.duplicate(true)
 	var recruit = advance(source,"recruit")
 	expect(source == before,"Recruitment mutated source")
@@ -126,3 +127,36 @@ func run() -> void:
 			s = a
 	print("SECURITY_TESTS: ",checks," checks, ",failures," failures")
 	quit(0 if failures == 0 else 1)
+
+func test_food_pact(source: Dictionary) -> void:
+	var pact = advance(source,"food_pact")
+	expect(pact.report.pact_food == 12 and pact.report.imports.food == 12,"Contract did not reach food stocks")
+	expect(pact.security.relations == 62 and pact.security.pact_turns == 2,"First contract delivery or term wrong")
+	expect(pact.report.ledger.any(func(e): return e.reason == "pact_food" and e.from == "firms" and e.to == "external" and e.amount == 24),"Contract payer or price wrong")
+	expect(not Security.validate(pact,"food_pact").is_empty(),"Overlapping contract accepted")
+	reconcile(pact)
+	var saved = GameSession.new(42)
+	saved.state = pact
+	saved.save_path = "res://.local/pact-roundtrip.json"
+	expect(saved.save_game().is_empty() and saved.load_game().is_empty() and saved.state == pact,"Contract lost on save")
+	var end = advance(advance(saved.state))
+	expect(not end.security.has("pact_turns") and end.security.relations == 66 and end.report.pact_food > 0,"Contract ended early or late")
+	expect(not advance(end).report.has("pact_food") and Security.validate(end,"food_pact").is_empty(),"Contract renewed itself or cannot be renewed")
+	var mixed = source.duplicate(true)
+	mixed.trade = "food"
+	mixed = advance(mixed,"food_pact")
+	expect(mixed.report.imports.food == 34,"Ordinary and contract imports not both accounted for")
+	reconcile(mixed)
+	var constrained = source.duplicate(true)
+	constrained.firms = 41
+	expect(advance(constrained,"food_pact").report.pact_food == 2,"Partial payment ignored")
+	constrained.firms = 0
+	var missed = advance(constrained,"food_pact")
+	expect(missed.report.pact_food == 0 and missed.security.relations == 60 and missed.security.pact_turns == 2,"Missed delivery created food, goodwill or extra time")
+	var interrupted = pact.duplicate(true)
+	interrupted.security.army = 36
+	interrupted = advance(interrupted,"campaign")
+	expect(interrupted.report.pact_food == 0 and not interrupted.security.has("pact_turns") and not Security.validate(interrupted,"food_pact").is_empty(),"War left trade route open")
+	var hostile = source.duplicate(true)
+	hostile.security.relations = 59
+	expect(not Security.validate(hostile,"food_pact").is_empty(),"Hostile neighbour signed without negotiations")
