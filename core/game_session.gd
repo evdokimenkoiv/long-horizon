@@ -128,6 +128,9 @@ static func valid_state(s) -> bool:
 	if s.version != Catalog.RULES_VERSION or s.turn < 0 or s.turn > Catalog.MAX_TURNS or s.rng <= 0 or s.rng >= 2147483647:
 		return false
 	if not Simulation.Security.valid(s.get("security")): return false
+	for field in ["study_turns","graduates"]:
+		var value = s.get(field,0)
+		if not value is int or value < 0 or value > (2 if field == "study_turns" else 10000): return false
 	var results = s.get("island_results",{})
 	if not results is Dictionary: return false
 	for key in results:
@@ -160,6 +163,8 @@ static func valid_state(s) -> bool:
 		if r.id != i or r.access > 100 or r.condition > 100 or r.education > 100:
 			return false
 		if r.has("built"):
+			for field in ["grid_gain","grid_in","grid_out"]:
+				if not r.get(field,0) is int or r.get(field,0) < 0: return false
 			if not r.built is Dictionary or not r.get("extra_energy") is int or r.extra_energy < 0: return false
 			for key in Catalog.PROJECTS:
 				if not r.built.get(key) is int or r.built[key] < 0 or r.built[key] > 10000: return false

@@ -13,6 +13,8 @@ if ($Tests) {
     & $taskGodot --headless --path $taskRoot --script res://tests/test_security.gd
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & $taskGodot --headless --path $taskRoot --script res://tests/test_title.gd
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    & $taskGodot --headless --path $taskRoot --script res://tests/test_regions.gd
 } elseif ($Editor) {
     & $taskGodot --path $taskRoot --editor
 } else {

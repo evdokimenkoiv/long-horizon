@@ -439,6 +439,10 @@ func render_toolbar(parent: Node) -> void:
 
 func render_map_story(parent: Node) -> void:
 	var s = session.state
+	if s.get("study_turns",0) > 0:
+		parent.add_child(label("Поля → колледж · ещё %d кв." % s.study_turns,14,GREEN,true))
+	elif s.report.get("graduate_return",false):
+		parent.add_child(label("Выпускники открыли теплицу на полях!",15,GREEN,true))
 	if not s.event.is_empty() and session.tutorial_enabled and s.turn < Catalog.MAX_TURNS:
 		render_map_event(parent)
 	if session.queued.any(func(c): return c.get("action") == "food_pact"):
@@ -486,7 +490,7 @@ func render_island_actions(parent: Node, goals: Dictionary) -> void:
 	row.add_theme_constant_override("separation",4)
 	parent.add_child(row)
 	var s = session.state
-	for item in [["roads","К рынку",0,PROJECT_ART.roads],["power","Свет в дома",1,PROJECT_ART.power],["port","Еда в порт",2,MapView.HARVEST]]:
+	for item in [["roads","К рынку",0,PROJECT_ART.roads],["power","Свет в город",1,PROJECT_ART.power],["port","Еда в порт",2,MapView.HARVEST]]:
 		var key: String = item[0]
 		var cmd = {"type":"security","action":"food_pact"} if key == "port" else {"type":"project","region":item[2],"project":key}
 		var pending = session.queued.filter(func(c): return (c.get("action") == "food_pact") if key == "port" else (c.get("project") == key and c.get("region") == item[2]))
@@ -633,7 +637,7 @@ func render_turn_bar(parent: Node) -> void:
 	var action = turn_action
 	if guided_choice() and narrow_page != 0:
 		if selected_project == lesson.project and (not narrow or narrow_page == 1):
-			action_name = "В план · %d монет" % Catalog.PROJECTS[selected_project].cost
+			action_name = build_caption()
 			action = func(): queue({"type":"project","project":selected_project,"region":selected_region})
 		else:
 			action_name = "Выбрать дорогу" if lesson.project == "roads" else "Выбрать станцию"
@@ -668,7 +672,7 @@ func plan_line(c: Dictionary) -> String:
 	match c.type:
 		"market_order": return "Разовая закупка еды для рынка"
 		"market_payout": return "Разовая выплата жителям · %d монет" % Catalog.MARKET_PAYOUT
-		"project": return "%s · %s (−%d)" % [session.state.regions[c.region].name,Catalog.PROJECTS[c.project].name,Catalog.PROJECTS[c.project].cost]
+		"project": return "%s · %s (−%d)" % [Catalog.DISTRICTS[c.region],Catalog.SCHOOL_NAMES[c.region] if c.project == "school" else Catalog.PROJECTS[c.project].name,Catalog.PROJECTS[c.project].cost]
 		"tax": return "Налог с зарплат: %d%%" % c.value
 		"trade": return "Торговля: " + {"balanced":"базовое топливо","food":"импорт еды","exports":"экспорт материалов"}[c.value]
 		"support": return "Выплаты жителям: до %d за квартал" % c.value
@@ -685,7 +689,19 @@ func render_plan(v: VBoxContainer) -> void:
 		v.add_child(label("Текущие налоги, торговля и начатые стройки продолжат действовать.",15,MUTED,true))
 	else:
 		for i in range(session.queued.size()):
-			v.add_child(label("%d.  %s" % [i+1,plan_line(session.queued[i])],16,INK,true))
+			var order = session.queued[i]
+			v.add_child(label("%d.  %s" % [i+1,plan_line(order)],16,INK,true))
+			if order.type == "project":
+				v.add_child(button("Снять стройку",func():
+					var rest = session.queued.duplicate()
+					rest.erase(order)
+					var reason = session.plan_error(rest)
+					if reason: show_text("План квартала",reason)
+					else:
+						session.queued = rest
+						close_future()
+						render()
+						open_utility("plan")))
 	if forecast_result.ok:
 		var p = forecast_result.planned
 		var slip = panel(v,Color("e2edde"))
@@ -1027,16 +1043,32 @@ func render_security(v: VBoxContainer, view: Dictionary) -> void:
 	if not session.state.report.is_empty(): v.add_child(label(session.state.security.last,14,MUTED,true))
 	v.add_child(button("Баланс и правила угрозы",func(): show_text("Сила, мир и экономика", "Выберите одно решение безопасности за квартал. Стройки и бюджет можно менять одновременно.\n\nПереговоры: отношения +15. От 80 предприятия получают 5 за экспорт материала вместо 4.\n\nОборона: боеспособность = армия × дисциплина / 100. При отношениях ниже 35 и боеспособности ниже 18 раз в 4 квартала возможен налёт: состояние приграничного региона −6. В этой модели он происходит по этому правилу, без случайного броска. После кампании или прекращения огня действует пауза 8 кварталов.\n\nКампания: 4 квартала, прогресс каждого хода = (боеспособность −18)/2 +12, в пределах 3–30. От 55 при ненулевой армии — успех: 24 материала и 4 оборудования со склада. Каждый ход армия теряет 3, дисциплина −6. При поражении состояние региона −8.\n\nМирная армия теряет 1 дисциплины за квартал. Если обязательства не оплачены — ещё −8. При армии от 8 и дисциплине ниже 40 беспорядки снижают состояние региона на 3 каждый квартал. Возвращение солдат снижает армию на 12, дисциплина +10.\n\nАрмия требует денег даже после победы. Сосед пока моделируется этими правилами: тактики и присоединения территорий нет.")))
 
+func build_caption() -> String:
+	return "%s · В план за %d" % [Catalog.DISTRICTS[selected_region],Catalog.PROJECTS[selected_project].cost]
+
 func render_region(v: VBoxContainer, view: Dictionary) -> void:
 	var r = view.regions[selected_region]
-	v.add_child(label(r.name,24,INK,true))
+	v.add_child(label("%s · %s" % [Catalog.DISTRICTS[selected_region],r.name],21,INK,true))
+	if not selected_project.is_empty():
+		var places = HBoxContainer.new()
+		v.add_child(places)
+		for i in range(3):
+			var site = i
+			var b = button(Catalog.DISTRICTS[i],func(): selected_region = site; render(),i == selected_region)
+			b.size_flags_horizontal = SIZE_EXPAND_FILL
+			places.add_child(b)
 	var assets: Array[String] = []
 	var finished = session.state.regions[selected_region]
 	if finished.built.roads: assets.append("Дороги улучшены · доступность %d/100" % finished.access)
 	if finished.built.power: assets.append("Станция · дополнительно %d энергии за последний ход" % finished.extra_energy)
-	if finished.built.school: assets.append("Открыт колледж · навыки %d/100" % finished.education)
+	if finished.built.school: assets.append("%s · навыки %d/100" % [Catalog.SCHOOL_NAMES[selected_region],finished.education])
+	if finished.get("grid_out",0): assets.append("Отправлено соседям: %d энергии" % finished.grid_out)
+	if finished.get("grid_in",0): assets.append("Из общей сети: %d энергии" % finished.grid_in)
+	if selected_region != 2 and session.state.get("study_turns",0): assets.append("Практика в городе · до возвращения %d кв." % session.state.study_turns)
+	if selected_region == 0 and session.state.get("graduates",0): assets.append("Теплицы выпускников: %d" % session.state.graduates)
 	if finished.built.repair: assets.append("Проведён ремонт · состояние %d/100" % finished.condition)
-	if not assets.is_empty(): v.add_child(label("\n".join(assets),15,GREEN,true))
+	if not assets.is_empty() and selected_project.is_empty():
+		v.add_child(button("Связи и объекты",func(): show_text(Catalog.DISTRICTS[selected_region],"\n".join(assets))))
 	for p in view.projects:
 		if int(p.region) == selected_region:
 			var started = false
@@ -1044,7 +1076,7 @@ func render_region(v: VBoxContainer, view: Dictionary) -> void:
 				if existing.region == selected_region: started = true
 			var slip = panel(v,Color("e2edde"))
 			slip.add_child(label("Стройка идёт" if started else "Проект в плане",20,INK,true))
-			slip.add_child(label("%s · осталось %d кв." % [Catalog.PROJECTS[p.key].name,p.remaining],16,INK,true))
+			slip.add_child(label("%s · осталось %d кв." % [Catalog.SCHOOL_NAMES[selected_region] if p.key == "school" else Catalog.PROJECTS[p.key].name,p.remaining],16,INK,true))
 			if lesson.is_empty(): slip.add_child(label(Catalog.PROJECTS[p.key].description,15,MUTED,true))
 			if not started: slip.add_child(button("Проверить план",func(): open_utility("plan")))
 			return
@@ -1056,9 +1088,11 @@ func render_region(v: VBoxContainer, view: Dictionary) -> void:
 		var icon = TextureRect.new()
 		icon.texture = PROJECT_ART[selected_project]
 		heading.add_child(icon)
-		heading.add_child(label(d.name,20,INK,true))
+		heading.add_child(label(Catalog.SCHOOL_NAMES[selected_region] if selected_project == "school" else d.name,20,INK,true))
 		var effects = {"roads":"Доступность дорог  %d → %d" % [r.access,mini(100,r.access+15)],"power":"Мощность станции  %d → %d" % [r.power,r.power+24],"school":"Навыки  %d → %d" % [r.education,mini(100,r.education+12)],"repair":"Состояние объектов  до %d/100" % mini(100,r.condition+20)}
 		info.add_child(label(effects[selected_project],18,GREEN,true))
+		if selected_project == "power": info.add_child(label("Сначала снабжает свой район. Избыток идёт соседям.",15,INK,true))
+		if selected_project == "school": info.add_child(label(["Теплица на полях → больше еды.","Поля → колледж → домой с проектом теплицы.","Готовит специалистов для услуг в порту."][selected_region],15,INK,true))
 		info.add_child(label("Стройка · %d кв." % d.turns,15,MUTED))
 		var estimate = "%s\n\nСтройка: %d монет, %d материалов, %d оборудования.\nПосле открытия: %d монет за квартал." % [d.description,d.cost,d.materials,d.equipment,d.upkeep]
 		info.add_child(button("Смета и эффект",func(): show_text(d.name,estimate)))
@@ -1066,13 +1100,17 @@ func render_region(v: VBoxContainer, view: Dictionary) -> void:
 		var reason = Simulation.command(view.duplicate(true),cmd)
 		if not reason.is_empty(): info.add_child(label(reason,15,ACCENT,true))
 		if not guided_choice():
-			var build = button("В план · %d монет" % d.cost,func(): queue(cmd),true)
+			var build = button(build_caption(),func(): queue(cmd),true)
 			build.disabled = not reason.is_empty() or session.state.turn >= Catalog.MAX_TURNS
 			info.add_child(build)
 		v.add_child(button("Все проекты",func(): selected_project = ""; project_list = true; render()))
 		return
 	if not project_list:
 		var key = suggest_project(view)
+		if selected_region == 2:
+			v.add_child(button("Поставки еды через порт",func(): current_tab = 3; narrow_page = 4; render()))
+		elif key != "school" and not r.built.school:
+			v.add_child(button("Открыть агрошколу" if selected_region == 0 else "Открыть городской колледж",func(): selected_project = "school"; render()))
 		if guided_choice() and selected_region == lesson.region:
 			var d = Catalog.PROJECTS[key]
 			v.add_child(label("%s · %d монет · %d кв." % [d.name,d.cost,d.turns],17,INK,true))
@@ -1087,7 +1125,7 @@ func render_region(v: VBoxContainer, view: Dictionary) -> void:
 				var report = forecast_result.planned.report if forecast_result.ok else session.state.report
 				if report.get("energy_available",0) >= report.get("energy_need",0): note.power = "Новая станция добавит резерв мощности. Для выработки понадобится топливо."
 			detail.add_child(label(note[key],17,INK,true))
-			detail.add_child(button("%s · %d монет" % [d.name,d.cost],func(): selected_project = key; render(),true))
+			detail.add_child(button("%s · %d монет" % [Catalog.SCHOOL_NAMES[selected_region] if key == "school" else d.name,d.cost],func(): selected_project = key; render(),true))
 		else:
 			detail.add_child(label("Сейчас можно пропустить стройку и накопить ресурсы.",16,INK,true))
 		v.add_child(button("Все проекты",func(): project_list = true; render()))
@@ -1098,10 +1136,13 @@ func render_region(v: VBoxContainer, view: Dictionary) -> void:
 	v.add_child(cards)
 	var titles = {"power":"Станция","roads":"Дороги","school":"Колледж","repair":"Ремонт"}
 	var benefits = {"power":"Больше энергии","roads":"Лучше доставка","school":"Рост навыков","repair":"Меньше износа"}
-	for key in Catalog.PROJECTS:
+	for key in Catalog.LOCAL_PROJECTS[selected_region]:
 		var project_key = key
 		var d = Catalog.PROJECTS[key]
-		var b = button("%s\n%s\n%d монет · %d кв." % [titles[key],benefits[key],d.cost,d.turns],func(): selected_project = project_key; render())
+		var school_title = ["Агрошкола","Колледж","Морской колледж"][selected_region]
+		var benefit = ["Теплица","Практика на полях","Услуги порта"][selected_region] if key == "school" else benefits[key]
+		var b = button("%s\n%s\n%d монет · %d кв." % [school_title if key == "school" else titles[key],benefit,d.cost,d.turns],func(): selected_project = project_key; render())
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.icon = PROJECT_ART[key]
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
@@ -1116,11 +1157,9 @@ func suggest_project(view: Dictionary) -> String:
 	if session.state.turn >= Catalog.MAX_TURNS: return ""
 	if lesson.get("region",-1) == selected_region and lesson.get("project","") != "": return lesson.project
 	var r = view.regions[selected_region]
-	var report = forecast_result.planned.report if forecast_result.ok else session.state.report
-	var priorities = ["roads","repair","school","power"]
+	var priorities = Catalog.LOCAL_PROJECTS[selected_region].duplicate()
 	if r.condition < 65: priorities.push_front("repair")
-	elif report.get("energy_available",0) < report.get("energy_need",0): priorities.push_front("power")
-	elif selected_region == 2: priorities.push_front("school")
+	elif selected_region == 1 and r.built.power > 0 and r.built.school == 0: priorities.push_front("school")
 	for key in priorities:
 		if Simulation.command(view.duplicate(true),{"country":0,"turn":view.turn,"type":"project","project":key,"region":selected_region}).is_empty(): return key
 	return ""
@@ -1264,6 +1303,7 @@ func show_resource(good: String, use_forecast: bool = false) -> void:
 	if good == "energy":
 		if not r.is_empty():
 			text += "Доступно %d; нужно %d; не хватает %d.\n\n" % [r.energy_available, r.energy_need, maxi(0,r.energy_need-r.energy_available)]
+			if r.has("grid_loss"): text += "Сначала станции питают свой район. Избыток делят соседи с дефицитом. Потери в линиях: %d.\n\n" % r.grid_loss
 		text += "Энергия производится станциями каждый квартал и не хранится. Выпуск зависит от мощности, состояния станций, топлива и действующих событий. Нехватка энергии ограничивает выпуск еды, материалов и услуг. Большой запас топлива не заменяет исправные станции."
 	else:
 		text += "На складе сейчас: %d ед.\nПосле подготовленных решений: %d ед.\n\n" % [s.stocks[good], session.preview().stocks[good]]
@@ -1566,7 +1606,7 @@ func test_first_moves() -> void:
 	assert(not narrow and map_area.visible and inspector.visible)
 	assert(selected_region == 0 and selected_project == "roads" and lesson.project == "roads")
 	assert(session.state.turn == 0 and session.queued.is_empty())
-	click_test_button(content_margin,"В план · %d монет" % Catalog.PROJECTS[selected_project].cost)
+	click_test_button(content_margin,build_caption())
 	get_window().size = Vector2i(320,740)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -1576,7 +1616,7 @@ func test_first_moves() -> void:
 	click_test_button(future_overlay,"Снять все решения")
 	assert(lesson.stage == "choose" and session.queued.is_empty())
 	world_map.map_buttons[0].pressed.emit()
-	click_test_button(content_margin,"В план · %d монет" % Catalog.PROJECTS[selected_project].cost)
+	click_test_button(content_margin,build_caption())
 	next_button.pressed.emit()
 	assert(lesson.stage == "work" and session.state.projects[0].remaining == 1)
 	assert(world_map.road_age.is_empty())
@@ -1613,7 +1653,7 @@ func test_first_moves() -> void:
 	assert(not basket.crop and not basket.on_sale and basket.food == "Мало еды" and basket.trend == 0)
 	lean.regions[0].built.roads = 0
 	assert(MapView.market_result(lean).is_empty())
-	click_test_button(map_area,"Свет в дома\n90 монет")
+	click_test_button(map_area,"Свет в город\n90 монет")
 	assert(session.queued.size() == 1 and session.queued[0].project == "power" and narrow_page == 0)
 	click_test_button(map_area,"Еда в порт\nДоговор")
 	click_test_button(map_area,"Еда в порт\n✓ В плане")
@@ -1630,6 +1670,7 @@ func test_first_moves() -> void:
 	var dry = GameSession.new(42)
 	dry.state = session.state.duplicate(true)
 	dry.state.regions[1].extra_energy = 0
+	for r in dry.state.regions: r.grid_gain = 0
 	world_map.set_regions(dry.state,1,[])
 	assert(world_map.light_age.is_empty() and world_map.road_age.has(0))
 	assert(FirstMoves.tip(dry).stage == "ready")
@@ -1722,7 +1763,7 @@ func run_ui_test() -> void:
 		if b.text.begins_with("Дороги\n"): b.pressed.emit(); break
 	assert(selected_project == "roads")
 	for b in inspector.find_children("*","Button",true,false):
-		if b.text == "В план · 60 монет": b.pressed.emit(); break
+		if b.text == "Поля · В план за 60": b.pressed.emit(); break
 	assert(session.queued.size() == 1)
 	assert(world_map.work[0].planned and not session.state.regions[0].built.roads)
 	var planned_road = session.queued.duplicate(true)

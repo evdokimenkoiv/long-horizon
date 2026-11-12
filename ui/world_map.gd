@@ -41,6 +41,8 @@ var light_age: Dictionary = {}
 var market: Dictionary = {}
 var market_button = Button.new()
 var market_note = ""
+var study_left = 0
+var greenhouses = 0
 var market_pending = ""
 var market_turn = -1
 var pact_cargo = -1
@@ -124,13 +126,15 @@ func market_can_act() -> bool:
 
 func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 	regions = state.regions
+	study_left = state.get("study_turns",0)
+	greenhouses = state.get("graduates",0) + regions[0].built.school
 	selected = selection
 	coach_region = -1
 	for i in range(regions.size()):
 		if regions[i].built.roads > 0:
 			if not road_age.has(i): road_age[i] = 0.0
 		else: road_age.erase(i)
-		if regions[i].extra_energy > 0:
+		if regions[i].extra_energy > 0 or regions[i].get("grid_gain",0) > 0:
 			if not light_age.has(i): light_age[i] = 0.0
 		else: light_age.erase(i)
 	market = market_result(state)
@@ -255,6 +259,7 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([center+Vector2(0,-17),center+Vector2(4,1),center+Vector2(-4,1)]),DARK)
 			draw_colored_polygon(PackedVector2Array([center+Vector2(0,17),center+Vector2(4,1),center+Vector2(-4,1)]),PAPER)
 	draw_texture_rect(ISLAND,map,false)
+	draw_region_links(map)
 	if pact_cargo > 0: draw_cargo_ship(map)
 	for i in range(regions.size()): draw_district(i,map)
 	if not market.is_empty(): draw_market(map)
@@ -291,6 +296,34 @@ func _draw() -> void:
 		style.set_corner_radius_all(6)
 		draw_style_box(style,chip)
 		draw_string(font,chip.position+Vector2(0,17),coach_label,HORIZONTAL_ALIGNMENT_CENTER,chip.size.x,14,Color.WHITE)
+
+func draw_region_links(map: Rect2) -> void:
+	for sender in regions:
+		if sender.get("grid_out",0) == 0 or sender.extra_energy == 0: continue
+		var start = map.position + map.size*SITES[sender.id].power
+		for receiver in regions:
+			if receiver.get("grid_in",0) == 0: continue
+			var end = map.position + map.size*(WINDOWS[receiver.id][0]/Vector2(1536,1024))
+			draw_dashed_line(start,end,Color("fff2ab"),2,6,true,true)
+			var mid = start.lerp(end,.57)
+			draw_circle(mid,9,DARK,true,-1,true)
+			draw_colored_polygon(PackedVector2Array([mid+Vector2(2,-7),mid+Vector2(-5,1),mid+Vector2(-1,1),mid+Vector2(-2,7),mid+Vector2(5,-1),mid+Vector2(1,-1)]),GOLD)
+	if study_left:
+		var field = map.position + map.size*Vector2(.24,.31)
+		var college = map.position + map.size*SITES[1].school
+		draw_dashed_line(field,college,Color("f5d9ff"),2,5,true,true)
+		var place = field.lerp(college,.48 if study_left == 2 else .87)
+		draw_circle(place,10,DARK,true,-1,true)
+		draw_colored_polygon(PackedVector2Array([place+Vector2(-8,-2),place+Vector2(0,-6),place+Vector2(8,-2),place+Vector2(0,2)]),Color("e7c6ff"))
+		draw_line(place+Vector2(-4,2),place+Vector2(3,3),Color("e7c6ff"),2)
+	if greenhouses > 0:
+		var site = map.position + map.size*Vector2(.16,.33)
+		var w = clampf(map.size.x*.055,19,54)
+		var glass = PackedVector2Array([site+Vector2(-.5,0)*w,site+Vector2(-.5,-.38)*w,site+Vector2(0,-.7)*w,site+Vector2(.5,-.38)*w,site+Vector2(.5,0)*w])
+		draw_colored_polygon(glass,Color("abe0ca"))
+		glass.append(glass[0])
+		draw_polyline(glass,DARK,2,true)
+		draw_line(site,site+Vector2(0,-.68)*w,DARK,1.5,true)
 
 func draw_cargo_ship(map: Rect2) -> void:
 	var berth = Vector2(.31,.91)

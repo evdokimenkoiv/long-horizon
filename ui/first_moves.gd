@@ -6,6 +6,8 @@ static func tip(game: GameSession) -> Dictionary:
 	if not game.tutorial_enabled or s.turn >= 8: return {}
 	var valley = s.regions[0]
 	var city = s.regions[1]
+	if valley.built.roads and not city.built.power and Simulation.island_results(s).has("power"):
+		return card("lit",1,"Город получил свет","Соседняя станция снабдила город по сети.")
 	if valley.built.roads and city.built.power:
 		if city.extra_energy > 0:
 			return card("lit",1,"Город зажёгся","В домах горит свет · +%d энергии за ход" % city.extra_energy)

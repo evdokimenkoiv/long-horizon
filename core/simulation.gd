@@ -3,6 +3,7 @@ extends RefCounted
 
 const Security = preload("res://core/security.gd")
 const MarketFeedback = preload("res://core/market_feedback.gd")
+const Grid = preload("res://core/regional_grid.gd")
 
 static func random_int(state: Dictionary, low: int, high: int) -> int:
 	state.rng = (int(state.rng) * 48271) % 2147483647
@@ -45,7 +46,7 @@ static func metrics(s: Dictionary) -> Dictionary:
 static func island_results(s: Dictionary) -> Dictionary:
 	var results: Dictionary = s.get("island_results",{}).duplicate()
 	if s.regions[0].built.roads > 0 and not results.has("roads"): results.roads = s.turn
-	if s.regions[1].extra_energy > 0 and not results.has("power"): results.power = s.turn
+	if (s.regions[1].extra_energy > 0 or s.regions[1].get("grid_gain",0) > 0) and not results.has("power"): results.power = s.turn
 	if s.report.get("pact_food",0) > 0 and not results.has("port"): results.port = s.turn
 	return results
 
@@ -273,6 +274,8 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	s.stocks.energy = 0
 	s.stocks.services = 0
 	var total_power = 0
+	var generation = []
+	var base_generation = []
 	for r in s.regions:
 		var capacity = int(r.power) * int(r.condition) / 100 * factor(s, "energy") / 100
 		var fuel_needed = (capacity + 9) / 10
@@ -282,6 +285,8 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		var old_capacity = maxi(0,int(r.power)-24*int(r.built.power))*int(r.condition)/100*factor(s,"energy")/100
 		var previous_extra = int(r.extra_energy)
 		r.extra_energy = maxi(0,power-old_capacity)
+		generation.append(power)
+		base_generation.append(power-r.extra_energy)
 		if r.extra_energy > 0 and previous_extra == 0:
 			news.append("%s: в домах зажглись окна. Новая мощность дала ещё %d ед. энергии." % [r.name,r.extra_energy])
 		elif r.extra_energy == 0 and previous_extra > 0:
@@ -291,32 +296,45 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		total_power += power
 	s.stocks.energy = total_power
 	produced.energy = total_power
-	# Allocate electricity proportionally to demand, independent of region traversal order.
 	var demand = 0
+	var needs = []
 	var potentials = []
 	for r in s.regions:
 		var available = int(r.access) * int(r.condition) / 100
-		var food = int(r.farm) * available / 100 * factor(s, "food") / 100
+		var greenhouses = int(r.built.school) + int(s.get("graduates",0)) if r.id == 0 else 0
+		var food = (int(r.farm) + 6*greenhouses) * available / 100 * factor(s, "food") / 100
 		var material = int(r.industry) * available / 100 * factor(s, "materials") / 100
 		var service = int(r.service) * available / 100 * (50 + int(r.education)) / 100 * factor(s, "services") / 100
 		var need = (food + 3) / 4 + material + (service + 1) / 2
 		potentials.append({"food": food, "materials": material, "services": service, "energy_need": need})
 		demand += need
-	var energy_ratio = mini(100, total_power * 100 / maxi(demand, 1))
+		needs.append(need)
+	var grid = Grid.dispatch(generation,needs)
+	var base_grid = Grid.dispatch(base_generation,needs)
+	var supplied: int = grid.served.reduce(func(a,b): return a+b,0)
+	var available_power = total_power - int(grid.loss) if supplied == demand else supplied
+	var energy_ratio = mini(100, available_power * 100 / maxi(demand, 1))
+	s.stocks.energy -= grid.loss
+	used.energy += grid.loss
 	for i in range(s.regions.size()):
 		var r = s.regions[i]
 		var p = potentials[i]
-		var out = {"food": int(p.food) * energy_ratio / 100, "materials": int(p.materials) * energy_ratio / 100, "services": int(p.services) * energy_ratio / 100}
+		var served = int(grid.served[i])
+		var local_ratio = mini(100,served*100/maxi(1,p.energy_need))
+		r.grid_in = grid.received[i]
+		r.grid_out = grid.sent[i]
+		r.grid_gain = maxi(0,int(grid.received[i])-int(base_grid.received[i]))
+		var out = {"food": int(p.food) * local_ratio / 100, "materials": int(p.materials) * local_ratio / 100, "services": int(p.services) * local_ratio / 100}
 		for good in out:
 			s.stocks[good] += out[good]
 			produced[good] += out[good]
-		var energy_used = int(p.energy_need) * energy_ratio / 100
+		var energy_used = served
 		s.stocks.energy -= energy_used
 		used.energy += energy_used
 		var employment = mini(int(r.population) / 2, out.food / 2 + out.materials + out.services)
 		wages += employment
 		r.last_output = out
-		r.last_limit = "Энергия: обеспечено %d%% потребности" % energy_ratio if energy_ratio < 90 else "Доступность дорог %d%% · состояние %d%%" % [r.access, r.condition]
+		r.last_limit = "Энергия: обеспечено %d%% потребности" % local_ratio if local_ratio < 90 else "Доступность дорог %d%% · состояние %d%%" % [r.access, r.condition]
 	# Equipment production uses opening materials, so same-turn output cannot feed itself.
 	var equipment = mini(5, mini(int(opening.materials) / 2, int(s.stocks.materials) / 2))
 	s.stocks.materials -= equipment * 2
@@ -403,6 +421,15 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 			completed.append(p)
 	for p in completed:
 		s.projects.erase(p)
+	var remaining = int(s.get("study_turns",0))
+	if remaining > 0:
+		s.study_turns = remaining-1
+		if s.study_turns == 0:
+			s.graduates = int(s.get("graduates",0))+1
+			news.push_front("Выпускники вернулись на поля и открыли теплицу. Первый урожай — со следующего хода.")
+	if int(s.get("study_turns",0)) == 0 and s.regions[1].built.school > int(s.get("graduates",0)):
+		s.study_turns = 2
+		news.push_front("Ребята с полей уехали в городской колледж. Через два хода они откроют теплицу дома.")
 	var active = []
 	for shock in s.shocks:
 		shock.remaining -= 1
@@ -420,7 +447,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 			options = Catalog.events()
 		s.event = options[random_int(s, 0, options.size() - 1)].duplicate(true)
 		s.seen.append(s.event.id)
-	s.log.append(("Энергии хватает: доступно %d, нужно %d." if total_power >= demand else "Не хватает энергии: доступно %d, нужно %d. Нехватка ограничивает выпуск.") % [total_power, demand])
+	s.log.append(("Энергии хватает: доступно %d, нужно %d." if available_power >= demand else "Не хватает энергии: доступно %d, нужно %d. Нехватка ограничивает выпуск.") % [available_power, demand])
 	s.log.append("Жители приобрели: еда %d из %d, услуги %d из %d. Благополучие: %d → %d; оно зависит от покупок, а не напрямую от ставки налога." % [food_sold, food_need, services_sold, service_need, source.wellbeing, s.wellbeing])
 	s.log.append("Казна %d → %d (%+d). Налоги +%d, содержание −%d, выплаты жителям −%d, проценты −%d, решения −%d, займы +%d, погашение −%d." % [before_money, s.treasury, s.treasury - before_money, income_tax + profit_tax, maintenance_paid, support, interest_paid, command_spending, borrowed + manual_borrowed, repaid])
 	if support < s.support_limit:
@@ -449,11 +476,12 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		"balance": int(s.treasury) - before_money, "command_spending": command_spending,
 		"treasury_open": before_money, "treasury_close": int(s.treasury), "income_tax": income_tax, "business_levy": profit_tax,
 		"manual_borrowed": manual_borrowed, "repaid": repaid, "support_limit": s.support_limit, "unmet": unmet,
-		"interest_due": interest, "energy_available": total_power, "energy_need": demand, "wages": wages,
+		"interest_due": interest, "energy_available": available_power, "energy_need": demand, "grid_loss":grid.loss, "wages": wages,
 		"food_available": food_available, "food_affordable": food_affordable,
 		"service_available": service_available, "service_affordable": service_affordable,
 		"material_price":material_price, "security_upkeep":security_upkeep, "ledger": s._ledger.duplicate(true),"news":news}
 	s.erase("_ledger")
+	if s.get("graduates",0) > source.get("graduates",0): s.report.graduate_return = true
 	if pact_note:
 		s.report.pact_food = pact_food
 		s.report.pact_note = pact_note
