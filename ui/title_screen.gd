@@ -4,6 +4,8 @@ signal play_new(world_seed: int, goals: bool)
 signal resume_game
 
 const SEA = preload("res://ui/title_sea.gdshader")
+const Film = preload("res://ui/island_film.gd")
+enum Intro { FILM, SHORT, INSTANT }
 const ISLAND = preload("res://art/atlas-island.png")
 const CREAM = Color("fff3d5")
 const GOLD = Color("ffd17a")
@@ -22,7 +24,8 @@ var confirm = ConfirmationDialog.new()
 var notice = Label.new()
 var seed_field = LineEdit.new()
 var goals_toggle = CheckButton.new()
-var intro_toggle = CheckButton.new()
+var intro_choice = OptionButton.new()
+var film: Control
 var settings_error = Label.new()
 var settings_button: Button
 var elapsed = 0.0
@@ -60,6 +63,13 @@ func _ready() -> void:
 	notice.hide()
 	actions.add_child(notice)
 	if existing_slot and progress.is_empty(): show_error("Сохранение не удалось прочитать.")
+	if animate_on_entry and intro_mode() == Intro.FILM:
+		film = Film.new()
+		film.mouse_filter = MOUSE_FILTER_IGNORE
+		add_child(film)
+		film.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		title.hide()
+		actions.hide()
 	skip.text = "Пропустить"
 	skip.custom_minimum_size = Vector2(108,44)
 	skip.pressed.connect(finish_intro)
@@ -73,19 +83,37 @@ func _ready() -> void:
 	build_settings()
 	resized.connect(layout_screen)
 	layout_screen()
-	if animate_on_entry and prefs.get_value("start","intro",true): ocean.set_shader_parameter("reveal",0.0)
+	if is_instance_valid(film):
+		skip.grab_focus()
+	elif animate_on_entry and intro_mode() == Intro.SHORT:
+		ocean.set_shader_parameter("reveal",0.0)
+		actions.get_child(0).grab_focus()
 	else: finish_intro()
-	actions.get_child(0).grab_focus()
+
+func intro_mode() -> int:
+	var fallback = Intro.FILM if prefs.get_value("start","intro",true) else Intro.INSTANT
+	return clampi(prefs.get_value("start","intro_mode",fallback),Intro.FILM,Intro.INSTANT)
 
 func _process(delta: float) -> void:
-	elapsed = minf(1.6,elapsed+delta)
+	elapsed += delta
+	if is_instance_valid(film):
+		film.seek(elapsed)
+		if elapsed >= Film.DURATION: finish_intro()
+		return
 	ocean.set_shader_parameter("reveal",smoothstep(0.0,1.6,elapsed))
 	if elapsed >= 1.6: finish_intro()
 
 func finish_intro() -> void:
+	if is_instance_valid(film):
+		film.hide()
+		film.queue_free()
+		film = null
+	title.show()
+	actions.show()
 	ocean.set_shader_parameter("reveal",1.0)
 	skip.hide()
 	set_process(false)
+	actions.get_child(0).grab_focus()
 
 func layout_screen() -> void:
 	if size.x < 1 or size.y < 1: return
@@ -156,10 +184,17 @@ func build_settings() -> void:
 	seed_field.custom_minimum_size.y = 44
 	seed_field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
 	box.add_child(seed_field)
-	for item in [[goals_toggle,"Цели в новой игре"],[intro_toggle,"Анимация заставки"]]:
-		item[0].text = item[1]
-		item[0].custom_minimum_size.y = 44
-		box.add_child(item[0])
+	goals_toggle.text = "Цели в новой игре"
+	goals_toggle.custom_minimum_size.y = 44
+	box.add_child(goals_toggle)
+	var intro_label = Label.new()
+	intro_label.text = "При запуске"
+	box.add_child(intro_label)
+	for caption in ["Мультфильм · 7 секунд","Короткая заставка","Сразу в меню"]:
+		intro_choice.add_item(caption)
+	intro_choice.accessibility_name = "Заставка при запуске"
+	intro_choice.custom_minimum_size.y = 44
+	box.add_child(intro_choice)
 	settings_error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(settings_error)
 	add_action(box,"Сохранить",save_settings,true)
@@ -170,7 +205,7 @@ func open_settings() -> void:
 	finish_intro()
 	seed_field.text = str(prefs.get_value("start","seed",""))
 	goals_toggle.button_pressed = prefs.get_value("start","goals",true)
-	intro_toggle.button_pressed = prefs.get_value("start","intro",true)
+	intro_choice.select(intro_mode())
 	settings_error.hide()
 	actions.hide()
 	title.hide()
@@ -193,7 +228,7 @@ func save_settings() -> void:
 	var updated = ConfigFile.new()
 	updated.set_value("start","seed",code)
 	updated.set_value("start","goals",goals_toggle.button_pressed)
-	updated.set_value("start","intro",intro_toggle.button_pressed)
+	updated.set_value("start","intro_mode",intro_choice.selected)
 	if updated.save(settings_path) != OK:
 		settings_error.text = "Не удалось сохранить настройки."
 		settings_error.show()
@@ -219,4 +254,7 @@ func show_error(message: String) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and settings_sheet.visible:
 		close_settings()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_cancel") and skip.visible:
+		finish_intro()
 		get_viewport().set_input_as_handled()

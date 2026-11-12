@@ -17,9 +17,13 @@ func run() -> void:
 	root.add_child(game)
 	var menu = game.title_screen
 	expect(not game.playing and menu.progress.is_empty(),"Fresh launch must stop at menu")
+	expect(is_instance_valid(menu.film) and menu.skip.visible and not menu.actions.visible,"First launch did not start the film")
+	menu._process(3.4)
+	menu.layout_screen()
+	expect(is_equal_approx(menu.film.time,3.4),"Relayout rewound the film")
 	game._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	expect(not FileAccess.file_exists(path),"Pausing the title created a save")
-	menu.finish_intro()
+	menu.skip.pressed.emit()
 	expect(not menu.skip.visible and not game.playing,"Skipping intro started the simulation")
 	menu.open_settings()
 	menu.seed_field.text = "abc"
@@ -27,7 +31,7 @@ func run() -> void:
 	expect(menu.settings_sheet.visible and menu.settings_error.visible,"Invalid seed accepted")
 	menu.seed_field.text = "17"
 	menu.goals_toggle.button_pressed = false
-	menu.intro_toggle.button_pressed = false
+	menu.intro_choice.select(menu.Intro.SHORT)
 	menu.save_settings()
 	menu.request_new()
 	expect(game.playing and game.session.state.seed == 17 and not game.session.tutorial_enabled,"New game ignored settings")
@@ -55,10 +59,32 @@ func run() -> void:
 	game.session.save_path = path
 	root.add_child(game)
 	menu = game.title_screen
-	expect(menu.progress.seed == 17 and not menu.skip.visible,"Cold start ignored backup or intro preference")
+	expect(menu.progress.seed == 17 and menu.skip.visible and menu.actions.visible and not is_instance_valid(menu.film),"Cold start ignored backup or short intro preference")
+	menu._process(1.7)
+	expect(not menu.skip.visible and menu.actions.visible,"Short intro did not finish")
 	menu.resume_game.emit()
 	expect(game.playing and game.session.queued == orders,"Backup failed to restore pending orders")
 	game.free()
+	# Users who disabled the old animation should still enter the menu immediately.
+	var legacy = ConfigFile.new()
+	legacy.set_value("start","intro",false)
+	legacy.save(path+".settings.cfg")
+	for mode in [0,1]:
+		game = preload("res://ui/main.tscn").instantiate()
+		game.session.save_path = path
+		root.add_child(game)
+		menu = game.title_screen
+		if mode == 0:
+			expect(not menu.skip.visible and menu.actions.visible,"Disabled legacy animation was replayed")
+			menu.open_settings()
+			menu.intro_choice.select(menu.Intro.FILM)
+			menu.save_settings()
+		else:
+			menu._process(6)
+			expect(menu.skip.visible and not menu.actions.visible,"Film ended before its last shot")
+			menu._process(1.1)
+			expect(not menu.skip.visible and menu.actions.visible and not game.playing,"Film did not end at the menu")
+		game.free()
 	for suffix in ["",".bak",".settings.cfg"]:
 		DirAccess.remove_absolute(path+suffix)
 	print("TITLE_TESTS: ",failures," failures")
