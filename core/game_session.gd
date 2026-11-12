@@ -128,6 +128,14 @@ static func valid_state(s) -> bool:
 	if s.version != Catalog.RULES_VERSION or s.turn < 0 or s.turn > Catalog.MAX_TURNS or s.rng <= 0 or s.rng >= 2147483647:
 		return false
 	if not Simulation.Security.valid(s.get("security")): return false
+	var results = s.get("island_results",{})
+	if not results is Dictionary: return false
+	for key in results:
+		if key not in ["roads","power","port"] or not results[key] is int or results[key] < 0 or results[key] > s.turn: return false
+	var streak = s.get("stable_quarters",0)
+	if not streak is int or streak < 0 or streak > 3 or (streak > 0 and results.size() != 3): return false
+	if (streak == 3) != s.has("prosperity_turn"): return false
+	if s.has("prosperity_turn") and (not s.prosperity_turn is int or s.prosperity_turn < 3 or s.prosperity_turn > s.turn): return false
 	if s.tax not in [10, 20, 30] or s.get("trade") not in ["balanced", "food", "exports"]:
 		return false
 	if not s.get("support_limit") is int or s.support_limit not in [0, 15, 35] or not s.get("auto_credit") is bool:

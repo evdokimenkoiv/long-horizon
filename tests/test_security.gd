@@ -34,6 +34,7 @@ func reconcile(s: Dictionary) -> void:
 func run() -> void:
 	var source = Simulation.create_world(42)
 	test_food_pact(source)
+	test_island_challenge(source)
 	var before = source.duplicate(true)
 	var recruit = advance(source,"recruit")
 	expect(source == before,"Recruitment mutated source")
@@ -127,6 +128,29 @@ func run() -> void:
 			s = a
 	print("SECURITY_TESTS: ",checks," checks, ",failures," failures")
 	quit(0 if failures == 0 else 1)
+
+func test_island_challenge(source: Dictionary) -> void:
+	var s = source.duplicate(true)
+	s.island_results = {"roads":2,"power":4,"port":1}
+	s.turn = 4
+	s.stocks.food = 900
+	var second = advance(advance(s))
+	expect(second.stable_quarters == 2 and not second.has("prosperity_turn"),"Victory awarded before three quarters")
+	var hungry = second.duplicate(true)
+	hungry.stocks.food = 0
+	for r in hungry.regions: r.farm = 0
+	expect(advance(hungry).stable_quarters == 0,"Food shortage did not reset streak")
+	var fighting = second.duplicate(true)
+	fighting.security.army = 36
+	expect(advance(fighting,"campaign").stable_quarters == 0,"War counted as a peaceful quarter")
+	var orders = commands(second)
+	orders.append({"type":"borrow","amount":50,"turn":second.turn,"country":0,"command_id":"loan"})
+	expect(Simulation.step(second,orders).state.stable_quarters == 0,"Borrowing did not reset streak")
+	var won = advance(second)
+	expect(won.prosperity_turn == 7 and advance(won).prosperity_turn == 7,"Win missing or awarded twice")
+	var invalid = won.duplicate(true)
+	invalid.stable_quarters = 2
+	expect(not GameSession.valid_state(invalid),"Invalid win accepted in save")
 
 func test_food_pact(source: Dictionary) -> void:
 	var pact = advance(source,"food_pact")

@@ -15,6 +15,13 @@ const GOLD = Color("ffc456")
 const PROJECT_ART = {"power":preload("res://art/power.svg"), "roads":preload("res://art/roads.svg"), "school":preload("res://art/school.svg"), "repair":preload("res://art/repair.svg")}
 const GREEN = Color("17785f")
 const GAME_REPO = "https://github.com/evdokimenkoiv/long-horizon"
+const EVENT_CHOICES = {
+	"harvest":["Полить поля","Ждать дождя"], "grid":["Починить сеть","Ждать ремонта"],
+	"port":["Обойти границу","Ждать груз"], "exchange":["Обучить учителей","Отложить"],
+	"export":["Заключить сделку","Без сделки"], "health":["Помочь врачам","Переждать"],
+	"workshop":["Оплатить ремонт","Отложить"], "flood":["Навести переправу","Ждать спада"],
+	"equipment":["Купить станки","Отказаться"], "food_relief":["Купить еду","Отказаться"],
+	"fuel":["Сменить маршрут","Ждать поставок"], "training":["Обучить рабочих","Отложить"]}
 var session = GameSession.new(42)
 var selected_region = 0
 var current_tab = 0
@@ -149,7 +156,7 @@ func on_resize() -> void:
 	var new_compact = size.x < 520
 	if (new_narrow != narrow or new_compact != compact) and is_instance_valid(root_box):
 		if new_narrow:
-			narrow_page = 0 if not lesson.is_empty() and current_tab == 0 and selected_project.is_empty() else current_tab + 1
+			if not session.tutorial_enabled: narrow_page = current_tab + 1
 			if is_instance_valid(world_map) and is_instance_valid(world_map.reason_card): narrow_page = 0
 		narrow = new_narrow
 		compact = new_compact
@@ -268,7 +275,7 @@ func render() -> void:
 	lesson = FirstMoves.tip(session)
 	forecast_result = session.forecast() if s.turn < Catalog.MAX_TURNS else {"ok":false,"error":"Кампания завершена."}
 	render_toolbar(root_box)
-	if narrow and narrow_page != 0:
+	if narrow_page != 0 and (narrow or session.tutorial_enabled):
 		root_box.add_child(button("‹  Вернуться на карту",func(): narrow_page = 0; render()))
 	var body = HBoxContainer.new()
 	body.size_flags_vertical = SIZE_EXPAND_FILL
@@ -289,11 +296,19 @@ func render() -> void:
 	map_box.size_flags_horizontal = SIZE_EXPAND_FILL
 	map_box.size_flags_vertical = SIZE_EXPAND_FILL
 	map_scroll.add_child(map_box)
-	var map_header = HBoxContainer.new()
-	map_box.add_child(map_header)
-	var region_name = label("Атлас страны",20,INK,true)
-	map_header.add_child(region_name)
-	map_header.add_child(label("МИР № %d" % s.seed,12,MUTED))
+	var goals = Simulation.island_results(s)
+	var next_challenge = goals.size() == 3 and s.has("stable_quarters")
+	var header = HBoxContainer.new()
+	map_box.add_child(header)
+	var title = "Остров ожил!" if goals.size() == 3 else "Оживи остров"
+	if next_challenge: title = "Остров процветает!" if s.has("prosperity_turn") else "Три мирных квартала"
+	header.add_child(label(title,22,GREEN if goals.size() == 3 else INK,true))
+	var progress = int(s.stable_quarters) if next_challenge else goals.size()
+	var toggle = button("%d/3  %s" % [progress,"▴" if session.tutorial_enabled else "▾"],func():
+		session.tutorial_enabled = not session.tutorial_enabled
+		render())
+	toggle.accessibility_name = "%s. Выполнено %d из трёх. %s" % [title,progress,"Свернуть" if session.tutorial_enabled else "Развернуть"]
+	header.add_child(toggle)
 	if not is_instance_valid(world_map):
 		world_map = MapView.new()
 		world_map.region_selected.connect(select_region)
@@ -302,13 +317,16 @@ func render() -> void:
 	world_map.custom_minimum_size.y = 185 if narrow else 200
 	world_map.set_regions(s,selected_region,session.queued)
 	map_box.add_child(world_map)
+	if session.tutorial_enabled:
+		if next_challenge: render_prosperity(map_box)
+		else: render_island_actions(map_box,goals)
 	render_map_story(map_box)
 	var side = PanelContainer.new()
 	inspector = side
 	side.custom_minimum_size.x = 0 if narrow else clampf(size.x*0.34,390,480)
 	side.size_flags_horizontal = SIZE_EXPAND_FILL if narrow else SIZE_FILL
 	side.add_theme_stylebox_override("panel",box(PAPER,12,12))
-	side.visible = not narrow or narrow_page != 0
+	side.visible = narrow_page != 0 or (not narrow and not session.tutorial_enabled)
 	body.add_child(side)
 	var side_box = VBoxContainer.new()
 	side.add_child(side_box)
@@ -319,8 +337,6 @@ func render() -> void:
 	var detail = VBoxContainer.new()
 	detail.size_flags_horizontal = SIZE_EXPAND_FILL
 	main_scroll.add_child(detail)
-	if narrow and narrow_page != 0 and not lesson.is_empty():
-		render_coach(detail,true)
 	match current_tab:
 		0: render_region(detail,view)
 		1: render_policy(detail,view)
@@ -353,8 +369,11 @@ func render_toolbar(parent: Node) -> void:
 	status.add_child(label("Кв. %d/20" % mini(20,s.turn+1),13,MUTED))
 
 func render_map_story(parent: Node) -> void:
+	var s = session.state
+	if not s.event.is_empty() and session.tutorial_enabled and s.turn < Catalog.MAX_TURNS:
+		render_map_event(parent)
 	if session.queued.any(func(c): return c.get("action") == "food_pact"):
-		parent.add_child(label("В плане · первая поставка еды от соседа",15,GREEN,true))
+		parent.add_child(label("Договор на 3 хода. За еду платят предприятия.",15,GREEN,true))
 	for c in session.queued:
 		if c.get("market",false):
 			if Simulation.valid_market_trends(c.get("outlook")):
@@ -368,12 +387,16 @@ func render_map_story(parent: Node) -> void:
 		if effect.has("actual"): render_market_comparison(parent,effect)
 		else: parent.add_child(label("Рынок сравнивает покупки с тем же кварталом без этой меры.",16,INK,true))
 		return
-	if not lesson.is_empty():
-		world_map.coach_region = lesson.region
-		world_map.coach_label = {"choose":"Построить дорогу" if lesson.region == 0 else "Построить станцию","planned":"Ваш заказ","work":"Идёт стройка","ready":"Ждём свет","lit":"Есть свет!","blocked":"Пока недоступно","busy":"Здесь стройка"}[lesson.stage]
-		render_coach(parent,false)
+	if session.tutorial_enabled:
+		var builds = session.queued.filter(func(c): return c.type == "project")
+		if not builds.is_empty() and s.event.is_empty():
+			var p = builds.back()
+			parent.add_child(label("%s · %d кв." % [Catalog.PROJECTS[p.project].name,Catalog.PROJECTS[p.project].turns],14,MUTED,true))
+		elif s.turn == 0 and session.queued.is_empty():
+			parent.add_child(label("Выбери первое дело для острова.",15,INK,true))
+		elif Simulation.island_results(s).size() == 3 and not s.has("stable_quarters") and s.event.is_empty():
+			parent.add_child(label("Дальше — три сытых квартала в мире, без новых займов.",15,INK,true))
 		return
-	var s = session.state
 	var news = s.report.get("news",[])
 	var row = HBoxContainer.new()
 	parent.add_child(row)
@@ -389,18 +412,112 @@ func render_map_story(parent: Node) -> void:
 			break
 	parent.add_child(label(story,16,INK,true))
 
-func render_coach(parent: Node, in_panel: bool) -> void:
+func render_island_actions(parent: Node, goals: Dictionary) -> void:
+	var row = HBoxContainer.new()
+	row.add_theme_constant_override("separation",4)
+	parent.add_child(row)
+	var s = session.state
+	for item in [["roads","К рынку",0,PROJECT_ART.roads],["power","Свет в дома",1,PROJECT_ART.power],["port","Еда в порт",2,MapView.HARVEST]]:
+		var key: String = item[0]
+		var cmd = {"type":"security","action":"food_pact"} if key == "port" else {"type":"project","region":item[2],"project":key}
+		var pending = session.queued.filter(func(c): return (c.get("action") == "food_pact") if key == "port" else (c.get("project") == key and c.get("region") == item[2]))
+		var subtitle = "Договор" if key == "port" else "%d монет" % Catalog.PROJECTS[key].cost
+		var locked = false
+		var detail = ""
+		if goals.has(key):
+			subtitle = "✓ Готово"
+			locked = true
+		elif not pending.is_empty(): subtitle = "✓ В плане"
+		elif key == "port" and s.security.has("pact_turns"):
+			subtitle = "Ждём груз"
+			locked = true
+		else:
+			for p in s.projects:
+				if p.region == item[2] and p.key == key:
+					subtitle = "Ещё %d кв." % p.remaining
+					locked = true
+			if key == "power" and s.regions[1].built.power > 0:
+				subtitle = "Ждём ток"
+				locked = true
+			if not locked:
+				detail = session.plan_error(session.proposed_plan(cmd))
+				if key == "port" and session.queued.any(func(c): return c.type == "security"):
+					detail = "На этот ход уже выбрано решение о соседях. Его можно изменить в плане."
+				if detail: subtitle = "Почему?"
+		var b = button("%s\n%s" % [item[1],subtitle],func():
+			if detail: show_text(item[1],detail)
+			elif not pending.is_empty():
+				var rest = session.queued.duplicate()
+				rest.erase(pending[0])
+				var reason = session.plan_error(rest)
+				if reason: show_text("Другие решения зависят от этого",reason)
+				else:
+					session.queued = rest
+					render()
+			else: queue(cmd))
+		b.disabled = locked or s.turn >= Catalog.MAX_TURNS
+		b.icon = item[3]
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width",28)
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.custom_minimum_size.y = 72
+		b.add_theme_font_size_override("font_size",13)
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		b.add_theme_stylebox_override("normal",ticket(GOLD if not pending.is_empty() else Color("f3ecd8")))
+		if goals.has(key):
+			b.add_theme_stylebox_override("disabled",ticket(Color("cfeada")))
+			b.add_theme_color_override("font_disabled_color",GREEN)
+		row.add_child(b)
+
+func render_map_event(parent: Node) -> void:
+	var e = session.state.event
 	var row = HBoxContainer.new()
 	parent.add_child(row)
-	var message = lesson.message
-	if in_panel and current_tab == 2 and not session.state.event.is_empty():
-		message = "Выберите ответ, чтобы продолжить ход."
-	row.add_child(label(message,16,INK,true))
-	row.add_child(button("В игру" if lesson.stage == "lit" else "Пропустить",dismiss_coach))
+	row.add_child(label(e.title,16,INK,true))
+	var more = button("?",func(): show_text(e.title,e.body))
+	more.custom_minimum_size.x = 44
+	more.accessibility_name = "Подробнее о событии «%s»" % e.title
+	row.add_child(more)
+	var choices = HBoxContainer.new()
+	parent.add_child(choices)
+	for choice in ["help","wait"]:
+		var cmd = {"type":"event","id":e.id,"choice":choice}
+		var picked = session.queued.any(func(c): return c.type == "event" and c.choice == choice)
+		var captions = EVENT_CHOICES.get(e.id,[e.help,e.wait])
+		var caption: String = captions[0] + " · −%d" % e.cost if choice == "help" else captions[1]
+		var b = button(("✓ " if picked else "") + caption,func(): queue(cmd),picked)
+		b.disabled = not session.plan_error(session.proposed_plan(cmd)).is_empty()
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size",13)
+		choices.add_child(b)
 
-func dismiss_coach() -> void:
-	session.tutorial_enabled = false
-	render()
+func render_prosperity(parent: Node) -> void:
+	var s = session.state
+	if s.has("prosperity_turn"):
+		var award = panel(parent,Color("ffe6a8"))
+		award.add_child(label("★  Победа в квартале %d" % s.prosperity_turn,19,INK,true))
+		return
+	var r = s.report
+	var row = HBoxContainer.new()
+	parent.add_child(row)
+	for item in [["Еда",r.food_sold >= r.food_need],["Бюджет",r.unmet == 0 and r.borrowed + r.manual_borrowed == 0],["Мир",r.get("peaceful_quarter",not s.security.war)]]:
+		var b = button(("%s ✓" if item[1] else "%s !") % item[0],open_prosperity_action.bind(item[0]))
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		row.add_child(b)
+	parent.add_child(label("Три хода подряд: еды хватило всем, счета оплачены без займов, страна в мире.",14,INK,true))
+
+func open_prosperity_action(topic: String) -> void:
+	match topic:
+		"Еда":
+			if world_map.market_can_act(): open_utility("market")
+			else: show_living()
+		"Бюджет": open_budget(0)
+		"Мир":
+			current_tab = 3
+			narrow_page = 4
+			render()
 
 func render_quick_needs(parent: Node) -> void:
 	var r = session.state.report
@@ -437,15 +554,15 @@ func render_turn_bar(parent: Node) -> void:
 	else: line = "Партия завершена"
 	var row: Container = VBoxContainer.new() if compact else HBoxContainer.new()
 	frame.add_child(row)
-	if lesson.is_empty() or status_error: row.add_child(label(line,14,INK,true))
+	if not session.tutorial_enabled or status_error: row.add_child(label(line,14,INK,true))
 	var controls = HBoxContainer.new()
 	controls.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(controls)
-	if lesson.is_empty() or not session.queued.is_empty():
+	if not session.tutorial_enabled or not session.queued.is_empty():
 		controls.add_child(button("План · %d" % session.queued.size(),func(): open_utility("plan")))
 	var action_name = turn_caption()
 	var action = turn_action
-	if guided_choice():
+	if guided_choice() and narrow_page != 0:
 		if selected_project == lesson.project and (not narrow or narrow_page == 1):
 			action_name = "В план · %d монет" % Catalog.PROJECTS[selected_project].cost
 			action = func(): queue({"type":"project","project":selected_project,"region":selected_region})
@@ -453,6 +570,9 @@ func render_turn_bar(parent: Node) -> void:
 			action_name = "Выбрать дорогу" if lesson.project == "roads" else "Выбрать станцию"
 			action = func(): select_region(lesson.region)
 	next_button = button(action_name,action,true)
+	if session.tutorial_enabled and narrow_page == 0 and not session.state.event.is_empty() and not forecast_result.ok and session.state.turn < Catalog.MAX_TURNS:
+		next_button.text = "Выбери ответ на событие"
+		next_button.disabled = true
 	next_button.size_flags_horizontal = SIZE_EXPAND_FILL
 	controls.add_child(next_button)
 
@@ -1138,7 +1258,7 @@ func queue(c: Dictionary) -> void:
 	if error.is_empty() and c.type == "project":
 		selected_project = ""
 		project_list = false
-		if narrow: narrow_page = 0
+		if narrow or session.tutorial_enabled: narrow_page = 0
 	if error.is_empty() and c.get("action") == "food_pact":
 		selected_security = ""
 		if narrow: narrow_page = 0
@@ -1151,7 +1271,6 @@ func show_status(text: String, error: bool = false) -> void:
 	render()
 
 func next_turn() -> void:
-	var finished_lesson = lesson.get("stage","") == "lit"
 	var error = session.advance()
 	if not error.is_empty():
 		if not session.state.event.is_empty():
@@ -1159,7 +1278,6 @@ func next_turn() -> void:
 			narrow_page = 3
 		show_status(error, true)
 		return
-	if finished_lesson or session.state.turn >= 8: session.tutorial_enabled = false
 	current_tab = 0
 	narrow_page = 0
 	selected_project = ""
@@ -1222,7 +1340,11 @@ func show_epilogue() -> void:
 	add_child(future_overlay)
 	var frame = VBoxContainer.new()
 	future_overlay.add_child(frame)
-	frame.add_child(label("Будущее зависит от следующего решения", 24 if narrow else 32, INK, true))
+	var goals = Simulation.island_results(session.state)
+	var headline = "Дела острова · %d из 3" % goals.size()
+	if goals.size() == 3: headline = "Мирные кварталы · %d из 3" % session.state.get("stable_quarters",0)
+	if session.state.has("prosperity_turn"): headline = "Победа в квартале %d" % session.state.prosperity_turn
+	frame.add_child(label(headline, 24 if narrow else 32, INK, true))
 	frame.add_child(label("Два условных сценария, а не предсказание. Текущая партия и подготовленные решения не изменяются; очередь в расчёт не входит.", 15, MUTED, true))
 	var scroll = ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1355,7 +1477,7 @@ func test_first_moves() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert(lesson.stage == "choose" and lesson.project == "roads")
-	var spot = world_map.callout_rect(world_map.plate()).get_center()
+	var spot = world_map.badge(0,world_map.plate()).get_center()
 	assert(world_map.district_at(spot) == 0)
 	var tap = InputEventScreenTouch.new()
 	tap.position = spot
@@ -1387,7 +1509,7 @@ func test_first_moves() -> void:
 	assert(world_map.road_age.is_empty())
 	assert(session.save_game().is_empty())
 	var keep = session.state.duplicate(true)
-	click_test_button(map_area,"Пропустить")
+	click_test_button(map_area,"0/3  ▴")
 	assert(lesson.is_empty() and session.state == keep)
 	var resumed = GameSession.new(11)
 	resumed.save_path = session.save_path
@@ -1418,14 +1540,16 @@ func test_first_moves() -> void:
 	assert(not basket.crop and not basket.on_sale and basket.food == "Мало еды" and basket.trend == 0)
 	lean.regions[0].built.roads = 0
 	assert(MapView.market_result(lean).is_empty())
-	click_test_button(content_margin,"Выбрать станцию")
-	assert(selected_project == "power" and session.queued.is_empty())
-	click_test_button(content_margin,"В план · %d монет" % Catalog.PROJECTS[selected_project].cost)
+	click_test_button(map_area,"Свет в дома\n90 монет")
+	assert(session.queued.size() == 1 and session.queued[0].project == "power" and narrow_page == 0)
+	click_test_button(map_area,"Еда в порт\nДоговор")
+	click_test_button(map_area,"Еда в порт\n✓ В плане")
+	assert(session.queued.size() == 1 and Simulation.island_results(session.state).size() == 1)
+	click_test_button(map_area,"Еда в порт\nДоговор")
 	for i in range(4):
 		if not session.state.event.is_empty():
-			next_button.pressed.emit()
-			assert(current_tab == 2)
-			click_test_button(inspector,session.state.event.wait)
+			assert(next_button.disabled)
+			click_test_button(map_area,EVENT_CHOICES[session.state.event.id][1])
 		next_button.pressed.emit()
 		if i == 2: assert(lesson.stage == "ready" and world_map.light_age.is_empty())
 	assert(session.state.turn == 6 and lesson.stage == "lit" and lesson.message.contains(str(session.state.regions[1].extra_energy)))
@@ -1436,7 +1560,10 @@ func test_first_moves() -> void:
 	world_map.set_regions(dry.state,1,[])
 	assert(world_map.light_age.is_empty() and world_map.road_age.has(0))
 	assert(FirstMoves.tip(dry).stage == "ready")
-	click_test_button(map_area,"В игру")
+	assert(Simulation.island_results(session.state) == {"roads":2,"port":3,"power":6})
+	assert(session.save_game().is_empty() and session.load_game().is_empty())
+	assert(Simulation.island_results(session.state).size() == 3)
+	click_test_button(map_area,"3/3  ▴")
 	assert(lesson.is_empty() and session.state.regions[0].built.roads == 1 and session.state.regions[1].built.power == 1)
 	get_window().size = original_size
 	await get_tree().process_frame

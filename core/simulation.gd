@@ -41,6 +41,14 @@ static func metrics(s: Dictionary) -> Dictionary:
 		"education": average(s, "education"), "condition": average(s, "condition"),
 		"food": int(s.stocks.food), "debt": int(s.debt)}
 
+# Keep first achievements even when a later quarter has no fuel or no ship.
+static func island_results(s: Dictionary) -> Dictionary:
+	var results: Dictionary = s.get("island_results",{}).duplicate()
+	if s.regions[0].built.roads > 0 and not results.has("roads"): results.roads = s.turn
+	if s.regions[1].extra_energy > 0 and not results.has("power"): results.power = s.turn
+	if s.report.get("pact_food",0) > 0 and not results.has("port"): results.port = s.turn
+	return results
+
 static func average(s: Dictionary, key: String) -> int:
 	var total = 0
 	for r in s.regions:
@@ -227,6 +235,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		elif entry.reason == "repayment": repaid += entry.amount
 		elif entry.from == "treasury": command_spending += entry.amount
 	var firm_open = int(s.firms)
+	var peaceful_quarter = not s.security.war
 	var imports = {"food": 0, "fuel": 0, "energy": 0, "materials": 0, "equipment": 0, "services": 0}
 	var exports = imports.duplicate()
 	var produced = imports.duplicate()
@@ -448,6 +457,13 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	if pact_note:
 		s.report.pact_food = pact_food
 		s.report.pact_note = pact_note
+	if not source.has("island_results"): s.island_results = island_results(source)
+	s.island_results = island_results(s)
+	if island_results(source).size() == 3 and not s.has("prosperity_turn"):
+		var stable = peaceful_quarter and food_sold == food_need and unmet == 0 and borrowed + manual_borrowed == 0
+		s.stable_quarters = int(source.get("stable_quarters",0)) + 1 if stable else 0
+		if s.stable_quarters == 3: s.prosperity_turn = s.turn
+		s.report.peaceful_quarter = peaceful_quarter
 	s.history.append(metrics(s))
 	if not market_choice.is_empty():
 		# Same opening stocks, other orders and event answer. Do not draw another event.
