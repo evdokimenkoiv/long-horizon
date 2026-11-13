@@ -2,6 +2,7 @@ extends Control
 
 signal region_selected(index: int)
 signal market_pressed
+signal road_confirmed
 const ISLAND = preload("res://art/atlas-island.png")
 const ANCHORS = [Vector2(0.22,0.55),Vector2(0.80,0.50),Vector2(0.55,0.82)]
 # Landmarks in illustration coordinates; open water has no action.
@@ -40,6 +41,8 @@ var road_age: Dictionary = {}
 var light_age: Dictionary = {}
 var market: Dictionary = {}
 var market_button = Button.new()
+var route_target = Button.new()
+var road_preview = false
 var market_note = ""
 var study_left = 0
 var greenhouses = 0
@@ -75,6 +78,12 @@ func _ready() -> void:
 	for state in ["normal","hover","pressed","hover_pressed"]: market_button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
 	market_button.pressed.connect(func(): market_pressed.emit())
 	add_child(market_button)
+	route_target.text = "+ Рынок"
+	route_target.accessibility_name = "Добавить дорогу от полей до рынка в план"
+	route_target.custom_minimum_size = Vector2(78,44)
+	route_target.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	route_target.pressed.connect(func(): road_confirmed.emit())
+	add_child(route_target)
 	resized.connect(place_buttons)
 	place_buttons()
 
@@ -85,6 +94,11 @@ func place_buttons() -> void:
 		map_buttons[i].position = rect.position
 		map_buttons[i].size = rect.size
 	place_market_button()
+	route_target.visible = road_preview
+	if road_preview:
+		var tip = stall_rect(plate())
+		route_target.size = route_target.get_combined_minimum_size()
+		route_target.position = Vector2(clampf(tip.get_center().x-route_target.size.x/2,0,maxf(0,size.x-route_target.size.x)),maxf(0,tip.position.y-route_target.size.y+3))
 	place_reason()
 	queue_redraw()
 
@@ -262,6 +276,15 @@ func _draw() -> void:
 	draw_region_links(map)
 	if pact_cargo > 0: draw_cargo_ship(map)
 	for i in range(regions.size()): draw_district(i,map)
+	if road_preview:
+		var route = PackedVector2Array()
+		for uv in ROADS[0]: route.append(map.position + map.size*uv)
+		draw_polyline(route,DARK,6,true)
+		for i in range(1,route.size()):
+			draw_dashed_line(route[i-1],route[i],GOLD,3,7,true,true)
+		draw_circle(route[0],11,DARK,true,-1,true)
+		draw_texture_rect(HARVEST,Rect2(route[0]-Vector2(9,6),Vector2(18,12)),false)
+		draw_texture_rect(MARKET,stall_rect(map),false)
 	if not market.is_empty(): draw_market(map)
 	var font = get_theme_default_font()
 	var fs = 15 if size.x > 490 else 13

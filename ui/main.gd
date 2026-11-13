@@ -59,6 +59,7 @@ var suspended_focus: Array = []
 var return_focus: WeakRef
 var project_list = false
 var selected_project = ""
+var choosing_road = false
 var selected_security = ""
 var lesson: Dictionary = {}
 var title_screen
@@ -189,6 +190,7 @@ func continue_from_title() -> void:
 	if session.state.turn >= Catalog.MAX_TURNS: show_epilogue()
 
 func enter_game(game: GameSession) -> void:
+	choosing_road = false
 	remove_child(title_screen)
 	title_screen.queue_free()
 	title_screen = null
@@ -374,6 +376,7 @@ func render() -> void:
 	header.add_child(label(title,22,GREEN if goals.size() == 3 else INK,true))
 	var progress = int(s.stable_quarters) if next_challenge else goals.size()
 	var toggle = button("%d/3  %s" % [progress,"▴" if session.tutorial_enabled else "▾"],func():
+		choosing_road = false
 		session.tutorial_enabled = not session.tutorial_enabled
 		render())
 	toggle.accessibility_name = "%s. Выполнено %d из трёх. %s" % [title,progress,"Свернуть" if session.tutorial_enabled else "Развернуть"]
@@ -382,12 +385,15 @@ func render() -> void:
 		world_map = MapView.new()
 		world_map.region_selected.connect(select_region)
 		world_map.market_pressed.connect(func(): open_utility("market"))
+		world_map.road_confirmed.connect(confirm_market_road)
 	world_map.size_flags_vertical = SIZE_EXPAND_FILL
 	world_map.custom_minimum_size.y = 185 if narrow else 200
+	world_map.road_preview = choosing_road
 	world_map.set_regions(s,selected_region,session.queued)
 	map_box.add_child(world_map)
 	if session.tutorial_enabled:
-		if next_challenge: render_prosperity(map_box)
+		if choosing_road: render_road_preview(map_box)
+		elif next_challenge: render_prosperity(map_box)
 		else: render_island_actions(map_box,goals)
 	render_map_story(map_box)
 	var side = PanelContainer.new()
@@ -465,7 +471,7 @@ func render_map_story(parent: Node) -> void:
 		if not builds.is_empty() and s.event.is_empty():
 			var p = builds.back()
 			parent.add_child(label("%s · %d кв." % [Catalog.PROJECTS[p.project].name,Catalog.PROJECTS[p.project].turns],14,MUTED,true))
-		elif s.turn == 0 and session.queued.is_empty():
+		elif s.turn == 0 and session.queued.is_empty() and not choosing_road:
 			parent.add_child(label("Выбери первое дело для острова.",15,INK,true))
 		elif Simulation.island_results(s).size() == 3 and not s.has("stable_quarters") and s.event.is_empty():
 			parent.add_child(label("Дальше — три сытых квартала в мире, без новых займов.",15,INK,true))
@@ -484,6 +490,21 @@ func render_map_story(parent: Node) -> void:
 			story = "В плане: %s — %s. Строители приступят после завершения хода." % [s.regions[c.region].name,Catalog.PROJECTS[c.project].name.to_lower()]
 			break
 	parent.add_child(label(story,16,INK,true))
+
+func render_road_preview(parent: Node) -> void:
+	var road: Dictionary = Catalog.PROJECTS.roads
+	var row = HBoxContainer.new()
+	parent.add_child(row)
+	var caption = label("Поля → рынок · %d кв." % road.turns,16,INK,true)
+	caption.size_flags_horizontal = SIZE_EXPAND_FILL
+	row.add_child(caption)
+	row.add_child(button("Отмена",func(): choosing_road = false; render()))
+	parent.add_child(label("Коснись «+ Рынок», чтобы заказать дорогу.",14,MUTED,true))
+
+func confirm_market_road() -> void:
+	if not choosing_road: return
+	choosing_road = false
+	queue({"type":"project","project":"roads","region":0})
 
 func render_island_actions(parent: Node, goals: Dictionary) -> void:
 	var row = HBoxContainer.new()
@@ -527,6 +548,10 @@ func render_island_actions(parent: Node, goals: Dictionary) -> void:
 				else:
 					session.queued = rest
 					render()
+			elif key == "roads":
+				choosing_road = true
+				render()
+				world_map.route_target.grab_focus()
 			else: queue(cmd))
 		b.disabled = locked or s.turn >= Catalog.MAX_TURNS
 		b.icon = item[3]
@@ -642,8 +667,11 @@ func render_turn_bar(parent: Node) -> void:
 		else:
 			action_name = "Выбрать дорогу" if lesson.project == "roads" else "Выбрать станцию"
 			action = func(): select_region(lesson.region)
+	if choosing_road:
+		action_name = "В план · %d монет" % Catalog.PROJECTS.roads.cost
+		action = confirm_market_road
 	next_button = button(action_name,action,true)
-	if session.tutorial_enabled and narrow_page == 0 and not session.state.event.is_empty() and not forecast_result.ok and session.state.turn < Catalog.MAX_TURNS:
+	if not choosing_road and session.tutorial_enabled and narrow_page == 0 and not session.state.event.is_empty() and not forecast_result.ok and session.state.turn < Catalog.MAX_TURNS:
 		next_button.text = "Выбери ответ на событие"
 		next_button.disabled = true
 	next_button.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -971,6 +999,10 @@ func render_android_updates(v: VBoxContainer) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and is_instance_valid(future_overlay):
 		close_future()
+		get_viewport().set_input_as_handled()
+	elif choosing_road and event.is_action_pressed("ui_cancel"):
+		choosing_road = false
+		render()
 		get_viewport().set_input_as_handled()
 
 func render_security(v: VBoxContainer, view: Dictionary) -> void:
@@ -1352,6 +1384,7 @@ func render_event(v: VBoxContainer, s: Dictionary) -> void:
 			v.add_child(label("Выбрано: " + (e.help if c.choice == "help" else e.wait) + ". Можно изменить до завершения хода.", 14, GREEN, true))
 
 func select_region(index: int) -> void:
+	choosing_road = false
 	selected_project = str(lesson.get("project","")) if lesson.get("region",-1) == index else ""
 	project_list = false
 	selected_region = index
@@ -1360,6 +1393,7 @@ func select_region(index: int) -> void:
 	render()
 
 func queue(c: Dictionary) -> void:
+	choosing_road = false
 	if session.state.turn >= Catalog.MAX_TURNS:
 		show_status("Кампания завершена. Посмотрите итоги или создайте новый мир.", true)
 		return
@@ -1381,6 +1415,7 @@ func show_status(text: String, error: bool = false) -> void:
 	render()
 
 func next_turn() -> void:
+	choosing_road = false
 	var error = session.advance()
 	if not error.is_empty():
 		if not session.state.event.is_empty():
@@ -1401,6 +1436,7 @@ func save_game() -> void:
 
 func load_game() -> void:
 	var error = session.load_game()
+	choosing_road = false
 	if error.is_empty():
 		seed_text = str(session.state.seed)
 		selected_project = ""
@@ -1410,6 +1446,7 @@ func load_game() -> void:
 	show_status("Партия восстановлена." if error.is_empty() else error, not error.is_empty())
 
 func new_world() -> void:
+	choosing_road = false
 	if not seed_text.is_valid_int():
 		show_status("Код мира должен быть целым числом.", true)
 		return
@@ -1590,6 +1627,24 @@ func test_first_moves() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert(lesson.stage == "choose" and lesson.project == "roads")
+	click_test_button(map_area,"К рынку\n60 монет")
+	assert(world_map.route_target.visible and session.queued.is_empty())
+	assert(next_button.text == "В план · 60 монет")
+	get_window().size = Vector2i(900,740)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert(choosing_road and session.state.turn == 0 and session.queued.is_empty())
+	click_test_button(map_area,"Отмена")
+	assert(not choosing_road and session.queued.is_empty())
+	get_window().size = Vector2i(320,740)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	click_test_button(map_area,"К рынку\n60 монет")
+	world_map.route_target.pressed.emit()
+	assert(not choosing_road and session.queued.size() == 1 and session.queued[0].region == 0)
+	click_test_button(map_area,"К рынку\n✓ В плане")
+	assert(session.queued.is_empty())
+	await get_tree().process_frame
 	var spot = world_map.badge(0,world_map.plate()).get_center()
 	assert(world_map.district_at(spot) == 0)
 	var tap = InputEventScreenTouch.new()
