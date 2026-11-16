@@ -25,6 +25,8 @@ var notice = Label.new()
 var seed_field = LineEdit.new()
 var goals_toggle = CheckButton.new()
 var intro_choice = OptionButton.new()
+var language_choice: OptionButton
+var resume_button: Button
 var film: Control
 var settings_error = Label.new()
 var settings_button: Button
@@ -45,17 +47,14 @@ func _ready() -> void:
 	title.add_theme_color_override("font_shadow_color",INK)
 	title.add_theme_constant_override("shadow_offset_y",3)
 	title.add_theme_constant_override("line_spacing",-9)
-	var heavy = FontVariation.new()
-	heavy.base_font = get_theme_default_font()
-	heavy.variation_embolden = 0.85
-	title.add_theme_font_override("font",heavy)
+	title.add_theme_font_override("font",GameText.HEADLINE)
 	add_child(title)
 	add_child(actions)
 	actions.add_theme_constant_override("separation",8)
 	if not progress.is_empty():
-		var caption = "Продолжить  ·  ход %d" % mini(progress.turn+1,Catalog.MAX_TURNS)
+		var caption = tr("Продолжить  ·  ход %d") % mini(progress.turn+1,Catalog.MAX_TURNS)
 		if progress.turn >= Catalog.MAX_TURNS: caption = "Открыть итоги партии"
-		add_action(actions,caption,func(): resume_game.emit(),true)
+		resume_button = add_action(actions,caption,func(): resume_game.emit(),true)
 	add_action(actions,"Новая игра",request_new,progress.is_empty())
 	settings_button = add_action(actions,"Настройки",open_settings)
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -135,7 +134,7 @@ func layout_screen() -> void:
 	ocean.set_shader_parameter("island_rect",Vector4(origin.x,origin.y,extent.x/size.x,extent.y/size.y))
 	ocean.set_shader_parameter("aspect",size.aspect())
 	skip.position = Vector2(size.x-skip.size.x-12,10)
-	var sheet_size = Vector2(minf(388,size.x-24),minf(406,size.y-24))
+	var sheet_size = Vector2(minf(388,size.x-24),minf(550,size.y-24))
 	settings_sheet.size = sheet_size
 	settings_sheet.position = (size-sheet_size)*0.5
 
@@ -147,6 +146,7 @@ func add_action(parent: Node, caption: String, callback: Callable, primary: bool
 	b.add_theme_color_override("font_color",INK)
 	b.add_theme_font_size_override("font_size",17)
 	if primary:
+		b.add_theme_font_override("font",GameText.HEADLINE)
 		var style = StyleBoxFlat.new()
 		style.bg_color = GOLD
 		style.set_corner_radius_all(10)
@@ -173,7 +173,13 @@ func build_settings() -> void:
 	var heading = Label.new()
 	heading.text = "Настройки"
 	heading.add_theme_font_size_override("font_size",25)
+	heading.add_theme_font_override("font",GameText.HEADLINE)
 	box.add_child(heading)
+	var language_label = Label.new()
+	language_label.text = "Язык"
+	box.add_child(language_label)
+	language_choice = GameText.language_picker()
+	box.add_child(language_choice)
 	var code_label = Label.new()
 	code_label.text = "Код нового острова"
 	box.add_child(code_label)
@@ -203,6 +209,7 @@ func build_settings() -> void:
 
 func open_settings() -> void:
 	finish_intro()
+	language_choice.select(GameText.LANGUAGES.find(TranslationServer.get_locale()))
 	seed_field.text = str(prefs.get_value("start","seed",""))
 	goals_toggle.button_pressed = prefs.get_value("start","goals",true)
 	intro_choice.select(intro_mode())
@@ -210,7 +217,7 @@ func open_settings() -> void:
 	actions.hide()
 	title.hide()
 	settings_sheet.show()
-	goals_toggle.grab_focus()
+	language_choice.grab_focus()
 
 func close_settings() -> void:
 	settings_sheet.hide()
@@ -229,11 +236,18 @@ func save_settings() -> void:
 	updated.set_value("start","seed",code)
 	updated.set_value("start","goals",goals_toggle.button_pressed)
 	updated.set_value("start","intro_mode",intro_choice.selected)
+	var language: String = GameText.LANGUAGES[language_choice.selected]
+	updated.set_value("start","language",language)
 	if updated.save(settings_path) != OK:
 		settings_error.text = "Не удалось сохранить настройки."
 		settings_error.show()
 		return
 	prefs = updated
+	GameText.set_language(language)
+	if resume_button and progress.turn < Catalog.MAX_TURNS:
+		resume_button.text = tr("Продолжить  ·  ход %d") % (progress.turn + 1)
+	language_choice.accessibility_name = tr("Сменить язык")
+	intro_choice.accessibility_name = tr("Заставка при запуске")
 	close_settings()
 
 func request_new() -> void:

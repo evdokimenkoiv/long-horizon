@@ -96,8 +96,6 @@ func _ready() -> void:
 	for i in range(regions.size()):
 		var pin = Button.new()
 		pin.flat = true
-		pin.accessibility_name = regions[i].name
-		pin.tooltip_text = "Открыть район: " + regions[i].name
 		pin.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 		for state in ["normal","hover","pressed","hover_pressed"]: pin.add_theme_stylebox_override(state,StyleBoxEmpty.new())
 		pin.pressed.connect(func(): region_selected.emit(i))
@@ -115,9 +113,8 @@ func _ready() -> void:
 		add_child(target)
 	scene_button.pressed.connect(func(): market_pressed.emit())
 	ship_button.pressed.connect(func(): ship_pressed.emit())
-	ship_button.accessibility_name = "Корабль соседа. Рассмотреть предложение"
+	update_accessible_names()
 	route_target.text = "+ Рынок"
-	route_target.accessibility_name = "Добавить дорогу от полей до рынка в план"
 	route_target.custom_minimum_size = Vector2(78,44)
 	route_target.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	route_target.pressed.connect(func(): road_confirmed.emit())
@@ -125,7 +122,6 @@ func _ready() -> void:
 	harvest_button.text = "Урожай созрел  ›"
 	harvest_button.custom_minimum_size = Vector2(0,44)
 	harvest_button.add_theme_font_size_override("font_size",14)
-	harvest_button.accessibility_name = "Урожай созрел. Выбрать дорогу к рынку"
 	harvest_button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	var harvest_tag = StyleBoxFlat.new()
 	harvest_tag.bg_color = Color("fff1c8")
@@ -162,19 +158,27 @@ func _ready() -> void:
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lines.add_child(line)
-	outlook_heading.add_theme_font_size_override("font_size",13)
+	outlook_heading.add_theme_font_size_override("font_size",14)
 	outlook_heading.add_theme_color_override("font_color",Color("526865"))
 	outlook_family.add_theme_font_size_override("font_size",16)
 	outlook_family.add_theme_color_override("font_color",DARK)
-	var headline = FontVariation.new()
-	headline.base_font = get_theme_default_font()
-	headline.variation_embolden = 0.7
-	outlook_family.add_theme_font_override("font",headline)
+	outlook_family.add_theme_font_override("font",GameText.HEADLINE)
 	outlook_market.add_theme_font_size_override("font_size",14)
 	outlook_market.add_theme_color_override("font_color",Color("25665e"))
 	add_child(road_outlook)
+	road_outlook.minimum_size_changed.connect(place_buttons,CONNECT_DEFERRED)
 	resized.connect(place_buttons)
 	place_buttons()
+
+func update_accessible_names() -> void:
+	ship_button.accessibility_name = tr("Корабль соседа. Рассмотреть предложение")
+	route_target.accessibility_name = tr("Добавить дорогу от полей до рынка в план")
+	harvest_button.accessibility_name = tr("Урожай созрел. Выбрать дорогу к рынку")
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		update_accessible_names()
+		place_buttons()
 
 func set_road_outlook(effect: Dictionary, fast: bool) -> void:
 	preview_fast = fast
@@ -186,22 +190,29 @@ func set_road_outlook(effect: Dictionary, fast: bool) -> void:
 		outlook_family.text = str(effect.error)
 		return
 	preview_basket = float(effect.early_basket if fast else effect.ordinary_basket)/maxi(1,effect.food_need)
-	var stall = "На прилавке столько же еды" if effect.on_stall == 0 else "На прилавке %+d еды" % effect.on_stall
+	var stall = "На прилавке столько же еды" if effect.on_stall == 0 else tr("На прилавке %+d еды") % effect.on_stall
 	var families = "Семьи купят столько же"
-	if effect.in_baskets > 0: families = "Семьи купят на %d больше" % effect.in_baskets
-	elif effect.in_baskets < 0: families = "Семьи купят на %d меньше" % absi(effect.in_baskets)
+	if effect.in_baskets > 0: families = tr("Семьи купят на %d больше") % effect.in_baskets
+	elif effect.in_baskets < 0: families = tr("Семьи купят на %d меньше") % absi(effect.in_baskets)
 	elif effect.already_fed: families = "Всем хватит и без спешки"
 	elif effect.short_of_cash: families = "Покупки те же · мало денег"
-	outlook_heading.text = "Через ход при доплате %d монет" % Catalog.EXTRA_ROAD_CREW_COST
+	outlook_heading.text = tr("Через ход при доплате %d монет") % Catalog.EXTRA_ROAD_CREW_COST
 	outlook_family.text = families
 	outlook_market.text = stall
 
 func place_buttons() -> void:
 	if size.x < 1 or size.y < 1: return
+	var side_width = outlook_side_width()
+	if road_preview:
+		var card_width = side_width-8 if side_width > 0 else minf(300,size.x-12)
+		road_outlook.size = Vector2(card_width,0)
+		road_outlook.position = Vector2(4,maxf(3,(size.y-road_outlook.size.y)/2)) if side_width > 0 else Vector2((size.x-card_width)/2,3)
 	var map = plate()
 	atlas_material.set_shader_parameter("atlas_rect", Vector4(map.position.x/size.x,map.position.y/size.y,map.size.x/size.x,map.size.y/size.y))
 	atlas_material.set_shader_parameter("view_size",size)
 	for i in range(map_buttons.size()):
+		map_buttons[i].accessibility_name = tr(regions[i].name)
+		map_buttons[i].tooltip_text = tr("Открыть район: ") + tr(regions[i].name)
 		var rect = badge(i,plate()).grow_individual(0,7,0,7)
 		map_buttons[i].position = rect.position
 		map_buttons[i].size = rect.size
@@ -221,14 +232,7 @@ func place_buttons() -> void:
 	route_target.visible = road_preview
 	road_outlook.visible = road_preview
 	if road_preview:
-		var side_width = outlook_side_width()
-		var card_width = side_width-8 if side_width > 0 else minf(300,size.x-12)
-		road_outlook.size = Vector2(card_width,110 if side_width > 0 else 68)
-		road_outlook.position = Vector2((size.x-card_width)/2,3)
-		var top_margin = 72.0
-		if side_width > 0:
-			road_outlook.position = Vector2(4,maxf(3,(size.y-road_outlook.size.y)/2))
-			top_margin = 4.0
+		var top_margin = 4.0 if side_width > 0 else road_outlook.get_rect().end.y + 3
 		var tip = stall_rect(map)
 		route_target.size = route_target.get_combined_minimum_size()
 		var left = tip.get_center().x-route_target.size.x/2
@@ -267,7 +271,7 @@ func place_market_button() -> void:
 		var rect = market_bubble(plate())
 		market_button.position = rect.position
 		market_button.size = rect.size
-		market_button.accessibility_name = "%s. Выбрать решение на рынке" % market.food
+		market_button.accessibility_name = GameText.format("%s. Выбрать решение на рынке", market.food)
 		market_button.tooltip_text = "Выбрать решение"
 	scene_button.visible = market_button.visible
 	if scene_button.visible:
@@ -275,7 +279,7 @@ func place_market_button() -> void:
 		var target = stall.get_center() if market.food == "Мало еды" else stall.end + Vector2(stall.size.x*.48,-9)
 		scene_button.position = target-Vector2(22,22)
 		scene_button.size = Vector2(44,44)
-		scene_button.accessibility_name = "Помочь с покупкой" if market.food == "Мало денег" else "Пополнить прилавок"
+		scene_button.accessibility_name = tr("Помочь с покупкой" if market.food == "Мало денег" else "Пополнить прилавок")
 
 func market_can_act() -> bool:
 	return not market.is_empty() and market.food != "Еды хватило" and market_turn < Catalog.MAX_TURNS
@@ -312,10 +316,10 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 	var effect = state.report.get("market_effect",{})
 	if effect is Dictionary and Catalog.MARKET_ACTIONS.has(effect.get("action","")):
 		var change = ["купили меньше","без эффекта","купили больше"][signi(effect.difference)+1]
-		market_note = "%s · %s" % [Catalog.MARKET_ACTIONS[effect.action],change]
-	if market_pending: market_note = "В плане · " + market_pending
+		market_note = GameText.format("%s · %s", [Catalog.MARKET_ACTIONS[effect.action],change])
+	if market_pending: market_note = tr("В плане · ") + tr(market_pending)
 	work.clear()
-	for p in state.projects: work[p.region] = {"key":p.key,"label":"Стройка · %d кв." % p.remaining,"planned":false}
+	for p in state.projects: work[p.region] = {"key":p.key,"label":tr("Стройка · %d кв.") % p.remaining,"planned":false}
 	for c in pending:
 		if c.type == "project": work[c.region] = {"key":c.project,"label":"В плане","planned":true}
 	set_process(not road_age.is_empty() or not light_age.is_empty() or pact_cargo > 0 or ship_return)
@@ -356,25 +360,25 @@ func _process(delta: float) -> void:
 
 func outlook_side_width() -> float:
 	if road_preview and size.x >= 350 and size.y < 240:
-		return clampf(size.x*.35,138,164)
+		return clampf(size.x*.39,146,180)
 	return 0.0
 
 func plate() -> Rect2:
 	var art = ISLAND.get_size()
 	var side_width = outlook_side_width()
-	var inset = Vector2(side_width,76 if road_preview and side_width == 0 else 0)
+	var inset = Vector2(side_width,road_outlook.size.y + 8 if road_preview and side_width == 0 else 0)
 	var area = (size-inset).max(Vector2.ONE)
 	var scale_factor = minf(area.x/art.x,area.y/art.y)
 	return Rect2(inset+(area-art*scale_factor)*0.5,art*scale_factor)
 
 func badge_text(i: int) -> String:
-	var title = str(regions[i].name) if size.x > 490 else ["Поля","Город","Порт"][i]
-	if i == 2 and pact_cargo >= 0: return title + (" · Еда от соседа" if pact_cargo > 0 else " · Нет поставки")
-	return title if not work.has(i) or size.x < 540 else "%s · %s" % [title,work[i].label]
+	var title = tr(regions[i].name if size.x > 490 else ["Поля","Город","Порт"][i])
+	if i == 2 and pact_cargo >= 0: return title + tr(" · Еда от соседа" if pact_cargo > 0 else " · Нет поставки")
+	return title if not work.has(i) or size.x < 540 else GameText.format("%s · %s", [title,work[i].label])
 
 func badge(i: int, map: Rect2) -> Rect2:
 	var font = get_theme_default_font()
-	var fs = 15 if size.x > 490 else 13
+	var fs = 15 if size.x > 490 else 14
 	var extent = Vector2(ceilf(font.get_string_size(badge_text(i),HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x)+20,30)
 	var c = map.position + map.size * ANCHORS[i]
 	return Rect2(Vector2(clampf(c.x-extent.x/2,1,size.x-extent.x-1),c.y-extent.y/2),extent)
@@ -393,7 +397,7 @@ func district_at(point: Vector2) -> int:
 
 func callout_rect(map: Rect2) -> Rect2:
 	var below = badge(coach_region,map)
-	var width = ceilf(get_theme_default_font().get_string_size(coach_label,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x)+18
+	var width = ceilf(get_theme_default_font().get_string_size(tr(coach_label),HORIZONTAL_ALIGNMENT_LEFT,-1,14).x)+18
 	var y = below.end.y + (26 if work.has(coach_region) and size.x < 540 else 7)
 	return Rect2(clampf(below.get_center().x-width/2,2,size.x-width-2),minf(size.y-25,y),width,24)
 
@@ -458,7 +462,7 @@ func _draw() -> void:
 			draw_family(stall_rect(map),.5,preview_basket)
 	if not market.is_empty(): draw_market(map)
 	var font = get_theme_default_font()
-	var fs = 15 if size.x > 490 else 13
+	var fs = 15 if size.x > 490 else 14
 	for i in range(regions.size()):
 		var rect = badge(i,map)
 		var active = i == selected
@@ -474,11 +478,11 @@ func _draw() -> void:
 		var baseline = rect.position + Vector2(0,(rect.size.y-font.get_height(fs))/2 + font.get_ascent(fs))
 		draw_string(font,baseline,badge_text(i),HORIZONTAL_ALIGNMENT_CENTER,rect.size.x,fs,DARK if active else PAPER)
 		if work.has(i) and size.x < 540:
-			var subtitle = str(work[i].label)
-			var sub_width = font.get_string_size(subtitle,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x+8
+			var subtitle = tr(work[i].label)
+			var sub_width = font.get_string_size(subtitle,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+12
 			var sub = Rect2(rect.get_center().x-sub_width/2,rect.end.y,sub_width,19)
 			draw_style_box(tag,sub)
-			draw_string(font,sub.position+Vector2(0,14),subtitle,HORIZONTAL_ALIGNMENT_CENTER,sub_width,12,DARK if active else PAPER)
+			draw_string(font,sub.position+Vector2(0,15),subtitle,HORIZONTAL_ALIGNMENT_CENTER,sub_width,14,DARK if active else PAPER)
 	if coach_region >= 0:
 		var chip = callout_rect(map)
 		var tail = Vector2(chip.get_center().x,chip.position.y)
@@ -489,7 +493,7 @@ func _draw() -> void:
 		style.set_border_width_all(1)
 		style.set_corner_radius_all(6)
 		draw_style_box(style,chip)
-		draw_string(font,chip.position+Vector2(0,17),coach_label,HORIZONTAL_ALIGNMENT_CENTER,chip.size.x,14,Color.WHITE)
+		draw_string(font,chip.position+Vector2(0,17),tr(coach_label),HORIZONTAL_ALIGNMENT_CENTER,chip.size.x,14,Color.WHITE)
 
 func draw_region_links(map: Rect2) -> void:
 	for sender in regions:
@@ -537,7 +541,7 @@ func draw_cargo_ship(map: Rect2) -> void:
 	draw_rect(Rect2(-11,-8,5,4),DARK)
 	if ship_offer:
 		draw_circle(Vector2(5,-13),8,GOLD)
-		draw_string(get_theme_default_font(),Vector2(-2,-9),"?",HORIZONTAL_ALIGNMENT_CENTER,14,13,DARK)
+		draw_string(get_theme_default_font(),Vector2(-2,-8),"?",HORIZONTAL_ALIGNMENT_CENTER,14,14,DARK)
 	else:
 		draw_texture_rect(SPRITES.repair,Rect2(-5,-18,22,19),false)
 	draw_set_transform(Vector2.ZERO)
@@ -587,8 +591,10 @@ func draw_district(i: int, map: Rect2) -> void:
 			draw_building(SPRITES[key],SITES[i][key],map,Color.WHITE)
 			if r.built[key] > 1:
 				var pos = map.position+map.size*SITES[i][key]
-				draw_circle(pos,12,DARK,true,-1,true)
-				draw_string(get_theme_default_font(),pos+Vector2(-12,4),"×%d" % r.built[key],HORIZONTAL_ALIGNMENT_CENTER,24,11,PAPER)
+				var count = "×%d" % r.built[key]
+				var half = maxf(13,ceilf(get_theme_default_font().get_string_size(count,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x/2)+3)
+				draw_circle(pos,half,DARK,true,-1,true)
+				draw_string(get_theme_default_font(),pos+Vector2(-half,5),count,HORIZONTAL_ALIGNMENT_CENTER,half*2,14,PAPER)
 	if light_age.has(i): draw_windows(i,map)
 	if not work.has(i): return
 	var job = work[i]
@@ -606,9 +612,11 @@ func market_bubble(map: Rect2) -> Rect2:
 	var rect = stall_rect(map)
 	var tip = rect.position + Vector2(rect.size.x*.4,2)
 	var font = get_theme_default_font()
-	var w = ceilf(font.get_string_size("Жителям лучше",HORIZONTAL_ALIGNMENT_LEFT,-1,13).x)+48
+	var reaction = tr(["Жителям хуже","Без перемен","Жителям лучше"][market.get("trend",0)+1])
+	var caption_width = font.get_string_size(tr(market.food),HORIZONTAL_ALIGNMENT_LEFT,-1,14).x
+	var w = ceilf(maxf(caption_width,font.get_string_size(reaction,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x))+47
 	if market_can_act(): w += 18
-	if market_note: w = maxf(w,font.get_string_size(market_note,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x+16)
+	if market_note: w = maxf(w,font.get_string_size(market_note,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+16)
 	var h = 44 + (19 if market_note else 0)
 	return Rect2(clampf(tip.x-w+13,2,size.x-w-2),clampf(tip.y-h-7,2,size.y-h-2),w,h)
 
@@ -644,7 +652,7 @@ func draw_market(map: Rect2) -> void:
 		draw_circle(arrow,9,DARK,true,-1,true)
 		draw_polyline(PackedVector2Array([arrow+Vector2(-2,-4),arrow+Vector2(2,0),arrow+Vector2(-2,4)]),PAPER,2,true)
 	if market_note:
-		draw_string(font,bubble.position+Vector2(8,56),market_note,HORIZONTAL_ALIGNMENT_LEFT,-1,13,DARK)
+		draw_string(font,bubble.position+Vector2(8,57),market_note,HORIZONTAL_ALIGNMENT_LEFT,-1,14,DARK)
 	var icon = bubble.position + Vector2(19,12)
 	if caption == "Мало денег":
 		draw_circle(icon,8,DARK,true,-1,true)
@@ -657,14 +665,14 @@ func draw_market(map: Rect2) -> void:
 		draw_polyline(basket,DARK,2,true)
 	else:
 		draw_texture_rect(HARVEST,Rect2(icon-Vector2(11,7),Vector2(22,14)),false)
-	draw_string(font,bubble.position+Vector2(37,16),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,14,DARK)
+	draw_string(font,bubble.position+Vector2(37,16),tr(caption),HORIZONTAL_ALIGNMENT_LEFT,-1,14,DARK)
 	if reaction:
 		var c = bubble.position + Vector2(19,29)
 		draw_circle(c,9,DARK,true,-1,true)
 		draw_circle(c,8,[Color("f7b6a4"),GOLD,Color("8bd8ad")][trend+1],true,-1,true)
 		for x in [-3,3]: draw_circle(c+Vector2(x,-2),1.2,DARK,true,-1,true)
 		draw_polyline(PackedVector2Array([c+Vector2(-4,2),c+Vector2(0,2+trend*2.8),c+Vector2(4,2)]),DARK,1.6,true)
-		draw_string(font,bubble.position+Vector2(37,34),reaction,HORIZONTAL_ALIGNMENT_LEFT,-1,13,DARK)
+		draw_string(font,bubble.position+Vector2(37,34),tr(reaction),HORIZONTAL_ALIGNMENT_LEFT,-1,14,DARK)
 
 func draw_family(stall: Rect2, progress: float, basket_fill: float, short_of_cash: bool = false) -> void:
 	var distance = 1.0-smoothstep(0,.47,progress)

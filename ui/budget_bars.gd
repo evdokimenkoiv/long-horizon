@@ -14,11 +14,11 @@ func _draw() -> void:
 		["Займы — не доход",int(report.manual_borrowed+report.borrowed),Color("c48225")]]
 	var ceiling = 1
 	for row in rows: ceiling = maxi(ceiling,row[1])
-	var font = ThemeDB.fallback_font
+	var font = get_theme_default_font()
 	for i in range(rows.size()):
 		var row = rows[i]
 		var y = i*40.0
-		draw_string(font,Vector2(0,y+15),row[0],HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("214155"))
+		draw_string(font,Vector2(0,y+15),tr(row[0]),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("214155"))
 		draw_string(font,Vector2(size.x-45,y+15),str(row[1]),HORIZONTAL_ALIGNMENT_RIGHT,45,14,Color("214155"))
 		draw_rect(Rect2(0,y+23,size.x,7),Color("e2eaee"))
 		draw_rect(Rect2(0,y+23,size.x*float(row[1])/ceiling,7),row[2])
