@@ -136,6 +136,10 @@ static func valid_state(s) -> bool:
 	for key in results:
 		if key not in ["roads","power","port"] or not results[key] is int or results[key] < 0 or results[key] > s.turn: return false
 	var streak = s.get("stable_quarters",0)
+	var stage = s.get("fair_stage",0)
+	if not stage is int or stage < 0 or stage > 3: return false
+	if not s.get("ship_offered",false) is bool: return false
+	if s.has("ship_due") and (not s.ship_due is int or s.ship_due < 1 or s.ship_due > Catalog.MAX_TURNS+2): return false
 	if not streak is int or streak < 0 or streak > 3 or (streak > 0 and results.size() != 3): return false
 	if (streak == 3) != s.has("prosperity_turn"): return false
 	if s.has("prosperity_turn") and (not s.prosperity_turn is int or s.prosperity_turn < 3 or s.prosperity_turn > s.turn): return false
@@ -217,7 +221,7 @@ static func valid_state(s) -> bool:
 			return false
 	if not s.event.is_empty():
 		var found = false
-		for definition in Catalog.events():
+		for definition in Catalog.events()+[Catalog.GRAIN_OFFER]:
 			if definition.id == s.event.get("id") and integers(definition) == s.event:
 				found = true
 		if not found:

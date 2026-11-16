@@ -155,6 +155,12 @@ static func command(s: Dictionary, c: Dictionary) -> String:
 				return "Неизвестный ответ на событие."
 			var e = s.event
 			if c.choice == "help":
+				if e.id == "grain_ship":
+					if s.security.war or s.stocks.food < Catalog.GRAIN_UNITS: return "Для продажи нужны мир и 8 еды на складе."
+					s.stocks.food -= Catalog.GRAIN_UNITS
+					move_money(s,"external","firms",Catalog.GRAIN_UNITS*2,"grain_sale")
+					s.security.relations = mini(100,s.security.relations+5)
+					s.ship_due = s.turn+3
 				if int(s.treasury) < int(e.cost):
 					return "Недостаточно средств для этого ответа."
 				var recipient = "external" if e.get("reward", "") in ["food", "equipment", "education"] else "firms"
@@ -172,7 +178,7 @@ static func command(s: Dictionary, c: Dictionary) -> String:
 						var units = mini(15, maxi(0, int(s.stocks.materials) - 20))
 						s.stocks.materials -= units
 						move_money(s, "external", "firms", units * 4, "event_export")
-				s.log.append("%s: %s (−%d из казны)." % [e.title, e.help, e.cost])
+				s.log.append("%s: %s." % [e.title,e.help] if e.cost == 0 else "%s: %s (−%d из казны)." % [e.title, e.help, e.cost])
 			else:
 				if e.kind != "opportunity":
 					s.shocks.append({"kind": e.kind, "factor": e.factor, "remaining": e.duration})
@@ -241,6 +247,12 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	var exports = imports.duplicate()
 	var produced = imports.duplicate()
 	var used = imports.duplicate()
+	var ship_return = s.has("ship_due") and s.turn+1 >= s.get("ship_due",0) and not s.security.war
+	if ship_return:
+		imports.equipment += Catalog.RETURN_EQUIPMENT
+		s.stocks.equipment += Catalog.RETURN_EQUIPMENT
+		s.erase("ship_due")
+		news.append("Корабль вернулся. В порту разгрузили 3 станка.")
 	var wages = 0
 	# External suppliers are an explicit boundary of this early model.
 	var fuel_buy = mini(18 * factor(s, "imports") / 100, int(s.firms) / 2)
@@ -446,6 +458,9 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 			s.seen = []
 			options = Catalog.events()
 		s.event = options[random_int(s, 0, options.size() - 1)].duplicate(true)
+		if s.turn >= 5 and s.turn <= Catalog.MAX_TURNS-3 and not s.get("ship_offered",false) and not s.security.war and s.stocks.food >= Catalog.GRAIN_UNITS:
+			s.event = Catalog.GRAIN_OFFER.duplicate()
+			s.ship_offered = true
 		s.seen.append(s.event.id)
 	s.log.append(("Энергии хватает: доступно %d, нужно %d." if available_power >= demand else "Не хватает энергии: доступно %d, нужно %d. Нехватка ограничивает выпуск.") % [available_power, demand])
 	s.log.append("Жители приобрели: еда %d из %d, услуги %d из %d. Благополучие: %d → %d; оно зависит от покупок, а не напрямую от ставки налога." % [food_sold, food_need, services_sold, service_need, source.wellbeing, s.wellbeing])
@@ -481,6 +496,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		"service_available": service_available, "service_affordable": service_affordable,
 		"material_price":material_price, "security_upkeep":security_upkeep, "ledger": s._ledger.duplicate(true),"news":news}
 	s.erase("_ledger")
+	if ship_return: s.report.ship_return = true
 	if s.get("graduates",0) > source.get("graduates",0): s.report.graduate_return = true
 	if pact_note:
 		s.report.pact_food = pact_food
@@ -490,6 +506,9 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	if island_results(source).size() == 3 and not s.has("prosperity_turn"):
 		var stable = peaceful_quarter and food_sold == food_need and unmet == 0 and borrowed + manual_borrowed == 0
 		s.stable_quarters = int(source.get("stable_quarters",0)) + 1 if stable else 0
+		s.fair_stage = maxi(source.get("fair_stage",source.get("stable_quarters",0)),s.stable_quarters)
+		if not stable:
+			s.report.fair_delay = "Ярмарка ждёт мира" if not peaceful_quarter else ("Семьям не хватило еды" if food_sold < food_need else ("Остались неоплаченные счета" if unmet > 0 else "В этом квартале понадобился заём"))
 		if s.stable_quarters == 3: s.prosperity_turn = s.turn
 		s.report.peaceful_quarter = peaceful_quarter
 	s.history.append(metrics(s))

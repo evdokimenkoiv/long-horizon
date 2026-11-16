@@ -17,6 +17,7 @@ const PROJECT_ART = {"power":preload("res://art/power.svg"), "roads":preload("re
 const GREEN = Color("17785f")
 const GAME_REPO = "https://github.com/evdokimenkoiv/long-horizon"
 const EVENT_CHOICES = {
+	"grain_ship":["Продать 8 еды","Оставить дома"],
 	"harvest":["Полить поля","Ждать дождя"], "grid":["Починить сеть","Ждать ремонта"],
 	"port":["Обойти границу","Ждать груз"], "exchange":["Обучить учителей","Отложить"],
 	"export":["Заключить сделку","Без сделки"], "health":["Помочь врачам","Переждать"],
@@ -385,6 +386,7 @@ func render() -> void:
 		world_map = MapView.new()
 		world_map.region_selected.connect(select_region)
 		world_map.market_pressed.connect(func(): open_utility("market"))
+		world_map.ship_pressed.connect(func(): choosing_road = false; current_tab = 2; narrow_page = 3; render())
 		world_map.road_confirmed.connect(confirm_market_road)
 	world_map.size_flags_vertical = SIZE_EXPAND_FILL
 	world_map.custom_minimum_size.y = 185 if narrow else 200
@@ -445,6 +447,11 @@ func render_toolbar(parent: Node) -> void:
 
 func render_map_story(parent: Node) -> void:
 	var s = session.state
+	if s.report.get("ship_return",false):
+		parent.add_child(label("Корабль вернулся · +3 станка в порту",15,GREEN,true))
+	elif s.has("ship_due"):
+		var left = maxi(0,s.ship_due-s.turn)
+		parent.add_child(label("Станки из порта · через %d кв." % left if left > 0 else "Корабль ждёт мира",14,INK,true))
 	if s.get("study_turns",0) > 0:
 		parent.add_child(label("Поля → колледж · ещё %d кв." % s.study_turns,14,GREEN,true))
 	elif s.report.get("graduate_return",false):
@@ -577,13 +584,14 @@ func render_map_event(parent: Node) -> void:
 	more.custom_minimum_size.x = 44
 	more.accessibility_name = "Подробнее о событии «%s»" % e.title
 	row.add_child(more)
+	if e.id == "grain_ship": grain_terms(parent)
 	var choices = HBoxContainer.new()
 	parent.add_child(choices)
 	for choice in ["help","wait"]:
 		var cmd = {"type":"event","id":e.id,"choice":choice}
 		var picked = session.queued.any(func(c): return c.type == "event" and c.choice == choice)
 		var captions = EVENT_CHOICES.get(e.id,[e.help,e.wait])
-		var caption: String = captions[0] + " · −%d" % e.cost if choice == "help" else captions[1]
+		var caption: String = captions[0] + (" · −%d" % e.cost if e.cost else "") if choice == "help" else captions[1]
 		var b = button(("✓ " if picked else "") + caption,func(): queue(cmd),picked)
 		b.disabled = not session.plan_error(session.proposed_plan(cmd)).is_empty()
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -591,11 +599,18 @@ func render_map_event(parent: Node) -> void:
 		b.add_theme_font_size_override("font_size",13)
 		choices.add_child(b)
 
+func grain_terms(parent: Node) -> void:
+	var stock = session.preview().stocks.food
+	if session.queued.any(func(c): return c.type == "event" and c.choice == "help"):
+		stock += Catalog.GRAIN_UNITS
+	var reserve = "После продажи останется %d еды" % (stock-Catalog.GRAIN_UNITS) if stock >= Catalog.GRAIN_UNITS else "Для продажи не хватает зерна"
+	parent.add_child(label("%s. Предприятиям +16 монет, через 2 кв. +3 станка." % reserve,14,INK,true))
+
 func render_prosperity(parent: Node) -> void:
 	var s = session.state
 	if s.has("prosperity_turn"):
 		var award = panel(parent,Color("ffe6a8"))
-		award.add_child(label("★  Победа в квартале %d" % s.prosperity_turn,19,INK,true))
+		award.add_child(label("★ Ярмарка открыта! Победа в квартале %d" % s.prosperity_turn,19,INK,true))
 		return
 	var r = s.report
 	var row = HBoxContainer.new()
@@ -604,7 +619,8 @@ func render_prosperity(parent: Node) -> void:
 		var b = button(("%s ✓" if item[1] else "%s !") % item[0],open_prosperity_action.bind(item[0]))
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		row.add_child(b)
-	parent.add_child(label("Три хода подряд: еды хватило всем, счета оплачены без займов, страна в мире.",14,INK,true))
+	var line = s.report.get("fair_delay","Готовим ярмарку · нужны три сытых и мирных квартала без займов.")
+	parent.add_child(label(line,14,INK,true))
 
 func open_prosperity_action(topic: String) -> void:
 	match topic:
@@ -1371,8 +1387,10 @@ func render_event(v: VBoxContainer, s: Dictionary) -> void:
 	var e = s.event
 	v.add_child(label(e.title, 23, ACCENT, true))
 	v.add_child(label(e.body, 16, INK, true))
+	if e.id == "grain_ship": grain_terms(v)
 	var event_id = str(e.id)
-	var help_button = button(e.help + "\nРасход: %d" % e.cost, func(): queue({"type": "event", "id": event_id, "choice": "help"}))
+	var help_button = button(e.help + ("\nРасход: %d" % e.cost if e.cost else ""), func(): queue({"type": "event", "id": event_id, "choice": "help"}))
+	help_button.disabled = not session.plan_error(session.proposed_plan({"type":"event","id":event_id,"choice":"help"})).is_empty()
 	help_button.custom_minimum_size.y = 65
 	help_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(help_button)

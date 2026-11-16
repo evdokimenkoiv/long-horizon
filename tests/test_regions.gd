@@ -44,5 +44,32 @@ func _initialize() -> void:
 	var harvest = turn(school.state)
 	expect(harvest.graduates == 1 and harvest.study_turns == 0,"Single college duplicated cohort")
 	expect(harvest.regions[0].last_output.food > turn(no_greenhouse).regions[0].last_output.food,"Greenhouse did not produce extra food")
+	test_grain_ship()
 	print("REGION_TESTS: ",failures," failures")
 	quit(0 if failures == 0 else 1)
+
+func test_grain_ship() -> void:
+	var game = GameSession.new(42)
+	game.state.turn = 4
+	game.state.stocks.food = 150
+	game.state = Simulation.step(game.state).state
+	expect(game.state.event == Catalog.GRAIN_OFFER,"Peaceful port did not receive offer")
+	var offer = {"type":"event","id":"grain_ship","choice":"help"}
+	var before = game.state.duplicate(true)
+	expect(game.queue_command(offer).is_empty() and game.preview().stocks.food == before.stocks.food-8,"Reserve preview failed")
+	expect(game.state == before,"Preview spent food")
+	expect(game.queue_command({"type":"event","id":"grain_ship","choice":"wait"}).is_empty() and game.preview().stocks.food == before.stocks.food,"Declining sold grain")
+	expect(game.queue_command(offer).is_empty() and game.advance().is_empty(),"Could not accept offer")
+	expect(game.state.report.ledger.any(func(e): return e.reason == "grain_sale" and e.amount == 16 and e.to == "firms"),"Grain proceeds lost")
+	game.save_path = "res://.local/grain-contract.json"
+	expect(game.save_game().is_empty() and game.load_game().is_empty(),"Grain contract did not survive reload")
+	var tomorrow = turn(game.state)
+	expect(not tomorrow.report.has("ship_return"),"Equipment delivered early")
+	var returned = turn(tomorrow)
+	expect(returned.report.imports.equipment == 3 and not returned.has("ship_due") and turn(returned).report.imports.equipment == 0,"Equipment delivery missing or duplicated")
+	tomorrow.security.war = true
+	tomorrow.security.army = 24
+	var delayed = turn(tomorrow)
+	expect(delayed.has("ship_due") and delayed.report.imports.equipment == 0,"Delivery ignored war")
+	delayed.security.war = false
+	expect(turn(delayed).report.imports.equipment == 3,"Trade did not resume")

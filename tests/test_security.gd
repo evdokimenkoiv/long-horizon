@@ -139,7 +139,8 @@ func test_island_challenge(source: Dictionary) -> void:
 	var hungry = second.duplicate(true)
 	hungry.stocks.food = 0
 	for r in hungry.regions: r.farm = 0
-	expect(advance(hungry).stable_quarters == 0,"Food shortage did not reset streak")
+	var stopped = advance(hungry)
+	expect(stopped.stable_quarters == 0 and stopped.fair_stage == 2 and stopped.report.fair_delay == "Семьям не хватило еды","Interrupted fair lost its lights or delay reason")
 	var fighting = second.duplicate(true)
 	fighting.security.army = 36
 	expect(advance(fighting,"campaign").stable_quarters == 0,"War counted as a peaceful quarter")
@@ -147,7 +148,7 @@ func test_island_challenge(source: Dictionary) -> void:
 	orders.append({"type":"borrow","amount":50,"turn":second.turn,"country":0,"command_id":"loan"})
 	expect(Simulation.step(second,orders).state.stable_quarters == 0,"Borrowing did not reset streak")
 	var won = advance(second)
-	expect(won.prosperity_turn == 7 and advance(won).prosperity_turn == 7,"Win missing or awarded twice")
+	expect(won.fair_stage == 3 and won.prosperity_turn == 7 and advance(won).prosperity_turn == 7,"Win missing or awarded twice")
 	var invalid = won.duplicate(true)
 	invalid.stable_quarters = 2
 	expect(not GameSession.valid_state(invalid),"Invalid win accepted in save")
