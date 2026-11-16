@@ -65,6 +65,7 @@ var return_focus: WeakRef
 var project_list = false
 var selected_project = ""
 var choosing_road = false
+var ferry_expanded = false
 var extra_road_crew = false
 var selected_security = ""
 var lesson: Dictionary = {}
@@ -233,6 +234,7 @@ func continue_from_title() -> void:
 
 func enter_game(game: GameSession) -> void:
 	choosing_road = false
+	ferry_expanded = false
 	if is_instance_valid(title_screen):
 		remove_child(title_screen)
 		title_screen.queue_free()
@@ -441,20 +443,23 @@ func render() -> void:
 	var title = "Остров ожил!" if goals.size() == 3 else "Оживи остров"
 	if goals.size() < 3 and goals.get("roads",-1) == s.turn:
 		title = "Первый рейс!" if s.regions[0].last_output.get("food",0) > 0 else "Дорога открыта!"
-	if next_challenge: title = "Остров процветает!" if s.has("prosperity_turn") else "Три мирных квартала"
+	if next_challenge: title = "Ярмарка открыта" if s.has("prosperity_turn") else "Три мирных квартала"
 	header.add_child(label(title,22,GREEN if goals.size() == 3 else INK,true))
 	var progress = int(s.stable_quarters) if next_challenge else goals.size()
-	var toggle = button(GameText.format("%d/3  %s", [progress,"▴" if session.tutorial_enabled else "▾"]),func():
+	var expanded = session.tutorial_enabled or (s.has("prosperity_turn") and ferry_expanded)
+	var toggle = button(GameText.format("%d/3  %s", [progress,"▴" if expanded else "▾"]),func():
 		choosing_road = false
-		session.tutorial_enabled = not session.tutorial_enabled
+		ferry_expanded = false
+		session.tutorial_enabled = not expanded
 		render())
-	toggle.accessibility_name = GameText.format("%s. Выполнено %d из трёх. %s", [title,progress,"Свернуть" if session.tutorial_enabled else "Развернуть"])
+	toggle.accessibility_name = GameText.format("%s. Выполнено %d из трёх. %s", [title,progress,"Свернуть" if expanded else "Развернуть"])
 	header.add_child(toggle)
 	if not is_instance_valid(world_map):
 		world_map = MapView.new()
 		world_map.region_selected.connect(select_region)
 		world_map.market_pressed.connect(func(): open_utility("market"))
 		world_map.ship_pressed.connect(func(): choosing_road = false; current_tab = 2; narrow_page = 3; render())
+		world_map.ferry_pressed.connect(open_ferry)
 		world_map.road_confirmed.connect(confirm_market_road)
 		world_map.harvest_pressed.connect(open_road_preview)
 	world_map.size_flags_vertical = SIZE_EXPAND_FILL
@@ -467,7 +472,9 @@ func render() -> void:
 	world_map.set_regions(s,selected_region,session.queued)
 	map_parent.add_child(world_map)
 	if split_map: map_parent.move_child(world_map,0)
-	if session.tutorial_enabled:
+	if s.has("prosperity_turn") and expanded:
+		render_ferry(map_box,view)
+	elif session.tutorial_enabled:
 		if choosing_road: render_road_preview(map_box)
 		elif next_challenge: render_prosperity(map_box)
 		else: render_island_actions(map_box,goals)
@@ -727,10 +734,6 @@ func grain_terms(parent: Node) -> void:
 
 func render_prosperity(parent: Node) -> void:
 	var s = session.state
-	if s.has("prosperity_turn"):
-		var award = panel(parent,Color("ffe6a8"))
-		award.add_child(label(tr("★ Ярмарка открыта! Победа в квартале %d") % s.prosperity_turn,19,INK,true))
-		return
 	var r = s.report
 	var row = HBoxContainer.new()
 	parent.add_child(row)
@@ -740,6 +743,103 @@ func render_prosperity(parent: Node) -> void:
 		row.add_child(b)
 	var line = s.report.get("fair_delay","Готовим ярмарку · нужны три сытых и мирных квартала без займов.")
 	parent.add_child(label(line,14,INK,true))
+
+func open_ferry() -> void:
+	ferry_expanded = true
+	choosing_road = false
+	narrow_page = 0
+	render()
+	var active = map_area.find_child("FairChoiceActive",true,false)
+	if active: active.grab_focus()
+
+func choose_fair_seating(rule: String) -> void:
+	queue({"type":"fair_seating","value":rule})
+	var active = map_area.find_child("FairChoiceActive",true,false)
+	if active: active.grab_focus()
+
+func render_ferry(parent: Node, view: Dictionary) -> void:
+	var s = session.state
+	var card = panel(parent,Color("e5f0e9"))
+	card.add_child(label("Паром на ярмарку",19,INK,true))
+	if s.report.has("ferry_open"):
+		var landed: int = s.report.exports.services
+		var outcome = tr("Итог · жителям %d, гостям %d. От гостей +%d") % [s.report.services_sold,landed,landed*Catalog.VISITOR_FARE] if s.report.ferry_open else "Паром остался в порту из-за войны."
+		card.add_child(label(outcome,14,GREEN,true))
+	else:
+		card.add_child(label("★ " + tr("Победа в квартале %d") % s.prosperity_turn,14,GREEN,true))
+	if s.turn >= Catalog.MAX_TURNS: return
+	var reports = render_ferry_choices(card,view.get("fair_seating","residents"))
+	if not forecast_result.ok:
+		card.add_child(label("Ответьте на событие для прогноза рейса.",14,MUTED,true))
+		return
+	var r: Dictionary = forecast_result.planned.report
+	if not r.ferry_open:
+		card.add_child(label("Во время войны паром не ходит.",14,MUTED,true))
+		return
+	if reports.has("residents") and reports.has("visitors"):
+		var hint = "Гости займут свободные места."
+		if r.produced.services == 0: hint = "Для ярмарки нужны услуги."
+		elif reports.visitors[0] < reports.residents[0]: hint = "Бронь гостям оставит меньше мест жителям."
+		card.add_child(label(hint,14,MUTED,true))
+	var demand = mini(r.service_need,r.service_affordable) + Catalog.FERRY_SEATS
+	var port_available = view.regions[2].education < 100 and not view.projects.any(func(p): return p.region == 2)
+	if port_available and r.produced.services < demand and s.turn + Catalog.PROJECTS.school.turns < Catalog.MAX_TURNS:
+		card.add_child(button(tr("Морской колледж · %d монет") % Catalog.PROJECTS.school.cost,func():
+			selected_region = 2
+			selected_project = "school"
+			current_tab = 0
+			narrow_page = 1
+			render()))
+
+func render_ferry_choices(card: VBoxContainer, active: String) -> Dictionary:
+	var s = session.state
+	var table = GridContainer.new()
+	table.columns = 3
+	table.add_theme_constant_override("h_separation",4)
+	table.add_theme_constant_override("v_separation",2)
+	card.add_child(table)
+	table.add_child(label(tr("На ход %d") % (s.turn+1),14,MUTED,true))
+	var reports = {}
+	for rule in Catalog.FAIR_SEATING:
+		var picked = rule == active
+		var plan = session.queued if picked else session.proposed_plan({"type":"fair_seating","value":rule})
+		var reason = "" if picked else session.plan_error(plan)
+		var caption = ("✓ " if picked else "") + tr("Жителям" if rule == "residents" else "Гостям")
+		var description = tr(Catalog.FAIR_SEATING[rule])
+		if forecast_result.ok and reason.is_empty():
+			var r: Dictionary = forecast_result.planned.report
+			if not picked:
+				var alternative = Simulation.step(s,plan,false)
+				if alternative.ok: r = alternative.state.report
+				else: r = {}
+			if r.get("ferry_open",false):
+				var guests: int = r.exports.services
+				reports[rule] = [r.services_sold,guests,guests*Catalog.VISITOR_FARE]
+				description += ". " + tr("Жителям %d, гостям %d, от гостей предприятиям +%d") % [r.services_sold,guests,guests*Catalog.VISITOR_FARE]
+		var b = button(caption,choose_fair_seating.bind(rule),picked)
+		b.name = "FairChoiceActive" if picked else "FairChoiceOther"
+		b.toggle_mode = true
+		b.set_pressed_no_signal(picked)
+		b.disabled = not reason.is_empty()
+		b.accessibility_name = description
+		b.tooltip_text = GameText.message(reason)
+		b.custom_minimum_size.y = 44
+		b.add_theme_font_size_override("font_size",14)
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		table.add_child(b)
+	if not reports.is_empty():
+		var metrics = ["Жители","Гости","Фирмам\nот гостей"]
+		for i in metrics.size():
+			table.add_child(label(metrics[i],14,MUTED,true))
+			for rule in Catalog.FAIR_SEATING:
+				var amount = "—"
+				if reports.has(rule):
+					var count: int = reports[rule][i]
+					amount = "+%d" % count if i == 2 and count > 0 else str(count)
+				var value = label(amount,16,GREEN if rule == active else INK)
+				value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				table.add_child(value)
+	return reports
 
 func open_prosperity_action(topic: String) -> void:
 	match topic:
@@ -837,6 +937,7 @@ func turn_action() -> void:
 
 func plan_line(c: Dictionary) -> String:
 	match c.type:
+		"fair_seating": return GameText.format("Ярмарка · %s",Catalog.FAIR_SEATING[c.value])
 		"market_order": return "Разовая закупка еды для рынка"
 		"market_payout": return tr("Разовая выплата жителям · %d монет") % Catalog.MARKET_PAYOUT
 		"project": return GameText.format("%s · %s (−%d)", [Catalog.DISTRICTS[c.region],Catalog.SCHOOL_NAMES[c.region] if c.project == "school" else Catalog.PROJECTS[c.project].name,Catalog.project_terms(c).cost])
@@ -1482,6 +1583,7 @@ func render_budget_report(v: VBoxContainer) -> void:
 		v.add_child(label("Кто кому платил · факт", 16, ACCENT))
 		var names = {"treasury": "Казна", "firms": "Предприятия", "households": "Жители", "external": "Внешний мир"}
 		var reasons = {"pact_food":"Еда по договору с соседом","market_order":"Закупка еды для рынка","market_payout":"Разовая выплата семьям","loan":"Ручной заём", "repayment":"Погашение", "emergency_loan":"Аварийный заём", "fuel_import":"Импорт топлива", "food_import":"Импорт еды", "wages":"Зарплаты", "income_tax":"Налог с зарплат", "upkeep":"Содержание", "interest":"Проценты", "social_support":"Социальные выплаты", "food_purchase":"Покупка еды", "service_purchase":"Покупка услуг", "material_export":"Экспорт материалов", "business_levy":"Сбор предприятий", "event_export":"Экспорт по событию"}
+		reasons.fair_visitors = "Билеты гостей ярмарки"
 		for e in session.state.report.ledger:
 			var reason = reasons.get(e.reason, "Стройка" if e.reason.begins_with("project:") else (Security.ACTIONS[e.reason.trim_prefix("security:")].name if e.reason.begins_with("security:") else "Ответ на событие"))
 			v.add_child(label(GameText.format("%s: %s → %s · %d", [reason, names[e.from], names[e.to], e.amount]), 14, MUTED, true))
@@ -1530,6 +1632,8 @@ func show_living(use_forecast: bool = false) -> void:
 	if predicted: r = forecast_result.planned.report
 	if not r.is_empty():
 		text += tr("ПРОГНОЗ ПОКУПОК\n" if predicted else "ПОСЛЕДНИЙ КВАРТАЛ\n") + tr("Еда %d из %d · услуги %d из %d.\n") % [r.food_sold, r.food_need, r.services_sold, r.service_need]
+		if r.get("ferry_open",false):
+			text += tr("Места на ярмарке используют услуги. Гостям досталось %d, предприятия получили %d монет.\n") % [r.exports.services,r.exports.services*Catalog.VISITOR_FARE]
 		text += tr("Еда: ") + GameText.message(Explain.needs(r,"food")) + tr(".\nУслуги: ") + GameText.message(Explain.needs(r,"services")) + ".\n\n"
 	text += tr("Индекс постепенно следует за удовлетворением потребностей: еда — 65%, услуги — 35%. Покупки ограничены деньгами жителей и доступными товарами. Налог сокращает деньги, выплаты добавляют их. Если на доступные покупки ещё хватает, индекс не падает просто из-за высокой ставки.\n\nУслуги оказываются каждый квартал и не накапливаются на складе.")
 	show_text("Условия жизни", text)
@@ -1611,6 +1715,7 @@ func load_game() -> void:
 	var error = session.load_game()
 	choosing_road = false
 	if error.is_empty():
+		ferry_expanded = false
 		seed_text = str(session.state.seed)
 		selected_project = ""
 		project_list = false

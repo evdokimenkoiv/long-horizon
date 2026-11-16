@@ -2385,3 +2385,75 @@ msgstr "Reset to seed"
 
 msgid "Старт № %d · поля %d, энергия %d, казна %d"
 msgstr "Start #%d · fields %d, grid %d, treasury %d"
+
+msgid "Сначала жители"
+msgstr "Locals first"
+
+msgid "Бронь гостям"
+msgstr "Book for guests"
+
+msgid "Сначала откройте ярмарку."
+msgstr "Open the fair first."
+
+msgid "Выберите, кому оставить места."
+msgstr "Choose who gets the tickets."
+
+msgid "Ярмарка · %s"
+msgstr "Fair · %s"
+
+msgid "Паром на ярмарку"
+msgstr "Ferry to the fair"
+
+msgid "Пассажирский паром. Выбрать места на ярмарке"
+msgstr "Passenger ferry. Choose who gets fair tickets"
+
+msgid "Итог · жителям %d, гостям %d. От гостей +%d"
+msgstr "Last turn · %d locals, %d guests. Guest sales +%d"
+
+msgid "Паром остался в порту из-за войны."
+msgstr "The ferry stayed in port during the war."
+
+msgid "Ярмарка открыта"
+msgstr "The fair is open"
+
+msgid "На ход %d"
+msgstr "Turn %d"
+
+msgid "Жителям"
+msgstr "Locals"
+
+msgid "Гостям"
+msgstr "Guests"
+
+msgid "Жителям %d, гостям %d, от гостей предприятиям +%d"
+msgstr "%d local tickets, %d visitor tickets, +%d for businesses from guests"
+
+msgid "Гости"
+msgstr "Guests"
+
+msgid "Фирмам\nот гостей"
+msgstr "To firms\nfrom guests"
+
+msgid "Гости займут свободные места."
+msgstr "Guests can take the spare places."
+
+msgid "Для ярмарки нужны услуги."
+msgstr "The fair needs local services."
+
+msgid "Бронь гостям оставит меньше мест жителям."
+msgstr "Booking for guests leaves fewer places for locals."
+
+msgid "Ответьте на событие для прогноза рейса."
+msgstr "Respond to the event to see the forecast."
+
+msgid "Во время войны паром не ходит."
+msgstr "The ferry stays in port during a war."
+
+msgid "Морской колледж · %d монет"
+msgstr "Maritime college · %d coins"
+
+msgid "Билеты гостей ярмарки"
+msgstr "Fair tickets bought by visitors"
+
+msgid "Места на ярмарке используют услуги. Гостям досталось %d, предприятия получили %d монет.\n"
+msgstr "Fair tickets use local services. Visitors bought %d tickets and paid businesses %d coins.\n"

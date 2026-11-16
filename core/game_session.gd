@@ -20,8 +20,10 @@ func proposed_plan(c: Dictionary) -> Array:
 	var candidate = queued.duplicate(true)
 	if c.get("market",false):
 		candidate = candidate.filter(func(old): return not old.get("market",false))
-	if c.get("type", "") in ["tax", "trade", "event", "support", "auto_credit", "security","market_payout","market_order"]:
+	if c.get("type", "") in ["tax", "trade", "event", "support", "auto_credit", "security","market_payout","market_order","fair_seating"]:
 		candidate = candidate.filter(func(old): return old.type != c.type)
+	if c.get("type") == "fair_seating" and state.has("prosperity_turn") and state.turn < Catalog.MAX_TURNS:
+		if c.get("value") == state.get("fair_seating","residents"): return candidate
 	var cmd = c.duplicate(true)
 	cmd.country = 0
 	cmd.turn = int(state.turn)
@@ -166,6 +168,7 @@ static func valid_state(s) -> bool:
 	if not streak is int or streak < 0 or streak > 3 or (streak > 0 and results.size() != 3): return false
 	if (streak == 3) != s.has("prosperity_turn"): return false
 	if s.has("prosperity_turn") and (not s.prosperity_turn is int or s.prosperity_turn < 3 or s.prosperity_turn > s.turn): return false
+	if s.has("fair_seating") and (not s.has("prosperity_turn") or not Catalog.FAIR_SEATING.has(s.fair_seating)): return false
 	if s.tax not in [10, 20, 30] or s.get("trade") not in ["balanced", "food", "exports"]:
 		return false
 	if not s.get("support_limit") is int or s.support_limit not in [0, 15, 35] or not s.get("auto_credit") is bool:
@@ -225,6 +228,10 @@ static func valid_state(s) -> bool:
 			for good in Catalog.GOODS:
 				if not s.report[key].get(good) is int:
 					return false
+		if s.report.has("ferry_open"):
+			if not s.report.ferry_open is bool or not s.has("prosperity_turn") or s.turn <= s.prosperity_turn: return false
+			var guests = s.report.exports.services
+			if guests < 0 or guests > Catalog.FERRY_SEATS or (not s.report.ferry_open and guests != 0): return false
 		if not s.report.get("ledger") is Array or s.report.ledger.size() > 100:
 			return false
 		for entry in s.report.ledger:

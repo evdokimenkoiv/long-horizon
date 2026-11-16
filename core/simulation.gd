@@ -85,6 +85,11 @@ static func command(s: Dictionary, c: Dictionary) -> String:
 	if not c.get("turn") is int or c.turn != int(s.turn):
 		return "Команда относится к другому кварталу."
 	match c.get("type", ""):
+		"fair_seating":
+			if not s.has("prosperity_turn"): return "Сначала откройте ярмарку."
+			if s.turn >= Catalog.MAX_TURNS: return "Партия завершена"
+			if not Catalog.FAIR_SEATING.has(c.get("value")): return "Выберите, кому оставить места."
+			s.fair_seating = c.value
 		"market_payout":
 			if s.treasury < Catalog.MARKET_PAYOUT: return "Не хватает денег в казне."
 			move_money(s,"treasury","households",Catalog.MARKET_PAYOUT,"market_payout")
@@ -413,12 +418,21 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	s.stocks.food -= food_sold
 	used.food += food_sold
 	var service_need = population / 10
-	var service_available = int(s.stocks.services)
+	# Every ticket uses one unit of this quarter's services. Food is bought first.
+	var fair_open = source.has("prosperity_turn")
+	var ferry_seats = mini(Catalog.FERRY_SEATS,int(s.stocks.services)) if fair_open and peaceful_quarter else 0
+	var reserved = ferry_seats if s.get("fair_seating","residents") == "visitors" else 0
+	var service_available = int(s.stocks.services) - reserved
 	var service_affordable = int(s.households) / 2
-	var services_sold = mini(service_need, mini(int(s.stocks.services), int(s.households) / 2))
+	var services_sold = mini(service_need, mini(service_available,service_affordable))
 	move_money(s, "households", "firms", services_sold * 2, "service_purchase")
 	s.stocks.services -= services_sold
 	used.services += services_sold
+	if fair_open:
+		var visitors = mini(ferry_seats,int(s.stocks.services))
+		exports.services = visitors
+		s.stocks.services -= visitors
+		move_money(s,"external","firms",visitors*Catalog.VISITOR_FARE,"fair_visitors")
 	var material_price = 5 if s.security.relations >= 80 and not s.security.war else 4
 	if s.trade == "exports":
 		var material_sale = mini(20, maxi(0, int(s.stocks.materials) - 25))
@@ -520,6 +534,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		"service_available": service_available, "service_affordable": service_affordable,
 		"material_price":material_price, "security_upkeep":security_upkeep, "ledger": s._ledger.duplicate(true),"news":news}
 	s.erase("_ledger")
+	if fair_open: s.report.ferry_open = peaceful_quarter
 	if ship_return: s.report.ship_return = true
 	if s.get("graduates",0) > source.get("graduates",0): s.report.graduate_return = true
 	if pact_note:

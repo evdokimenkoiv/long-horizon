@@ -3,6 +3,7 @@ extends Control
 signal region_selected(index: int)
 signal market_pressed
 signal ship_pressed
+signal ferry_pressed
 signal road_confirmed
 signal harvest_pressed
 const ISLAND = preload("res://art/atlas-island.png")
@@ -49,6 +50,9 @@ var market: Dictionary = {}
 var market_button = Button.new()
 var scene_button = Button.new()
 var ship_button = Button.new()
+var ferry_button = Button.new()
+var fair_open = false
+var ferry_guests = 0
 var ship_offer = false
 var ship_return = false
 var fair_stage = 0
@@ -106,13 +110,14 @@ func _ready() -> void:
 	for state in ["normal","hover","pressed","hover_pressed"]: market_button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
 	market_button.pressed.connect(func(): market_pressed.emit())
 	add_child(market_button)
-	for target in [scene_button,ship_button]:
+	for target in [scene_button,ship_button,ferry_button]:
 		target.flat = true
 		target.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 		for state in ["normal","hover","pressed","hover_pressed"]: target.add_theme_stylebox_override(state,StyleBoxEmpty.new())
 		add_child(target)
 	scene_button.pressed.connect(func(): market_pressed.emit())
 	ship_button.pressed.connect(func(): ship_pressed.emit())
+	ferry_button.pressed.connect(func(): ferry_pressed.emit())
 	update_accessible_names()
 	route_target.text = "+ Рынок"
 	route_target.custom_minimum_size = Vector2(78,44)
@@ -172,6 +177,8 @@ func _ready() -> void:
 
 func update_accessible_names() -> void:
 	ship_button.accessibility_name = tr("Корабль соседа. Рассмотреть предложение")
+	ferry_button.accessibility_name = tr("Пассажирский паром. Выбрать места на ярмарке")
+	ferry_button.tooltip_text = tr("Паром на ярмарку")
 	route_target.accessibility_name = tr("Добавить дорогу от полей до рынка в план")
 	harvest_button.accessibility_name = tr("Урожай созрел. Выбрать дорогу к рынку")
 
@@ -220,6 +227,7 @@ func place_buttons() -> void:
 	ship_button.visible = ship_offer
 	ship_button.position = ship_berth(map)-Vector2(23,26)
 	ship_button.size = Vector2(46,46)
+	place_ferry_button(map)
 	harvest_button.visible = show_harvest
 	if show_harvest:
 		var farm = map.position + map.size*ROADS[0][0]
@@ -302,6 +310,8 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 	ship_offer = state.event.get("id","") == "grain_ship"
 	ship_return = state.report.get("ship_return",false)
 	fair_stage = state.get("fair_stage",state.get("stable_quarters",0))
+	fair_open = state.has("prosperity_turn")
+	ferry_guests = state.report.exports.services if state.report.get("ferry_open",false) else 0
 	if state.turn != market_turn or state.seed != market_seed: ship_age = 0.0
 	if is_instance_valid(reason_card) and (state.turn != market_turn or state.seed != market_seed or reason_effect != state.report.get("market_effect",{}) or pending.any(func(c): return c.get("market",false))):
 		close_reason()
@@ -322,7 +332,7 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 	for p in state.projects: work[p.region] = {"key":p.key,"label":tr("Стройка · %d кв.") % p.remaining,"planned":false}
 	for c in pending:
 		if c.type == "project": work[c.region] = {"key":c.project,"label":"В плане","planned":true}
-	set_process(not road_age.is_empty() or not light_age.is_empty() or pact_cargo > 0 or ship_return)
+	set_process(not road_age.is_empty() or not light_age.is_empty() or pact_cargo > 0 or ship_return or ferry_guests > 0)
 	place_buttons()
 	queue_redraw()
 
@@ -342,14 +352,17 @@ static func market_result(state: Dictionary) -> Dictionary:
 
 func _process(delta: float) -> void:
 	if not is_visible_in_tree(): return
-	if pact_cargo > 0 or ship_return: ship_age = minf(2.0,ship_age+delta)
+	var ship_moving = pact_cargo > 0 or ship_return or ferry_guests > 0
+	if ship_moving and ship_age < 2.0:
+		ship_age = minf(2.0,ship_age+delta)
+		if ferry_guests > 0: place_ferry_button(plate())
 	for i in road_age:
 		if i == 0: road_age[i] = minf(ARRIVAL + UNLOAD_TIME + SHOP_TIME,road_age[i] + delta)
 		else: road_age[i] = fmod(road_age[i] + delta,5.4)
 	for i in light_age: light_age[i] = minf(1.6,light_age[i] + delta)
 	if market_can_act() and not market_button.visible: place_market_button()
 	var trips_done = road_age.is_empty() or (road_age.size() == 1 and road_age.get(0,0.0) >= ARRIVAL + UNLOAD_TIME + SHOP_TIME)
-	if trips_done and ((pact_cargo <= 0 and not ship_return) or ship_age >= 2.0) and light_age.values().all(func(age): return age >= 1.6):
+	if trips_done and (not ship_moving or ship_age >= 2.0) and light_age.values().all(func(age): return age >= 1.6):
 		set_process(false)
 		queue_redraw()
 		return
@@ -433,6 +446,7 @@ func _draw() -> void:
 		draw_colored_polygon([center+Vector2(0,18),center+Vector2(5,1),center+Vector2(-5,1)],PAPER)
 	draw_region_links(map)
 	if fair_stage > 0: draw_fair(map)
+	if fair_open: draw_ferry(map)
 	if pact_cargo > 0 or ship_offer or ship_return: draw_cargo_ship(map)
 	for i in range(regions.size()): draw_district(i,map)
 	if show_harvest:
@@ -549,6 +563,41 @@ func draw_cargo_ship(map: Rect2) -> void:
 func ship_berth(map: Rect2) -> Vector2:
 	var site = Vector2(.18,.94) if size.x < 540 else Vector2(.31,.91)
 	return map.position + map.size*site
+
+func ferry_position(map: Rect2) -> Vector2:
+	var berth = map.position + map.size*Vector2(.86,.80)
+	if ferry_guests == 0: return berth
+	var start = map.position + map.size*Vector2(.94,.96)
+	return start.lerp(berth,smoothstep(0.0,1.2,ship_age))
+
+func place_ferry_button(map: Rect2) -> void:
+	ferry_button.visible = fair_open
+	if not fair_open: return
+	var zoom = clampf(map.size.x/420.0,.85,1.8)
+	ferry_button.size = (Vector2(44,32)*zoom).max(Vector2(44,44))
+	ferry_button.position = (ferry_position(map)-ferry_button.size/2).clamp(Vector2.ZERO,(size-ferry_button.size).max(Vector2.ZERO))
+
+func draw_ferry(map: Rect2) -> void:
+	var center = ferry_position(map)
+	var zoom = clampf(map.size.x/420.0,.85,1.8)
+	draw_set_transform(center,0,Vector2.ONE*zoom)
+	draw_line(Vector2(-23,8),Vector2(22,8),Color("cbf2e7"),2,true)
+	var hull = PackedVector2Array([Vector2(-22,-2),Vector2(22,-2),Vector2(15,6),Vector2(-14,6)])
+	draw_colored_polygon(hull,Color("f07855"))
+	hull.append(hull[0])
+	draw_polyline(hull,DARK,2,true)
+	draw_rect(Rect2(-15,-13,29,11),PAPER)
+	draw_rect(Rect2(-16,-15,31,3),Color("287b73"))
+	for x in [-11,-3,5]: draw_rect(Rect2(x,-11,5,5),DARK)
+	draw_set_transform(Vector2.ZERO)
+	var fair = map.position + map.size*Vector2(.70,.69)
+	for i in ferry_guests:
+		var leave = smoothstep(1.20+i*.06,1.66+i*.06,ship_age)
+		var deck = center + Vector2(-13+i*5,-13)*zoom
+		var place = fair + Vector2((i%3)*6,(i/3)*6)*zoom
+		var person = deck.lerp(place,leave)
+		draw_line(person,person+Vector2(0,4)*zoom,Color("823e71"),3.4*zoom,true)
+		draw_circle(person-Vector2(0,2)*zoom,2.4*zoom,PAPER,true,-1,true)
 
 func draw_fair(map: Rect2) -> void:
 	var site = map.position+map.size*Vector2(.68,.69)
