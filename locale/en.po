@@ -2331,3 +2331,57 @@ msgstr "Language"
 
 msgid "Сменить язык"
 msgstr "Change language"
+
+msgid "Старт острова"
+msgstr "Island setup"
+
+msgid "Электросеть"
+msgstr "Power grid"
+
+msgid "Другой остров"
+msgstr "Reroll island"
+
+msgid "Первый ход без новых решений"
+msgstr "First turn if you take no action"
+
+msgid "Настроить остров"
+msgstr "Customize"
+
+msgid "Играть"
+msgstr "Play"
+
+msgid "Снять очко · %s"
+msgstr "Remove a point · %s"
+
+msgid "Вложить очко · %s"
+msgstr "Add a point · %s"
+
+msgid "Остров № %d"
+msgstr "Island #%d"
+
+msgid "Урожай · %d еды"
+msgstr "Harvest · %d food"
+
+msgid "Выработка · %d"
+msgstr "Output · %d power"
+
+msgid "На старте · %d монет"
+msgstr "Start with %d coins"
+
+msgid "Вложено очков · %d из %d"
+msgstr "Points invested · %d of %d"
+
+msgid "К исходному острову · %s"
+msgstr "Change from starting island · %s"
+
+msgid "Все %d очков вложены · нажми «−»"
+msgstr "All %d spent · tap − to free a point"
+
+msgid "Свободные очки · %d из %d"
+msgstr "Points left · %d of %d"
+
+msgid "Вернуть исходные"
+msgstr "Reset to seed"
+
+msgid "Старт № %d · поля %d, энергия %d, казна %d"
+msgstr "Start #%d · fields %d, grid %d, treasury %d"

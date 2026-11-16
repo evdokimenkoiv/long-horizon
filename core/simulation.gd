@@ -9,18 +9,31 @@ static func random_int(state: Dictionary, low: int, high: int) -> int:
 	state.rng = (int(state.rng) * 48271) % 2147483647
 	return low + int(state.rng) % (high - low + 1)
 
-static func create_world(seed_value: int) -> Dictionary:
+static func create_world(seed_value: int, start_points: Variant = null) -> Dictionary:
+	var points = IslandOrigin.from_seed(seed_value) if start_points == null else start_points
+	if not IslandOrigin.valid(points): return {}
+	return _starting_world(seed_value,points)
+
+static func starting_forecast(seed_value: int, points: Array) -> Dictionary:
+	if not IslandOrigin.valid(points,false): return {}
+	var start = _starting_world(seed_value,points)
+	var quarter: Dictionary = step(start,[],false).state
+	return {"harvest":quarter.regions[0].last_output.food, "power":quarter.report.produced.energy,
+		"treasury":start.treasury}
+
+static func _starting_world(seed_value: int, points: Array) -> Dictionary:
 	var normalized = posmod(seed_value, 2147483646) + 1
 	var s = {"version": Catalog.RULES_VERSION, "seed": seed_value, "rng": normalized,
-		"turn": 0, "treasury": 250, "firms": 1500, "households": 700,
+		"origin": {"version":IslandOrigin.VERSION, "points":points.duplicate()},
+		"turn": 0, "treasury": IslandOrigin.treasury(points), "firms": 1500, "households": 700,
 		"external": 0, "debt": 0, "tax": 20, "trade": "balanced", "wellbeing": 60,
 		"support_limit": 15, "auto_credit": true, "security": Security.initial(),
 		"trust": 55, "regions": [], "projects": [], "shocks": [], "event": {}, "seen": [],
 		"stocks": {"food": 95, "fuel": 75, "energy": 0, "materials": 80, "equipment": 35, "services": 0},
 		"history": [], "report": {}, "log": ["Добро пожаловать. Найдите ограничение роста и выберите первый проект."]}
 	var profiles = [
-		{"name": "Зелёная долина", "role": "Земля и продовольствие", "population": 90, "farm": 52, "power": 20, "industry": 8, "service": 12},
-		{"name": "Речной узел", "role": "Промышленность и маршруты", "population": 110, "farm": 12, "power": 26, "industry": 28, "service": 14},
+		{"name": "Зелёная долина", "role": "Земля и продовольствие", "population": 90, "farm": IslandOrigin.field_capacity(points), "power": 20, "industry": 8, "service": 12},
+		{"name": "Речной узел", "role": "Промышленность и маршруты", "population": 110, "farm": 12, "power": IslandOrigin.town_power(points), "industry": 28, "service": 14},
 		{"name": "Приморье", "role": "Образование и торговля", "population": 100, "farm": 20, "power": 18, "industry": 12, "service": 26}]
 	for i in range(profiles.size()):
 		var r = profiles[i].duplicate(true)

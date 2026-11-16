@@ -7,8 +7,8 @@ var next_id = 1
 var tutorial_enabled = true
 var save_path = "user://campaign.json"
 
-func _init(seed_value: int = 42) -> void:
-	state = Simulation.create_world(seed_value)
+func _init(seed_value: int = 42, start_points: Variant = null) -> void:
+	state = Simulation.create_world(seed_value,start_points)
 
 func preview() -> Dictionary:
 	var copy = state.duplicate(true)
@@ -111,16 +111,16 @@ func save_game() -> String:
 	if not JSON.parse_string(FileAccess.get_file_as_string(temp)) is Dictionary:
 		return "Проверка сохранения не пройдена."
 	var backup = save_path + ".bak"
-	if FileAccess.file_exists(save_path):
-		if FileAccess.file_exists(backup):
-			DirAccess.remove_absolute(backup)
+	var primary_exists = FileAccess.file_exists(save_path)
+	# A recovered campaign may have a damaged primary and its only good copy in .bak.
+	if primary_exists and (not FileAccess.file_exists(backup) or not _read_save(save_path).is_empty()):
 		var rotated = DirAccess.rename_absolute(save_path, backup)
 		if rotated != OK:
 			return "Не удалось создать резервную копию."
 	var replaced = DirAccess.rename_absolute(temp, save_path)
 	if replaced != OK:
-		if FileAccess.file_exists(backup):
-			DirAccess.rename_absolute(backup, save_path)
+		if not FileAccess.file_exists(save_path) and FileAccess.file_exists(backup):
+			DirAccess.copy_absolute(backup, save_path)
 		return "Не удалось завершить сохранение."
 	return ""
 
@@ -142,6 +142,9 @@ static func integers(value):
 static func valid_state(s) -> bool:
 	if not s is Dictionary:
 		return false
+	if s.has("origin"):
+		if not s.origin is Dictionary or s.origin.get("version") != IslandOrigin.VERSION or not IslandOrigin.valid(s.origin.get("points")):
+			return false
 	for key in ["version", "seed", "rng", "turn", "treasury", "firms", "households", "external", "debt", "tax", "wellbeing", "trust"]:
 		if not s.get(key) is int or absi(s[key]) > 2147483647:
 			return false
@@ -311,7 +314,8 @@ func _read_save(path: String) -> Dictionary:
 	if not data is Dictionary or data.get("schema") != 1 or not valid_state(data.get("state")):
 		return {}
 	# Older saves recorded capacity, access and upkeep, but not the drawing layer.
-	var initial = Simulation.create_world(data.state.seed)
+	# Saves made before the island constructor used the classic capacities for every seed.
+	var initial = Simulation.create_world(data.state.seed,data.state.get("origin",{}).get("points",IslandOrigin.CLASSIC))
 	for r in data.state.regions:
 		if r.has("built"): continue
 		var base = initial.regions[r.id]

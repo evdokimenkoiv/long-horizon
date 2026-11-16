@@ -24,7 +24,7 @@ func advance(s: Dictionary, action: String = "") -> Dictionary:
 
 func reconcile(s: Dictionary) -> void:
 	var r = s.report
-	expect(s.treasury+s.firms+s.households+s.external == 2450,"Security created money")
+	expect(s.treasury+s.firms+s.households+s.external == 2200+s.history.front().treasury,"Security created money")
 	expect(r.treasury_open+r.taxes-r.upkeep-r.support-r.interest-r.command_spending+r.manual_borrowed+r.borrowed-r.repaid == s.treasury,"Security costs missing from treasury")
 	for good in Catalog.GOODS:
 		var opening = 0 if good in ["energy","services"] else r.opening[good]+r.command_stock_delta[good]

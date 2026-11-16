@@ -1,6 +1,6 @@
 extends Control
 
-signal play_new(world_seed: int, goals: bool)
+signal new_requested(world_seed: int, goals: bool)
 signal resume_game
 
 const SEA = preload("res://ui/title_sea.gdshader")
@@ -20,7 +20,6 @@ var title = Label.new()
 var actions = VBoxContainer.new()
 var skip = Button.new()
 var settings_sheet = PanelContainer.new()
-var confirm = ConfirmationDialog.new()
 var notice = Label.new()
 var seed_field = LineEdit.new()
 var goals_toggle = CheckButton.new()
@@ -30,6 +29,7 @@ var resume_button: Button
 var film: Control
 var settings_error = Label.new()
 var settings_button: Button
+var new_game_button: Button
 var elapsed = 0.0
 
 func _ready() -> void:
@@ -55,7 +55,7 @@ func _ready() -> void:
 		var caption = tr("Продолжить  ·  ход %d") % mini(progress.turn+1,Catalog.MAX_TURNS)
 		if progress.turn >= Catalog.MAX_TURNS: caption = "Открыть итоги партии"
 		resume_button = add_action(actions,caption,func(): resume_game.emit(),true)
-	add_action(actions,"Новая игра",request_new,progress.is_empty())
+	new_game_button = add_action(actions,"Новая игра",request_new,progress.is_empty())
 	settings_button = add_action(actions,"Настройки",open_settings)
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notice.add_theme_color_override("font_color",CREAM)
@@ -73,12 +73,6 @@ func _ready() -> void:
 	skip.custom_minimum_size = Vector2(108,44)
 	skip.pressed.connect(finish_intro)
 	add_child(skip)
-	add_child(confirm)
-	confirm.title = "Начать новую игру?"
-	confirm.dialog_text = "Новая игра заменит текущее сохранение."
-	confirm.ok_button_text = "Начать заново"
-	confirm.cancel_button_text = "Отмена"
-	confirm.confirmed.connect(start_new)
 	build_settings()
 	resized.connect(layout_screen)
 	layout_screen()
@@ -252,13 +246,9 @@ func save_settings() -> void:
 
 func request_new() -> void:
 	finish_intro()
-	if existing_slot: confirm.popup_centered(Vector2i(mini(350,int(size.x)-20),140))
-	else: start_new()
-
-func start_new() -> void:
 	var code = str(prefs.get_value("start","seed",""))
 	var world_seed = int(code) if code.is_valid_int() else randi_range(1,999999999)
-	play_new.emit(world_seed,prefs.get_value("start","goals",true))
+	new_requested.emit(world_seed,prefs.get_value("start","goals",true))
 
 func show_error(message: String) -> void:
 	notice.text = message

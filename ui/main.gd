@@ -8,6 +8,7 @@ const Symbol = preload("res://ui/resource_symbol.gd")
 const BudgetBars = preload("res://ui/budget_bars.gd")
 const FirstMoves = preload("res://ui/first_moves.gd")
 const TitleScreen = preload("res://ui/title_screen.gd")
+const IslandSetup = preload("res://ui/island_setup.gd")
 const INK = Color("173a40")
 const MUTED = Color("465e64")
 const ACCENT = Color("925120")
@@ -41,7 +42,8 @@ var seed_input: LineEdit
 var next_button: Button
 var report_dialog: AcceptDialog
 var report_content: RichTextLabel
-var confirm_new: ConfirmationDialog
+var island_setup: IslandSetup
+var setup_goals = true
 var capture_path = ""
 var ui_test = false
 var render_busy = false
@@ -103,13 +105,6 @@ func _ready() -> void:
 	narrow = use_narrow_layout()
 	compact = size.x < 520
 	resized.connect(on_resize)
-	confirm_new = ConfirmationDialog.new()
-	confirm_new.title = "Начать новый мир?"
-	confirm_new.dialog_text = "Текущая партия будет сохранена перед началом нового мира."
-	confirm_new.ok_button_text = "Новый мир"
-	confirm_new.cancel_button_text = "Отмена"
-	confirm_new.confirmed.connect(new_world)
-	add_child(confirm_new)
 	report_dialog = AcceptDialog.new()
 	report_dialog.title = "Будущее страны"
 	report_dialog.ok_button_text = "Вернуться в страну"
@@ -178,16 +173,54 @@ func open_title() -> void:
 	title_screen.progress = session.saved_progress()
 	title_screen.existing_slot = FileAccess.file_exists(session.save_path) or FileAccess.file_exists(session.save_path+".bak")
 	title_screen.settings_path = GameText.settings_path(session.save_path)
-	title_screen.play_new.connect(start_from_title)
+	title_screen.new_requested.connect(open_island_setup)
 	title_screen.resume_game.connect(continue_from_title)
 	add_child(title_screen)
 
-func start_from_title(world_seed: int, goals: bool) -> void:
-	var fresh = GameSession.new(world_seed)
+func open_island_setup(world_seed: int, goals: bool) -> void:
+	if is_instance_valid(island_setup): return
+	close_future()
+	if playing: content_margin.hide()
+	else: title_screen.hide()
+	setup_goals = goals
+	island_setup = IslandSetup.new()
+	island_setup.world_seed = world_seed
+	island_setup.replacing = playing or FileAccess.file_exists(session.save_path) or FileAccess.file_exists(session.save_path+".bak")
+	island_setup.start_requested.connect(start_island)
+	island_setup.dismissed.connect(cancel_island_setup)
+	add_child(island_setup)
+
+func close_island_setup() -> void:
+	remove_child(island_setup)
+	island_setup.queue_free()
+	island_setup = null
+
+func cancel_island_setup() -> void:
+	close_island_setup()
+	if playing:
+		narrow = use_narrow_layout()
+		compact = size.x < 520
+		render()
+		open_utility("menu")
+	else:
+		title_screen.show()
+		title_screen.new_game_button.grab_focus()
+
+func start_island(world_seed: int, points: Array) -> void:
+	if not IslandOrigin.valid(points): return
+	if playing:
+		var saved = session.save_game()
+		if saved:
+			island_setup.show_error(saved)
+			return
+	var fresh = GameSession.new(world_seed,points)
 	fresh.save_path = session.save_path
-	fresh.tutorial_enabled = goals
+	fresh.tutorial_enabled = setup_goals
 	var error = fresh.save_game()
-	if error: title_screen.show_error(error); return
+	if error:
+		island_setup.show_error(error)
+		return
+	close_island_setup()
 	enter_game(fresh)
 
 func continue_from_title() -> void:
@@ -200,9 +233,11 @@ func continue_from_title() -> void:
 
 func enter_game(game: GameSession) -> void:
 	choosing_road = false
-	remove_child(title_screen)
-	title_screen.queue_free()
-	title_screen = null
+	if is_instance_valid(title_screen):
+		remove_child(title_screen)
+		title_screen.queue_free()
+		title_screen = null
+	world_map = null
 	session = game
 	playing = true
 	seed_text = str(session.state.seed)
@@ -233,7 +268,7 @@ func use_short_landscape() -> bool:
 
 func on_resize() -> void:
 	update_scale()
-	if not playing: return
+	if not playing or is_instance_valid(island_setup): return
 	var new_narrow = use_narrow_layout()
 	var new_compact = size.x < 520
 	if (new_narrow != narrow or new_compact != compact or use_short_landscape() != short_landscape) and is_instance_valid(root_box):
@@ -1047,6 +1082,9 @@ func open_utility(kind: String) -> void:
 		v.add_child(button("Как играть",show_guide))
 		v.add_child(button("На главный экран",open_title))
 		v.add_child(HSeparator.new())
+		if session.state.has("origin"):
+			var levels: Array = session.state.origin.points
+			v.add_child(label(tr("Старт № %d · поля %d, энергия %d, казна %d") % [session.state.seed,levels[0],levels[1],levels[2]],14,MUTED,true))
 		v.add_child(label("Код нового мира",14,MUTED))
 		seed_input = LineEdit.new()
 		seed_input.text = seed_text
@@ -1054,7 +1092,7 @@ func open_utility(kind: String) -> void:
 		seed_input.custom_minimum_size.y = 40
 		seed_input.text_changed.connect(func(value): seed_text = value)
 		v.add_child(seed_input)
-		v.add_child(button("Новый мир",func(): close_future(); confirm_new.popup_centered(Vector2i(mini(440,int(size.x)-24),160))))
+		v.add_child(button("Новый мир",new_world))
 		return
 	var tabs = HBoxContainer.new()
 	v.add_child(tabs)
@@ -1127,6 +1165,7 @@ func render_android_updates(v: VBoxContainer) -> void:
 	v.add_child(button("Открыть релизы игры",func(): OS.shell_open(GAME_REPO + "/releases")))
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if is_instance_valid(island_setup): return
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and is_instance_valid(future_overlay):
 		close_future()
 		get_viewport().set_input_as_handled()
@@ -1580,23 +1619,10 @@ func load_game() -> void:
 	show_status("Партия восстановлена." if error.is_empty() else error, not error.is_empty())
 
 func new_world() -> void:
-	choosing_road = false
 	if not seed_text.is_valid_int():
-		show_status("Код мира должен быть целым числом.", true)
+		show_text("Код нового мира","Код мира должен быть целым числом.")
 		return
-	var error = session.save_game()
-	if not error.is_empty():
-		show_status(error + " Новый мир не создан.", true)
-		return
-	var path = session.save_path
-	session = GameSession.new(int(seed_text))
-	session.save_path = path
-	selected_project = ""
-	project_list = false
-	selected_region = 0
-	current_tab = 0
-	narrow_page = 0
-	show_status(GameText.format("Создан мир № %s. Выберите первый приоритет.", seed_text))
+	open_island_setup(int(seed_text),session.tutorial_enabled)
 
 func close_future() -> void:
 	for item in suspended_focus:

@@ -15,6 +15,10 @@ if ($Tests) {
     & $taskGodot --headless --path $taskRoot --script res://tests/test_title.gd
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & $taskGodot --headless --path $taskRoot --script res://tests/test_regions.gd
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    & $taskGodot --headless --path $taskRoot --script res://tests/test_island_setup.gd
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    & $taskGodot --headless --path $taskRoot --script res://tests/test_localization.gd
 } elseif ($Editor) {
     & $taskGodot --path $taskRoot --editor
 } else {

@@ -58,7 +58,20 @@ func run() -> void:
 	letters += "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя"
 	for char_value in letters:
 		expect(GameText.FACE.has_char(char_value.unicode_at(0)), "Missing letter " + char_value)
+	root.size = Vector2i(320,740)
+	await wait_layout()
 	menu.request_new()
+	var setup = game.island_setup
+	for editing in [false,true]:
+		if editing: setup.edit_button.pressed.emit()
+		for i in 8: await process_frame
+		inspect_screen(setup)
+		var screen = Rect2(Vector2.ZERO,game.size).grow(1)
+		expect(screen.encloses(setup.sheet.get_global_rect()) and screen.encloses(setup.play_button.get_global_rect()),"Island setup exceeded the cover screen")
+		var scroll_area = setup.body.get_parent().get_global_rect().grow(1)
+		for summary in setup.summary_labels:
+			expect(scroll_area.encloses(summary.get_global_rect()),"Starting forecast is clipped in English")
+	game.island_setup.play_button.pressed.emit()
 	for state_name in ["normal","disabled","hover","pressed"]:
 		var style = game.theme.get_stylebox(state_name,"Button")
 		var color_name = "font_color" if state_name == "normal" else ("font_%s_color" % state_name)
