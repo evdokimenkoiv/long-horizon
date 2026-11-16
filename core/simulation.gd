@@ -91,7 +91,9 @@ static func command(s: Dictionary, c: Dictionary) -> String:
 			for p in s.projects:
 				if int(p.region) == region_id:
 					return "В регионе уже исполняется проект."
-			var definition = Catalog.PROJECTS[key]
+			if not c.get("extra_crew",false) is bool or (c.get("extra_crew",false) and (key != "roads" or region_id != 0)):
+				return "Вторую бригаду можно нанять для дороги от полей к рынку."
+			var definition = Catalog.project_terms(c)
 			var r = s.regions[region_id]
 			if (key == "roads" and int(r.access) >= 100) or (key == "repair" and int(r.condition) >= 100) or (key == "school" and int(r.education) >= 100):
 				return "Этот показатель уже достиг максимума."
@@ -225,7 +227,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 				return {"ok":false,"error":"Выберите одну меру для рынка."}
 			market_choice = c
 		match c.type:
-			"project": decisions.append("%s: начат проект «%s». Из казны — %d монет." % [s.regions[c.region].name,Catalog.PROJECTS[c.project].name,Catalog.PROJECTS[c.project].cost])
+			"project": decisions.append("%s: начат проект «%s». Из казны — %d монет." % [s.regions[c.region].name,Catalog.PROJECTS[c.project].name,Catalog.project_terms(c).cost])
 			"security": decisions.append("%s: %s" % [Security.ACTIONS[c.action].name,Security.ACTIONS[c.action].effect])
 			"event": decisions.append("%s: %s" % [source.event.title,source.event.help if c.choice == "help" else source.event.wait])
 	if not s.event.is_empty():

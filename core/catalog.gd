@@ -9,6 +9,7 @@ const MARKET_ORDER_UNITS = 10
 const GRAIN_OFFER = {"id":"grain_ship","title":"Сосед просит зерно","body":"У соседей неурожай. За 8 еды предприятия получат 16 монет. Через два квартала после продажи сосед привезёт 3 станка. Если начнётся война, корабль дождётся мира.","kind":"opportunity","cost":0,"help":"Продать зерно","wait":"Оставить дома"}
 const GRAIN_UNITS = 8
 const RETURN_EQUIPMENT = 3
+const EXTRA_ROAD_CREW_COST = 20
 const DISTRICTS = ["Поля","Город","Порт"]
 const SCHOOL_NAMES = ["Агрошкола","Городской колледж","Морской колледж"]
 const LOCAL_PROJECTS = [["roads","school","repair","power"],["power","school","repair","roads"],["repair","roads","school","power"]]
@@ -20,6 +21,14 @@ const PROJECTS = {
 	"school": {"name": "Технический колледж", "cost": 75, "turns": 4, "materials": 6, "equipment": 3, "upkeep": 4, "description": "+12 квалификации; +6 мощности услуг. Результат созревает спустя год."},
 	"repair": {"name": "Ремонт инфраструктуры", "cost": 35, "turns": 1, "materials": 5, "equipment": 1, "upkeep": 1, "description": "+20 состояния активов, до 100. Износ постепенно снижает доступный выпуск."}
 }
+
+static func project_terms(order: Dictionary) -> Dictionary:
+	var base: Dictionary = PROJECTS[order.project]
+	if not order.get("extra_crew",false): return base
+	var terms = base.duplicate()
+	terms.cost += EXTRA_ROAD_CREW_COST
+	terms.turns -= 1
+	return terms
 
 static func events() -> Array:
 	var data = JSON.parse_string(FileAccess.get_file_as_string("res://data/events.json"))

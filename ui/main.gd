@@ -61,6 +61,7 @@ var return_focus: WeakRef
 var project_list = false
 var selected_project = ""
 var choosing_road = false
+var extra_road_crew = false
 var selected_security = ""
 var lesson: Dictionary = {}
 var title_screen
@@ -373,6 +374,8 @@ func render() -> void:
 	var header = HBoxContainer.new()
 	map_box.add_child(header)
 	var title = "Остров ожил!" if goals.size() == 3 else "Оживи остров"
+	if goals.size() < 3 and goals.get("roads",-1) == s.turn:
+		title = "Первый рейс!" if s.regions[0].last_output.get("food",0) > 0 else "Дорога открыта!"
 	if next_challenge: title = "Остров процветает!" if s.has("prosperity_turn") else "Три мирных квартала"
 	header.add_child(label(title,22,GREEN if goals.size() == 3 else INK,true))
 	var progress = int(s.stable_quarters) if next_challenge else goals.size()
@@ -477,9 +480,9 @@ func render_map_story(parent: Node) -> void:
 		var builds = session.queued.filter(func(c): return c.type == "project")
 		if not builds.is_empty() and s.event.is_empty():
 			var p = builds.back()
-			parent.add_child(label("%s · %d кв." % [Catalog.PROJECTS[p.project].name,Catalog.PROJECTS[p.project].turns],14,MUTED,true))
+			parent.add_child(label("%s · %d кв." % [Catalog.PROJECTS[p.project].name,Catalog.project_terms(p).turns],14,MUTED,true))
 		elif s.turn == 0 and session.queued.is_empty() and not choosing_road:
-			parent.add_child(label("Выбери первое дело для острова.",15,INK,true))
+			parent.add_child(label("На полях созрел урожай. Доставишь его на рынок?",15,INK,true))
 		elif Simulation.island_results(s).size() == 3 and not s.has("stable_quarters") and s.event.is_empty():
 			parent.add_child(label("Дальше — три сытых квартала в мире, без новых займов.",15,INK,true))
 		return
@@ -498,20 +501,42 @@ func render_map_story(parent: Node) -> void:
 			break
 	parent.add_child(label(story,16,INK,true))
 
+func market_road_order(second_crew: bool) -> Dictionary:
+	return {"type":"project","project":"roads","region":0,"extra_crew":second_crew}
+
+func open_road_preview() -> void:
+	extra_road_crew = false
+	choosing_road = true
+	narrow_page = 0
+	render()
+	world_map.route_target.grab_focus()
+
 func render_road_preview(parent: Node) -> void:
-	var road: Dictionary = Catalog.PROJECTS.roads
 	var row = HBoxContainer.new()
 	parent.add_child(row)
-	var caption = label("Поля → рынок · %d кв." % road.turns,16,INK,true)
+	var caption = label("Дорога к рынку",17,INK,true)
 	caption.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(caption)
 	row.add_child(button("Отмена",func(): choosing_road = false; render()))
-	parent.add_child(label("Коснись «+ Рынок», чтобы заказать дорогу.",14,MUTED,true))
+	var options = HBoxContainer.new()
+	parent.add_child(options)
+	var funds: int = session.preview().treasury
+	for fast in [false,true]:
+		var terms = Catalog.project_terms(market_road_order(fast))
+		var crew_name = "Две бригады" if fast else "Одна бригада"
+		var selected = fast == extra_road_crew
+		var choice = button("%s%s\n%d ход%s · %d монет" % ["✓ " if selected else "",crew_name,terms.turns,"а" if terms.turns == 2 else "",terms.cost],func(): extra_road_crew = fast; render(),selected)
+		choice.add_theme_font_size_override("font_size",14)
+		choice.size_flags_horizontal = SIZE_EXPAND_FILL
+		choice.disabled = funds < terms.cost
+		options.add_child(choice)
+	var cost: int = Catalog.project_terms(market_road_order(extra_road_crew)).cost
+	parent.add_child(label("После заказа в казне %d монет" % (funds-cost),14,MUTED,true))
 
 func confirm_market_road() -> void:
 	if not choosing_road: return
 	choosing_road = false
-	queue({"type":"project","project":"roads","region":0})
+	queue(market_road_order(extra_road_crew))
 
 func render_island_actions(parent: Node, goals: Dictionary) -> void:
 	var row = HBoxContainer.new()
@@ -556,9 +581,7 @@ func render_island_actions(parent: Node, goals: Dictionary) -> void:
 					session.queued = rest
 					render()
 			elif key == "roads":
-				choosing_road = true
-				render()
-				world_map.route_target.grab_focus()
+				open_road_preview()
 			else: queue(cmd))
 		b.disabled = locked or s.turn >= Catalog.MAX_TURNS
 		b.icon = item[3]
@@ -684,7 +707,7 @@ func render_turn_bar(parent: Node) -> void:
 			action_name = "Выбрать дорогу" if lesson.project == "roads" else "Выбрать станцию"
 			action = func(): select_region(lesson.region)
 	if choosing_road:
-		action_name = "В план · %d монет" % Catalog.PROJECTS.roads.cost
+		action_name = "В план · %d монет" % Catalog.project_terms(market_road_order(extra_road_crew)).cost
 		action = confirm_market_road
 	next_button = button(action_name,action,true)
 	if not choosing_road and session.tutorial_enabled and narrow_page == 0 and not session.state.event.is_empty() and not forecast_result.ok and session.state.turn < Catalog.MAX_TURNS:
@@ -716,7 +739,7 @@ func plan_line(c: Dictionary) -> String:
 	match c.type:
 		"market_order": return "Разовая закупка еды для рынка"
 		"market_payout": return "Разовая выплата жителям · %d монет" % Catalog.MARKET_PAYOUT
-		"project": return "%s · %s (−%d)" % [Catalog.DISTRICTS[c.region],Catalog.SCHOOL_NAMES[c.region] if c.project == "school" else Catalog.PROJECTS[c.project].name,Catalog.PROJECTS[c.project].cost]
+		"project": return "%s · %s (−%d)" % [Catalog.DISTRICTS[c.region],Catalog.SCHOOL_NAMES[c.region] if c.project == "school" else Catalog.PROJECTS[c.project].name,Catalog.project_terms(c).cost]
 		"tax": return "Налог с зарплат: %d%%" % c.value
 		"trade": return "Торговля: " + {"balanced":"базовое топливо","food":"импорт еды","exports":"экспорт материалов"}[c.value]
 		"support": return "Выплаты жителям: до %d за квартал" % c.value
@@ -1146,6 +1169,8 @@ func render_region(v: VBoxContainer, view: Dictionary) -> void:
 		info.add_child(button("Смета и эффект",func(): show_text(d.name,estimate)))
 		var cmd = {"type":"project","project":selected_project,"region":selected_region,"country":0,"turn":session.state.turn}
 		var reason = Simulation.command(view.duplicate(true),cmd)
+		if session.tutorial_enabled and selected_region == 0 and selected_project == "roads" and reason.is_empty() and session.state.turn < Catalog.MAX_TURNS and not finished.built.roads:
+			info.add_child(button("Выбрать бригаду на карте",open_road_preview))
 		if not reason.is_empty(): info.add_child(label(reason,15,ACCENT,true))
 		if not guided_choice():
 			var build = button(build_caption(),func(): queue(cmd),true)

@@ -45,8 +45,27 @@ func _initialize() -> void:
 	expect(harvest.graduates == 1 and harvest.study_turns == 0,"Single college duplicated cohort")
 	expect(harvest.regions[0].last_output.food > turn(no_greenhouse).regions[0].last_output.food,"Greenhouse did not produce extra food")
 	test_grain_ship()
+	test_road_crews()
 	print("REGION_TESTS: ",failures," failures")
 	quit(0 if failures == 0 else 1)
+
+func test_road_crews() -> void:
+	var game = GameSession.new(42)
+	var road = {"type":"project","project":"roads","region":0,"extra_crew":true}
+	game.state.treasury = 79
+	expect(not game.queue_command(road).is_empty() and game.queued.is_empty(),"Extra crew exceeded the available budget")
+	game.state.treasury = 80
+	expect(game.queue_command(road).is_empty() and game.preview().treasury == 0,"Second crew did not reserve its full price")
+	game.save_path = "res://.local/road-crews.json"
+	expect(game.save_game().is_empty() and game.load_game().is_empty(),"Crew order lost on reload")
+	expect(game.advance().is_empty() and game.state.regions[0].built.roads == 1 and game.state.report.command_spending == 80,"Expedited road did not open for the quoted cost")
+	var standard = GameSession.new(42)
+	road.erase("extra_crew")
+	standard.queue_command(road)
+	standard.advance()
+	expect(standard.state.projects[0].remaining == 1 and standard.state.report.command_spending == 60,"Legacy road order changed")
+	standard.advance()
+	expect(standard.state.regions[0].access == game.state.regions[0].access,"Second crew changed the quality of the road")
 
 func test_grain_ship() -> void:
 	var game = GameSession.new(42)
