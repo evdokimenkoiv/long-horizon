@@ -4,7 +4,9 @@ signal region_selected(index: int)
 signal market_pressed
 signal ship_pressed
 signal road_confirmed
+signal harvest_pressed
 const ISLAND = preload("res://art/atlas-island.png")
+const WATER = preload("res://ui/map_water.gdshader")
 const ANCHORS = [Vector2(0.22,0.55),Vector2(0.80,0.50),Vector2(0.55,0.82)]
 # Landmarks in illustration coordinates; open water has no action.
 const DISTRICTS = [
@@ -15,12 +17,14 @@ const DARK = Color("233e47")
 const PAPER = Color("fff4d8")
 const GOLD = Color("ffc456")
 const TRUCK = preload("res://art/map/produce-truck.svg")
+const HARVEST_TRUCK = preload("res://art/map/harvest-truck.png")
+const GRAIN_BOAT = preload("res://art/map/grain-boat.png")
 const MARKET = preload("res://art/map/market.svg")
 const HARVEST = preload("res://art/map/harvest.svg")
 const ARRIVAL = 2.0
 const UNLOAD_TIME = 0.38
 const SHOP_TIME = 1.55
-const SPRITES = {"power":preload("res://art/map/plant.svg"),"school":preload("res://art/map/college.svg"),"repair":preload("res://art/map/repair.svg"),"work":preload("res://art/map/crane.svg")}
+const SPRITES = {"power":preload("res://art/map/power-station.png"),"school":preload("res://art/map/college.svg"),"repair":preload("res://art/map/repair.svg"),"work":preload("res://art/map/crane.svg")}
 # Atlas coordinates stay attached to the same terrain at every aspect ratio.
 const SITES = [
 	{"power":Vector2(.42,.29),"school":Vector2(.34,.31),"repair":Vector2(.26,.32)},
@@ -49,11 +53,17 @@ var ship_offer = false
 var ship_return = false
 var fair_stage = 0
 var route_target = Button.new()
+var harvest_button = Button.new()
+var show_harvest = false
 var road_preview = false
 var preview_fast = false
 var preview_cargo = false
 var preview_basket = -1.0
-var road_outlook = Label.new()
+var road_outlook = PanelContainer.new()
+var outlook_heading = Label.new()
+var outlook_family = Label.new()
+var outlook_market = Label.new()
+var atlas_material = ShaderMaterial.new()
 var market_note = ""
 var study_left = 0
 var greenhouses = 0
@@ -74,6 +84,15 @@ func _ready() -> void:
 	clip_contents = true
 	custom_minimum_size.x = 240
 	mouse_filter = Control.MOUSE_FILTER_PASS
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	atlas_material.shader = WATER
+	atlas_material.set_shader_parameter("island",ISLAND)
+	var atlas = ColorRect.new()
+	atlas.material = atlas_material
+	atlas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	atlas.show_behind_parent = true
+	add_child(atlas)
+	atlas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for i in range(regions.size()):
 		var pin = Button.new()
 		pin.flat = true
@@ -103,16 +122,56 @@ func _ready() -> void:
 	route_target.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	route_target.pressed.connect(func(): road_confirmed.emit())
 	add_child(route_target)
+	harvest_button.text = "Урожай созрел  ›"
+	harvest_button.custom_minimum_size = Vector2(0,44)
+	harvest_button.add_theme_font_size_override("font_size",14)
+	harvest_button.accessibility_name = "Урожай созрел. Выбрать дорогу к рынку"
+	harvest_button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	var harvest_tag = StyleBoxFlat.new()
+	harvest_tag.bg_color = Color("fff1c8")
+	harvest_tag.border_color = Color("86643c")
+	harvest_tag.set_border_width_all(1)
+	harvest_tag.set_corner_radius_all(15)
+	harvest_tag.content_margin_left = 12
+	harvest_tag.content_margin_right = 12
+	harvest_tag.shadow_size = 2
+	harvest_tag.shadow_offset = Vector2(0,2)
+	harvest_button.add_theme_stylebox_override("normal",harvest_tag)
+	harvest_button.pressed.connect(func(): harvest_pressed.emit())
+	add_child(harvest_button)
 	road_outlook.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	road_outlook.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	road_outlook.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	road_outlook.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	road_outlook.add_theme_font_size_override("font_size",14)
-	road_outlook.add_theme_color_override("font_color",PAPER)
 	var card = StyleBoxFlat.new()
-	card.bg_color = DARK
+	card.bg_color = Color("fff9e9")
+	card.border_color = Color("599995")
+	card.set_border_width_all(1)
 	card.set_corner_radius_all(12)
-	road_outlook.add_theme_stylebox_override("normal",card)
+	card.shadow_color = Color(0.02,0.19,0.19,0.22)
+	card.shadow_size = 3
+	card.shadow_offset = Vector2(0,2)
+	card.content_margin_left = 13
+	card.content_margin_right = 13
+	card.content_margin_top = 4
+	card.content_margin_bottom = 4
+	road_outlook.add_theme_stylebox_override("panel",card)
+	var lines = VBoxContainer.new()
+	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lines.add_theme_constant_override("separation",0)
+	lines.alignment = BoxContainer.ALIGNMENT_CENTER
+	road_outlook.add_child(lines)
+	for line in [outlook_heading,outlook_family,outlook_market]:
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lines.add_child(line)
+	outlook_heading.add_theme_font_size_override("font_size",13)
+	outlook_heading.add_theme_color_override("font_color",Color("526865"))
+	outlook_family.add_theme_font_size_override("font_size",16)
+	outlook_family.add_theme_color_override("font_color",DARK)
+	var headline = FontVariation.new()
+	headline.base_font = get_theme_default_font()
+	headline.variation_embolden = 0.7
+	outlook_family.add_theme_font_override("font",headline)
+	outlook_market.add_theme_font_size_override("font_size",14)
+	outlook_market.add_theme_color_override("font_color",Color("25665e"))
 	add_child(road_outlook)
 	resized.connect(place_buttons)
 	place_buttons()
@@ -121,9 +180,10 @@ func set_road_outlook(effect: Dictionary, fast: bool) -> void:
 	preview_fast = fast
 	preview_cargo = effect.get("early_cargo",false)
 	preview_basket = -1.0
-	var heading = "Если доплатить %d · через ход" % Catalog.EXTRA_ROAD_CREW_COST
+	outlook_market.visible = not effect.has("error")
 	if effect.has("error"):
-		road_outlook.text = "Сравнение бригад\n" + str(effect.error)
+		outlook_heading.text = "Сравнение бригад"
+		outlook_family.text = str(effect.error)
 		return
 	preview_basket = float(effect.early_basket if fast else effect.ordinary_basket)/maxi(1,effect.food_need)
 	var stall = "На прилавке столько же еды" if effect.on_stall == 0 else "На прилавке %+d еды" % effect.on_stall
@@ -132,27 +192,48 @@ func set_road_outlook(effect: Dictionary, fast: bool) -> void:
 	elif effect.in_baskets < 0: families = "Семьи купят на %d меньше" % absi(effect.in_baskets)
 	elif effect.already_fed: families = "Всем хватит и без спешки"
 	elif effect.short_of_cash: families = "Покупки те же · мало денег"
-	road_outlook.text = "%s\n%s\n%s" % [heading,stall,families]
+	outlook_heading.text = "Через ход при доплате %d монет" % Catalog.EXTRA_ROAD_CREW_COST
+	outlook_family.text = families
+	outlook_market.text = stall
 
 func place_buttons() -> void:
 	if size.x < 1 or size.y < 1: return
+	var map = plate()
+	atlas_material.set_shader_parameter("atlas_rect", Vector4(map.position.x/size.x,map.position.y/size.y,map.size.x/size.x,map.size.y/size.y))
+	atlas_material.set_shader_parameter("view_size",size)
 	for i in range(map_buttons.size()):
 		var rect = badge(i,plate()).grow_individual(0,7,0,7)
 		map_buttons[i].position = rect.position
 		map_buttons[i].size = rect.size
 	place_market_button()
 	ship_button.visible = ship_offer
-	ship_button.position = plate().position+plate().size*Vector2(.31,.91)-Vector2(23,26)
+	ship_button.position = ship_berth(map)-Vector2(23,26)
 	ship_button.size = Vector2(46,46)
+	harvest_button.visible = show_harvest
+	if show_harvest:
+		var farm = map.position + map.size*ROADS[0][0]
+		harvest_button.size = harvest_button.get_combined_minimum_size()
+		var extent = harvest_button.size
+		var pos = Vector2(farm.x-extent.x/2,farm.y-extent.y-map.size.y*.24)
+		if map.position.x > extent.x+14:
+			pos = Vector2(map.position.x-extent.x-6,farm.y-extent.y*.5)
+		harvest_button.position = pos.clamp(Vector2(5,5),(size-extent-Vector2(5,5)).max(Vector2(5,5)))
 	route_target.visible = road_preview
 	road_outlook.visible = road_preview
 	if road_preview:
-		var card_width = minf(272,size.x-8)
+		var side_width = outlook_side_width()
+		var card_width = side_width-8 if side_width > 0 else minf(300,size.x-12)
+		road_outlook.size = Vector2(card_width,110 if side_width > 0 else 68)
 		road_outlook.position = Vector2((size.x-card_width)/2,3)
-		road_outlook.size = Vector2(card_width,68)
-		var tip = stall_rect(plate())
+		var top_margin = 72.0
+		if side_width > 0:
+			road_outlook.position = Vector2(4,maxf(3,(size.y-road_outlook.size.y)/2))
+			top_margin = 4.0
+		var tip = stall_rect(map)
 		route_target.size = route_target.get_combined_minimum_size()
-		route_target.position = Vector2(clampf(tip.get_center().x-route_target.size.x/2,0,maxf(0,size.x-route_target.size.x)),maxf(72,tip.position.y-route_target.size.y+3))
+		var left = tip.get_center().x-route_target.size.x/2
+		route_target.position.x = clampf(left,side_width,maxf(side_width,size.x-route_target.size.x))
+		route_target.position.y = maxf(top_margin,tip.position.y-route_target.size.y+3)
 	place_reason()
 	queue_redraw()
 
@@ -248,6 +329,7 @@ static func market_result(state: Dictionary) -> Dictionary:
 	if r.food_sold < r.food_need:
 		food = "Мало денег" if r.get("food_affordable",0) < r.get("food_available",0) else "Мало еды"
 	var result = {"crop":state.regions[0].last_output.get("food",0) > 0,
+		"basket_fill":clampf(float(r.food_sold)/maxi(1,r.food_need),0,1),
 		"on_sale":r.get("food_available",r.food_sold) > 0,"food":food}
 	var history: Array = state.history
 	if history.size() >= 2 and history[-2] is Dictionary and history[-2].has("wellbeing") and history[-2].get("turn",-1) == state.turn-1:
@@ -272,12 +354,17 @@ func _process(delta: float) -> void:
 		frame_time = 0
 		queue_redraw()
 
+func outlook_side_width() -> float:
+	if road_preview and size.x >= 350 and size.y < 240:
+		return clampf(size.x*.35,138,164)
+	return 0.0
+
 func plate() -> Rect2:
 	var art = ISLAND.get_size()
-	var inset = Vector2(0,76 if road_preview else 0)
-	var area = size-inset
-	var fit = minf(area.x/art.x,area.y/art.y)
-	var scale_factor = minf(maxf(area.x/art.x,area.y/art.y),fit * 1.18)
+	var side_width = outlook_side_width()
+	var inset = Vector2(side_width,76 if road_preview and side_width == 0 else 0)
+	var area = (size-inset).max(Vector2.ONE)
+	var scale_factor = minf(area.x/art.x,area.y/art.y)
 	return Rect2(inset+(area-art*scale_factor)*0.5,art*scale_factor)
 
 func badge_text(i: int) -> String:
@@ -321,28 +408,37 @@ func _gui_input(event: InputEvent) -> void:
 		press_position = event.position
 	elif tracking:
 		tracking = false
+		if press_position.distance_to(event.position) > 10 or event.canceled: return
+		var map = plate()
+		if show_harvest and event.position.distance_to(map.position+map.size*ROADS[0][0]) <= 22:
+			accept_event()
+			harvest_pressed.emit()
+			return
 		var i = district_at(event.position)
-		if i >= 0 and press_position.distance_to(event.position) <= 10 and not event.canceled:
+		if i >= 0:
 			accept_event()
 			region_selected.emit(i)
 
 func _draw() -> void:
 	var map = plate()
-	draw_rect(Rect2(Vector2.ZERO,size),Color("24788a"))
-	var src = ISLAND.get_size()
-	if map.position.y > 1:
-		draw_texture_rect_region(ISLAND,Rect2(map.position.x,0,map.size.x,map.position.y+1),Rect2(0,0,src.x,2))
-		draw_texture_rect_region(ISLAND,Rect2(map.position.x,map.end.y-1,map.size.x,size.y-map.end.y+1),Rect2(0,src.y-2,src.x,2))
-		if map.position.y > 42:
-			var center = Vector2(size.x-35,map.position.y*.5)
-			draw_circle(center,13,Color("316e73"),false,1,true)
-			draw_colored_polygon(PackedVector2Array([center+Vector2(0,-17),center+Vector2(4,1),center+Vector2(-4,1)]),DARK)
-			draw_colored_polygon(PackedVector2Array([center+Vector2(0,17),center+Vector2(4,1),center+Vector2(-4,1)]),PAPER)
-	draw_texture_rect(ISLAND,map,false)
+	if not road_preview and (map.position.y > 48 or map.position.x > 60):
+		var center = Vector2(size.x-28,28)
+		draw_circle(center,14,Color("278481"),false,1,true)
+		draw_line(center-Vector2(18,0),center+Vector2(18,0),Color("278481"),1,true)
+		draw_colored_polygon([center+Vector2(0,-18),center+Vector2(5,1),center+Vector2(-5,1)],DARK)
+		draw_colored_polygon([center+Vector2(0,18),center+Vector2(5,1),center+Vector2(-5,1)],PAPER)
 	draw_region_links(map)
 	if fair_stage > 0: draw_fair(map)
 	if pact_cargo > 0 or ship_offer or ship_return: draw_cargo_ship(map)
 	for i in range(regions.size()): draw_district(i,map)
+	if show_harvest:
+		var farm = map.position + map.size*ROADS[0][0]
+		var tag_rect = harvest_button.get_rect()
+		var start = farm.clamp(tag_rect.position,tag_rect.end)
+		draw_line(start,farm,Color("fff1c8"),3,true)
+		draw_dashed_line(start,farm,Color("795933"),1.5,4,true,true)
+		draw_circle(farm,12,DARK,true,-1,true)
+		draw_texture_rect(HARVEST,Rect2(farm-Vector2(10,7),Vector2(20,14)),false)
 	if road_preview:
 		var route = PackedVector2Array()
 		for uv in ROADS[0]: route.append(map.position + map.size*uv)
@@ -353,10 +449,11 @@ func _draw() -> void:
 		draw_texture_rect(HARVEST,Rect2(route[0]-Vector2(9,6),Vector2(18,12)),false)
 		draw_texture_rect(MARKET,stall_rect(map),false)
 		if not preview_fast or preview_cargo:
-			var vehicle = TRUCK if preview_fast else SPRITES.work
+			var vehicle = HARVEST_TRUCK if preview_fast else SPRITES.work
 			var vehicle_pos = route[-3] if preview_fast else route[route.size()/2]
 			var width = clampf(map.size.x*.06,28,56)
-			draw_texture_rect(vehicle,Rect2(vehicle_pos-Vector2(.5,.85)*width,Vector2(width,width*.82)),false)
+			var extent = vehicle.get_size() * (width / vehicle.get_width())
+			draw_texture_rect(vehicle,Rect2(vehicle_pos-Vector2(.5,.85)*extent,extent),false)
 		if preview_basket >= 0:
 			draw_family(stall_rect(map),.5,preview_basket)
 	if not market.is_empty(): draw_market(map)
@@ -423,12 +520,15 @@ func draw_region_links(map: Rect2) -> void:
 		draw_line(site,site+Vector2(0,-.68)*w,DARK,1.5,true)
 
 func draw_cargo_ship(map: Rect2) -> void:
-	var berth = Vector2(.31,.91)
-	var uv = Vector2(.08,.96).lerp(berth,smoothstep(0.0,2.0,ship_age))
-	var center = map.position + map.size*uv
-	if ship_offer: center = map.position + map.size*berth
+	var berth = ship_berth(map)
+	var start = map.position + map.size*Vector2(.08,.96)
+	var center = berth if ship_offer else start.lerp(berth,smoothstep(0.0,2.0,ship_age))
 	var scale_factor = clampf(map.size.x/400.0,.9,2.2)
 	draw_set_transform(center,0,Vector2.ONE*scale_factor)
+	if pact_cargo > 0 and not ship_return and not ship_offer:
+		draw_texture_rect(GRAIN_BOAT,Rect2(-24,-22,48,32),false)
+		draw_set_transform(Vector2.ZERO)
+		return
 	var hull = PackedVector2Array([Vector2(-18,0),Vector2(18,-2),Vector2(11,7),Vector2(-12,7)])
 	draw_colored_polygon(hull,Color("e88b50"))
 	hull.append(hull[0])
@@ -438,10 +538,13 @@ func draw_cargo_ship(map: Rect2) -> void:
 	if ship_offer:
 		draw_circle(Vector2(5,-13),8,GOLD)
 		draw_string(get_theme_default_font(),Vector2(-2,-9),"?",HORIZONTAL_ALIGNMENT_CENTER,14,13,DARK)
-	elif ship_return:
+	else:
 		draw_texture_rect(SPRITES.repair,Rect2(-5,-18,22,19),false)
-	else: draw_texture_rect(HARVEST,Rect2(-4,-13,18,13),false)
 	draw_set_transform(Vector2.ZERO)
+
+func ship_berth(map: Rect2) -> Vector2:
+	var site = Vector2(.18,.94) if size.x < 540 else Vector2(.31,.91)
+	return map.position + map.size*site
 
 func draw_fair(map: Rect2) -> void:
 	var site = map.position+map.size*Vector2(.68,.69)
@@ -522,7 +625,7 @@ func draw_market(map: Rect2) -> void:
 		var shift = Vector2(-clampf(map.size.x*.073,32,75)*(1-unload),-sin(PI*unload)*12)
 		draw_texture_rect(HARVEST,Rect2(counter+shift-crate*Vector2(.5,.8),crate),false)
 	if unload < .999: return
-	draw_family(rect,shopping)
+	draw_family(rect,shopping,market.basket_fill,market.food == "Мало денег")
 	var font = get_theme_default_font()
 	var caption: String = market.food
 	var trend: int = market.get("trend",0)
@@ -563,10 +666,9 @@ func draw_market(map: Rect2) -> void:
 		draw_polyline(PackedVector2Array([c+Vector2(-4,2),c+Vector2(0,2+trend*2.8),c+Vector2(4,2)]),DARK,1.6,true)
 		draw_string(font,bubble.position+Vector2(37,34),reaction,HORIZONTAL_ALIGNMENT_LEFT,-1,13,DARK)
 
-func draw_family(stall: Rect2, progress: float, projected_fill: float = -1.0) -> void:
-	var paid = projected_fill >= 1.0 if projected_fill >= 0 else market.food == "Еды хватило"
+func draw_family(stall: Rect2, progress: float, basket_fill: float, short_of_cash: bool = false) -> void:
 	var distance = 1.0-smoothstep(0,.47,progress)
-	if paid: distance += smoothstep(.55,1,progress)
+	if basket_fill >= 1.0: distance += smoothstep(.55,1,progress)
 	var feet = stall.end+Vector2(8+stall.size.x*.58*distance,1)
 	feet.x = minf(feet.x,size.x-25)
 	var scale_factor = clampf(stall.size.x/34.0,1.10,1.50)
@@ -585,12 +687,10 @@ func draw_family(stall: Rect2, progress: float, projected_fill: float = -1.0) ->
 	draw_rect(basket,Color("dfa15a"))
 	draw_rect(basket,DARK,false,1.5)
 	if progress >= .5:
-		if projected_fill >= 0:
-			if projected_fill > 0:
-				var height = lerpf(3,11,projected_fill)
-				draw_texture_rect(HARVEST,Rect2(-15,-5-height,17,height),false)
-		elif paid: draw_texture_rect(HARVEST,Rect2(-15,-16,17,11),false)
-		elif market.food == "Мало денег":
+		if basket_fill > 0:
+			var height = lerpf(3,11,basket_fill)
+			draw_texture_rect(HARVEST,Rect2(-15,-5-height,17,height),false)
+		if short_of_cash:
 			draw_rect(Rect2(4,-24,16,11),DARK)
 			draw_rect(Rect2(5,-23,14,9),Color("ca8158"))
 			draw_line(Vector2(7,-20),Vector2(17,-20),DARK,1.2)
@@ -607,13 +707,18 @@ func draw_delivery(route: PackedVector2Array, map: Rect2, age: float, to_market:
 		var segment = route[k]-route[k-1]
 		if remaining <= segment.length() or k == route.size()-1:
 			var wheels = route[k-1] + segment.normalized()*remaining
-			var width = clampf(map.size.x*.062,37,72)
+			var width = clampf(map.size.x*.074,45,84) if to_market else clampf(map.size.x*.062,37,72)
 			var extent = Vector2(width,width*.625)
 			var facing = -1.0 if segment.x < 0 else 1.0
 			draw_set_transform(wheels,clampf(atan2(segment.y*facing,absf(segment.x)),-.29,.29),Vector2(facing,1))
-			var opacity = 1.0 if to_market else minf(clampf(age/.16,0,1),clampf((5.4-age)/.3,0,1))
-			draw_texture_rect(TRUCK,Rect2(-extent*Vector2(.5,.82),extent),false,Color(1,1,1,opacity))
-			if not to_market or age <= ARRIVAL:
+			var opacity = 1.0-smoothstep(ARRIVAL,ARRIVAL+UNLOAD_TIME,age) if to_market else minf(clampf(age/.16,0,1),clampf((5.4-age)/.3,0,1))
+			if to_market and age < ARRIVAL:
+				for j in range(2):
+					var drift = fmod(age*2.5+j*.5,1.0)
+					var dust = Vector2(-.44-drift*.22,.02-drift*.11)*width
+					draw_circle(dust,width*.05*(1.0+drift),Color(1,.92,.72,.8*(1.0-drift)),true,-1,true)
+			draw_texture_rect(HARVEST_TRUCK if to_market else TRUCK,Rect2(-extent*Vector2(.5,.82),extent),false,Color(1,1,1,opacity))
+			if not to_market:
 				draw_texture_rect(HARVEST,Rect2(-extent*Vector2(.47,.80),Vector2(width*.49,width*.28)),false,Color(1,1,1,opacity))
 			draw_set_transform(Vector2.ZERO)
 			return
@@ -631,6 +736,7 @@ func draw_windows(i: int, map: Rect2) -> void:
 		draw_rect(Rect2(pane.position,pane.size*Vector2(.42,1)),Color(1,.97,.75,glow))
 
 func draw_building(tex: Texture2D, site: Vector2, map: Rect2, tint: Color) -> void:
-	var extent = clampf(map.size.x*.092,34,122)
+	var width = clampf(map.size.x*.092,34,122)
+	var extent = tex.get_size() * (width / tex.get_width())
 	var feet = map.position + map.size*site
-	draw_texture_rect(tex,Rect2(feet-Vector2(.5,.85)*extent,Vector2.ONE*extent),false,tint)
+	draw_texture_rect(tex,Rect2(feet-Vector2(.5,.85)*extent,extent),false,tint)

@@ -35,6 +35,7 @@ var content_margin: MarginContainer
 var world_map
 var narrow = false
 var compact = false
+var short_landscape = false
 var seed_input: LineEdit
 var next_button: Button
 var report_dialog: AcceptDialog
@@ -221,17 +222,21 @@ func use_narrow_layout() -> bool:
 	var panel_threshold = 760 if OS.has_feature("android") else 1000
 	return size.x < panel_threshold
 
+func use_short_landscape() -> bool:
+	return use_narrow_layout() and size.x >= 600 and size.y < 480
+
 func on_resize() -> void:
 	update_scale()
 	if not playing: return
 	var new_narrow = use_narrow_layout()
 	var new_compact = size.x < 520
-	if (new_narrow != narrow or new_compact != compact) and is_instance_valid(root_box):
-		if new_narrow:
+	if (new_narrow != narrow or new_compact != compact or use_short_landscape() != short_landscape) and is_instance_valid(root_box):
+		if new_narrow and (new_narrow != narrow or new_compact != compact):
 			if not session.tutorial_enabled: narrow_page = current_tab + 1
 			if is_instance_valid(world_map) and is_instance_valid(world_map.reason_card): narrow_page = 0
 		narrow = new_narrow
 		compact = new_compact
+		short_landscape = use_short_landscape()
 		render.call_deferred()
 		if is_instance_valid(future_overlay):
 			if overlay_kind == "guide": show_guide.call_deferred()
@@ -330,6 +335,7 @@ func render() -> void:
 	if not playing: return
 	if render_busy: return
 	render_busy = true
+	short_landscape = use_short_landscape()
 	# Keep a delivery in motion when a fold or a tab switch rebuilds the layout.
 	if is_instance_valid(world_map):
 		world_map.get_parent().remove_child(world_map)
@@ -360,12 +366,20 @@ func render() -> void:
 	map_shell.add_theme_stylebox_override("panel",box(PAPER,12,10))
 	body.add_child(map_shell)
 	map_shell.visible = not narrow or narrow_page == 0
-	# Only the mobile map needs its own scroll in a short landscape window.
+	var split_map = short_landscape and session.tutorial_enabled and narrow_page == 0
 	var map_scroll = ScrollContainer.new()
 	map_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	map_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if narrow else ScrollContainer.SCROLL_MODE_DISABLED
-	map_shell.add_child(map_scroll)
 	var map_box = VBoxContainer.new()
+	var map_parent: Container = map_box
+	if split_map:
+		var columns = HBoxContainer.new()
+		map_shell.add_child(columns)
+		map_parent = columns
+		columns.add_child(map_scroll)
+		map_scroll.custom_minimum_size.x = clampf(size.x*.38,248,300)
+	else:
+		map_shell.add_child(map_scroll)
 	map_box.size_flags_horizontal = SIZE_EXPAND_FILL
 	map_box.size_flags_vertical = SIZE_EXPAND_FILL
 	map_scroll.add_child(map_box)
@@ -391,13 +405,17 @@ func render() -> void:
 		world_map.market_pressed.connect(func(): open_utility("market"))
 		world_map.ship_pressed.connect(func(): choosing_road = false; current_tab = 2; narrow_page = 3; render())
 		world_map.road_confirmed.connect(confirm_market_road)
+		world_map.harvest_pressed.connect(open_road_preview)
 	world_map.size_flags_vertical = SIZE_EXPAND_FILL
-	world_map.custom_minimum_size.y = (185 if narrow else 200) + (76 if choosing_road else 0)
+	world_map.size_flags_horizontal = SIZE_EXPAND_FILL if split_map else SIZE_FILL
+	world_map.custom_minimum_size.y = 120 if split_map else (185 if narrow else 200) + (76 if choosing_road else 0)
 	world_map.road_preview = choosing_road
+	world_map.show_harvest = not choosing_road and narrow_page == 0 and s.turn == 0 and session.queued.is_empty() and lesson.get("project") == "roads"
 	if choosing_road:
 		world_map.set_road_outlook(session.road_delivery_preview(),extra_road_crew)
 	world_map.set_regions(s,selected_region,session.queued)
-	map_box.add_child(world_map)
+	map_parent.add_child(world_map)
+	if split_map: map_parent.move_child(world_map,0)
 	if session.tutorial_enabled:
 		if choosing_road: render_road_preview(map_box)
 		elif next_challenge: render_prosperity(map_box)
@@ -429,26 +447,51 @@ func render() -> void:
 
 func render_toolbar(parent: Node) -> void:
 	var s = session.state
+	var band = PanelContainer.new()
+	var surface = box(Color("184e53"),14,9)
+	surface.content_margin_left = 13
+	surface.content_margin_right = 13
+	surface.content_margin_top = 4
+	surface.content_margin_bottom = 4
+	band.add_theme_stylebox_override("panel",surface)
+	parent.add_child(band)
+	var rows = VBoxContainer.new()
+	rows.add_theme_constant_override("separation",0)
+	band.add_child(rows)
 	var top = HBoxContainer.new()
-	parent.add_child(top)
-	var title = label("Долгий горизонт",20 if narrow else 26,INK)
+	rows.add_child(top)
+	var title = label("Долгий горизонт",20 if narrow else 26,PAPER)
 	title.size_flags_horizontal = SIZE_EXPAND_FILL
 	top.add_child(title)
 	top.add_child(button("Страна",func(): open_utility("country")))
 	var status = HBoxContainer.new()
-	if compact: parent.add_child(status)
+	if compact: rows.add_child(status)
 	else: top.add_child(status); top.move_child(status,1)
 	var mood = Mood.assess(s)
-	var face = Mood.new()
-	face.score = mood.score
-	status.add_child(face)
-	face.custom_minimum_size = Vector2(32,32)
 	var mood_button = button("Оценка" if narrow else mood.name,show_mood)
 	mood_button.add_theme_font_size_override("font_size",13)
+	for state in ["normal","hover","pressed"]:
+		var pill = box(Color("276466") if state == "normal" else Color("337575"),18,8)
+		pill.content_margin_left = 38
+		mood_button.add_theme_stylebox_override(state,pill)
+	for state in ["font_color","font_hover_color","font_focus_color","font_pressed_color"]:
+		mood_button.add_theme_color_override(state,PAPER)
+	mood_button.accessibility_name = "Оценка страны. " + mood.name
 	mood_button.tooltip_text = mood.name + ": " + mood.reason
 	status.add_child(mood_button)
-	status.add_child(label("Казна %d" % s.treasury,14,INK))
-	status.add_child(label("Кв. %d/20" % mini(20,s.turn+1),13,MUTED))
+	var face = Mood.new()
+	face.score = mood.score
+	mood_button.add_child(face)
+	face.custom_minimum_size = Vector2.ZERO
+	face.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+	face.offset_left = 5
+	face.offset_top = -15
+	face.offset_right = 35
+	face.offset_bottom = 15
+	var funds = label("Казна %d" % s.treasury,15,Color("ffe09d"))
+	funds.size_flags_horizontal = SIZE_EXPAND_FILL
+	status.add_child(funds)
+	status.add_child(label("Квартал %d/%d" % [mini(Catalog.MAX_TURNS,s.turn+1),Catalog.MAX_TURNS],14,Color("d0ebe4")))
 
 func render_map_story(parent: Node) -> void:
 	var s = session.state
@@ -483,8 +526,6 @@ func render_map_story(parent: Node) -> void:
 		if not builds.is_empty() and s.event.is_empty():
 			var p = builds.back()
 			parent.add_child(label("%s · %d кв." % [Catalog.PROJECTS[p.project].name,Catalog.project_terms(p).turns],14,MUTED,true))
-		elif s.turn == 0 and session.queued.is_empty() and not choosing_road:
-			parent.add_child(label("На полях созрел урожай. Доставишь его на рынок?",15,INK,true))
 		elif Simulation.island_results(s).size() == 3 and not s.has("stable_quarters") and s.event.is_empty():
 			parent.add_child(label("Дальше — три сытых квартала в мире, без новых займов.",15,INK,true))
 		return
@@ -538,11 +579,11 @@ func confirm_market_road() -> void:
 	queue(Catalog.market_road_order(extra_road_crew))
 
 func render_island_actions(parent: Node, goals: Dictionary) -> void:
-	var row = HBoxContainer.new()
+	var row: BoxContainer = VBoxContainer.new() if short_landscape else HBoxContainer.new()
 	row.add_theme_constant_override("separation",4)
 	parent.add_child(row)
 	var s = session.state
-	for item in [["roads","К рынку",0,PROJECT_ART.roads],["power","Свет в город",1,PROJECT_ART.power],["port","Еда в порт",2,MapView.HARVEST]]:
+	for item in [["roads","К рынку",0,MapView.HARVEST_TRUCK,Color("f8e8bf")],["power","Свет в город",1,MapView.SPRITES.power,Color("f5dfcc")],["port","Еда в порт",2,MapView.GRAIN_BOAT,Color("d6ebe5")]]:
 		var key: String = item[0]
 		var cmd = {"type":"security","action":"food_pact"} if key == "port" else {"type":"project","region":item[2],"project":key}
 		var pending = session.queued.filter(func(c): return (c.get("action") == "food_pact") if key == "port" else (c.get("project") == key and c.get("region") == item[2]))
@@ -584,14 +625,18 @@ func render_island_actions(parent: Node, goals: Dictionary) -> void:
 			else: queue(cmd))
 		b.disabled = locked or s.turn >= Catalog.MAX_TURNS
 		b.icon = item[3]
+		b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		b.expand_icon = true
-		b.add_theme_constant_override("icon_max_width",28)
-		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		b.custom_minimum_size.y = 72
-		b.add_theme_font_size_override("font_size",13)
+		b.add_theme_constant_override("icon_max_width",46 if short_landscape else (68 if compact else 82))
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER if compact else HORIZONTAL_ALIGNMENT_LEFT
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP if compact else VERTICAL_ALIGNMENT_CENTER
+		b.custom_minimum_size.y = 48 if short_landscape else (96 if compact else 70)
+		b.add_theme_font_size_override("font_size",13 if compact else 16)
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
-		b.add_theme_stylebox_override("normal",ticket(GOLD if not pending.is_empty() else Color("f3ecd8")))
+		var surface = ticket(GOLD if not pending.is_empty() else item[4])
+		surface.border_color = Color("51726b") if not pending.is_empty() else Color("b3b8a5")
+		surface.set_corner_radius_all(12)
+		b.add_theme_stylebox_override("normal",surface)
 		if goals.has(key):
 			b.add_theme_stylebox_override("disabled",ticket(Color("cfeada")))
 			b.add_theme_color_override("font_disabled_color",GREEN)
@@ -681,7 +726,7 @@ func render_quick_needs(parent: Node) -> void:
 		cell.add_child(bar)
 
 func render_turn_bar(parent: Node) -> void:
-	var frame = panel(parent,Color("dcebdd"))
+	var frame = panel(parent,Color("d9e6dc"))
 	if status_error: frame.add_child(label(status_text,14,Color("ad482e"),true))
 	var line = "Прогноз"
 	if forecast_result.ok:
@@ -709,6 +754,10 @@ func render_turn_bar(parent: Node) -> void:
 		action_name = "В план · %d монет" % Catalog.project_terms(Catalog.market_road_order(extra_road_crew)).cost
 		action = confirm_market_road
 	next_button = button(action_name,action,true)
+	var primary = box(Color("ffcb69"),11,8)
+	primary.border_color = Color("bc7c31")
+	primary.border_width_bottom = 3
+	next_button.add_theme_stylebox_override("normal",primary)
 	if not choosing_road and session.tutorial_enabled and narrow_page == 0 and not session.state.event.is_empty() and not forecast_result.ok and session.state.turn < Catalog.MAX_TURNS:
 		next_button.text = "Выбери ответ на событие"
 		next_button.disabled = true
@@ -1669,8 +1718,10 @@ func test_first_moves() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert(lesson.stage == "choose" and lesson.project == "roads")
-	click_test_button(map_area,"К рынку\n60 монет")
+	assert(world_map.harvest_button.is_visible_in_tree())
+	world_map.harvest_button.pressed.emit()
 	assert(world_map.route_target.visible and session.queued.is_empty())
+	assert(not world_map.harvest_button.visible)
 	assert(next_button.text == "В план · 60 монет")
 	get_window().size = Vector2i(900,740)
 	await get_tree().process_frame
@@ -1743,6 +1794,7 @@ func test_first_moves() -> void:
 	lean.wellbeing = lean.history[-2].wellbeing - 1
 	var basket = MapView.market_result(lean)
 	assert(basket.crop and basket.on_sale and basket.food == "Мало денег" and basket.trend == -1)
+	assert(is_equal_approx(basket.basket_fill,5.0/lean.report.food_need))
 	lean.regions[0].last_output.food = 0
 	lean.report.merge({"food_available":0,"food_affordable":90,"food_sold":0},true)
 	lean.wellbeing = lean.history[-2].wellbeing
