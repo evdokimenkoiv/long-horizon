@@ -313,6 +313,13 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	var demand = 0
 	var needs = []
 	var potentials = []
+	# A road opening this quarter is ready for this quarter's deliveries.
+	var opening_roads = {}
+	for p in s.projects:
+		if p.key == "roads" and p.remaining == 1:
+			var district = s.regions[p.region]
+			opening_roads[p.region] = district.access
+			district.access = mini(100, district.access + 15)
 	for r in s.regions:
 		var available = int(r.access) * int(r.condition) / 100
 		var greenhouses = int(r.built.school) + int(s.get("graduates",0)) if r.id == 0 else 0
@@ -419,10 +426,9 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		if int(p.remaining) <= 0:
 			var r = s.regions[int(p.region)]
 			var metric = {"power":"power","roads":"access","school":"education","repair":"condition"}[p.key]
-			var was = r[metric]
+			var was = opening_roads[p.region] if p.key == "roads" else r[metric]
 			match p.key:
 				"power": r.power += 24
-				"roads": r.access = mini(100, int(r.access) + 15)
 				"school":
 					r.education = mini(100, int(r.education) + 12)
 					r.service += 6
@@ -430,8 +436,11 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 			r.upkeep += int(Catalog.PROJECTS[p.key].upkeep)
 			r.built[p.key] += 1
 			var change = {"power":"Станция готова. Мощность","roads":"Дорога открыта. Доступность","school":"Колледж открыт. Навыки","repair":"Ремонт завершён. Состояние"}[p.key]
-			news.push_front("%s: %s %d → %d. %s" % [r.name,change,was,r[metric],"Первый выпуск — со следующего хода, если хватит топлива." if p.key == "power" else "Производство учтёт это на следующем ходу."])
-			s.log.append("Завершён проект «%s» в регионе %s. Производственный эффект — со следующего квартала." % [Catalog.PROJECTS[p.key].name, r.name])
+			var timing = "Производство учтёт это на следующем ходу."
+			if p.key == "roads": timing = "Доставка в этом квартале уже учла новую дорогу."
+			elif p.key == "power": timing = "Первый выпуск — со следующего хода, если хватит топлива."
+			news.push_front("%s: %s %d → %d. %s" % [r.name,change,was,r[metric],timing])
+			s.log.append("Завершён проект «%s» в регионе %s. %s" % [Catalog.PROJECTS[p.key].name,r.name,timing])
 			completed.append(p)
 	for p in completed:
 		s.projects.erase(p)

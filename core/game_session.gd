@@ -50,6 +50,26 @@ func queue_command(c: Dictionary) -> String:
 func market_projection(c: Dictionary) -> Dictionary:
 	return market_estimate(c).get("actual",{})
 
+func road_delivery_preview() -> Dictionary:
+	if not state.event.is_empty() and not queued.any(func(item): return item.type == "event"):
+		return {"error":"Сначала выбери ответ на событие"}
+	var reports = []
+	var early_cargo = false
+	for fast in [false,true]:
+		var plan = proposed_plan(Catalog.market_road_order(fast))
+		var result = Simulation.step(state,plan,false)
+		if not result.ok: return {"error":result.error}
+		reports.append(result.state.report)
+		if fast: early_cargo = result.state.regions[0].last_output.food > 0
+	var ordinary: Dictionary = reports[0]
+	var early: Dictionary = reports[1]
+	return {"early_cargo":early_cargo,"food_need":early.food_need,
+		"ordinary_basket":ordinary.food_sold,"early_basket":early.food_sold,
+		"on_stall":early.food_available - ordinary.food_available,
+		"in_baskets":early.food_sold - ordinary.food_sold,
+		"already_fed":ordinary.food_sold == ordinary.food_need,
+		"short_of_cash":early.food_affordable < mini(early.food_need,early.food_available)}
+
 func market_estimate(c: Dictionary) -> Dictionary:
 	var plan = proposed_plan(c)
 	if not state.event.is_empty() and not plan.any(func(item): return item.type == "event"):

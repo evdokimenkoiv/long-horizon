@@ -46,6 +46,7 @@ func _initialize() -> void:
 	expect(harvest.regions[0].last_output.food > turn(no_greenhouse).regions[0].last_output.food,"Greenhouse did not produce extra food")
 	test_grain_ship()
 	test_road_crews()
+	test_road_delivery_preview()
 	print("REGION_TESTS: ",failures," failures")
 	quit(0 if failures == 0 else 1)
 
@@ -66,6 +67,38 @@ func test_road_crews() -> void:
 	expect(standard.state.projects[0].remaining == 1 and standard.state.report.command_spending == 60,"Legacy road order changed")
 	standard.advance()
 	expect(standard.state.regions[0].access == game.state.regions[0].access,"Second crew changed the quality of the road")
+
+func test_road_delivery_preview() -> void:
+	for scenario in ["stocked","hungry","poor"]:
+		var game = GameSession.new(42)
+		if scenario != "stocked": game.state.stocks.food = 0
+		if scenario == "poor":
+			game.state.households = 0
+			game.state.firms = 0
+			game.state.support_limit = 0
+		game.queue_command({"type":"tax","value":30})
+		var initial = game.state.duplicate(true)
+		var plan = game.queued.duplicate(true)
+		var estimate = game.road_delivery_preview()
+		expect(game.state == initial and game.queued == plan and game.next_id == 2,"Preview changed the player's plan")
+		var reports = []
+		for fast in [false,true]:
+			var branch = GameSession.new(42)
+			branch.state = initial.duplicate(true)
+			branch.queue_command({"type":"tax","value":30})
+			branch.queue_command(Catalog.market_road_order(fast))
+			expect(branch.advance().is_empty(),"Road comparison failed to advance")
+			reports.append(branch.state.report)
+		expect(estimate.on_stall == reports[1].food_available - reports[0].food_available and estimate.on_stall > 0,"Forecast missed the first delivery")
+		expect(estimate.in_baskets == reports[1].food_sold - reports[0].food_sold,"Forecast did not match purchases")
+		if scenario == "stocked": expect(estimate.already_fed and estimate.in_baskets == 0,"Stocked families did not need extra food")
+		if scenario == "hungry": expect(estimate.in_baskets > 0,"Early delivery did not reach hungry households")
+		if scenario == "poor": expect(estimate.short_of_cash,"Preview overlooked the household budget")
+	var game = GameSession.new(42)
+	game.state.treasury = 60
+	expect(game.road_delivery_preview().has("error"),"Preview promised an unaffordable crew")
+	game.state.event = Catalog.GRAIN_OFFER.duplicate(true)
+	expect(game.road_delivery_preview().has("error") and game.queued.is_empty(),"Preview supplied an unchosen event response")
 
 func test_grain_ship() -> void:
 	var game = GameSession.new(42)

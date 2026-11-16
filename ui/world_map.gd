@@ -50,6 +50,10 @@ var ship_return = false
 var fair_stage = 0
 var route_target = Button.new()
 var road_preview = false
+var preview_fast = false
+var preview_cargo = false
+var preview_basket = -1.0
+var road_outlook = Label.new()
 var market_note = ""
 var study_left = 0
 var greenhouses = 0
@@ -99,8 +103,36 @@ func _ready() -> void:
 	route_target.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	route_target.pressed.connect(func(): road_confirmed.emit())
 	add_child(route_target)
+	road_outlook.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	road_outlook.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	road_outlook.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	road_outlook.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	road_outlook.add_theme_font_size_override("font_size",14)
+	road_outlook.add_theme_color_override("font_color",PAPER)
+	var card = StyleBoxFlat.new()
+	card.bg_color = DARK
+	card.set_corner_radius_all(12)
+	road_outlook.add_theme_stylebox_override("normal",card)
+	add_child(road_outlook)
 	resized.connect(place_buttons)
 	place_buttons()
+
+func set_road_outlook(effect: Dictionary, fast: bool) -> void:
+	preview_fast = fast
+	preview_cargo = effect.get("early_cargo",false)
+	preview_basket = -1.0
+	var heading = "Если доплатить %d · через ход" % Catalog.EXTRA_ROAD_CREW_COST
+	if effect.has("error"):
+		road_outlook.text = "Сравнение бригад\n" + str(effect.error)
+		return
+	preview_basket = float(effect.early_basket if fast else effect.ordinary_basket)/maxi(1,effect.food_need)
+	var stall = "На прилавке столько же еды" if effect.on_stall == 0 else "На прилавке %+d еды" % effect.on_stall
+	var families = "Семьи купят столько же"
+	if effect.in_baskets > 0: families = "Семьи купят на %d больше" % effect.in_baskets
+	elif effect.in_baskets < 0: families = "Семьи купят на %d меньше" % absi(effect.in_baskets)
+	elif effect.already_fed: families = "Всем хватит и без спешки"
+	elif effect.short_of_cash: families = "Покупки те же · мало денег"
+	road_outlook.text = "%s\n%s\n%s" % [heading,stall,families]
 
 func place_buttons() -> void:
 	if size.x < 1 or size.y < 1: return
@@ -113,10 +145,14 @@ func place_buttons() -> void:
 	ship_button.position = plate().position+plate().size*Vector2(.31,.91)-Vector2(23,26)
 	ship_button.size = Vector2(46,46)
 	route_target.visible = road_preview
+	road_outlook.visible = road_preview
 	if road_preview:
+		var card_width = minf(272,size.x-8)
+		road_outlook.position = Vector2((size.x-card_width)/2,3)
+		road_outlook.size = Vector2(card_width,68)
 		var tip = stall_rect(plate())
 		route_target.size = route_target.get_combined_minimum_size()
-		route_target.position = Vector2(clampf(tip.get_center().x-route_target.size.x/2,0,maxf(0,size.x-route_target.size.x)),maxf(0,tip.position.y-route_target.size.y+3))
+		route_target.position = Vector2(clampf(tip.get_center().x-route_target.size.x/2,0,maxf(0,size.x-route_target.size.x)),maxf(72,tip.position.y-route_target.size.y+3))
 	place_reason()
 	queue_redraw()
 
@@ -238,9 +274,11 @@ func _process(delta: float) -> void:
 
 func plate() -> Rect2:
 	var art = ISLAND.get_size()
-	var fit = minf(size.x/art.x,size.y/art.y)
-	var scale_factor = minf(maxf(size.x/art.x,size.y/art.y),fit * 1.18)
-	return Rect2((size-art*scale_factor)*0.5,art*scale_factor)
+	var inset = Vector2(0,76 if road_preview else 0)
+	var area = size-inset
+	var fit = minf(area.x/art.x,area.y/art.y)
+	var scale_factor = minf(maxf(area.x/art.x,area.y/art.y),fit * 1.18)
+	return Rect2(inset+(area-art*scale_factor)*0.5,art*scale_factor)
 
 func badge_text(i: int) -> String:
 	var title = str(regions[i].name) if size.x > 490 else ["Поля","Город","Порт"][i]
@@ -314,6 +352,13 @@ func _draw() -> void:
 		draw_circle(route[0],11,DARK,true,-1,true)
 		draw_texture_rect(HARVEST,Rect2(route[0]-Vector2(9,6),Vector2(18,12)),false)
 		draw_texture_rect(MARKET,stall_rect(map),false)
+		if not preview_fast or preview_cargo:
+			var vehicle = TRUCK if preview_fast else SPRITES.work
+			var vehicle_pos = route[-3] if preview_fast else route[route.size()/2]
+			var width = clampf(map.size.x*.06,28,56)
+			draw_texture_rect(vehicle,Rect2(vehicle_pos-Vector2(.5,.85)*width,Vector2(width,width*.82)),false)
+		if preview_basket >= 0:
+			draw_family(stall_rect(map),.5,preview_basket)
 	if not market.is_empty(): draw_market(map)
 	var font = get_theme_default_font()
 	var fs = 15 if size.x > 490 else 13
@@ -518,11 +563,12 @@ func draw_market(map: Rect2) -> void:
 		draw_polyline(PackedVector2Array([c+Vector2(-4,2),c+Vector2(0,2+trend*2.8),c+Vector2(4,2)]),DARK,1.6,true)
 		draw_string(font,bubble.position+Vector2(37,34),reaction,HORIZONTAL_ALIGNMENT_LEFT,-1,13,DARK)
 
-func draw_family(stall: Rect2, progress: float) -> void:
-	var paid = market.food == "Еды хватило"
+func draw_family(stall: Rect2, progress: float, projected_fill: float = -1.0) -> void:
+	var paid = projected_fill >= 1.0 if projected_fill >= 0 else market.food == "Еды хватило"
 	var distance = 1.0-smoothstep(0,.47,progress)
 	if paid: distance += smoothstep(.55,1,progress)
 	var feet = stall.end+Vector2(8+stall.size.x*.58*distance,1)
+	feet.x = minf(feet.x,size.x-25)
 	var scale_factor = clampf(stall.size.x/34.0,1.10,1.50)
 	draw_set_transform(feet,0,Vector2.ONE*scale_factor)
 	draw_circle(Vector2(1,-11),17,DARK)
@@ -539,7 +585,11 @@ func draw_family(stall: Rect2, progress: float) -> void:
 	draw_rect(basket,Color("dfa15a"))
 	draw_rect(basket,DARK,false,1.5)
 	if progress >= .5:
-		if paid: draw_texture_rect(HARVEST,Rect2(-15,-16,17,11),false)
+		if projected_fill >= 0:
+			if projected_fill > 0:
+				var height = lerpf(3,11,projected_fill)
+				draw_texture_rect(HARVEST,Rect2(-15,-5-height,17,height),false)
+		elif paid: draw_texture_rect(HARVEST,Rect2(-15,-16,17,11),false)
 		elif market.food == "Мало денег":
 			draw_rect(Rect2(4,-24,16,11),DARK)
 			draw_rect(Rect2(5,-23,14,9),Color("ca8158"))

@@ -22,6 +22,9 @@ const PROJECTS = {
 	"repair": {"name": "Ремонт инфраструктуры", "cost": 35, "turns": 1, "materials": 5, "equipment": 1, "upkeep": 1, "description": "+20 состояния активов, до 100. Износ постепенно снижает доступный выпуск."}
 }
 
+static func market_road_order(extra_crew: bool) -> Dictionary:
+	return {"type":"project","project":"roads","region":0,"extra_crew":extra_crew}
+
 static func project_terms(order: Dictionary) -> Dictionary:
 	var base: Dictionary = PROJECTS[order.project]
 	if not order.get("extra_crew",false): return base

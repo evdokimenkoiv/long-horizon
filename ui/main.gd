@@ -392,8 +392,10 @@ func render() -> void:
 		world_map.ship_pressed.connect(func(): choosing_road = false; current_tab = 2; narrow_page = 3; render())
 		world_map.road_confirmed.connect(confirm_market_road)
 	world_map.size_flags_vertical = SIZE_EXPAND_FILL
-	world_map.custom_minimum_size.y = 185 if narrow else 200
+	world_map.custom_minimum_size.y = (185 if narrow else 200) + (76 if choosing_road else 0)
 	world_map.road_preview = choosing_road
+	if choosing_road:
+		world_map.set_road_outlook(session.road_delivery_preview(),extra_road_crew)
 	world_map.set_regions(s,selected_region,session.queued)
 	map_box.add_child(world_map)
 	if session.tutorial_enabled:
@@ -501,9 +503,6 @@ func render_map_story(parent: Node) -> void:
 			break
 	parent.add_child(label(story,16,INK,true))
 
-func market_road_order(second_crew: bool) -> Dictionary:
-	return {"type":"project","project":"roads","region":0,"extra_crew":second_crew}
-
 func open_road_preview() -> void:
 	extra_road_crew = false
 	choosing_road = true
@@ -522,7 +521,7 @@ func render_road_preview(parent: Node) -> void:
 	parent.add_child(options)
 	var funds: int = session.preview().treasury
 	for fast in [false,true]:
-		var terms = Catalog.project_terms(market_road_order(fast))
+		var terms = Catalog.project_terms(Catalog.market_road_order(fast))
 		var crew_name = "Две бригады" if fast else "Одна бригада"
 		var selected = fast == extra_road_crew
 		var choice = button("%s%s\n%d ход%s · %d монет" % ["✓ " if selected else "",crew_name,terms.turns,"а" if terms.turns == 2 else "",terms.cost],func(): extra_road_crew = fast; render(),selected)
@@ -530,13 +529,13 @@ func render_road_preview(parent: Node) -> void:
 		choice.size_flags_horizontal = SIZE_EXPAND_FILL
 		choice.disabled = funds < terms.cost
 		options.add_child(choice)
-	var cost: int = Catalog.project_terms(market_road_order(extra_road_crew)).cost
+	var cost: int = Catalog.project_terms(Catalog.market_road_order(extra_road_crew)).cost
 	parent.add_child(label("После заказа в казне %d монет" % (funds-cost),14,MUTED,true))
 
 func confirm_market_road() -> void:
 	if not choosing_road: return
 	choosing_road = false
-	queue(market_road_order(extra_road_crew))
+	queue(Catalog.market_road_order(extra_road_crew))
 
 func render_island_actions(parent: Node, goals: Dictionary) -> void:
 	var row = HBoxContainer.new()
@@ -707,7 +706,7 @@ func render_turn_bar(parent: Node) -> void:
 			action_name = "Выбрать дорогу" if lesson.project == "roads" else "Выбрать станцию"
 			action = func(): select_region(lesson.region)
 	if choosing_road:
-		action_name = "В план · %d монет" % Catalog.project_terms(market_road_order(extra_road_crew)).cost
+		action_name = "В план · %d монет" % Catalog.project_terms(Catalog.market_road_order(extra_road_crew)).cost
 		action = confirm_market_road
 	next_button = button(action_name,action,true)
 	if not choosing_road and session.tutorial_enabled and narrow_page == 0 and not session.state.event.is_empty() and not forecast_result.ok and session.state.turn < Catalog.MAX_TURNS:
