@@ -2580,3 +2580,42 @@ msgstr "Irrigation work"
 
 msgid "Проверка электросети"
 msgstr "Grid inspection"
+
+msgid "Перенести партию"
+msgstr "Transfer game"
+
+msgid "Конфиденциальность"
+msgstr "Privacy"
+
+msgid "Долгий горизонт работает без аккаунта. Остров, решения и настройки хранятся в памяти устройства. В игре нет рекламы, аналитики и покупок."
+msgstr "Long Horizon needs no account. Your island, choices and settings are stored on this device. The game has no ads, analytics or purchases."
+
+msgid "Код переноса содержит вашу партию. Игра записывает или читает его в буфере обмена только по нажатию. Очистить локальную копию можно в настройках Android, в разделе данных приложения."
+msgstr "The transfer code contains your game. The game reads or writes the clipboard only when you ask. To erase local data, open the app storage settings in Android."
+
+msgid "Скопируйте код в одной версии игры и откройте его в другой на этом устройстве."
+msgstr "Copy the code in one version of the game and open it in the other on this device."
+
+msgid "Скопировать мою партию"
+msgstr "Copy my game"
+
+msgid "Код скопирован."
+msgstr "Code copied."
+
+msgid "Загрузить эту партию"
+msgstr "Load this game"
+
+msgid "Прочитать код из буфера"
+msgstr "Read clipboard code"
+
+msgid "Остров %d · сыграно кварталов %d. Заменить текущую партию?"
+msgstr "Island %d · %d quarters played. Replace the current game?"
+
+msgid "В буфере нет корректного кода партии."
+msgstr "The clipboard does not contain a valid game code."
+
+msgid "По вопросам данных напишите разработчику по адресу поддержки в Google Play."
+msgstr "For questions about your data, contact the developer using the support email on Google Play."
+
+msgid "Лицензии"
+msgstr "Licenses"

@@ -3,6 +3,7 @@
 .import/
 /build/
 /builds/
+/android/
 /exports/
 export_credentials.cfg
 

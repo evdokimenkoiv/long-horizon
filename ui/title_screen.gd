@@ -1,5 +1,7 @@
 extends Control
 
+signal utility_requested(kind: String)
+
 signal new_requested(world_seed: int, goals: bool)
 signal resume_game
 
@@ -199,6 +201,8 @@ func build_settings() -> void:
 	box.add_child(settings_error)
 	add_action(box,"Сохранить",save_settings,true)
 	add_action(box,"Назад",close_settings)
+	add_action(box,"Перенести партию",func(): utility_requested.emit("transfer"))
+	add_action(box,"Конфиденциальность",func(): utility_requested.emit("privacy"))
 	settings_sheet.hide()
 
 func open_settings() -> void:

@@ -37,7 +37,7 @@ var content_margin: MarginContainer
 var world_map
 var narrow = false
 var compact = false
-var short_landscape = false
+var map_columns = false
 var seed_input: LineEdit
 var next_button: Button
 var report_dialog: AcceptDialog
@@ -75,7 +75,8 @@ var playing = false
 func _ready() -> void:
 	# Container layout follows actual available space, including foldable resize events.
 	get_window().content_scale_size = Vector2i.ZERO
-	update_scale()
+	fit_window()
+	get_window().size_changed.connect(fit_window)
 	apply_theme()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture="):
@@ -176,6 +177,7 @@ func open_title() -> void:
 	title_screen.settings_path = GameText.settings_path(session.save_path)
 	title_screen.new_requested.connect(open_island_setup)
 	title_screen.resume_game.connect(continue_from_title)
+	title_screen.utility_requested.connect(open_utility)
 	add_child(title_screen)
 
 func open_island_setup(world_seed: int, goals: bool) -> void:
@@ -254,41 +256,71 @@ func enter_game(game: GameSession) -> void:
 	compact = size.x < 520
 	render()
 
-func update_scale() -> void:
+func mobile_display() -> bool:
+	return OS.has_feature("android") or OS.has_feature("ios")
+
+func mobile_density() -> float:
+	return clampf(DisplayServer.screen_get_dpi()/160.0,1.0,4.0)
+
+func safe_pixel_rect() -> Rect2i:
+	return DisplayServer.get_display_safe_area()
+
+func fit_window() -> void:
+	var window = get_window()
 	var factor = clampf(float(get_window().size.x) / 1500.0, 1.0, 1.7)
-	if OS.has_feature("android"):
-		factor = clampf(DisplayServer.screen_get_dpi() / 160.0, 1.0, 4.0)
+	if mobile_display(): factor = mobile_density()
 	if absf(get_window().content_scale_factor - factor) > 0.01:
 		get_window().content_scale_factor = factor
+	if not mobile_display(): return
+	var bounds = Rect2i(window.position,window.size)
+	var safe = bounds.intersection(safe_pixel_rect())
+	if not safe.has_area(): safe = bounds
+	offset_left = (safe.position.x-bounds.position.x)/factor
+	offset_top = (safe.position.y-bounds.position.y)/factor
+	offset_right = (safe.end.x-bounds.end.x)/factor
+	offset_bottom = (safe.end.y-bounds.end.y)/factor
 
 func use_narrow_layout() -> bool:
-	var panel_threshold = 760 if OS.has_feature("android") else 1000
-	return size.x < panel_threshold
+	if mobile_display(): return size.x < 840 or size.y < 480 or (size.y > size.x and size.x < 1000)
+	return size.x < 1000
 
-func use_short_landscape() -> bool:
-	return use_narrow_layout() and size.x >= 600 and size.y < 480
+func use_map_columns() -> bool:
+	return (use_narrow_layout() and size.x >= 560 and size.y < 480) or (mobile_display() and size.x >= 840 and size.x > size.y)
 
 func on_resize() -> void:
-	update_scale()
-	if not playing or is_instance_valid(island_setup): return
+	if not playing or is_instance_valid(island_setup):
+		if is_instance_valid(future_overlay): resize_overlay.call_deferred(future_overlay.get_instance_id())
+		return
 	var new_narrow = use_narrow_layout()
 	var new_compact = size.x < 520
-	if (new_narrow != narrow or new_compact != compact or use_short_landscape() != short_landscape) and is_instance_valid(root_box):
-		if new_narrow and (new_narrow != narrow or new_compact != compact):
-			if not session.tutorial_enabled: narrow_page = current_tab + 1
-			if is_instance_valid(future_overlay) and overlay_kind == "sign": narrow_page = 0
-			if is_instance_valid(world_map) and is_instance_valid(world_map.reason_card): narrow_page = 0
+	if (new_narrow != narrow or new_compact != compact or use_map_columns() != map_columns) and is_instance_valid(root_box):
+		if not mobile_display() and new_narrow and not narrow and not session.tutorial_enabled:
+			var map_explains = (is_instance_valid(future_overlay) and overlay_kind == "sign") or (is_instance_valid(world_map) and is_instance_valid(world_map.reason_card))
+			narrow_page = 0 if map_explains else current_tab + 1
 		narrow = new_narrow
 		compact = new_compact
-		short_landscape = use_short_landscape()
+		map_columns = use_map_columns()
 		render.call_deferred()
-		if is_instance_valid(future_overlay):
-			if overlay_kind == "guide": show_guide.call_deferred()
-			elif overlay_kind == "future": show_epilogue.call_deferred()
-	if is_instance_valid(future_overlay) and overlay_kind in ["menu","details","plan","country","market","updates","sign"]:
-		open_utility.call_deferred(overlay_kind)
+	if is_instance_valid(future_overlay): resize_overlay.call_deferred(future_overlay.get_instance_id())
 	if is_instance_valid(report_dialog) and report_dialog.visible:
 		report_dialog.popup_centered(Vector2i(mini(760, int(size.x) - 40), mini(550, int(size.y) - 40)))
+
+func resize_overlay(previous_id: int) -> void:
+	if not is_instance_valid(future_overlay) or future_overlay.get_instance_id() != previous_id: return
+	if future_overlay.has_meta("utility_card"):
+		move_child(future_overlay,-1)
+		size_utility_card(future_overlay.get_meta("utility_card"),overlay_kind)
+		suspend_background_focus()
+		return
+	var scroll = future_overlay.find_children("*","ScrollContainer",true,false)
+	var at: int = scroll[0].scroll_vertical if not scroll.is_empty() else 0
+	match overlay_kind:
+		"guide": show_guide()
+		"future": show_epilogue()
+		_: open_utility(overlay_kind)
+	if not is_instance_valid(future_overlay): return
+	scroll = future_overlay.find_children("*","ScrollContainer",true,false)
+	if not scroll.is_empty(): scroll[0].set_deferred("scroll_vertical",at)
 
 func apply_theme() -> void:
 	var t = Theme.new()
@@ -365,7 +397,7 @@ func label(text: String, font_size: int = 17, color: Color = INK, wrap: bool = f
 func button(text: String, action: Callable, important: bool = false) -> Button:
 	var b = Button.new()
 	b.text = GameText.message(text)
-	b.custom_minimum_size.y = 44 if narrow else 36
+	b.custom_minimum_size.y = 48 if mobile_display() else (44 if narrow else 36)
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.pressed.connect(action)
 	if important:
@@ -389,7 +421,7 @@ func render() -> void:
 	if not playing: return
 	if render_busy: return
 	render_busy = true
-	short_landscape = use_short_landscape()
+	map_columns = use_map_columns()
 	# Keep a delivery in motion when a fold or a tab switch rebuilds the layout.
 	if is_instance_valid(world_map):
 		world_map.get_parent().remove_child(world_map)
@@ -420,10 +452,10 @@ func render() -> void:
 	map_shell.add_theme_stylebox_override("panel",box(PAPER,12,10))
 	body.add_child(map_shell)
 	map_shell.visible = not narrow or narrow_page == 0
-	var split_map = short_landscape and session.tutorial_enabled and narrow_page == 0
+	var split_map = map_columns and session.tutorial_enabled and narrow_page == 0
 	var map_scroll = ScrollContainer.new()
 	map_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	map_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if narrow else ScrollContainer.SCROLL_MODE_DISABLED
+	map_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	var map_box = VBoxContainer.new()
 	var map_parent: Container = map_box
 	if split_map:
@@ -455,6 +487,8 @@ func render() -> void:
 		render())
 	toggle.accessibility_name = GameText.format("%s. Выполнено %d из трёх. %s", [title,progress,"Свернуть" if expanded else "Развернуть"])
 	header.add_child(toggle)
+	if choosing_road and mobile_display() and not split_map and size.y < 760:
+		header.hide()
 	if not is_instance_valid(world_map):
 		world_map = MapView.new()
 		world_map.region_selected.connect(select_region)
@@ -627,6 +661,7 @@ func render_road_preview(parent: Node) -> void:
 		var selected = fast == extra_road_crew
 		var duration = (tr("%d хода") if terms.turns == 2 else tr("%d ход")) % terms.turns
 		var choice = button(GameText.format("%s%s\n%s · %d монет", ["✓ " if selected else "",crew_name,duration,terms.cost]),func(): extra_road_crew = fast; render(),selected)
+		choice.name = "TwoCrews" if fast else "OneCrew"
 		choice.add_theme_font_size_override("font_size",14)
 		choice.size_flags_horizontal = SIZE_EXPAND_FILL
 		choice.disabled = funds < terms.cost
@@ -640,7 +675,7 @@ func confirm_market_road() -> void:
 	queue(Catalog.market_road_order(extra_road_crew))
 
 func render_island_actions(parent: Node, goals: Dictionary) -> void:
-	var row: BoxContainer = VBoxContainer.new() if short_landscape else HBoxContainer.new()
+	var row: BoxContainer = VBoxContainer.new() if map_columns else HBoxContainer.new()
 	row.add_theme_constant_override("separation",4)
 	parent.add_child(row)
 	var s = session.state
@@ -688,10 +723,10 @@ func render_island_actions(parent: Node, goals: Dictionary) -> void:
 		b.icon = item[3]
 		b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		b.expand_icon = true
-		b.add_theme_constant_override("icon_max_width",46 if short_landscape else (68 if compact else 82))
+		b.add_theme_constant_override("icon_max_width",46 if map_columns and size.y < 480 else (68 if compact else 82))
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER if compact else HORIZONTAL_ALIGNMENT_LEFT
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP if compact else VERTICAL_ALIGNMENT_CENTER
-		b.custom_minimum_size.y = 48 if short_landscape else (96 if compact else 70)
+		b.custom_minimum_size.y = 48 if map_columns and size.y < 480 else (96 if compact else 70)
 		b.add_theme_font_size_override("font_size",14 if compact else 16)
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		var surface = ticket(GOLD if not pending.is_empty() else item[4])
@@ -1169,14 +1204,13 @@ func show_mood() -> void:
 
 func open_utility(kind: String) -> void:
 	close_future()
+	if kind == "updates" and OS.has_feature("google_play"): return
 	if kind == "market" and not world_map.market_can_act(): return
 	if kind == "sign" and world_map.sign_info.is_empty(): return
 	var focused = get_viewport().gui_get_focus_owner()
 	return_focus = weakref(focused) if is_instance_valid(focused) else null
-	for node in content_margin.find_children("*","Control",true,false):
-		if node.focus_mode != FOCUS_NONE:
-			suspended_focus.append([weakref(node),node.focus_mode])
-			node.focus_mode = FOCUS_NONE
+	suspend_background_focus()
+	if not playing and is_instance_valid(title_screen): title_screen.set_process_unhandled_key_input(false)
 	overlay_kind = kind
 	future_overlay = Control.new()
 	future_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1187,24 +1221,17 @@ func open_utility(kind: String) -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	future_overlay.add_child(shade)
 	var card = PanelContainer.new()
-	var width = minf(680 if kind == "details" else 420,size.x-24)
-	var height = minf(650 if kind == "details" else 510,size.y-24)
-	if kind == "market": height = minf(412,size.y-24)
-	if kind == "sign":
-		var river_choices = world_map.sign_info.stage == "lead" and world_map.sign_info.id == "harvest"
-		height = minf(310 if river_choices else 250,size.y-24)
-		if size.x >= 610 and size.x > size.y: width = minf(400,size.x*.48)
-	card.position = Vector2((size.x-width)/2,(size.y-height)/2)
-	if kind == "sign" and compact and size.y > height+260: card.position.y = size.y-height-12
-	if kind == "sign" and size.x >= 610 and size.x > size.y: card.position.x = size.x-width-12
-	card.size = Vector2(width,height)
+	size_utility_card(card,kind)
+	future_overlay.set_meta("utility_card",card)
 	card.add_theme_stylebox_override("panel",box(PAPER,12,16))
 	future_overlay.add_child(card)
 	var frame = VBoxContainer.new()
 	card.add_child(frame)
 	var heading = HBoxContainer.new()
 	frame.add_child(heading)
-	var titles = {"details":"Детали страны","plan":"План квартала","menu":"Меню","country":"Страна","updates":"Обновления","market":world_map.market.get("food","Рынок")}
+	var titles = {"details":"Детали страны","plan":"План квартала","menu":"Меню","country":"Страна","updates":"Обновления","privacy":"Конфиденциальность","transfer":"Перенести партию"}
+	if kind == "licenses": titles.licenses = "Лицензии"
+	if kind == "market": titles.market = world_map.market.get("food","Рынок")
 	if kind == "sign": titles.sign = EventSigns.caption(world_map.sign_info)
 	var title = label(titles[kind],20,INK,true)
 	heading.add_child(title)
@@ -1218,6 +1245,29 @@ func open_utility(kind: String) -> void:
 	var v = VBoxContainer.new()
 	v.size_flags_horizontal = SIZE_EXPAND_FILL
 	scroll.add_child(v)
+	if kind == "privacy":
+		v.add_child(label("Долгий горизонт работает без аккаунта. Остров, решения и настройки хранятся в памяти устройства. В игре нет рекламы, аналитики и покупок.",16,INK,true))
+		v.add_child(label("Код переноса содержит вашу партию. Игра записывает или читает его в буфере обмена только по нажатию. Очистить локальную копию можно в настройках Android, в разделе данных приложения.",16,INK,true))
+		if OS.has_feature("google_play"):
+			v.add_child(label("По вопросам данных напишите разработчику по адресу поддержки в Google Play.",16,INK,true))
+		v.add_child(button("Лицензии",func(): open_utility("licenses")))
+		return
+	if kind == "licenses":
+		var notices = PackedStringArray([Engine.get_license_text(),FileAccess.get_file_as_string("res://art/fonts/OFL.txt")])
+		for component in Engine.get_copyright_info():
+			notices.append(component.name)
+			for part in component.parts:
+				notices.append("\n".join(part.copyright) + "\n" + part.license)
+		var licenses = Engine.get_license_info()
+		for name in licenses:
+			notices.append(name + "\n" + licenses[name])
+		var legal_text = label("\n\n".join(notices),14,INK,true)
+		legal_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		v.add_child(legal_text)
+		return
+	if kind == "transfer":
+		render_transfer(v)
+		return
 	if kind == "sign":
 		render_sign(v)
 		return
@@ -1244,13 +1294,15 @@ func open_utility(kind: String) -> void:
 		var languages = GameText.language_picker()
 		v.add_child(languages)
 		languages.item_selected.connect(change_game_language)
-		if OS.has_feature("android"):
+		if OS.has_feature("android") and not OS.has_feature("google_play"):
 			v.add_child(button("Автообновление игры",func(): open_utility("updates")))
 		v.add_child(button("Сохранить партию",func(): close_future(); save_game()))
 		v.add_child(button("Загрузить партию",func(): close_future(); load_game()))
 		v.add_child(button("Итоги и будущее",show_epilogue))
 		v.add_child(button("Как играть",show_guide))
 		v.add_child(button("На главный экран",open_title))
+		v.add_child(button("Перенести партию",func(): open_utility("transfer")))
+		v.add_child(button("Конфиденциальность",func(): open_utility("privacy")))
 		v.add_child(HSeparator.new())
 		if session.state.has("origin"):
 			var levels: Array = session.state.origin.points
@@ -1318,6 +1370,57 @@ func change_game_language(index: int) -> void:
 	if is_instance_valid(world_map.reason_card):
 		show_market_reason(world_map.reason_card.get_meta("market_metric"),world_map.reason_effect)
 	open_utility("menu")
+
+func suspend_background_focus() -> void:
+	var background = content_margin if playing else title_screen
+	if not is_instance_valid(background): return
+	for node in background.find_children("*","Control",true,false):
+		if node.focus_mode != FOCUS_NONE:
+			suspended_focus.append([weakref(node),node.focus_mode])
+			node.focus_mode = FOCUS_NONE
+
+func size_utility_card(card: Control, kind: String) -> void:
+	var width = minf(680 if kind == "details" else 420,size.x-24)
+	var height = minf(650 if kind == "details" else 510,size.y-24)
+	if kind == "market": height = minf(412,size.y-24)
+	if kind == "sign":
+		var river_choices = world_map.sign_info.stage == "lead" and world_map.sign_info.id == "harvest"
+		height = minf(310 if river_choices else 250,size.y-24)
+		if size.x >= 610 and size.x > size.y: width = minf(400,size.x*.48)
+	card.size = Vector2(width,height)
+	card.position = (size-card.size)/2
+	if kind == "sign" and size.x < 520 and size.y > height+260: card.position.y = size.y-height-12
+	if kind == "sign" and size.x >= 610 and size.x > size.y: card.position.x = size.x-width-12
+
+func render_transfer(v: VBoxContainer) -> void:
+	v.add_child(label("Скопируйте код в одной версии игры и откройте его в другой на этом устройстве.",16,INK,true))
+	var notice = label("",15,GREEN,true)
+	var source = session
+	if not playing:
+		source = GameSession.new()
+		source.save_path = session.save_path
+		if not source.load_game().is_empty(): source = null
+	if source:
+		v.add_child(button("Скопировать мою партию",func():
+			DisplayServer.clipboard_set(source.transfer_code())
+			notice.text = tr("Код скопирован.")))
+	var confirm = button("Загрузить эту партию",func():
+		var candidate = v.get_meta("candidate")
+		candidate.save_path = session.save_path
+		var error = candidate.save_game()
+		if error:
+			notice.text = tr(error)
+			return
+		close_future()
+		enter_game(candidate),true)
+	confirm.hide()
+	v.add_child(button("Прочитать код из буфера",func():
+		var candidate = GameSession.from_transfer(DisplayServer.clipboard_get())
+		confirm.visible = candidate != null
+		v.set_meta("candidate",candidate)
+		notice.text = tr("Остров %d · сыграно кварталов %d. Заменить текущую партию?") % [candidate.state.seed,candidate.state.turn] if candidate else tr("В буфере нет корректного кода партии.")))
+	v.add_child(notice)
+	v.add_child(confirm)
 
 func render_android_updates(v: VBoxContainer) -> void:
 	v.add_child(label("Obtainium проверяет новые версии в фоне, даже когда игра закрыта.",16,INK,true))
@@ -1802,6 +1905,7 @@ func new_world() -> void:
 	open_island_setup(int(seed_text),session.tutorial_enabled)
 
 func close_future() -> void:
+	if not playing and is_instance_valid(title_screen): title_screen.set_process_unhandled_key_input(true)
 	for item in suspended_focus:
 		var node = item[0].get_ref()
 		if is_instance_valid(node): node.focus_mode = item[1]
@@ -1925,7 +2029,9 @@ func show_guide() -> void:
 	frame.add_child(button("Понятно, вернуться к игре",close_future,true))
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSLATION_CHANGED and is_inside_tree():
+	if what in [NOTIFICATION_WM_DPI_CHANGE,NOTIFICATION_APPLICATION_RESUMED] and is_node_ready():
+		fit_window.call_deferred()
+	elif what == NOTIFICATION_TRANSLATION_CHANGED and is_inside_tree():
 		get_window().title = tr("Долгий горизонт")
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
 		if not playing:
@@ -2130,6 +2236,9 @@ func test_market_decisions() -> void:
 	print("MARKET_DECISIONS_OK")
 
 func run_ui_test() -> void:
+	get_window().size = Vector2i(1280,800)
+	await get_tree().process_frame
+	await get_tree().process_frame
 	await test_first_moves()
 	await test_market_decisions()
 	session = GameSession.new(42)
@@ -2190,6 +2299,7 @@ func run_ui_test() -> void:
 	var pending_before = session.queued.duplicate(true)
 	seed_text = "777"
 	open_utility("menu")
+	var previous_width = size.x
 	get_window().size = Vector2i(740, 420)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -2197,7 +2307,7 @@ func run_ui_test() -> void:
 	assert(session.state == before)
 	assert(session.queued == pending_before and seed_input.text == "777")
 	close_future()
-	assert(narrow_page == current_tab + 1)
+	assert(narrow_page == current_tab + 1,"After resizing desktop from %s to %s the selected tab %s is on page %s" % [previous_width,size.x,current_tab,narrow_page])
 	assert(next_button.get_global_rect().end.y <= size.y)
 	get_window().size = Vector2i(390, 844)
 	await get_tree().process_frame

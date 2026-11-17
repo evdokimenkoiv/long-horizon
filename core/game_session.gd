@@ -101,8 +101,7 @@ func advance() -> String:
 	return ""
 
 func save_game() -> String:
-	var data = {"schema": 1, "state": state, "queued": queued, "next_id": next_id,"tutorial_enabled":tutorial_enabled}
-	var text = JSON.stringify(data)
+	var text = serialized_game()
 	var temp = save_path + ".tmp"
 	var file = FileAccess.open(temp, FileAccess.WRITE)
 	if file == null:
@@ -125,6 +124,29 @@ func save_game() -> String:
 			DirAccess.copy_absolute(backup, save_path)
 		return "Не удалось завершить сохранение."
 	return ""
+
+func serialized_game() -> String:
+	return JSON.stringify({"schema":1,"state":state,"queued":queued,"next_id":next_id,"tutorial_enabled":tutorial_enabled})
+
+func transfer_code() -> String:
+	return "LH1-" + Marshalls.raw_to_base64(serialized_game().to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP))
+
+static func from_transfer(code: String) -> GameSession:
+	code = code.strip_edges()
+	if not code.begins_with("LH1-") or code.length() < 28 or code.length() > 250000 or code.length() % 4 != 0:
+		return null
+	var packed = Marshalls.base64_to_raw(code.substr(4))
+	if packed.size() < 18 or packed[0] != 31 or packed[1] != 139: return null
+	var bytes = packed.decompress_dynamic(2000000,FileAccess.COMPRESSION_GZIP)
+	if bytes.is_empty(): return null
+	var data = decode_save(bytes.get_string_from_utf8())
+	if data.is_empty(): return null
+	var game = GameSession.new()
+	game.state = data.state
+	game.queued = data.queued
+	game.next_id = data.next_id
+	game.tutorial_enabled = data.get("tutorial_enabled",false) == true
+	return game
 
 static func integers(value):
 	if value is Dictionary:
@@ -307,9 +329,13 @@ func _read_save(path: String) -> Dictionary:
 	var file = FileAccess.open(path, FileAccess.READ)
 	if file == null or file.get_length() > 2000000:
 		return {}
-	var parser = JSON.new()
-	var parse_error = parser.parse(file.get_as_text())
+	var contents = file.get_as_text()
 	file.close()
+	return decode_save(contents)
+
+static func decode_save(contents: String) -> Dictionary:
+	var parser = JSON.new()
+	var parse_error = parser.parse(contents)
 	if parse_error != OK:
 		return {}
 	var data = integers(parser.data)

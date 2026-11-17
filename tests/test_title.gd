@@ -26,6 +26,15 @@ func run() -> void:
 	menu.skip.pressed.emit()
 	expect(not menu.skip.visible and not game.playing,"Skipping intro started the simulation")
 	menu.open_settings()
+	for screen in ["privacy","licenses","transfer"]:
+		menu.utility_requested.emit(screen)
+		expect(is_instance_valid(game.future_overlay) and game.overlay_kind == screen,"Settings did not open "+screen)
+		var cancel = InputEventKey.new()
+		cancel.keycode = KEY_ESCAPE
+		cancel.pressed = true
+		root.push_input(cancel,true)
+		await process_frame
+		expect(not is_instance_valid(game.future_overlay) and menu.settings_sheet.visible,"Escape dismissed the settings behind "+screen)
 	menu.seed_field.text = "abc"
 	menu.save_settings()
 	expect(menu.settings_sheet.visible and menu.settings_error.visible,"Invalid seed accepted")
