@@ -20,7 +20,7 @@ func proposed_plan(c: Dictionary) -> Array:
 	var candidate = queued.duplicate(true)
 	if c.get("market",false):
 		candidate = candidate.filter(func(old): return not old.get("market",false))
-	if c.get("type", "") in ["tax", "trade", "event", "support", "auto_credit", "security","market_payout","market_order","fair_seating"]:
+	if c.get("type", "") in ["tax", "trade", "event", "support", "auto_credit", "security","market_payout","market_order","fair_seating","prepare_sign"]:
 		candidate = candidate.filter(func(old): return old.type != c.type)
 	if c.get("type") == "fair_seating" and state.has("prosperity_turn") and state.turn < Catalog.MAX_TURNS:
 		if c.get("value") == state.get("fair_seating","residents"): return candidate
@@ -203,6 +203,15 @@ static func valid_state(s) -> bool:
 			return false
 	if not s.get("event") is Dictionary or not s.get("report") is Dictionary:
 		return false
+	if s.has("sign"):
+		var sign = s.sign
+		if not sign is Dictionary or not sign.get("due") is int or sign.due % 3 != 2 or sign.due >= Catalog.MAX_TURNS: return false
+		if sign.due not in [s.turn,s.turn+1] or not EventSigns.valid_record(sign,sign.due == s.turn): return false
+		if sign.due > s.turn and (sign.choice != "" or not s.event.is_empty()): return false
+		if sign.due == s.turn and sign.hit and (sign.choice == "") != (s.event.get("id") == sign.id): return false
+	if s.report.has("sign_result"):
+		var done = s.report.sign_result
+		if not EventSigns.valid_record(done,true) or done.get("due") != s.turn-1 or (done.hit and done.choice == ""): return false
 	if not s.report.is_empty():
 		if s.report.has("pact_food") or s.report.has("pact_note"):
 			if not s.report.get("pact_food") is int or s.report.pact_food < 0 or s.report.pact_food > 12 or not s.report.get("pact_note") is String: return false

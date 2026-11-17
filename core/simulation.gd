@@ -85,6 +85,22 @@ static func command(s: Dictionary, c: Dictionary) -> String:
 	if not c.get("turn") is int or c.turn != int(s.turn):
 		return "Команда относится к другому кварталу."
 	match c.get("type", ""):
+		"prepare_sign":
+			var sign = s.get("sign",{})
+			if sign.is_empty() or sign.due != s.turn+1 or sign.id != c.get("id") or sign.choice != "":
+				return "Этот предвестник уже прошёл."
+			var choice = c.get("choice")
+			if choice not in ["protect","stock","sell"] or (choice == "sell" and sign.id != "harvest"):
+				return "Выберите меру для этого предвестника."
+			if choice == "protect":
+				var cost: int = EventSigns.COST[sign.id]
+				if s.treasury < cost: return "Не хватает денег в казне."
+				move_money(s,"treasury","firms",cost,"prepare:"+sign.id)
+			elif choice == "sell":
+				if s.security.war or s.stocks.food < Catalog.GRAIN_UNITS: return "Для продажи нужны мир и 8 еды на складе."
+				s.stocks.food -= Catalog.GRAIN_UNITS
+				move_money(s,"external","firms",Catalog.GRAIN_UNITS*2,"grain_sale")
+			sign.choice = choice
 		"fair_seating":
 			if not s.has("prosperity_turn"): return "Сначала откройте ярмарку."
 			if s.turn >= Catalog.MAX_TURNS: return "Партия завершена"
@@ -203,6 +219,8 @@ static func command(s: Dictionary, c: Dictionary) -> String:
 				if e.kind != "opportunity":
 					s.shocks.append({"kind": e.kind, "factor": e.factor, "remaining": e.duration})
 				s.log.append("%s: %s." % [e.title, e.wait])
+			if s.has("sign") and s.sign.get("hit",false) and s.sign.id == e.id:
+				s.sign.choice = "late" if c.choice == "help" else "stock"
 			s.event = {}
 		_:
 			return "Неизвестная команда."
@@ -487,19 +505,14 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 			active.append(shock)
 	s.shocks = active
 	s.turn += 1
-	if reveal_next_event and int(s.turn) % 3 == 2:
-		var options = []
-		for event in Catalog.events():
-			if not event.id in s.seen:
-				options.append(event)
-		if options.is_empty():
-			s.seen = []
-			options = Catalog.events()
-		s.event = options[random_int(s, 0, options.size() - 1)].duplicate(true)
-		if s.turn >= 5 and s.turn <= Catalog.MAX_TURNS-3 and not s.get("ship_offered",false) and not s.security.war and s.stocks.food >= Catalog.GRAIN_UNITS:
-			s.event = Catalog.GRAIN_OFFER.duplicate()
-			s.ship_offered = true
-		s.seen.append(s.event.id)
+	var settled_sign = {}
+	if s.has("sign") and s.sign.due < s.turn:
+		settled_sign = s.sign
+		s.erase("sign")
+	if reveal_next_event: schedule_event(s)
+	elif s.has("sign") and s.sign.due == s.turn:
+		# A budget preview ends before the hidden weather is resolved.
+		s.erase("sign")
 	s.log.append(("Энергии хватает: доступно %d, нужно %d." if available_power >= demand else "Не хватает энергии: доступно %d, нужно %d. Нехватка ограничивает выпуск.") % [available_power, demand])
 	s.log.append("Жители приобрели: еда %d из %d, услуги %d из %d. Благополучие: %d → %d; оно зависит от покупок, а не напрямую от ставки налога." % [food_sold, food_need, services_sold, service_need, source.wellbeing, s.wellbeing])
 	s.log.append("Казна %d → %d (%+d). Налоги +%d, содержание −%d, выплаты жителям −%d, проценты −%d, решения −%d, займы +%d, погашение −%d." % [before_money, s.treasury, s.treasury - before_money, income_tax + profit_tax, maintenance_paid, support, interest_paid, command_spending, borrowed + manual_borrowed, repaid])
@@ -534,6 +547,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		"service_available": service_available, "service_affordable": service_affordable,
 		"material_price":material_price, "security_upkeep":security_upkeep, "ledger": s._ledger.duplicate(true),"news":news}
 	s.erase("_ledger")
+	if not settled_sign.is_empty(): s.report.sign_result = settled_sign
 	if fair_open: s.report.ferry_open = peaceful_quarter
 	if ship_return: s.report.ship_return = true
 	if s.get("graduates",0) > source.get("graduates",0): s.report.graduate_return = true
@@ -571,6 +585,50 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 						reasons[key] = MarketFeedback.reason(key,direction,evidence,expected if expected is Dictionary else {},s.report,without.state.report)
 				s.report.market_effect.reasons = reasons
 	return {"ok": true, "state": s}
+
+static func schedule_event(s: Dictionary) -> void:
+	var lead = s.turn % 3 == 1 and s.turn+2 <= Catalog.MAX_TURNS
+	var due = s.turn % 3 == 2
+	if not lead and not due: return
+	var event_turn: int = s.turn+1 if lead else s.turn
+	var ship_window = event_turn >= 5 and event_turn <= Catalog.MAX_TURNS-3 and not s.get("ship_offered",false)
+	# Reserve the first trade visit. Later, defer another possible visit only
+	# if a weather observation has already given the player a decision.
+	var can_trade = not s.security.war and s.stocks.food >= Catalog.GRAIN_UNITS
+	if lead and ship_window and (event_turn == 5 or can_trade): return
+	var deck = Catalog.events()
+	var options = deck.filter(func(e): return e.id not in s.seen)
+	if options.is_empty():
+		options = deck
+		if due: s.seen = []
+	# Only an opening with an observation uses the introductory weather pair.
+	# A v0.29 save between its first two turns retains its original event draw.
+	var opening = event_turn == 2 and lead
+	var pool = options.filter(func(e): return e.id in EventSigns.IDS) if opening else options
+	var draw = {"rng":s.rng} if lead else s
+	var card: Dictionary = pool[random_int(draw,0,pool.size()-1)]
+	if lead:
+		if card.id in EventSigns.IDS: s.sign = {"id":card.id,"due":event_turn,"choice":""}
+		return
+	if ship_window and can_trade and not s.has("sign"):
+		card = Catalog.GRAIN_OFFER
+		s.ship_offered = true
+	if s.has("sign"):
+		var sign: Dictionary = s.sign
+		card = deck.filter(func(e): return e.id == sign.id)[0]
+		var alternatives = options.filter(func(e): return e.kind == "opportunity")
+		# Resolve the observation without reordering the main event stream.
+		var weather = {"rng":s.rng}
+		sign.hit = random_int(weather,0,3) != 3 or alternatives.is_empty()
+		if not sign.hit:
+			card = alternatives[random_int(weather,0,alternatives.size()-1)]
+		elif sign.choice != "":
+			if sign.choice != "protect":
+				s.shocks.append({"kind":card.kind,"factor":card.factor,"remaining":card.duration})
+			s.seen.append(card.id)
+			return
+	s.event = card.duplicate(true)
+	s.seen.append(card.id)
 
 static func epilogue(source: Dictionary, maintain: bool = false) -> Dictionary:
 	var s = source.duplicate(true)

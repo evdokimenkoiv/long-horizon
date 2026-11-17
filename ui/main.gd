@@ -276,6 +276,7 @@ func on_resize() -> void:
 	if (new_narrow != narrow or new_compact != compact or use_short_landscape() != short_landscape) and is_instance_valid(root_box):
 		if new_narrow and (new_narrow != narrow or new_compact != compact):
 			if not session.tutorial_enabled: narrow_page = current_tab + 1
+			if is_instance_valid(future_overlay) and overlay_kind == "sign": narrow_page = 0
 			if is_instance_valid(world_map) and is_instance_valid(world_map.reason_card): narrow_page = 0
 		narrow = new_narrow
 		compact = new_compact
@@ -284,7 +285,7 @@ func on_resize() -> void:
 		if is_instance_valid(future_overlay):
 			if overlay_kind == "guide": show_guide.call_deferred()
 			elif overlay_kind == "future": show_epilogue.call_deferred()
-	if is_instance_valid(future_overlay) and overlay_kind in ["menu","details","plan","country","market","updates"]:
+	if is_instance_valid(future_overlay) and overlay_kind in ["menu","details","plan","country","market","updates","sign"]:
 		open_utility.call_deferred(overlay_kind)
 	if is_instance_valid(report_dialog) and report_dialog.visible:
 		report_dialog.popup_centered(Vector2i(mini(760, int(size.x) - 40), mini(550, int(size.y) - 40)))
@@ -462,6 +463,7 @@ func render() -> void:
 		world_map.ferry_pressed.connect(open_ferry)
 		world_map.road_confirmed.connect(confirm_market_road)
 		world_map.harvest_pressed.connect(open_road_preview)
+		world_map.sign_pressed.connect(func(): open_utility("sign"))
 	world_map.size_flags_vertical = SIZE_EXPAND_FILL
 	world_map.size_flags_horizontal = SIZE_EXPAND_FILL if split_map else SIZE_FILL
 	world_map.custom_minimum_size.y = 120 if split_map else (185 if narrow else 200) + (76 if choosing_road else 0)
@@ -701,6 +703,60 @@ func render_island_actions(parent: Node, goals: Dictionary) -> void:
 			b.add_theme_color_override("font_disabled_color",GREEN)
 		row.add_child(b)
 
+func render_sign(parent: VBoxContainer) -> void:
+	var info: Dictionary = world_map.sign_info
+	var river = info.id == "harvest"
+	if info.stage == "lead":
+		parent.add_child(label("Через ход возможна засуха. Полив защитит урожай." if river else "Через ход возможна перегрузка. Проверка защитит сеть.",16,INK,true))
+		for choice in (["protect","stock","sell"] if river else ["protect","stock"]):
+			var cmd = {"type":"prepare_sign","id":info.id,"choice":choice}
+			var caption = tr(EventSigns.choice_name(info.id,choice))
+			if choice == "protect": caption += tr(" · −%d из казны") % EventSigns.COST[info.id]
+			if choice == "sell": caption = tr("%d зерна соседу · +%d фермам") % [Catalog.GRAIN_UNITS,Catalog.GRAIN_UNITS*2]
+			sign_choice(parent,cmd,caption,info.choice == choice)
+		return
+	if info.stage == "arrived" and info.hit and session.state.event.get("id") == info.id:
+		parent.add_child(label("Без полива урожай сократится на два хода." if river else "Без ремонта часть сети отключится на ход.",16,INK,true))
+		var event: Dictionary = session.state.event
+		for choice in ["help","wait"]:
+			var cmd = {"type":"event","id":info.id,"choice":choice}
+			var caption = tr(EVENT_CHOICES[info.id][0 if choice == "help" else 1])
+			if choice == "help": caption += tr(" · −%d из казны") % event.cost
+			sign_choice(parent,cmd,caption,info.choice == ("late" if choice == "help" else "stock"))
+		return
+	if info.choice == "sell":
+		parent.add_child(label(tr("%d зерна у соседа. Фермы получили %d монет.") % [Catalog.GRAIN_UNITS,Catalog.GRAIN_UNITS*2],16,INK,true))
+	elif info.choice == "protect" and not info.hit:
+		parent.add_child(label(tr("Подготовка стоила %d монет. Угроза миновала.") % EventSigns.COST[info.id],16,INK,true))
+	elif info.hit and EventSigns.protected(info.choice):
+		parent.add_child(label("Вода из канала доходит до полей." if river else "Бригада сохранила мощность сети.",16,GREEN,true))
+	elif info.hit:
+		parent.add_child(label("Засуха уменьшает урожай. Семьи могут покупать запасы." if river else "Часть мощности сети временно недоступна.",16,INK,true))
+	else:
+		parent.add_child(label("В этом сезоне засухи нет." if river else "Перегрузки в этом сезоне нет.",16,GREEN,true))
+	if info.stage == "result":
+		var r = session.state.report
+		var amount = tr("Поля дали %d еды.") % session.state.regions[0].last_output.food if river else tr("Доступно %d энергии. Районам нужно %d.") % [r.energy_available,r.energy_need]
+		parent.add_child(label(amount,16,INK,true))
+		if river:
+			var full = r.food_sold >= r.food_need
+			var market_line = "Семьи купили всю нужную еду."
+			if not full: market_line = "Семьям не хватило денег на еду." if world_map.market.food == "Мало денег" else "На прилавке не хватило еды."
+			parent.add_child(label(market_line,16,GREEN if full else ACCENT,true))
+	elif info.hit:
+		parent.add_child(label("После хода увидите урожай." if river else "После хода увидите выработку.",14,MUTED,true))
+
+func sign_choice(parent: VBoxContainer, cmd: Dictionary, caption: String, picked: bool) -> void:
+	var error = session.plan_error(session.proposed_plan(cmd))
+	var b = button(("✓ " if picked else "")+caption,func():
+		close_future()
+		queue(cmd)
+		world_map.sign_button.grab_focus(),picked)
+	b.name = "SignChoice_"+cmd.choice
+	b.disabled = not error.is_empty()
+	parent.add_child(b)
+	if b.disabled: parent.add_child(label(error,14,MUTED,true))
+
 func render_map_event(parent: Node) -> void:
 	var e = session.state.event
 	var row = HBoxContainer.new()
@@ -937,6 +993,7 @@ func turn_action() -> void:
 
 func plan_line(c: Dictionary) -> String:
 	match c.type:
+		"prepare_sign": return GameText.format("%s · %s",[EventSigns.TITLES[c.id],EventSigns.choice_name(c.id,c.choice)])
 		"fair_seating": return GameText.format("Ярмарка · %s",Catalog.FAIR_SEATING[c.value])
 		"market_order": return "Разовая закупка еды для рынка"
 		"market_payout": return tr("Разовая выплата жителям · %d монет") % Catalog.MARKET_PAYOUT
@@ -1113,6 +1170,7 @@ func show_mood() -> void:
 func open_utility(kind: String) -> void:
 	close_future()
 	if kind == "market" and not world_map.market_can_act(): return
+	if kind == "sign" and world_map.sign_info.is_empty(): return
 	var focused = get_viewport().gui_get_focus_owner()
 	return_focus = weakref(focused) if is_instance_valid(focused) else null
 	for node in content_margin.find_children("*","Control",true,false):
@@ -1132,7 +1190,13 @@ func open_utility(kind: String) -> void:
 	var width = minf(680 if kind == "details" else 420,size.x-24)
 	var height = minf(650 if kind == "details" else 510,size.y-24)
 	if kind == "market": height = minf(412,size.y-24)
+	if kind == "sign":
+		var river_choices = world_map.sign_info.stage == "lead" and world_map.sign_info.id == "harvest"
+		height = minf(310 if river_choices else 250,size.y-24)
+		if size.x >= 610 and size.x > size.y: width = minf(400,size.x*.48)
 	card.position = Vector2((size.x-width)/2,(size.y-height)/2)
+	if kind == "sign" and compact and size.y > height+260: card.position.y = size.y-height-12
+	if kind == "sign" and size.x >= 610 and size.x > size.y: card.position.x = size.x-width-12
 	card.size = Vector2(width,height)
 	card.add_theme_stylebox_override("panel",box(PAPER,12,16))
 	future_overlay.add_child(card)
@@ -1140,7 +1204,9 @@ func open_utility(kind: String) -> void:
 	card.add_child(frame)
 	var heading = HBoxContainer.new()
 	frame.add_child(heading)
-	var title = label({"details":"Детали страны","plan":"План квартала","menu":"Меню","country":"Страна","updates":"Обновления","market":world_map.market.get("food","Рынок")}[kind],20,INK,true)
+	var titles = {"details":"Детали страны","plan":"План квартала","menu":"Меню","country":"Страна","updates":"Обновления","market":world_map.market.get("food","Рынок")}
+	if kind == "sign": titles.sign = EventSigns.caption(world_map.sign_info)
+	var title = label(titles[kind],20,INK,true)
 	heading.add_child(title)
 	var close = button("Закрыть",close_future)
 	heading.add_child(close)
@@ -1152,6 +1218,9 @@ func open_utility(kind: String) -> void:
 	var v = VBoxContainer.new()
 	v.size_flags_horizontal = SIZE_EXPAND_FILL
 	scroll.add_child(v)
+	if kind == "sign":
+		render_sign(v)
+		return
 	if kind == "updates":
 		render_android_updates(v)
 		return
@@ -1584,6 +1653,9 @@ func render_budget_report(v: VBoxContainer) -> void:
 		var names = {"treasury": "Казна", "firms": "Предприятия", "households": "Жители", "external": "Внешний мир"}
 		var reasons = {"pact_food":"Еда по договору с соседом","market_order":"Закупка еды для рынка","market_payout":"Разовая выплата семьям","loan":"Ручной заём", "repayment":"Погашение", "emergency_loan":"Аварийный заём", "fuel_import":"Импорт топлива", "food_import":"Импорт еды", "wages":"Зарплаты", "income_tax":"Налог с зарплат", "upkeep":"Содержание", "interest":"Проценты", "social_support":"Социальные выплаты", "food_purchase":"Покупка еды", "service_purchase":"Покупка услуг", "material_export":"Экспорт материалов", "business_levy":"Сбор предприятий", "event_export":"Экспорт по событию"}
 		reasons.fair_visitors = "Билеты гостей ярмарки"
+		reasons.grain_sale = "Продажа зерна соседу"
+		reasons["prepare:harvest"] = "Подготовка полива"
+		reasons["prepare:grid"] = "Проверка электросети"
 		for e in session.state.report.ledger:
 			var reason = reasons.get(e.reason, "Стройка" if e.reason.begins_with("project:") else (Security.ACTIONS[e.reason.trim_prefix("security:")].name if e.reason.begins_with("security:") else "Ответ на событие"))
 			v.add_child(label(GameText.format("%s: %s → %s · %d", [reason, names[e.from], names[e.to], e.amount]), 14, MUTED, true))

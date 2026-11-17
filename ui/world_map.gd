@@ -6,6 +6,7 @@ signal ship_pressed
 signal ferry_pressed
 signal road_confirmed
 signal harvest_pressed
+signal sign_pressed
 const ISLAND = preload("res://art/atlas-island.png")
 const WATER = preload("res://ui/map_water.gdshader")
 const ANCHORS = [Vector2(0.22,0.55),Vector2(0.80,0.50),Vector2(0.55,0.82)]
@@ -58,6 +59,9 @@ var ship_return = false
 var fair_stage = 0
 var route_target = Button.new()
 var harvest_button = Button.new()
+var sign_button = Button.new()
+var sign_info = {}
+var flicker_time = 4.0
 var show_harvest = false
 var road_preview = false
 var preview_fast = false
@@ -140,6 +144,12 @@ func _ready() -> void:
 	harvest_button.add_theme_stylebox_override("normal",harvest_tag)
 	harvest_button.pressed.connect(func(): harvest_pressed.emit())
 	add_child(harvest_button)
+	sign_button.custom_minimum_size.y = 44
+	sign_button.add_theme_font_size_override("font_size",14)
+	sign_button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	sign_button.add_theme_stylebox_override("normal",harvest_tag)
+	sign_button.pressed.connect(func(): sign_pressed.emit())
+	add_child(sign_button)
 	road_outlook.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var card = StyleBoxFlat.new()
 	card.bg_color = Color("fff9e9")
@@ -228,6 +238,7 @@ func place_buttons() -> void:
 	ship_button.position = ship_berth(map)-Vector2(23,26)
 	ship_button.size = Vector2(46,46)
 	place_ferry_button(map)
+	place_sign_button(map)
 	harvest_button.visible = show_harvest
 	if show_harvest:
 		var farm = map.position + map.size*ROADS[0][0]
@@ -294,6 +305,9 @@ func market_can_act() -> bool:
 
 func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 	regions = state.regions
+	sign_info = EventSigns.on_map(state,pending)
+	if state.turn != market_turn or state.seed != market_seed:
+		flicker_time = 0.0 if sign_info.get("id") == "grid" and sign_info.stage == "lead" else 4.0
 	study_left = state.get("study_turns",0)
 	greenhouses = state.get("graduates",0) + regions[0].built.school
 	selected = selection
@@ -332,17 +346,19 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 	for p in state.projects: work[p.region] = {"key":p.key,"label":tr("Стройка · %d кв.") % p.remaining,"planned":false}
 	for c in pending:
 		if c.type == "project": work[c.region] = {"key":c.project,"label":"В плане","planned":true}
-	set_process(not road_age.is_empty() or not light_age.is_empty() or pact_cargo > 0 or ship_return or ferry_guests > 0)
+	set_process(not road_age.is_empty() or not light_age.is_empty() or pact_cargo > 0 or ship_return or ferry_guests > 0 or flicker_time < 4.0)
 	place_buttons()
 	queue_redraw()
 
 static func market_result(state: Dictionary) -> Dictionary:
 	var r: Dictionary = state.report
-	if not state.regions[0].built.roads or not r.has("food_sold") or not r.has("food_need"): return {}
+	var road_open = state.regions[0].built.roads > 0
+	if not road_open and r.get("sign_result",{}).get("id") != "harvest": return {}
+	if not r.has("food_sold") or not r.has("food_need"): return {}
 	var food = "Еды хватило"
 	if r.food_sold < r.food_need:
 		food = "Мало денег" if r.get("food_affordable",0) < r.get("food_available",0) else "Мало еды"
-	var result = {"crop":state.regions[0].last_output.get("food",0) > 0,
+	var result = {"crop":road_open and state.regions[0].last_output.get("food",0) > 0,
 		"basket_fill":clampf(float(r.food_sold)/maxi(1,r.food_need),0,1),
 		"on_sale":r.get("food_available",r.food_sold) > 0,"food":food}
 	var history: Array = state.history
@@ -352,6 +368,7 @@ static func market_result(state: Dictionary) -> Dictionary:
 
 func _process(delta: float) -> void:
 	if not is_visible_in_tree(): return
+	flicker_time = minf(4.0,flicker_time+delta)
 	var ship_moving = pact_cargo > 0 or ship_return or ferry_guests > 0
 	if ship_moving and ship_age < 2.0:
 		ship_age = minf(2.0,ship_age+delta)
@@ -362,7 +379,7 @@ func _process(delta: float) -> void:
 	for i in light_age: light_age[i] = minf(1.6,light_age[i] + delta)
 	if market_can_act() and not market_button.visible: place_market_button()
 	var trips_done = road_age.is_empty() or (road_age.size() == 1 and road_age.get(0,0.0) >= ARRIVAL + UNLOAD_TIME + SHOP_TIME)
-	if trips_done and (not ship_moving or ship_age >= 2.0) and light_age.values().all(func(age): return age >= 1.6):
+	if trips_done and flicker_time >= 4.0 and (not ship_moving or ship_age >= 2.0) and light_age.values().all(func(age): return age >= 1.6):
 		set_process(false)
 		queue_redraw()
 		return
@@ -427,6 +444,10 @@ func _gui_input(event: InputEvent) -> void:
 		tracking = false
 		if press_position.distance_to(event.position) > 10 or event.canceled: return
 		var map = plate()
+		if sign_button.visible and not sign_info.is_empty() and event.position.distance_to(sign_site(map)) <= 22:
+			accept_event()
+			sign_pressed.emit()
+			return
 		if show_harvest and event.position.distance_to(map.position+map.size*ROADS[0][0]) <= 22:
 			accept_event()
 			harvest_pressed.emit()
@@ -449,6 +470,7 @@ func _draw() -> void:
 	if fair_open: draw_ferry(map)
 	if pact_cargo > 0 or ship_offer or ship_return: draw_cargo_ship(map)
 	for i in range(regions.size()): draw_district(i,map)
+	if sign_button.visible and not sign_info.is_empty(): draw_sign(map)
 	if show_harvest:
 		var farm = map.position + map.size*ROADS[0][0]
 		var tag_rect = harvest_button.get_rect()
@@ -508,6 +530,76 @@ func _draw() -> void:
 		style.set_corner_radius_all(6)
 		draw_style_box(style,chip)
 		draw_string(font,chip.position+Vector2(0,17),tr(coach_label),HORIZONTAL_ALIGNMENT_CENTER,chip.size.x,14,Color.WHITE)
+
+func place_sign_button(map: Rect2) -> void:
+	sign_button.visible = not sign_info.is_empty() and not road_preview
+	if not sign_button.visible: return
+	var title = tr(EventSigns.caption(sign_info))
+	var picked = sign_info.stage == "lead" and sign_info.choice != ""
+	sign_button.accessibility_name = title + " · " + tr(EventSigns.choice_name(sign_info.id,sign_info.choice)) if picked else title
+	sign_button.text = ("✓ " if picked else "") + title + "  ›"
+	sign_button.size = sign_button.get_combined_minimum_size()
+	var extent = sign_button.size
+	var bounds = (size-extent-Vector2(3,3)).max(Vector2(3,3))
+	var blocked = [] if market.is_empty() else [market_bubble(map)]
+	for pin in map_buttons: blocked.append(pin.get_rect())
+	for pin in [ship_button,ferry_button,scene_button]:
+		if pin.visible: blocked.append(pin.get_rect())
+	var target = sign_site(map)
+	var positions = [Vector2(target.x-extent.x-18,target.y-extent.y-10),
+		Vector2(map.position.x-extent.x-8,target.y-extent.y/2),
+		Vector2(map.position.x+2,map.end.y-extent.y),Vector2(map.end.x-extent.x,map.end.y-extent.y),
+		Vector2(3,3),Vector2(size.x-extent.x-3,3)]
+	for point in positions:
+		sign_button.position = point.clamp(Vector2(3,3),bounds)
+		if not blocked.any(func(rect): return sign_button.get_rect().grow(2).intersects(rect)): break
+
+func sign_site(map: Rect2) -> Vector2:
+	return map.position + map.size*(Vector2(.544,.30) if sign_info.id == "harvest" else Vector2(.763,.225))
+
+func draw_sign(map: Rect2) -> void:
+	var site = sign_site(map)
+	var river = sign_info.id == "harvest"
+	var hit = sign_info.get("hit",true)
+	var ready = EventSigns.protected(sign_info.choice) and sign_info.stage != "lead"
+	var ink = Color("df8b39") if hit else Color("398d98")
+	if ready and hit: ink = Color("40946c")
+	var plate_rect = sign_button.get_rect()
+	var edge = site.clamp(plate_rect.position,plate_rect.end)
+	draw_dashed_line(edge,site,DARK,1.5,4,true,true)
+	if river:
+		# Follow the riverbed above the stone bridge. Irrigation feeds the fields
+		# even while the river itself stays low.
+		var stream = PackedVector2Array()
+		for uv in [Vector2(.567,.21),Vector2(.555,.246),Vector2(.532,.267),Vector2(.528,.288),Vector2(.543,.32),Vector2(.559,.345)]:
+			stream.append(map.position+map.size*uv)
+		var width = clampf(map.size.x*.016,5,17)
+		draw_polyline(stream,Color("c8a274") if hit else Color("65dacb"),width,true)
+		draw_polyline(stream,Color("48b9bb"),width*(.28 if hit else .7),true)
+		if ready and hit:
+			var ditch = PackedVector2Array([stream[4],map.position+map.size*Vector2(.48,.316),map.position+map.size*Vector2(.42,.35),map.position+map.size*Vector2(.30,.385)])
+			draw_polyline(ditch,Color("795c37"),width*.7,true)
+			draw_polyline(ditch,Color("66dcda"),width*.4,true)
+		if sign_info.stage == "result" and hit:
+			for x in [.18,.22,.26]:
+				var leaf = map.position + map.size*Vector2(x,.393)
+				draw_line(leaf,leaf+Vector2(-3,-5),ink,3,true)
+				draw_line(leaf,leaf+Vector2(4,-7),ink,3,true)
+		if sign_info.choice == "sell" and sign_info.stage != "lead":
+			var at = map.position+map.size*(Vector2(.28,.86) if sign_info.stage == "arrived" else Vector2(.18,.92))
+			var boat_width = clampf(map.size.x*.085,32,72)
+			draw_texture_rect(GRAIN_BOAT,Rect2(at-Vector2(.5,.65)*boat_width,Vector2(1,.68)*boat_width),false)
+	else:
+		for i in range(WINDOWS[1].size()):
+			var point = map.position + map.size*WINDOWS[1][i]/ISLAND.get_size()
+			var glow = GOLD if ready or not hit or i % 2 == 0 else DARK.lerp(GOLD,(1-cos(flicker_time*PI))*.42)
+			draw_circle(point,clampf(map.size.x*.004,2.2,5),glow,true,-1,true)
+	draw_circle(site,10,DARK,true,-1,true)
+	draw_circle(site,8,ink,true,-1,true)
+	if river:
+		draw_colored_polygon(PackedVector2Array([site+Vector2(0,-6),site+Vector2(4,1),site+Vector2(3,4),site+Vector2(-3,4),site+Vector2(-4,1)]),PAPER)
+	else:
+		draw_polyline(PackedVector2Array([site+Vector2(2,-6),site+Vector2(-3,0),site+Vector2(3,0),site+Vector2(-2,6)]),PAPER,2.5,true)
 
 func draw_region_links(map: Rect2) -> void:
 	for sender in regions:
@@ -673,7 +765,7 @@ func draw_market(map: Rect2) -> void:
 	var rect = stall_rect(map)
 	var width = rect.size.x
 	draw_texture_rect(MARKET,rect,false)
-	var age: float = road_age[0]
+	var age: float = road_age.get(0,SHOP_TIME)
 	var unload = clampf((age-ARRIVAL)/UNLOAD_TIME,0,1) if market.crop else 1.0
 	var shopping = clampf((age-(ARRIVAL+UNLOAD_TIME if market.crop else 0.0))/SHOP_TIME,0,1)
 	if unload > 0 and market.on_sale and (market.food != "Мало еды" or shopping < .5):

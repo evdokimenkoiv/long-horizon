@@ -2457,3 +2457,126 @@ msgstr "Fair tickets bought by visitors"
 
 msgid "Места на ярмарке используют услуги. Гостям досталось %d, предприятия получили %d монет.\n"
 msgstr "Fair tickets use local services. Visitors bought %d tickets and paid businesses %d coins.\n"
+
+msgid "Река мелеет"
+msgstr "River running low"
+
+msgid "Мигают окна"
+msgstr "Lights flickering"
+
+msgid "Пустить воду"
+msgstr "Irrigate the fields"
+
+msgid "Проверить сеть"
+msgstr "Inspect the grid"
+
+msgid "Оставить зерно"
+msgstr "Keep the grain"
+
+msgid "Переждать пик"
+msgstr "Ride out the peak"
+
+msgid "Продать соседу"
+msgstr "Sell to a neighbour"
+
+msgid "Вода вернулась"
+msgstr "Water returns"
+
+msgid "Сеть в норме"
+msgstr "Grid back to normal"
+
+msgid "Пришла засуха"
+msgstr "Drought arrives"
+
+msgid "Пик нагрузки"
+msgstr "Power surge"
+
+msgid "Полив сработал"
+msgstr "Irrigation worked"
+
+msgid "Сеть выдержала"
+msgstr "Grid held up"
+
+msgid "Урожай в засуху"
+msgstr "Dry-season harvest"
+
+msgid "Сеть под нагрузкой"
+msgstr "Grid under strain"
+
+msgid "Этот предвестник уже прошёл."
+msgstr "This warning has passed."
+
+msgid "Выберите меру для этого предвестника."
+msgstr "Choose a response to this warning."
+
+msgid "Через ход возможна засуха. Полив защитит урожай."
+msgstr "A drought may hit in one turn. Irrigation protects the crops."
+
+msgid "Через ход возможна перегрузка. Проверка защитит сеть."
+msgstr "Demand may spike in one turn. An inspection protects the grid."
+
+msgid " · −%d из казны"
+msgstr " · −%d treasury"
+
+msgid "%d зерна соседу · +%d фермам"
+msgstr "Sell %d grain · +%d for farms"
+
+msgid "Без полива урожай сократится на два хода."
+msgstr "Without irrigation, crops will suffer for two turns."
+
+msgid "Без ремонта часть сети отключится на ход."
+msgstr "Without repairs, some power will be lost for a turn."
+
+msgid "%d зерна у соседа. Фермы получили %d монет."
+msgstr "The neighbour bought %d grain. Farms earned %d coins."
+
+msgid "Подготовка стоила %d монет. Угроза миновала."
+msgstr "Preparation cost %d coins. The danger passed."
+
+msgid "Вода из канала доходит до полей."
+msgstr "The canal is bringing water to the fields."
+
+msgid "Бригада сохранила мощность сети."
+msgstr "The crew kept the grid at full capacity."
+
+msgid "Засуха уменьшает урожай. Семьи могут покупать запасы."
+msgstr "The drought cuts the harvest. Families can buy grain from stores."
+
+msgid "Часть мощности сети временно недоступна."
+msgstr "Part of the grid is temporarily offline."
+
+msgid "В этом сезоне засухи нет."
+msgstr "The dry spell passed this season."
+
+msgid "Перегрузки в этом сезоне нет."
+msgstr "Demand stayed within capacity this season."
+
+msgid "Поля дали %d еды."
+msgstr "The fields produced %d food."
+
+msgid "Доступно %d энергии. Районам нужно %d."
+msgstr "%d power available. Districts need %d."
+
+msgid "Семьи купили всю нужную еду."
+msgstr "Families bought all the food they needed."
+
+msgid "Семьям не хватило денег на еду."
+msgstr "Families could not afford all their food."
+
+msgid "На прилавке не хватило еды."
+msgstr "The market ran short of food."
+
+msgid "После хода увидите урожай."
+msgstr "Finish the turn to see the harvest."
+
+msgid "После хода увидите выработку."
+msgstr "Finish the turn to see the power supply."
+
+msgid "Продажа зерна соседу"
+msgstr "Grain sold to the neighbour"
+
+msgid "Подготовка полива"
+msgstr "Irrigation work"
+
+msgid "Проверка электросети"
+msgstr "Grid inspection"

@@ -93,7 +93,9 @@ func run() -> void:
 	var forecast = session.forecast()
 	expect(forecast.ok and session.state == source,"Security forecast changed live state")
 	session.advance()
-	expect(session.state == forecast.planned,"Security forecast differs from execution")
+	var observed = session.state.duplicate(true)
+	expect(observed.erase("sign") and not forecast.planned.has("sign"),"A new observation must appear only after execution")
+	expect(observed == forecast.planned,"Security forecast differs from execution")
 	session.state = future_source; session.queued.clear(); session.save_path = "res://.local/security-save.json"
 	expect(session.save_game().is_empty(),"Wartime save failed")
 	var copy = GameSession.new(3); copy.save_path = session.save_path

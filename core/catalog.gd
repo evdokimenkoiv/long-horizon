@@ -38,4 +38,10 @@ static func project_terms(order: Dictionary) -> Dictionary:
 
 static func events() -> Array:
 	var data = JSON.parse_string(FileAccess.get_file_as_string("res://data/events.json"))
-	return data if data is Array else []
+	if not data is Array: return []
+	# Godot parses JSON numbers as floats. Live cards and resumed cards must
+	# carry the same integer costs, multipliers and durations.
+	for card in data:
+		for field in ["cost","factor","duration"]:
+			if card.has(field): card[field] = int(card[field])
+	return data
