@@ -88,6 +88,10 @@ func flow(dim: Vector2i, language: String, density=1.0, inset=Vector4i.ZERO, lis
 	var expected = Vector2(dim)-Vector2(inset.x+inset.z,inset.y+inset.w)/density
 	expect(game.size.is_equal_approx(expected),"Unexpected logical size "+str(game.size))
 	if not await tap(game.title_screen.settings_button): return
+	if not await tap(game.title_screen.replay_button,true): return
+	if not expect(is_instance_valid(game.title_screen.film) and not game.playing,"Intro preview missing"): return
+	if not await tap(game.title_screen.skip): return
+	if not expect(game.title_screen.settings_sheet.visible,"Skip lost settings"): return
 	if not await tap(named(game.title_screen.settings_sheet,"Назад"),true): return
 	if not await tap(game.title_screen.new_game_button): return
 	if not expect(is_instance_valid(game.island_setup),"New island did not open"): return

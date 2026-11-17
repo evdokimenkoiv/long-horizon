@@ -21,7 +21,10 @@ $unsigned = Join-Path $scratch 'unsigned.aab'
 $envName = 'LONG_HORIZON_UPLOAD_PASSWORD'
 $external = $env:LONG_HORIZON_UPLOAD_KEY
 $ownedPassword = !$external
+$previousGradleOptions = $env:GRADLE_OPTS
 try {
+    # A persistent Gradle daemon can keep the Godot console output pipe open.
+    $env:GRADLE_OPTS = ("$previousGradleOptions -Dorg.gradle.daemon=false").Trim()
     if ($external) {
         $taskKey = (Resolve-Path -LiteralPath $external).Path
         $taskAlias = $env:LONG_HORIZON_UPLOAD_ALIAS
@@ -77,5 +80,6 @@ try {
     }
     Get-FileHash -LiteralPath $target -Algorithm SHA256
 } finally {
+    $env:GRADLE_OPTS = $previousGradleOptions
     if ($ownedPassword) { Remove-Item -LiteralPath "Env:$envName" -ErrorAction SilentlyContinue }
 }

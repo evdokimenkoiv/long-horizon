@@ -5,10 +5,8 @@ signal utility_requested(kind: String)
 signal new_requested(world_seed: int, goals: bool)
 signal resume_game
 
-const SEA = preload("res://ui/title_sea.gdshader")
 const Film = preload("res://ui/island_film.gd")
 enum Intro { FILM, SHORT, INSTANT }
-const ISLAND = preload("res://art/atlas-island.png")
 const CREAM = Color("fff3d5")
 const GOLD = Color("ffd17a")
 const INK = Color("163e49")
@@ -17,7 +15,7 @@ var progress: Dictionary = {}
 var existing_slot = false
 var animate_on_entry = true
 var prefs = ConfigFile.new()
-var ocean = ShaderMaterial.new()
+var backdrop: Control
 var title = Label.new()
 var actions = VBoxContainer.new()
 var skip = Button.new()
@@ -32,18 +30,16 @@ var film: Control
 var settings_error = Label.new()
 var settings_button: Button
 var new_game_button: Button
+var replay_button: Button
+var previewing_intro = false
 var elapsed = 0.0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	prefs.load(settings_path)
-	ocean.shader = SEA
-	ocean.set_shader_parameter("island",ISLAND)
-	var background = ColorRect.new()
-	background.material = ocean
-	background.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(background)
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop = Film.new()
+	add_child(backdrop)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	title.text = "Долгий\nгоризонт"
 	title.add_theme_color_override("font_color",CREAM)
 	title.add_theme_color_override("font_shadow_color",INK)
@@ -65,14 +61,19 @@ func _ready() -> void:
 	actions.add_child(notice)
 	if existing_slot and progress.is_empty(): show_error("Сохранение не удалось прочитать.")
 	if animate_on_entry and intro_mode() == Intro.FILM:
-		film = Film.new()
-		film.mouse_filter = MOUSE_FILTER_IGNORE
-		add_child(film)
-		film.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		film = backdrop
+		film.seek(0)
 		title.hide()
 		actions.hide()
 	skip.text = "Пропустить"
-	skip.custom_minimum_size = Vector2(108,44)
+	skip.custom_minimum_size = Vector2(108,48)
+	for state in ["normal","hover","pressed"]:
+		var style = StyleBoxFlat.new()
+		style.bg_color = Color(0.035,0.105,0.14,0.87 if state == "normal" else 1.0)
+		style.set_corner_radius_all(24)
+		skip.add_theme_stylebox_override(state,style)
+	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
+		skip.add_theme_color_override(state,CREAM)
 	skip.pressed.connect(finish_intro)
 	add_child(skip)
 	build_settings()
@@ -81,7 +82,8 @@ func _ready() -> void:
 	if is_instance_valid(film):
 		skip.grab_focus()
 	elif animate_on_entry and intro_mode() == Intro.SHORT:
-		ocean.set_shader_parameter("reveal",0.0)
+		backdrop.seek(Film.DURATION)
+		backdrop.modulate.a = 0.0
 		actions.get_child(0).grab_focus()
 	else: finish_intro()
 
@@ -93,22 +95,45 @@ func _process(delta: float) -> void:
 	elapsed += delta
 	if is_instance_valid(film):
 		film.seek(elapsed)
+		title.visible = elapsed >= 5.9
+		title.modulate.a = smoothstep(5.9,6.65,elapsed)
 		if elapsed >= Film.DURATION: finish_intro()
 		return
-	ocean.set_shader_parameter("reveal",smoothstep(0.0,1.6,elapsed))
+	backdrop.modulate.a = smoothstep(0.0,1.6,elapsed)
 	if elapsed >= 1.6: finish_intro()
 
 func finish_intro() -> void:
 	if is_instance_valid(film):
-		film.hide()
-		film.queue_free()
 		film = null
+	backdrop.seek(Film.DURATION)
+	backdrop.modulate.a = 1.0
 	title.show()
+	title.modulate.a = 1.0
 	actions.show()
-	ocean.set_shader_parameter("reveal",1.0)
 	skip.hide()
 	set_process(false)
+	if previewing_intro:
+		previewing_intro = false
+		title.hide()
+		actions.hide()
+		settings_sheet.show()
+		replay_button.grab_focus()
+		return
 	actions.get_child(0).grab_focus()
+
+func replay_intro() -> void:
+	previewing_intro = settings_sheet.visible
+	settings_sheet.hide()
+	elapsed = 0.0
+	film = backdrop
+	film.modulate.a = 1.0
+	film.seek(0.0)
+	title.hide()
+	actions.hide()
+	notice.hide()
+	skip.show()
+	skip.grab_focus()
+	set_process(true)
 
 func layout_screen() -> void:
 	if size.x < 1 or size.y < 1: return
@@ -123,12 +148,6 @@ func layout_screen() -> void:
 	actions.size = Vector2(w,0)
 	actions.position = Vector2(x,size.y-maxf(14,margin*0.65)-actions.get_combined_minimum_size().y)
 	if wide: actions.position.y = maxf(title.position.y+title.size.y+10,minf(size.y*0.57,actions.position.y))
-	var island_width = minf(size.x*0.8,size.y*1.45) if wide else minf(size.x*1.20,size.y*0.74)
-	var extent = Vector2(island_width,island_width/1.5)
-	var center = Vector2(size.x*0.70,size.y*0.52) if wide else Vector2(size.x*0.5,(title.position.y+title.size.y+actions.position.y)*0.5)
-	var origin = (center-extent*0.5)/size
-	ocean.set_shader_parameter("island_rect",Vector4(origin.x,origin.y,extent.x/size.x,extent.y/size.y))
-	ocean.set_shader_parameter("aspect",size.aspect())
 	skip.position = Vector2(size.x-skip.size.x-12,10)
 	var sheet_size = Vector2(minf(388,size.x-24),minf(550,size.y-24))
 	settings_sheet.size = sheet_size
@@ -137,7 +156,7 @@ func layout_screen() -> void:
 func add_action(parent: Node, caption: String, callback: Callable, primary: bool = false) -> Button:
 	var b = Button.new()
 	b.text = caption
-	b.custom_minimum_size.y = 46
+	b.custom_minimum_size.y = 48
 	b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	b.add_theme_color_override("font_color",INK)
 	b.add_theme_font_size_override("font_size",17)
@@ -197,6 +216,7 @@ func build_settings() -> void:
 	intro_choice.accessibility_name = "Заставка при запуске"
 	intro_choice.custom_minimum_size.y = 44
 	box.add_child(intro_choice)
+	replay_button = add_action(box,"Посмотреть заставку",replay_intro)
 	settings_error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(settings_error)
 	add_action(box,"Сохранить",save_settings,true)

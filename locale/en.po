@@ -2619,3 +2619,6 @@ msgstr "For questions about your data, contact the developer using the support e
 
 msgid "Лицензии"
 msgstr "Licenses"
+
+msgid "Посмотреть заставку"
+msgstr "Watch the intro"
