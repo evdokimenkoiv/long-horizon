@@ -67,10 +67,6 @@ var road_preview = false
 var preview_fast = false
 var preview_cargo = false
 var preview_basket = -1.0
-var road_outlook = PanelContainer.new()
-var outlook_heading = Label.new()
-var outlook_family = Label.new()
-var outlook_market = Label.new()
 var atlas_material = ShaderMaterial.new()
 var market_note = ""
 var study_left = 0
@@ -87,6 +83,8 @@ var regions: Array = []
 var selected = 0
 var press_position = Vector2.ZERO
 var tracking = false
+var story_busy = false
+var story_expanded = false
 
 func _ready() -> void:
 	clip_contents = true
@@ -150,38 +148,6 @@ func _ready() -> void:
 	sign_button.add_theme_stylebox_override("normal",harvest_tag)
 	sign_button.pressed.connect(func(): sign_pressed.emit())
 	add_child(sign_button)
-	road_outlook.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var card = StyleBoxFlat.new()
-	card.bg_color = Color("fff9e9")
-	card.border_color = Color("599995")
-	card.set_border_width_all(1)
-	card.set_corner_radius_all(12)
-	card.shadow_color = Color(0.02,0.19,0.19,0.22)
-	card.shadow_size = 3
-	card.shadow_offset = Vector2(0,2)
-	card.content_margin_left = 13
-	card.content_margin_right = 13
-	card.content_margin_top = 4
-	card.content_margin_bottom = 4
-	road_outlook.add_theme_stylebox_override("panel",card)
-	var lines = VBoxContainer.new()
-	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lines.add_theme_constant_override("separation",0)
-	lines.alignment = BoxContainer.ALIGNMENT_CENTER
-	road_outlook.add_child(lines)
-	for line in [outlook_heading,outlook_family,outlook_market]:
-		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lines.add_child(line)
-	outlook_heading.add_theme_font_size_override("font_size",14)
-	outlook_heading.add_theme_color_override("font_color",Color("526865"))
-	outlook_family.add_theme_font_size_override("font_size",16)
-	outlook_family.add_theme_color_override("font_color",DARK)
-	outlook_family.add_theme_font_override("font",GameText.HEADLINE)
-	outlook_market.add_theme_font_size_override("font_size",14)
-	outlook_market.add_theme_color_override("font_color",Color("25665e"))
-	add_child(road_outlook)
-	road_outlook.minimum_size_changed.connect(place_buttons,CONNECT_DEFERRED)
 	resized.connect(place_buttons)
 	place_buttons()
 
@@ -201,29 +167,12 @@ func set_road_outlook(effect: Dictionary, fast: bool) -> void:
 	preview_fast = fast
 	preview_cargo = effect.get("early_cargo",false)
 	preview_basket = -1.0
-	outlook_market.visible = not effect.has("error")
-	if effect.has("error"):
-		outlook_heading.text = "Сравнение бригад"
-		outlook_family.text = str(effect.error)
-		return
-	preview_basket = float(effect.early_basket if fast else effect.ordinary_basket)/maxi(1,effect.food_need)
-	var stall = "На прилавке столько же еды" if effect.on_stall == 0 else tr("На прилавке %+d еды") % effect.on_stall
-	var families = "Семьи купят столько же"
-	if effect.in_baskets > 0: families = tr("Семьи купят на %d больше") % effect.in_baskets
-	elif effect.in_baskets < 0: families = tr("Семьи купят на %d меньше") % absi(effect.in_baskets)
-	elif effect.already_fed: families = "Всем хватит и без спешки"
-	elif effect.short_of_cash: families = "Покупки те же · мало денег"
-	outlook_heading.text = tr("Через ход при доплате %d монет") % Catalog.EXTRA_ROAD_CREW_COST
-	outlook_family.text = families
-	outlook_market.text = stall
+	if not effect.has("error"):
+		preview_basket = float(effect.early_basket if fast else effect.ordinary_basket)/maxi(1,effect.food_need)
 
 func place_buttons() -> void:
 	if size.x < 1 or size.y < 1: return
 	var side_width = outlook_side_width()
-	if road_preview:
-		var card_width = side_width-8 if side_width > 0 else minf(300,size.x-12)
-		road_outlook.size = Vector2(card_width,0)
-		road_outlook.position = Vector2(4,maxf(3,(size.y-road_outlook.size.y)/2)) if side_width > 0 else Vector2((size.x-card_width)/2,3)
 	var map = plate()
 	atlas_material.set_shader_parameter("atlas_rect", Vector4(map.position.x/size.x,map.position.y/size.y,map.size.x/size.x,map.size.y/size.y))
 	atlas_material.set_shader_parameter("view_size",size)
@@ -249,9 +198,8 @@ func place_buttons() -> void:
 			pos = Vector2(map.position.x-extent.x-6,farm.y-extent.y*.5)
 		harvest_button.position = pos.clamp(Vector2(5,5),(size-extent-Vector2(5,5)).max(Vector2(5,5)))
 	route_target.visible = road_preview
-	road_outlook.visible = road_preview
 	if road_preview:
-		var top_margin = 4.0 if side_width > 0 else road_outlook.get_rect().end.y + 3
+		var top_margin = 4.0
 		var tip = stall_rect(map)
 		route_target.size = route_target.get_combined_minimum_size()
 		var left = tip.get_center().x-route_target.size.x/2
@@ -285,7 +233,7 @@ func show_reason(card: PanelContainer, effect: Dictionary) -> void:
 	place_reason()
 
 func place_market_button() -> void:
-	market_button.visible = market_can_act() and (not market.crop or road_age.get(0,0.0) >= ARRIVAL+UNLOAD_TIME)
+	market_button.visible = not story_expanded and market_can_act() and (not market.crop or road_age.get(0,0.0) >= ARRIVAL+UNLOAD_TIME)
 	if market_button.visible:
 		var rect = market_bubble(plate())
 		market_button.position = rect.position
@@ -353,7 +301,6 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 static func market_result(state: Dictionary) -> Dictionary:
 	var r: Dictionary = state.report
 	var road_open = state.regions[0].built.roads > 0
-	if not road_open and r.get("sign_result",{}).get("id") != "harvest": return {}
 	if not r.has("food_sold") or not r.has("food_need"): return {}
 	var food = "Еды хватило"
 	if r.food_sold < r.food_need:
@@ -389,14 +336,12 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 func outlook_side_width() -> float:
-	if road_preview and size.x >= 350 and size.y < 240:
-		return clampf(size.x*.39,146,180)
 	return 0.0
 
 func plate() -> Rect2:
 	var art = ISLAND.get_size()
 	var side_width = outlook_side_width()
-	var inset = Vector2(side_width,road_outlook.size.y + 8 if road_preview and side_width == 0 else 0)
+	var inset = Vector2(side_width,0)
 	var area = (size-inset).max(Vector2.ONE)
 	var scale_factor = minf(area.x/art.x,area.y/art.y)
 	return Rect2(inset+(area-art*scale_factor)*0.5,art*scale_factor)
@@ -532,7 +477,7 @@ func _draw() -> void:
 		draw_string(font,chip.position+Vector2(0,17),tr(coach_label),HORIZONTAL_ALIGNMENT_CENTER,chip.size.x,14,Color.WHITE)
 
 func place_sign_button(map: Rect2) -> void:
-	sign_button.visible = not sign_info.is_empty() and not road_preview
+	sign_button.visible = not sign_info.is_empty() and not road_preview and not story_busy
 	if not sign_button.visible: return
 	var title = tr(EventSigns.caption(sign_info))
 	var picked = sign_info.stage == "lead" and sign_info.choice != ""
@@ -753,7 +698,7 @@ func market_bubble(map: Rect2) -> Rect2:
 	var rect = stall_rect(map)
 	var tip = rect.position + Vector2(rect.size.x*.4,2)
 	var font = get_theme_default_font()
-	var reaction = tr(["Жителям хуже","Без перемен","Жителям лучше"][market.get("trend",0)+1])
+	var reaction = tr(["За ход: хуже","За ход: без перемен","За ход: лучше"][market.get("trend",0)+1])
 	var caption_width = font.get_string_size(tr(market.food),HORIZONTAL_ALIGNMENT_LEFT,-1,14).x
 	var w = ceilf(maxf(caption_width,font.get_string_size(reaction,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x))+47
 	if market_can_act(): w += 18
@@ -775,10 +720,11 @@ func draw_market(map: Rect2) -> void:
 		draw_texture_rect(HARVEST,Rect2(counter+shift-crate*Vector2(.5,.8),crate),false)
 	if unload < .999: return
 	draw_family(rect,shopping,market.basket_fill,market.food == "Мало денег")
+	if story_expanded: return
 	var font = get_theme_default_font()
 	var caption: String = market.food
 	var trend: int = market.get("trend",0)
-	var reaction = ["Жителям хуже","Без перемен","Жителям лучше"][trend+1] if market.has("trend") else ""
+	var reaction = ["За ход: хуже","За ход: без перемен","За ход: лучше"][trend+1] if market.has("trend") else ""
 	var tip = rect.position + Vector2(width*.4,2)
 	var bubble = market_bubble(map)
 	var style = StyleBoxFlat.new()

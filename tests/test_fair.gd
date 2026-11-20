@@ -17,7 +17,9 @@ func play_to_fair() -> GameSession:
 		if turn == 1:
 			game.queue_command({"type":"project","region":1,"project":"power"})
 			game.queue_command({"type":"security","action":"food_pact"})
-		if turn == 2: game.queue_command({"type":"trade","value":"food"})
+		if turn == 2:
+			game.queue_command({"type":"trade","value":"food"})
+			game.queue_command({"type":"tax","value":30})
 		if not game.state.event.is_empty(): game.queue_command({"type":"event","id":game.state.event.id,"choice":"wait"})
 		expect(game.advance().is_empty(),"Could not advance through the fair goals")
 		expect(not game.state.report.has("ferry_open") and game.state.report.exports.services == 0,"Visitors came before the fair opened")

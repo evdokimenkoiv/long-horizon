@@ -31,6 +31,8 @@ func tap(control: Control):
 
 func snap(id: String):
 	await frames()
+	if game.food_scene.is_visible_in_tree() and game.food_scene.time < game.food_scene.LENGTH:
+		await tap(game.food_scene.replay)
 	if capture:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://.local/v30-"+id+".png")
@@ -85,8 +87,10 @@ func run():
 	await frames()
 	check(marker.text.begins_with("✓") and game.session.state.sign.choice == "","Continue lost or executed the plan")
 	await tap(game.next_button)
+	if game.food_scene.time < game.food_scene.LENGTH: await tap(game.food_scene.replay)
 	check(game.session.state.turn == 2 and marker.text.contains("Пришла засуха") and game.session.state.report.command_spending == 14,"Irrigation did not reach the river")
 	await tap(game.next_button)
+	if game.food_scene.time < game.food_scene.LENGTH: await tap(game.food_scene.replay)
 	check(game.session.state.turn == 3 and marker.text.contains("Полив сработал"),"Missing harvest feedback")
 	await tap(marker)
 	check(game.future_overlay.find_children("*","Label",true,false).any(func(l): return l.text.contains(str(game.session.state.regions[0].last_output.food))),"Map outcome disagrees with the field")

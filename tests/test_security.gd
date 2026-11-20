@@ -136,6 +136,7 @@ func test_island_challenge(source: Dictionary) -> void:
 	s.island_results = {"roads":2,"power":4,"port":1}
 	s.turn = 4
 	s.stocks.food = 900
+	s.tax = 30
 	var second = advance(advance(s))
 	expect(second.stable_quarters == 2 and not second.has("prosperity_turn"),"Victory awarded before three quarters")
 	var hungry = second.duplicate(true)
@@ -148,7 +149,7 @@ func test_island_challenge(source: Dictionary) -> void:
 	expect(advance(fighting,"campaign").stable_quarters == 0,"War counted as a peaceful quarter")
 	var orders = commands(second)
 	orders.append({"type":"borrow","amount":50,"turn":second.turn,"country":0,"command_id":"loan"})
-	expect(Simulation.step(second,orders).state.stable_quarters == 0,"Borrowing did not reset streak")
+	expect(Simulation.step(second,orders).state.stable_quarters == 3,"Affordable borrowing reset a sustainable quarter")
 	var won = advance(second)
 	expect(won.fair_stage == 3 and won.prosperity_turn == 7 and advance(won).prosperity_turn == 7,"Win missing or awarded twice")
 	var invalid = won.duplicate(true)

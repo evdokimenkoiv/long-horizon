@@ -2622,3 +2622,105 @@ msgstr "Licenses"
 
 msgid "Посмотреть заставку"
 msgstr "Watch the intro"
+
+msgid "Следующий ход"
+msgstr "Next turn"
+
+msgid "Этот ход"
+msgstr "This turn"
+
+msgid "К первой ярмарке"
+msgstr "Our first fair"
+
+msgid "Свет"
+msgstr "Power"
+
+msgid "Соседи"
+msgstr "Neighbours"
+
+msgid "Доставка"
+msgstr "Delivery"
+
+msgid "Купят больше"
+msgstr "Will buy more"
+
+msgid "Купят меньше"
+msgstr "Will buy less"
+
+msgid "Повторить"
+msgstr "Replay"
+
+msgid "Через ход · одна бригада"
+msgstr "Next turn · one crew"
+
+msgid "Через ход · две бригады"
+msgstr "Next turn · two crews"
+
+msgid "Прогноз плана"
+msgstr "Your plan: forecast"
+
+msgid "После зимы запасы еды пусты."
+msgstr "Winter has emptied the food stores."
+
+msgid "Груз ждёт мира"
+msgstr "Cargo awaits peace"
+
+msgid "%s\n%d х."
+msgstr "%s\n%d turns"
+
+msgid "%s. До завершения: %d ходов."
+msgstr "%s. Finishes in %d turns."
+
+msgid "Затем нужен ход на выработку и топливо."
+msgstr "Generation needs fuel and starts the following turn."
+
+msgid "Выпускники"
+msgstr "Graduates"
+
+msgid "Станки"
+msgstr "Machinery"
+
+msgid "%s. На рынке %d еды. Семьи купили %d из %d."
+msgstr "%s. Market food: %d. Families bought %d of %d needed."
+
+msgid "Доходы должны покрывать счета и выплаты"
+msgstr "Income must cover bills and support"
+
+msgid "Три хода: еда, оплаченные счета и мир."
+msgstr "Three turns: food, paid bills and peace."
+
+msgid "Дальше — еда, оплаченные счета и мир."
+msgstr "Next: food, paid bills and peace."
+
+msgid "Учебный остров в новой игре"
+msgstr "Learning island in new games"
+
+msgid "Показывать доставку по шагам"
+msgstr "Show deliveries step by step"
+
+msgid "За ход: хуже"
+msgstr "This turn: worse"
+
+msgid "За ход: без перемен"
+msgstr "This turn: unchanged"
+
+msgid "За ход: лучше"
+msgstr "This turn: better"
+
+msgid "Изменить меру"
+msgstr "Change measure"
+
+msgid "Еда от соседей"
+msgstr "Food from neighbours"
+
+msgid "Начните с поставок в порт."
+msgstr "Start with supplies to the port."
+
+msgid "Дорога помогла"
+msgstr "The road helped"
+
+msgid "Купили больше"
+msgstr "Bought more"
+
+msgid "Купили меньше"
+msgstr "Bought less"

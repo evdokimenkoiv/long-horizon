@@ -16,6 +16,7 @@ var world_seed: int
 var points: Array
 var initial_forecast: Dictionary
 var replacing = false
+var first_harvest = false
 var editing = false
 var ocean = ShaderMaterial.new()
 var sheet = PanelContainer.new()
@@ -69,6 +70,7 @@ func _ready() -> void:
 	seed_row.add_child(code)
 	seed_row.add_child(make_button("Другой остров",reroll))
 	body.add_child(caption("Первый ход без новых решений",14))
+	if first_harvest: body.add_child(caption("После зимы запасы еды пусты.",14))
 	for i in TITLES.size(): add_region(i)
 	budget.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	budget.add_theme_color_override("font_color",INK)

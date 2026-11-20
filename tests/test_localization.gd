@@ -85,7 +85,7 @@ func run() -> void:
 	game.open_road_preview()
 	await wait_layout()
 	inspect_screen(game)
-	expect(game.world_map.outlook_heading.atr(game.world_map.outlook_heading.text).contains("coins"), "Road outlook")
+	expect(game.food_scene.tr(game.food_scene.caption).contains("crew"), "Road scene forecast")
 	game.extra_road_crew = true
 	game.confirm_market_road()
 	var state = game.session.state.duplicate(true)

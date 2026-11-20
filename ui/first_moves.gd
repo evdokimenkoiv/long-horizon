@@ -6,6 +6,14 @@ static func tip(game: GameSession) -> Dictionary:
 	if not game.tutorial_enabled or s.turn >= 8: return {}
 	var valley = s.regions[0]
 	var city = s.regions[1]
+	# A random island may be limited by power rather than roads. Do not promise
+	# extra purchases from acceleration when the real comparison shows none.
+	if s.turn == 0 and s.get("opening") == "first_harvest":
+		var outlook = game.road_delivery_preview()
+		if not outlook.has("error") and outlook.in_baskets <= 0:
+			var delivery = card("choose",2,"Еда от соседей","Начните с поставок в порт.")
+			delivery.action = "food_pact"
+			return delivery
 	if valley.built.roads and not city.built.power and Simulation.island_results(s).has("power"):
 		return card("lit",1,"Город получил свет","Соседняя станция снабдила город по сети.")
 	if valley.built.roads and city.built.power:

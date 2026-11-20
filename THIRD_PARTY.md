@@ -1,5 +1,28 @@
 # Компоненты и ресурсы
 
+## Прилавок и покупатели 0.33
+
+`art/map/market-stall.png` и `art/map/market-family.png` созданы встроенным ImageGen 20 ноября 2026 года для проекта. Это оригинальные PNG 1254×1254 с прозрачным фоном; Godot уменьшает их до 512 px при импорте и строит mipmaps. Еду и полосы покупок добавляет игра из фактического отчёта. Иллюстрации не содержат данных из сторонних фотографий или реальных семей.
+
+<details>
+<summary>Точные запросы к ImageGen</summary>
+
+Прилавок:
+
+```text
+Create a SINGLE isolated production-ready 2D game sprite for a warm colorful economic strategy for teens. Transparent background. A compact charming wooden farmers market stall seen straight-on in slight 3/4 isometric view, striped terracotta and cream cloth canopy, sturdy honey wood, EMPTY counter and EMPTY lower display shelf clearly visible (the game adds food separately). No vendor, no people, no crates of goods, no food, no signs or text. Rich polished hand-painted cartoon illustration, confident dark teal outlines, warm sunlight, rounded inviting shapes, not infantile, not pixel art, readable silhouette when displayed 90 px wide. Entire sprite in frame with 8 percent transparent padding, no ground rectangle, no background, no cast shadow outside its own footprint. Centered composition, square image.
+```
+
+Покупатели:
+
+```text
+Create a SINGLE isolated production-ready 2D character-group game sprite for a warm colorful economic strategy for teens. Transparent background. A friendly young adult woman wearing a simple teal jacket and ochre trousers, standing beside a teenager in a coral hoodie, both heading slightly toward the LEFT as market customers, faces curious and expectant, subtle neutral smiles, not celebrating. The adult holds one large clearly EMPTY wicker shopping basket at waist height toward the left, open top visible. Whole bodies with feet, no cropping, ample transparent margin. Refined hand-painted cartoon style with confident dark teal outlines, warm golden lighting, rounded readable shapes; tasteful contemporary storybook game art, not childish chibi, no text, no logos, no background, no extra objects, no food, no coins. Strong clean silhouette that remains readable at 100px tall, portrait composition within a square canvas.
+```
+
+</details>
+
+## Движок и общие ресурсы
+
 Движок: **Godot Engine 4.7.2**, лицензия MIT. Официальные сведения и текст лицензии: https://godotengine.org/license/.
 
 Движок скачивается отдельно с официального адреса и не хранится в Git-репозитории. При распространении собранного приложения необходимо сохранить уведомления Godot и входящих в сборку компонентов согласно их лицензиям.

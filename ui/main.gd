@@ -9,6 +9,7 @@ const BudgetBars = preload("res://ui/budget_bars.gd")
 const FirstMoves = preload("res://ui/first_moves.gd")
 const TitleScreen = preload("res://ui/title_screen.gd")
 const IslandSetup = preload("res://ui/island_setup.gd")
+const FoodScene = preload("res://ui/food_scene.gd")
 const INK = Color("173a40")
 const MUTED = Color("465e64")
 const ACCENT = Color("925120")
@@ -71,6 +72,9 @@ var selected_security = ""
 var lesson: Dictionary = {}
 var title_screen
 var playing = false
+var food_scene
+var goal_focus = ""
+var map_motion = true
 
 func _ready() -> void:
 	# Container layout follows actual available space, including foldable resize events.
@@ -188,6 +192,7 @@ func open_island_setup(world_seed: int, goals: bool) -> void:
 	setup_goals = goals
 	island_setup = IslandSetup.new()
 	island_setup.world_seed = world_seed
+	island_setup.first_harvest = goals
 	island_setup.replacing = playing or FileAccess.file_exists(session.save_path) or FileAccess.file_exists(session.save_path+".bak")
 	island_setup.start_requested.connect(start_island)
 	island_setup.dismissed.connect(cancel_island_setup)
@@ -216,7 +221,7 @@ func start_island(world_seed: int, points: Array) -> void:
 		if saved:
 			island_setup.show_error(saved)
 			return
-	var fresh = GameSession.new(world_seed,points)
+	var fresh = GameSession.new(world_seed,points,setup_goals)
 	fresh.save_path = session.save_path
 	fresh.tutorial_enabled = setup_goals
 	var error = fresh.save_game()
@@ -242,6 +247,11 @@ func enter_game(game: GameSession) -> void:
 		title_screen.queue_free()
 		title_screen = null
 	world_map = null
+	food_scene = null
+	goal_focus = ""
+	var settings = ConfigFile.new()
+	settings.load(GameText.settings_path(game.save_path))
+	map_motion = settings.get_value("start","map_motion",true)
 	session = game
 	playing = true
 	seed_text = str(session.state.seed)
@@ -425,6 +435,8 @@ func render() -> void:
 	# Keep a delivery in motion when a fold or a tab switch rebuilds the layout.
 	if is_instance_valid(world_map):
 		world_map.get_parent().remove_child(world_map)
+	if is_instance_valid(food_scene) and food_scene.get_parent() != null:
+		food_scene.get_parent().remove_child(food_scene)
 	if is_instance_valid(content_margin):
 		remove_child(content_margin)
 		content_margin.queue_free()
@@ -438,6 +450,10 @@ func render() -> void:
 	var s = session.state
 	var view = session.preview()
 	lesson = FirstMoves.tip(session)
+	if session.tutorial_enabled and narrow_page == 0:
+		var focus = TurnPresentation.next_goal(s,goal_focus)
+		if goal_focus.is_empty() and lesson.get("action") == "food_pact": focus = "port"
+		if focus: selected_region = {"roads":0,"power":1,"port":2}[focus]
 	forecast_result = session.forecast() if s.turn < Catalog.MAX_TURNS else {"ok":false,"error":"Кампания завершена."}
 	render_toolbar(root_box)
 	if narrow_page != 0 and (narrow or session.tutorial_enabled):
@@ -461,7 +477,10 @@ func render() -> void:
 	if split_map:
 		var columns = HBoxContainer.new()
 		map_shell.add_child(columns)
-		map_parent = columns
+		var map_column = VBoxContainer.new()
+		map_column.size_flags_horizontal = SIZE_EXPAND_FILL
+		columns.add_child(map_column)
+		map_parent = map_column
 		columns.add_child(map_scroll)
 		map_scroll.custom_minimum_size.x = clampf(size.x*.38,248,300)
 	else:
@@ -473,7 +492,7 @@ func render() -> void:
 	var next_challenge = goals.size() == 3 and s.has("stable_quarters")
 	var header = HBoxContainer.new()
 	map_box.add_child(header)
-	var title = "Остров ожил!" if goals.size() == 3 else "Оживи остров"
+	var title = "Остров ожил!" if goals.size() == 3 else "К первой ярмарке"
 	if goals.size() < 3 and goals.get("roads",-1) == s.turn:
 		title = "Первый рейс!" if s.regions[0].last_output.get("food",0) > 0 else "Дорога открыта!"
 	if next_challenge: title = "Ярмарка открыта" if s.has("prosperity_turn") else "Три мирных квартала"
@@ -500,7 +519,8 @@ func render() -> void:
 		world_map.sign_pressed.connect(func(): open_utility("sign"))
 	world_map.size_flags_vertical = SIZE_EXPAND_FILL
 	world_map.size_flags_horizontal = SIZE_EXPAND_FILL if split_map else SIZE_FILL
-	world_map.custom_minimum_size.y = 120 if split_map else (185 if narrow else 200) + (76 if choosing_road else 0)
+	world_map.visible = not (split_map and size.y < 480 and choosing_road)
+	world_map.custom_minimum_size.y = 120 if split_map else (150 if choosing_road else 185)
 	world_map.road_preview = choosing_road
 	world_map.show_harvest = not choosing_road and narrow_page == 0 and s.turn == 0 and session.queued.is_empty() and lesson.get("project") == "roads"
 	if choosing_road:
@@ -508,12 +528,31 @@ func render() -> void:
 	world_map.set_regions(s,selected_region,session.queued)
 	map_parent.add_child(world_map)
 	if split_map: map_parent.move_child(world_map,0)
+	if not is_instance_valid(food_scene):
+		food_scene = FoodScene.new()
+		food_scene.help_requested.connect(func(): open_utility("market"))
+		food_scene.finished.connect(func():
+			if is_instance_valid(world_map):
+				world_map.story_busy = false
+				world_map.place_buttons())
+	(map_parent if split_map else map_box).add_child(food_scene)
+	food_scene.size_flags_horizontal = SIZE_EXPAND_FILL
+	food_scene.size_flags_vertical = SIZE_EXPAND_FILL if split_map else SIZE_SHRINK_CENTER
+	food_scene.compact_scene = map_columns or size.y < 700
+	food_scene.motion = map_motion
+	food_scene.visible = narrow_page == 0 and (session.tutorial_enabled or choosing_road) and (not split_map or size.y >= 480 or choosing_road)
+	world_map.story_expanded = food_scene.visible
+	if food_scene.visible: update_food_scene()
+	else:
+		food_scene.finish()
+		world_map.place_buttons()
 	if s.has("prosperity_turn") and expanded:
 		render_ferry(map_box,view)
 	elif session.tutorial_enabled:
 		if choosing_road: render_road_preview(map_box)
 		elif next_challenge: render_prosperity(map_box)
 		else: render_island_actions(map_box,goals)
+	if session.tutorial_enabled: render_upcoming(map_box)
 	render_map_story(map_box)
 	var side = PanelContainer.new()
 	inspector = side
@@ -621,7 +660,7 @@ func render_map_story(parent: Node) -> void:
 			var p = builds.back()
 			parent.add_child(label(GameText.format("%s · %d кв.", [Catalog.PROJECTS[p.project].name,Catalog.project_terms(p).turns]),14,MUTED,true))
 		elif Simulation.island_results(s).size() == 3 and not s.has("stable_quarters") and s.event.is_empty():
-			parent.add_child(label("Дальше — три сытых квартала в мире, без новых займов.",15,INK,true))
+			parent.add_child(label("Дальше — еда, оплаченные счета и мир.",15,INK,true))
 		return
 	var news = s.report.get("news",[])
 	var row = HBoxContainer.new()
@@ -668,6 +707,60 @@ func render_road_preview(parent: Node) -> void:
 		options.add_child(choice)
 	var cost: int = Catalog.project_terms(Catalog.market_road_order(extra_road_crew)).cost
 	parent.add_child(label(tr("После заказа в казне %d монет") % (funds-cost),14,MUTED,true))
+	var outlook = session.road_delivery_preview()
+	if outlook.has("error"): parent.add_child(label(GameText.message(outlook.error),14,WARNING_INK,true))
+
+func update_food_scene() -> void:
+	var s = session.state
+	var report: Dictionary = s.report
+	var baseline: Dictionary = report.get("road_effect",{})
+	var heading = "Этот ход"
+	if not baseline.is_empty(): heading = "Дорога помогла" if report.food_sold > baseline.food_sold else "Дорога открыта!"
+	var key = "actual:%d:%d" % [s.seed,s.turn]
+	var actual = s.turn > 0
+	if choosing_road:
+		var outlook = session.road_delivery_preview()
+		if outlook.has("error"):
+			food_scene.hide()
+			world_map.story_expanded = false
+			world_map.story_busy = false
+			world_map.place_buttons()
+			return
+		report = outlook.early if extra_road_crew else outlook.ordinary
+		baseline = outlook.ordinary if extra_road_crew else {}
+		heading = "Через ход · две бригады" if extra_road_crew else "Через ход · одна бригада"
+		key = "preview:"+str(extra_road_crew)
+		actual = false
+	elif (s.turn == 0 or not session.queued.is_empty()) and forecast_result.ok:
+		report = forecast_result.planned.report
+		baseline = {}
+		heading = "Прогноз плана" if not session.queued.is_empty() else "Без новых решений"
+		key = "plan:"+str(session.queued.hash())
+		actual = false
+	food_scene.action_caption = "Изменить меру" if world_map.market_pending else ""
+	if not choosing_road and not food_scene.action_caption and world_map.market_can_act():
+		food_scene.action_caption = "Помочь с покупкой" if world_map.market.food == "Мало денег" else "Пополнить прилавок"
+	food_scene.present(report,heading,key,actual,baseline)
+	food_scene.visible = not food_scene.frame.is_empty()
+	world_map.story_busy = actual and food_scene.time < food_scene.LENGTH
+	world_map.place_buttons()
+
+func render_upcoming(parent: Node) -> void:
+	var items = TurnPresentation.upcoming(session.state,session.queued)
+	if items.is_empty(): return
+	var row = HBoxContainer.new()
+	row.add_theme_constant_override("separation",4)
+	parent.add_child(row)
+	for item in items:
+		var names = {"roads":"Дорога","power":"Станция","school":"Колледж","repair":"Ремонт","ship":"Станки","graduates":"Выпускники"}
+		var text = GameText.format("%s\n%d х.",[names[item.kind],item.turns])
+		if item.get("waiting",false): text = "Груз ждёт мира"
+		var b = button(text,func(): open_utility("plan") if item.planned else open_utility("details"))
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size",13)
+		b.accessibility_name = GameText.format("%s. До завершения: %d ходов.",[names[item.kind],item.turns])
+		if item.kind == "power": b.accessibility_description = tr("Затем нужен ход на выработку и топливо.")
+		row.add_child(b)
 
 func confirm_market_road() -> void:
 	if not choosing_road: return
@@ -675,12 +768,29 @@ func confirm_market_road() -> void:
 	queue(Catalog.market_road_order(extra_road_crew))
 
 func render_island_actions(parent: Node, goals: Dictionary) -> void:
-	var row: BoxContainer = VBoxContainer.new() if map_columns else HBoxContainer.new()
+	var s = session.state
+	var focused = TurnPresentation.next_goal(s,goal_focus)
+	if goal_focus.is_empty() and lesson.get("action") == "food_pact": focused = "port"
+	var trail = HBoxContainer.new()
+	trail.add_theme_constant_override("separation",4)
+	parent.add_child(trail)
+	for step in [["roads","Рынок",MapView.HARVEST_TRUCK],["power","Свет",MapView.SPRITES.power],["port","Соседи",MapView.GRAIN_BOAT]]:
+		var key: String = step[0]
+		var b = button(("✓ " if goals.has(key) else "")+tr(step[1]),func(): goal_focus = key; render(),focused == key)
+		b.name = "Goal_"+key
+		b.icon = step[2]
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width",24)
+		b.add_theme_font_size_override("font_size",13)
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		b.disabled = goals.has(key)
+		trail.add_child(b)
+	var row = VBoxContainer.new()
 	row.add_theme_constant_override("separation",4)
 	parent.add_child(row)
-	var s = session.state
 	for item in [["roads","К рынку",0,MapView.HARVEST_TRUCK,Color("f8e8bf")],["power","Свет в город",1,MapView.SPRITES.power,Color("f5dfcc")],["port","Еда в порт",2,MapView.GRAIN_BOAT,Color("d6ebe5")]]:
 		var key: String = item[0]
+		if key != focused: continue
 		var cmd = {"type":"security","action":"food_pact"} if key == "port" else {"type":"project","region":item[2],"project":key}
 		var pending = session.queued.filter(func(c): return (c.get("action") == "food_pact") if key == "port" else (c.get("project") == key and c.get("region") == item[2]))
 		var subtitle = "Договор" if key == "port" else tr("%d монет") % Catalog.PROJECTS[key].cost
@@ -723,10 +833,10 @@ func render_island_actions(parent: Node, goals: Dictionary) -> void:
 		b.icon = item[3]
 		b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		b.expand_icon = true
-		b.add_theme_constant_override("icon_max_width",46 if map_columns and size.y < 480 else (68 if compact else 82))
-		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER if compact else HORIZONTAL_ALIGNMENT_LEFT
-		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP if compact else VERTICAL_ALIGNMENT_CENTER
-		b.custom_minimum_size.y = 48 if map_columns and size.y < 480 else (96 if compact else 70)
+		b.add_theme_constant_override("icon_max_width",46)
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+		b.custom_minimum_size.y = 58
 		b.add_theme_font_size_override("font_size",14 if compact else 16)
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		var surface = ticket(GOLD if not pending.is_empty() else item[4])
@@ -828,11 +938,11 @@ func render_prosperity(parent: Node) -> void:
 	var r = s.report
 	var row = HBoxContainer.new()
 	parent.add_child(row)
-	for item in [["Еда",r.food_sold >= r.food_need],["Бюджет",r.unmet == 0 and r.borrowed + r.manual_borrowed == 0],["Мир",r.get("peaceful_quarter",not s.security.war)]]:
+	for item in [["Еда",r.food_sold >= r.food_need],["Бюджет",Simulation.budget_ready(r)],["Мир",r.get("peaceful_quarter",not s.security.war)]]:
 		var b = button(("%s ✓" if item[1] else "%s !") % tr(item[0]),open_prosperity_action.bind(item[0]))
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		row.add_child(b)
-	var line = s.report.get("fair_delay","Готовим ярмарку · нужны три сытых и мирных квартала без займов.")
+	var line = s.report.get("fair_delay","Три хода: еда, оплаченные счета и мир.")
 	parent.add_child(label(line,14,INK,true))
 
 func open_ferry() -> void:
@@ -1016,7 +1126,7 @@ func guided_choice() -> bool:
 func turn_caption() -> String:
 	if session.state.turn >= Catalog.MAX_TURNS: return "Итоги"
 	if not forecast_result.ok: return "К событию"
-	return "Завершить квартал"
+	return "Следующий ход"
 
 func turn_action() -> void:
 	if session.state.turn >= Catalog.MAX_TURNS: show_epilogue()
@@ -2155,9 +2265,11 @@ func test_first_moves() -> void:
 	basket = MapView.market_result(lean)
 	assert(not basket.crop and not basket.on_sale and basket.food == "Мало еды" and basket.trend == 0)
 	lean.regions[0].built.roads = 0
-	assert(MapView.market_result(lean).is_empty())
+	assert(MapView.market_result(lean).food == "Мало еды")
+	find_child("Goal_power",true,false).pressed.emit()
 	click_test_button(map_area,"Свет в город\n90 монет")
 	assert(session.queued.size() == 1 and session.queued[0].project == "power" and narrow_page == 0)
+	find_child("Goal_port",true,false).pressed.emit()
 	click_test_button(map_area,"Еда в порт\nДоговор")
 	click_test_button(map_area,"Еда в порт\n✓ В плане")
 	assert(session.queued.size() == 1 and Simulation.island_results(session.state).size() == 1)
@@ -2211,19 +2323,19 @@ func test_market_decisions() -> void:
 		render()
 		await get_tree().process_frame
 		world_map._process(3)
-		assert(world_map.market_button.is_visible_in_tree() and world_map.market_button.size.y >= 44)
+		assert(food_scene.help.is_visible_in_tree() and food_scene.help.size.y >= 44)
 		var before = session.state.duplicate(true)
-		world_map.market_button.pressed.emit()
+		food_scene.help.pressed.emit()
 		assert(overlay_kind == "market" and session.queued.is_empty())
 		var caption = "Выплатить семьям\nРазово из казны" if money else "Закупить еду\nРазово из казны"
 		click_test_button(future_overlay,caption)
-		assert(session.state == before and session.queued.size() == 1 and next_button.text == "Завершить квартал")
+		assert(session.state == before and session.queued.size() == 1 and next_button.text == "Следующий ход")
 		var outlook = session.queued[0].outlook.duplicate()
 		assert(session.save_game().is_empty() and session.load_game().is_empty() and session.queued[0].outlook == outlook)
-		world_map.market_button.pressed.emit()
+		food_scene.help.pressed.emit()
 		click_test_button(future_overlay,"Снять решение рынка")
 		assert(session.queued.is_empty() and world_map.market_note.is_empty())
-		world_map.market_button.pressed.emit()
+		food_scene.help.pressed.emit()
 		click_test_button(future_overlay,caption)
 		next_button.pressed.emit()
 		assert(session.state.turn == before.turn + 1 and session.state.report.market_effect.difference > 0)

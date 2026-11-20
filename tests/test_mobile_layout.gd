@@ -108,12 +108,23 @@ func flow(dim: Vector2i, language: String, density=1.0, inset=Vector4i.ZERO, lis
 	var allow_scroll = not listing and dim != Vector2i(896,414)
 	if not await tap(game.find_child("TwoCrews",true,false),allow_scroll): return
 	if not expect(game.extra_road_crew,"Second crew missed"): return
+	if not expect(game.food_scene.frame == TurnPresentation.food(game.session.road_delivery_preview().early),"Scene did not follow selected crew"): return
+	if dim == Vector2i(374,873):
+		var same_scene = game.food_scene
+		var picture = same_scene.frame.duplicate(true)
+		for fold_size in [Vector2i(740,824),Vector2i(824,740),dim]:
+			root.size = fold_size
+			await frames(5)
+			expect(game.food_scene == same_scene and game.food_scene.frame == picture and game.extra_road_crew,"Folding lost the preview or selected crew")
+			expect(game.session.state.turn == 0 and game.session.queued.is_empty(),"Folding a preview executed the order")
 	if not await tap(game.find_child("OneCrew",true,false),allow_scroll): return
 	if not expect(not game.extra_road_crew,"First crew missed"): return
 	if not await tap(game.next_button): return
 	if not expect(game.session.queued.size()==1 and not game.choosing_road,"Order not queued"): return
 	if not await tap(game.next_button): return
 	if not expect(game.session.state.turn==1,"End turn did not respond"): return
+	if game.food_scene.time < game.food_scene.LENGTH:
+		if not await tap(game.food_scene.replay,true): return
 	if not await tap(game.world_map.sign_button,true): return
 	if not expect(is_instance_valid(game.future_overlay) and game.overlay_kind=="sign","Marker missed"): return
 	if listing: await snap(gallery+"3")

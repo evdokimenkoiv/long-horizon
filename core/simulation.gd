@@ -9,10 +9,15 @@ static func random_int(state: Dictionary, low: int, high: int) -> int:
 	state.rng = (int(state.rng) * 48271) % 2147483647
 	return low + int(state.rng) % (high - low + 1)
 
-static func create_world(seed_value: int, start_points: Variant = null) -> Dictionary:
+static func create_world(seed_value: int, start_points: Variant = null, first_harvest: bool = false) -> Dictionary:
 	var points = IslandOrigin.from_seed(seed_value) if start_points == null else start_points
 	if not IslandOrigin.valid(points): return {}
-	return _starting_world(seed_value,points)
+	var world = _starting_world(seed_value,points)
+	if first_harvest:
+		world.opening = "first_harvest"
+		world.stocks.food = 0
+		world.history[0] = metrics(world)
+	return world
 
 static func starting_forecast(seed_value: int, points: Array) -> Dictionary:
 	if not IslandOrigin.valid(points,false): return {}
@@ -68,6 +73,13 @@ static func average(s: Dictionary, key: String) -> int:
 	for r in s.regions:
 		total += int(r[key])
 	return total / maxi(s.regions.size(), 1)
+
+# Borrowing for an investment is not an operating income. A sustainable quarter
+# pays promised support and recurring bills from taxes, without emergency credit.
+static func budget_ready(r: Dictionary) -> bool:
+	return r.get("unmet",1) == 0 and r.get("borrowed",1) == 0 \
+		and r.get("support",-1) == r.get("support_limit",0) \
+		and r.get("taxes",0) >= r.get("upkeep",0)+r.get("interest_due",0)+r.get("support_limit",0)
 
 static func move_money(s: Dictionary, from: String, to: String, amount: int, reason: String = "transfer") -> void:
 	assert(amount >= 0)
@@ -557,14 +569,24 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	if not source.has("island_results"): s.island_results = island_results(source)
 	s.island_results = island_results(s)
 	if island_results(source).size() == 3 and not s.has("prosperity_turn"):
-		var stable = peaceful_quarter and food_sold == food_need and unmet == 0 and borrowed + manual_borrowed == 0
+		var stable = peaceful_quarter and food_sold == food_need and budget_ready(s.report)
 		s.stable_quarters = int(source.get("stable_quarters",0)) + 1 if stable else 0
 		s.fair_stage = maxi(source.get("fair_stage",source.get("stable_quarters",0)),s.stable_quarters)
 		if not stable:
-			s.report.fair_delay = "Ярмарка ждёт мира" if not peaceful_quarter else ("Семьям не хватило еды" if food_sold < food_need else ("Остались неоплаченные счета" if unmet > 0 else "В этом квартале понадобился заём"))
+			s.report.fair_delay = "Ярмарка ждёт мира" if not peaceful_quarter else ("Семьям не хватило еды" if food_sold < food_need else "Доходы должны покрывать счета и выплаты")
 		if s.stable_quarters == 3: s.prosperity_turn = s.turn
 		s.report.peaceful_quarter = peaceful_quarter
 	s.history.append(metrics(s))
+	if s.regions[0].built.roads > source.regions[0].built.roads:
+		# Compare this exact quarter without the newly opened valley road. For
+		# an ongoing build its sunk cost stays paid; only completion is withheld.
+		var without_road = source.duplicate(true)
+		without_road.projects = without_road.projects.filter(func(p): return not (p.region == 0 and p.key == "roads"))
+		var other_orders = commands.filter(func(c): return not (c.type == "project" and c.region == 0 and c.project == "roads"))
+		var alternative = step(without_road,other_orders,false)
+		if alternative.ok:
+			var r: Dictionary = alternative.state.report
+			s.report.road_effect = {"food_available":r.food_available,"food_sold":r.food_sold,"food_affordable":r.food_affordable,"food_need":r.food_need}
 	if not market_choice.is_empty():
 		# Same opening stocks, other orders and event answer. Do not draw another event.
 		var other = commands.filter(func(c): return not c.get("market",false))

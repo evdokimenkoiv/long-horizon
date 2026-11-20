@@ -23,6 +23,7 @@ var settings_sheet = PanelContainer.new()
 var notice = Label.new()
 var seed_field = LineEdit.new()
 var goals_toggle = CheckButton.new()
+var motion_toggle = CheckButton.new()
 var intro_choice = OptionButton.new()
 var language_choice: OptionButton
 var resume_button: Button
@@ -205,9 +206,12 @@ func build_settings() -> void:
 	seed_field.custom_minimum_size.y = 44
 	seed_field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
 	box.add_child(seed_field)
-	goals_toggle.text = "Цели в новой игре"
+	goals_toggle.text = "Учебный остров в новой игре"
 	goals_toggle.custom_minimum_size.y = 44
 	box.add_child(goals_toggle)
+	motion_toggle.text = "Показывать доставку по шагам"
+	motion_toggle.custom_minimum_size.y = 44
+	box.add_child(motion_toggle)
 	var intro_label = Label.new()
 	intro_label.text = "При запуске"
 	box.add_child(intro_label)
@@ -230,6 +234,7 @@ func open_settings() -> void:
 	language_choice.select(GameText.LANGUAGES.find(TranslationServer.get_locale()))
 	seed_field.text = str(prefs.get_value("start","seed",""))
 	goals_toggle.button_pressed = prefs.get_value("start","goals",true)
+	motion_toggle.button_pressed = prefs.get_value("start","map_motion",true)
 	intro_choice.select(intro_mode())
 	settings_error.hide()
 	actions.hide()
@@ -253,6 +258,7 @@ func save_settings() -> void:
 	var updated = ConfigFile.new()
 	updated.set_value("start","seed",code)
 	updated.set_value("start","goals",goals_toggle.button_pressed)
+	updated.set_value("start","map_motion",motion_toggle.button_pressed)
 	updated.set_value("start","intro_mode",intro_choice.selected)
 	var language: String = GameText.LANGUAGES[language_choice.selected]
 	updated.set_value("start","language",language)

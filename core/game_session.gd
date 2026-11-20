@@ -7,8 +7,8 @@ var next_id = 1
 var tutorial_enabled = true
 var save_path = "user://campaign.json"
 
-func _init(seed_value: int = 42, start_points: Variant = null) -> void:
-	state = Simulation.create_world(seed_value,start_points)
+func _init(seed_value: int = 42, start_points: Variant = null, first_harvest: bool = false) -> void:
+	state = Simulation.create_world(seed_value,start_points,first_harvest)
 
 func preview() -> Dictionary:
 	var copy = state.duplicate(true)
@@ -66,6 +66,7 @@ func road_delivery_preview() -> Dictionary:
 	var ordinary: Dictionary = reports[0]
 	var early: Dictionary = reports[1]
 	return {"early_cargo":early_cargo,"food_need":early.food_need,
+		"ordinary":ordinary,"early":early,
 		"ordinary_basket":ordinary.food_sold,"early_basket":early.food_sold,
 		"on_stall":early.food_available - ordinary.food_available,
 		"in_baskets":early.food_sold - ordinary.food_sold,
@@ -166,6 +167,7 @@ static func integers(value):
 static func valid_state(s) -> bool:
 	if not s is Dictionary:
 		return false
+	if s.has("opening") and s.opening != "first_harvest": return false
 	if s.has("origin"):
 		if not s.origin is Dictionary or s.origin.get("version") != IslandOrigin.VERSION or not IslandOrigin.valid(s.origin.get("points")):
 			return false
@@ -259,6 +261,12 @@ static func valid_state(s) -> bool:
 			for good in Catalog.GOODS:
 				if not s.report[key].get(good) is int:
 					return false
+		if s.report.has("road_effect"):
+			var road_effect = s.report.road_effect
+			if not road_effect is Dictionary: return false
+			for key in ["food_available","food_sold","food_affordable","food_need"]:
+				if not road_effect.get(key) is int or road_effect[key] < 0 or road_effect[key] > 1000000: return false
+			if road_effect.food_sold > mini(road_effect.food_need,mini(road_effect.food_available,road_effect.food_affordable)): return false
 		if s.report.has("ferry_open"):
 			if not s.report.ferry_open is bool or not s.has("prosperity_turn") or s.turn <= s.prosperity_turn: return false
 			var guests = s.report.exports.services
@@ -352,6 +360,10 @@ static func decode_save(contents: String) -> Dictionary:
 		if not data.has("migrated_from"): data.migrated_from = 2
 		data.state.version = Catalog.RULES_VERSION
 		data.state.security = Simulation.Security.initial()
+		data.migrated = true
+	if data is Dictionary and data.get("state") is Dictionary and data.state.get("version") == 3:
+		data.state.version = Catalog.RULES_VERSION
+		data.migrated_from = 3
 		data.migrated = true
 	if not data is Dictionary or data.get("schema") != 1 or not valid_state(data.get("state")):
 		return {}

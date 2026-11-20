@@ -38,7 +38,9 @@ func check_generation() -> void:
 				if turn == 1:
 					expect(game.queue_command({"type":"project","region":1,"project":"power"}).is_empty(),"Town plant unavailable")
 					expect(game.queue_command({"type":"security","action":"food_pact"}).is_empty(),"Peaceful food deal unavailable")
-				if turn == 2: expect(game.queue_command({"type":"trade","value":"food"}).is_empty(),"Food imports unavailable")
+				if turn == 2:
+					expect(game.queue_command({"type":"trade","value":"food"}).is_empty(),"Food imports unavailable")
+					expect(game.queue_command({"type":"tax","value":30}).is_empty(),"Sustainable budget policy unavailable")
 				if not game.state.event.is_empty(): game.queue_command({"type":"event","id":game.state.event.id,"choice":"wait"})
 				expect(game.advance().is_empty(),"Campaign stalled")
 				if turn == 5: expect(Simulation.island_results(game.state).size() == 3,"Opening goals unreachable")
