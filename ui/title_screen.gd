@@ -180,9 +180,12 @@ func build_settings() -> void:
 	style.set_corner_radius_all(14)
 	for side in [SIDE_LEFT,SIDE_RIGHT,SIDE_TOP,SIDE_BOTTOM]: style.set_content_margin(side,14)
 	settings_sheet.add_theme_stylebox_override("panel",style)
+	var layout = VBoxContainer.new()
+	settings_sheet.add_child(layout)
 	var scroll = ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	settings_sheet.add_child(scroll)
+	scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	layout.add_child(scroll)
 	var box = VBoxContainer.new()
 	box.size_flags_horizontal = SIZE_EXPAND_FILL
 	scroll.add_child(box)
@@ -222,11 +225,13 @@ func build_settings() -> void:
 	box.add_child(intro_choice)
 	replay_button = add_action(box,"Посмотреть заставку",replay_intro)
 	settings_error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(settings_error)
-	add_action(box,"Сохранить",save_settings,true)
-	add_action(box,"Назад",close_settings)
 	add_action(box,"Перенести партию",func(): utility_requested.emit("transfer"))
 	add_action(box,"Конфиденциальность",func(): utility_requested.emit("privacy"))
+	layout.add_child(settings_error)
+	var footer = HBoxContainer.new()
+	layout.add_child(footer)
+	add_action(footer,"Назад",close_settings).size_flags_horizontal = SIZE_EXPAND_FILL
+	add_action(footer,"Сохранить",save_settings,true).size_flags_horizontal = SIZE_EXPAND_FILL
 	settings_sheet.hide()
 
 func open_settings() -> void:

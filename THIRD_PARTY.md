@@ -27,7 +27,7 @@ Create a SINGLE isolated production-ready 2D character-group game sprite for a w
 
 Движок скачивается отдельно с официального адреса и не хранится в Git-репозитории. При распространении собранного приложения необходимо сохранить уведомления Godot и входящих в сборку компонентов согласно их лицензиям.
 
-Иллюстрация острова в `art/atlas-island.png` создана для проекта с помощью ImageGen. Значки строек — SVG проекта. Надписи, выбор районов, индикаторы и элементы управления рисуются игрой поверх карты.
+Иллюстрация острова в `art/atlas-island.png` создана для проекта с помощью ImageGen. В 0.34 здания и стройплощадки используют общий набор иллюстраций ниже; вспомогательные условные значки остаются SVG проекта. Надписи, выбор районов, индикаторы и элементы управления рисуются игрой поверх карты.
 
 С версии 0.27 интерфейс и карта используют встроенный [Inter](https://github.com/rsms/inter) с кириллицей и латиницей. Файл шрифта взят из [Google Fonts](https://github.com/google/fonts/tree/0b58fb370093f9a9f4ff785d94405710b79de67c/ofl/inter). Copyright 2020 The Inter Project Authors. Текст лицензии SIL Open Font License 1.1 находится в [art/fonts/OFL.txt](art/fonts/OFL.txt) и входит в сборку.
 
@@ -81,6 +81,52 @@ Recompose this exact cinematic story into a tall portrait image, 9:16 vertical f
 
 ```text
 Recompose this exact cinematic story into a tall portrait illustration, 9:16 for the outer screen of a folding phone. Preserve the magical blue-hour seaside town, warmly lit amber windows and garland of bulbs, neighbourly communal dinner with bread and apples, painterly animated-film style, same palette, expressive beautiful characters. Compose the lively table vertically down the frame, a friendly teen with dark hair on the left side and a friendly teen with curly hair on the right side, both near the middle of the image, with other happy neighbours further back. Keep their faces and the warm hearth-like lantern as the portrait's central focal group in the middle 70% of the image width. Let the curving steep town buildings and indigo-peach sky rise above and behind them. Upper 22% of frame is mostly twilight sky for the game's title later, bottom 23% is the tabletop with bread and fruit for buttons later. No text, no UI, no panels.
+```
+
+</details>
+
+## Единые объекты острова 0.34
+
+Четыре исходных PNG созданы встроенным ImageGen в ноябре 2026 года с прозрачным фоном. Референсами служили иллюстрация проекта `art/atlas-island.png` и прежняя `art/map/power-station.png`. Файлы сохранены целиком, без ручной растровой перерисовки. Godot импортирует их с пределом 512 px и mipmaps; прозрачные поля обрезаются только при показе через `GameArt`.
+
+| Файл | Объект | Происхождение |
+| --- | --- | --- |
+| `art/map/college-v2.png` | Колледж | `exec-d0583d1a-ea16-4d31-b572-376587fdd569.png` |
+| `art/map/workshop.png` | Ремонтная мастерская | `exec-3ef6a760-7c61-4d4b-aa3b-8387c8672d31.png` |
+| `art/map/power-station-v2.png` | Станция | `exec-fdf61f17-7ac1-4bfd-b8bb-93a73d19194e.png`, правка исходной генерации |
+| `art/map/construction.png` | Стройплощадка | `exec-6d702861-89a4-4044-93f3-2c090ae2d720.png`, правка исходной генерации |
+
+<details>
+<summary>Точные запросы ImageGen</summary>
+
+college
+
+```text
+Create a matching replacement game-world sprite for the existing Long Horizon illustration set. The first reference is the master art direction (the island); the second is an existing station sprite whose readable compact footprint to retain, but REMOVE the heavy glowing dark halo and avoid glossy 3D shading. Warm Mediterranean storybook 2D ink and flat gouache, fine dark petrol outlines, cream plaster, terracotta roof, teal metal, restrained olive vegetation, same 3/4 elevated view and upper-left sunlight as island. Transparent background, no letters, no text, no logo, no ground rectangle, no vignette or halo. One object, complete silhouette, tightly composed inside a square with 8% clear padding, no separate decorative props, readable at 48px. A small inviting technical college, two-storey cream facade, terracotta pitched roof with small teal cupola, central doorway and three arched windows, a very simple open-book emblem above entrance. A single bush beside steps. NOT a giant campus.
+```
+
+workshop
+
+```text
+Create a matching replacement game-world sprite for the existing Long Horizon illustration set. The first reference is the master art direction (the island); the second is an existing station sprite whose readable compact footprint to retain, but REMOVE the heavy glowing dark halo and avoid glossy 3D shading. Warm Mediterranean storybook 2D ink and flat gouache, fine dark petrol outlines, cream plaster, terracotta roof, teal metal, restrained olive vegetation, same 3/4 elevated view and upper-left sunlight as island. Transparent background, no letters, no text, no logo, no ground rectangle, no vignette or halo. One object, complete silhouette, tightly composed inside a square with 8% clear padding, no separate decorative props, readable at 48px. A compact roadside maintenance workshop: cream single-storey building with terracotta roof, large open teal garage door and a yellow wheelbarrow beside it, a simple wrench emblem above the door. Same world as the reference island.
+```
+
+construction
+
+```text
+Create a matching replacement game-world sprite for the existing Long Horizon illustration set. The first reference is the master art direction (the island); the second is an existing station sprite whose readable compact footprint to retain, but REMOVE the heavy glowing dark halo and avoid glossy 3D shading. Warm Mediterranean storybook 2D ink and flat gouache, fine dark petrol outlines, cream plaster, terracotta roof, teal metal, restrained olive vegetation, same 3/4 elevated view and upper-left sunlight as island. Transparent background, no letters, no text, no logo, no ground rectangle, no vignette or halo. One object, complete silhouette, tightly composed inside a square with 8% clear padding, no separate decorative props, readable at 48px. A small active building foundation with a short wooden scaffolding, cream half-built wall, neatly stacked terracotta bricks and one compact mustard-yellow crane boom overhead. Single cohesive tiny construction site, no workers, no tall industrial tower.
+```
+
+station
+
+```text
+Create a matching replacement game-world sprite for the existing Long Horizon illustration set. The first reference is the master art direction (the island); the second is an existing station sprite whose readable compact footprint to retain, but REMOVE the heavy glowing dark halo and avoid glossy 3D shading. Warm Mediterranean storybook 2D ink and flat gouache, fine dark petrol outlines, cream plaster, terracotta roof, teal metal, restrained olive vegetation, same 3/4 elevated view and upper-left sunlight as island. Transparent background, no letters, no text, no logo, no ground rectangle, no vignette or halo. One object, complete silhouette, tightly composed inside a square with 8% clear padding, no separate decorative props, readable at 48px. A compact electric generating station with cream walls, terracotta pitched roof, one short cream-and-coral chimney, teal equipment at the side, small golden lightning bolt emblem on wall. Match existing station silhouette but flatter ink-and-gouache rendering without the dark halo.
+```
+
+Дополнительная правка станции и стройки удаляла появившийся в первой генерации берег. Целями правки были соответственно `exec-98bbe1a7-3a5a-4d80-a88a-adc0678096ab.png` и `exec-c5a4327a-e8e2-4ea9-ae2c-f4463fde4b07.png`.
+
+```text
+Edit this existing transparent game sprite. Remove ALL water, white foam, waves, harbour/quay features, shoreline rocks, mooring bollards and every bridge arch or hole at its base. This is a DRY-LAND building to overlay on an existing grassy island, NOT a miniature island. Preserve the building and its machinery/scaffolding above the ground line exactly, preserve ink/gouache style and the same colors. Replace the base with one very thin simple dry cream foundation slab directly under the walls only, touching the building; nothing extends sideways beyond the building except a single small shrub. Keep the entire rest of the image transparent, no glow, no background, no ground patch or vignette. Single complete object, no crop, no letters.
 ```
 
 </details>

@@ -113,7 +113,7 @@ func check_story_resize():
 		expect(ui.food_scene == scene and scene.frame == frame and scene.token == token and scene.time >= age,"Folding replaced or rewound the delivery")
 		expect(ui.session.state == state,"Replaying or folding executed a turn")
 	scene.finish()
-	expect(ui.world_map.sign_button.visible,"The next event did not return after delivery")
+	expect(not ui.world_map.story_busy,"Delivery kept future warnings hidden")
 	ui.free()
 	for suffix in ["",".bak",".settings.cfg"]:
 		if FileAccess.file_exists(save_path+suffix): DirAccess.remove_absolute(save_path+suffix)

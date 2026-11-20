@@ -23,8 +23,8 @@ func _draw() -> void:
 	var radius = minf(size.x,size.y)*0.45
 	var color = Color("8bd8ad") if score >= 70 else (Color("ffd276") if score >= 40 else Color("f39d87"))
 	var ink = Color("244457")
-	draw_circle(c,radius,color)
-	for x in [-0.32,0.32]: draw_circle(c+Vector2(x,-0.16)*radius,radius*0.07,ink)
+	draw_circle(c,radius,color,true,-1,true)
+	for x in [-0.32,0.32]: draw_circle(c+Vector2(x,-0.16)*radius,maxf(1,radius*0.07),ink,true,-1,true)
 	if score >= 70: draw_arc(c+Vector2(0,0.05)*radius,radius*0.42,0.15,PI-0.15,20,ink,3,true)
 	elif score >= 40: draw_line(c+Vector2(-0.32,0.32)*radius,c+Vector2(0.32,0.32)*radius,ink,3,true)
 	else: draw_arc(c+Vector2(0,0.6)*radius,radius*0.35,PI+0.15,TAU-0.15,20,ink,3,true)

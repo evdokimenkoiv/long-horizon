@@ -5,6 +5,7 @@ var state: Dictionary
 var queued: Array = []
 var next_id = 1
 var tutorial_enabled = true
+var full_controls = false
 var save_path = "user://campaign.json"
 
 func _init(seed_value: int = 42, start_points: Variant = null, first_harvest: bool = false) -> void:
@@ -127,7 +128,7 @@ func save_game() -> String:
 	return ""
 
 func serialized_game() -> String:
-	return JSON.stringify({"schema":1,"state":state,"queued":queued,"next_id":next_id,"tutorial_enabled":tutorial_enabled})
+	return JSON.stringify({"schema":1,"state":state,"queued":queued,"next_id":next_id,"tutorial_enabled":tutorial_enabled,"full_controls":full_controls})
 
 func transfer_code() -> String:
 	return "LH1-" + Marshalls.raw_to_base64(serialized_game().to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP))
@@ -147,6 +148,7 @@ static func from_transfer(code: String) -> GameSession:
 	game.queued = data.queued
 	game.next_id = data.next_id
 	game.tutorial_enabled = data.get("tutorial_enabled",false) == true
+	game.full_controls = data.get("full_controls",false) == true
 	return game
 
 static func integers(value):
@@ -168,6 +170,7 @@ static func valid_state(s) -> bool:
 	if not s is Dictionary:
 		return false
 	if s.has("opening") and s.opening != "first_harvest": return false
+	if s.has("learning_stage") and (not s.learning_stage is int or s.learning_stage < 0 or s.learning_stage > 3): return false
 	if s.has("origin"):
 		if not s.origin is Dictionary or s.origin.get("version") != IslandOrigin.VERSION or not IslandOrigin.valid(s.origin.get("points")):
 			return false
@@ -327,6 +330,7 @@ func load_game() -> String:
 	next_id = loaded.next_id
 	# Existing campaigns predate the coach: never interrupt them on upgrade.
 	tutorial_enabled = loaded.get("tutorial_enabled",false) == true
+	full_controls = loaded.get("full_controls",false) == true
 	if recovered:
 		state.log.append("Основной файл недоступен: загружена резервная копия.")
 	return ""
@@ -365,6 +369,11 @@ static func decode_save(contents: String) -> Dictionary:
 		data.state.version = Catalog.RULES_VERSION
 		data.migrated_from = 3
 		data.migrated = true
+	if data is Dictionary and data.get("state") is Dictionary and data.state.get("version") == 4:
+		data.state.version = Catalog.RULES_VERSION
+		data.migrated_from = 4
+		data.migrated = true
+	if data is Dictionary and data.has("full_controls") and not data.full_controls is bool: return {}
 	if not data is Dictionary or data.get("schema") != 1 or not valid_state(data.get("state")):
 		return {}
 	# Older saves recorded capacity, access and upkeep, but not the drawing layer.

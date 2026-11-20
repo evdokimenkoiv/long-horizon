@@ -15,7 +15,7 @@ const MUTED = Color("465e64")
 const ACCENT = Color("925120")
 const PAPER = Color("fffaf0")
 const GOLD = Color("ffc456")
-const PROJECT_ART = {"power":preload("res://art/power.svg"), "roads":preload("res://art/roads.svg"), "school":preload("res://art/school.svg"), "repair":preload("res://art/repair.svg")}
+const PROJECT_ART = GameArt.SOURCES
 const GREEN = Color("14664f")
 const WARNING_INK = Color("963c27")
 const GAME_REPO = "https://github.com/evdokimenkoiv/long-horizon"
@@ -77,6 +77,7 @@ var goal_focus = ""
 var map_motion = true
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	# Container layout follows actual available space, including foldable resize events.
 	get_window().content_scale_size = Vector2i.ZERO
 	fit_window()
@@ -519,7 +520,7 @@ func render() -> void:
 		world_map.sign_pressed.connect(func(): open_utility("sign"))
 	world_map.size_flags_vertical = SIZE_EXPAND_FILL
 	world_map.size_flags_horizontal = SIZE_EXPAND_FILL if split_map else SIZE_FILL
-	world_map.visible = not (split_map and size.y < 480 and choosing_road)
+	world_map.visible = not (split_map and size.y < 560 and choosing_road)
 	world_map.custom_minimum_size.y = 120 if split_map else (150 if choosing_road else 185)
 	world_map.road_preview = choosing_road
 	world_map.show_harvest = not choosing_road and narrow_page == 0 and s.turn == 0 and session.queued.is_empty() and lesson.get("project") == "roads"
@@ -531,16 +532,20 @@ func render() -> void:
 	if not is_instance_valid(food_scene):
 		food_scene = FoodScene.new()
 		food_scene.help_requested.connect(func(): open_utility("market"))
+		food_scene.replay_started.connect(func():
+			if is_instance_valid(world_map):
+				world_map.story_busy = true
+				world_map.place_buttons())
 		food_scene.finished.connect(func():
 			if is_instance_valid(world_map):
 				world_map.story_busy = false
 				world_map.place_buttons())
 	(map_parent if split_map else map_box).add_child(food_scene)
 	food_scene.size_flags_horizontal = SIZE_EXPAND_FILL
-	food_scene.size_flags_vertical = SIZE_EXPAND_FILL if split_map else SIZE_SHRINK_CENTER
-	food_scene.compact_scene = map_columns or size.y < 700
+	food_scene.size_flags_vertical = SIZE_EXPAND_FILL if split_map and size.y < 560 and choosing_road else SIZE_SHRINK_END
+	food_scene.compact_scene = size.y < 700
 	food_scene.motion = map_motion
-	food_scene.visible = narrow_page == 0 and (session.tutorial_enabled or choosing_road) and (not split_map or size.y >= 480 or choosing_road)
+	food_scene.visible = narrow_page == 0 and (session.tutorial_enabled or choosing_road) and (not split_map or size.y >= 560 or choosing_road)
 	world_map.story_expanded = food_scene.visible
 	if food_scene.visible: update_food_scene()
 	else:
@@ -633,7 +638,7 @@ func render_map_story(parent: Node) -> void:
 	elif s.has("ship_due"):
 		var left = maxi(0,s.ship_due-s.turn)
 		parent.add_child(label(tr("Станки из порта · через %d кв.") % left if left > 0 else "Корабль ждёт мира",14,INK,true))
-	if s.get("study_turns",0) > 0:
+	if s.get("study_turns",0) > 0 and not session.tutorial_enabled:
 		parent.add_child(label(tr("Поля → колледж · ещё %d кв.") % s.study_turns,14,GREEN,true))
 	elif s.report.get("graduate_return",false):
 		parent.add_child(label("Выпускники открыли теплицу на полях!",15,GREEN,true))
@@ -657,8 +662,7 @@ func render_map_story(parent: Node) -> void:
 	if session.tutorial_enabled:
 		var builds = session.queued.filter(func(c): return c.type == "project")
 		if not builds.is_empty() and s.event.is_empty():
-			var p = builds.back()
-			parent.add_child(label(GameText.format("%s · %d кв.", [Catalog.PROJECTS[p.project].name,Catalog.project_terms(p).turns]),14,MUTED,true))
+			return # The upcoming-project strip already carries the deadline.
 		elif Simulation.island_results(s).size() == 3 and not s.has("stable_quarters") and s.event.is_empty():
 			parent.add_child(label("Дальше — еда, оплаченные счета и мир.",15,INK,true))
 		return
@@ -776,15 +780,21 @@ func render_island_actions(parent: Node, goals: Dictionary) -> void:
 	parent.add_child(trail)
 	for step in [["roads","Рынок",MapView.HARVEST_TRUCK],["power","Свет",MapView.SPRITES.power],["port","Соседи",MapView.GRAIN_BOAT]]:
 		var key: String = step[0]
+		if learning_level() == 0 and key != focused: continue
 		var b = button(("✓ " if goals.has(key) else "")+tr(step[1]),func(): goal_focus = key; render(),focused == key)
 		b.name = "Goal_"+key
-		b.icon = step[2]
+		if size.x >= 390: b.icon = GameArt.get_icon(key)
 		b.expand_icon = true
 		b.add_theme_constant_override("icon_max_width",24)
-		b.add_theme_font_size_override("font_size",13)
+		b.add_theme_font_size_override("font_size",14)
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		b.disabled = goals.has(key)
 		trail.add_child(b)
+	trail.visible = learning_level() > 0
+	if session.state.report.has("learning_unlocked") and not session.full_controls:
+		var notice = button(tr("Открыто: ")+tr(LearningPath.UNLOCKS[LearningPath.level(s)]),func(): open_utility("journey"))
+		notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		parent.add_child(notice)
 	var row = VBoxContainer.new()
 	row.add_theme_constant_override("separation",4)
 	parent.add_child(row)
@@ -830,7 +840,7 @@ func render_island_actions(parent: Node, goals: Dictionary) -> void:
 				open_road_preview()
 			else: queue(cmd))
 		b.disabled = locked or s.turn >= Catalog.MAX_TURNS
-		b.icon = item[3]
+		b.icon = GameArt.get_icon(key)
 		b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		b.expand_icon = true
 		b.add_theme_constant_override("icon_max_width",46)
@@ -1312,6 +1322,43 @@ func show_mood() -> void:
 	var mood = Mood.assess(s)
 	show_text("Почему такой смайлик?", GameText.format("%s\nСлабое место: %s.\n\nУсловия жизни: %d/100\nСостояние объектов: %d/100\nКазна: %d · долг: %d\nОтношения с соседом: %d/100\nАрмия: %d · дисциплина: %d/100\n\nСмайлик — сигнал по самому слабому из четырёх направлений: жизнь, объекты, финансы, безопасность. Он не заменяет индекс благополучия.\n\nФинансы: 100 минус долг/3; при казне меньше 30 оценка не выше 35. Безопасность: 25 во время войны или при беспорядках армии; 40 при отношениях ниже 35; иначе 100.\n\nОт 70 — улыбка; 40–69 — внимание; ниже 40 — тревога. Это подсказка модели, не оценка реальной страны.", [mood.name,mood.reason,s.wellbeing,Simulation.average(s,"condition"),s.treasury,s.debt,s.security.relations,s.security.army,s.security.discipline]))
 
+func learning_level() -> int:
+	return 3 if session.full_controls else LearningPath.level(session.state)
+
+func learning_available(feature: String) -> bool:
+	return LearningPath.available(session.state,feature,session.full_controls)
+
+func learning_hint(parent: Node, feature: String) -> void:
+	parent.add_child(label(feature,20,INK,true))
+	parent.add_child(label("Откроется по мере развития острова.",15,MUTED,true))
+	parent.add_child(button("Путь острова",func(): open_utility("journey")))
+
+func render_learning_path(parent: Node) -> void:
+	var level = LearningPath.level(session.state)
+	for i in 4:
+		var row = HBoxContainer.new()
+		parent.add_child(row)
+		var icon = TextureRect.new()
+		icon.texture = GameArt.get_icon(["roads","power","school","port"][i])
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.custom_minimum_size = Vector2(52,52)
+		row.add_child(icon)
+		var copy = VBoxContainer.new()
+		copy.size_flags_horizontal = SIZE_EXPAND_FILL
+		row.add_child(copy)
+		copy.add_child(label(("✓ " if i < level else "")+tr(LearningPath.TITLES[i]),17,INK if i <= level else MUTED,true))
+		copy.add_child(label(LearningPath.UNLOCKS[i],14,MUTED,true))
+	parent.add_child(label(LearningPath.NEXT[level],16,GREEN,true))
+	var all_tools = button("Все возможности открыты" if session.full_controls else "Открыть все возможности",func():
+		session.full_controls = true
+		var error = session.save_game()
+		close_future()
+		show_status(error if error else "Все возможности открыты",not error.is_empty()))
+	all_tools.name = "OpenAllTools"
+	all_tools.disabled = session.full_controls
+	parent.add_child(all_tools)
+
 func open_utility(kind: String) -> void:
 	close_future()
 	if kind == "updates" and OS.has_feature("google_play"): return
@@ -1341,6 +1388,7 @@ func open_utility(kind: String) -> void:
 	frame.add_child(heading)
 	var titles = {"details":"Детали страны","plan":"План квартала","menu":"Меню","country":"Страна","updates":"Обновления","privacy":"Конфиденциальность","transfer":"Перенести партию"}
 	if kind == "licenses": titles.licenses = "Лицензии"
+	if kind == "journey": titles.journey = "Путь острова"
 	if kind == "market": titles.market = world_map.market.get("food","Рынок")
 	if kind == "sign": titles.sign = EventSigns.caption(world_map.sign_info)
 	var title = label(titles[kind],20,INK,true)
@@ -1355,6 +1403,9 @@ func open_utility(kind: String) -> void:
 	var v = VBoxContainer.new()
 	v.size_flags_horizontal = SIZE_EXPAND_FILL
 	scroll.add_child(v)
+	if kind == "journey":
+		render_learning_path(v)
+		return
 	if kind == "privacy":
 		v.add_child(label("Долгий горизонт работает без аккаунта. Остров, решения и настройки хранятся в памяти устройства. В игре нет рекламы, аналитики и покупок.",16,INK,true))
 		v.add_child(label("Код переноса содержит вашу партию. Игра записывает или читает его в буфере обмена только по нажатию. Очистить локальную копию можно в настройках Android, в разделе данных приложения.",16,INK,true))
@@ -1388,8 +1439,12 @@ func open_utility(kind: String) -> void:
 		render_market_choices(v)
 		return
 	if kind == "country":
+		if session.state.has("learning_stage"):
+			v.add_child(button(tr("Путь острова · ")+tr(LearningPath.TITLES[LearningPath.level(session.state)]),func(): open_utility("journey")))
 		for item in [["Развитие регионов",0],["Бюджет и торговля",1],["События",2],["Соседи и безопасность",3]]:
 			var index: int = item[1]
+			if index == 1 and not learning_available("budget"): continue
+			if index == 2 and learning_level() == 0 and session.state.event.is_empty(): continue
 			v.add_child(button(item[0],func(): close_future(); current_tab = index; narrow_page = index+1; render()))
 		v.add_child(button("Потребности, запасы и отчёты",func(): open_utility("details")))
 		v.add_child(button("Меню партии",func(): open_utility("menu")))
@@ -1576,6 +1631,9 @@ func render_security(v: VBoxContainer, view: Dictionary) -> void:
 		if error: offer.add_child(label(error,14,ACCENT,true))
 	if session.state.report.has("pact_note"):
 		offer.add_child(label(session.state.report.pact_note,14,INK,true))
+	if not learning_available("security"):
+		learning_hint(v,"Дипломатия и безопасность")
+		return
 	var grid = GridContainer.new()
 	grid.columns = 3
 	v.add_child(grid)
@@ -1665,12 +1723,18 @@ func render_region(v: VBoxContainer, view: Dictionary) -> void:
 			if not started: slip.add_child(button("Проверить план",func(): open_utility("plan")))
 			return
 	if not selected_project.is_empty():
+		if not learning_available(selected_project):
+			learning_hint(v,"Станции и договоры" if selected_project == "power" else "Бюджет, кредиты и колледжи")
+			return
 		var d = Catalog.PROJECTS[selected_project]
 		var info = panel(v,Color("f4ebd3"))
 		var heading = HBoxContainer.new()
 		info.add_child(heading)
 		var icon = TextureRect.new()
-		icon.texture = PROJECT_ART[selected_project]
+		icon.texture = GameArt.get_icon(selected_project)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.custom_minimum_size = Vector2(64,64)
 		heading.add_child(icon)
 		heading.add_child(label(Catalog.SCHOOL_NAMES[selected_region] if selected_project == "school" else d.name,20,INK,true))
 		var effects = {"roads":tr("Доступность дорог  %d → %d") % [r.access,mini(100,r.access+15)],"power":tr("Мощность станции  %d → %d") % [r.power,r.power+24],"school":tr("Навыки  %d → %d") % [r.education,mini(100,r.education+12)],"repair":tr("Состояние объектов  до %d/100") % mini(100,r.condition+20)}
@@ -1695,7 +1759,7 @@ func render_region(v: VBoxContainer, view: Dictionary) -> void:
 		var key = suggest_project(view)
 		if selected_region == 2:
 			v.add_child(button("Поставки еды через порт",func(): current_tab = 3; narrow_page = 4; render()))
-		elif key != "school" and not r.built.school:
+		elif key != "school" and not r.built.school and learning_available("school"):
 			v.add_child(button("Открыть агрошколу" if selected_region == 0 else "Открыть городской колледж",func(): selected_project = "school"; render()))
 		if guided_choice() and selected_region == lesson.region:
 			var d = Catalog.PROJECTS[key]
@@ -1723,20 +1787,24 @@ func render_region(v: VBoxContainer, view: Dictionary) -> void:
 	var titles = {"power":"Станция","roads":"Дороги","school":"Колледж","repair":"Ремонт"}
 	var benefits = {"power":"Больше энергии","roads":"Лучше доставка","school":"Рост навыков","repair":"Меньше износа"}
 	for key in Catalog.LOCAL_PROJECTS[selected_region]:
+		if not learning_available(key): continue
 		var project_key = key
 		var d = Catalog.PROJECTS[key]
 		var school_title = ["Агрошкола","Колледж","Морской колледж"][selected_region]
 		var benefit = ["Теплица","Практика на полях","Услуги порта"][selected_region] if key == "school" else benefits[key]
 		var b = button(GameText.format("%s\n%s\n%d монет · %d кв.", [school_title if key == "school" else titles[key],benefit,d.cost,d.turns]),func(): selected_project = project_key; render())
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.icon = PROJECT_ART[key]
+		b.icon = GameArt.get_icon(key)
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width",64)
+		b.custom_minimum_size.y = 146
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		b.tooltip_text = tr(d.description)
 		b.add_theme_font_size_override("font_size",14)
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		b.disabled = session.state.turn >= Catalog.MAX_TURNS
-		b.add_theme_stylebox_override("normal",ticket({"power":Color("fff0cd"),"roads":Color("deedf8"),"school":Color("eae1f6"),"repair":Color("ddf0e4")}[key]))
+		b.add_theme_stylebox_override("normal",ticket({"power":Color("f5dfcc"),"roads":Color("f8e8bf"),"school":Color("e8edda"),"repair":Color("d6ebe5")}[key]))
 		cards.add_child(b)
 
 func suggest_project(view: Dictionary) -> String:
@@ -1747,11 +1815,15 @@ func suggest_project(view: Dictionary) -> String:
 	if r.condition < 65: priorities.push_front("repair")
 	elif selected_region == 1 and r.built.power > 0 and r.built.school == 0: priorities.push_front("school")
 	for key in priorities:
+		if not learning_available(key): continue
 		if Simulation.command(view.duplicate(true),{"country":0,"turn":view.turn,"type":"project","project":key,"region":selected_region}).is_empty(): return key
 	return ""
 
 func render_policy(outer_v: VBoxContainer, view: Dictionary) -> void:
 	var v = outer_v
+	if not learning_available("budget"):
+		learning_hint(v,"Бюджет, кредиты и колледжи")
+		return
 	v.add_child(label("Бюджет страны", 23))
 	var pages = GridContainer.new()
 	pages.columns = 2

@@ -15,6 +15,7 @@ static func create_world(seed_value: int, start_points: Variant = null, first_ha
 	var world = _starting_world(seed_value,points)
 	if first_harvest:
 		world.opening = "first_harvest"
+		world.learning_stage = 0
 		world.stocks.food = 0
 		world.history[0] = metrics(world)
 	return world
@@ -521,7 +522,8 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	if s.has("sign") and s.sign.due < s.turn:
 		settled_sign = s.sign
 		s.erase("sign")
-	if reveal_next_event: schedule_event(s)
+	if reveal_next_event:
+		if not s.has("learning_stage"): schedule_event(s)
 	elif s.has("sign") and s.sign.due == s.turn:
 		# A budget preview ends before the hidden weather is resolved.
 		s.erase("sign")
@@ -568,6 +570,8 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		s.report.pact_note = pact_note
 	if not source.has("island_results"): s.island_results = island_results(source)
 	s.island_results = island_results(s)
+	LearningPath.advance(s)
+	if reveal_next_event and s.has("learning_stage"): schedule_event(s)
 	if island_results(source).size() == 3 and not s.has("prosperity_turn"):
 		var stable = peaceful_quarter and food_sold == food_need and budget_ready(s.report)
 		s.stable_quarters = int(source.get("stable_quarters",0)) + 1 if stable else 0
@@ -609,23 +613,28 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	return {"ok": true, "state": s}
 
 static func schedule_event(s: Dictionary) -> void:
+	if s.has("learning_stage") and s.turn < 4: return
 	var lead = s.turn % 3 == 1 and s.turn+2 <= Catalog.MAX_TURNS
 	var due = s.turn % 3 == 2
 	if not lead and not due: return
+	# Let a new capability have its own moment. An already published warning
+	# is always resolved on its promised turn, even when a chapter opens.
+	if lead and s.report.has("learning_unlocked") and s.has("learning_stage"): return
 	var event_turn: int = s.turn+1 if lead else s.turn
 	var ship_window = event_turn >= 5 and event_turn <= Catalog.MAX_TURNS-3 and not s.get("ship_offered",false)
+	if s.has("learning_stage"): ship_window = ship_window and event_turn >= 8 and LearningPath.level(s) >= 2
 	# Reserve the first trade visit. Later, defer another possible visit only
 	# if a weather observation has already given the player a decision.
 	var can_trade = not s.security.war and s.stocks.food >= Catalog.GRAIN_UNITS
 	if lead and ship_window and (event_turn == 5 or can_trade): return
-	var deck = Catalog.events()
+	var deck = LearningPath.event_deck(s,Catalog.events())
 	var options = deck.filter(func(e): return e.id not in s.seen)
 	if options.is_empty():
 		options = deck
 		if due: s.seen = []
 	# Only an opening with an observation uses the introductory weather pair.
 	# A v0.29 save between its first two turns retains its original event draw.
-	var opening = event_turn == 2 and lead
+	var opening = lead and (event_turn == 2 or (s.has("learning_stage") and s.seen.is_empty()))
 	var pool = options.filter(func(e): return e.id in EventSigns.IDS) if opening else options
 	var draw = {"rng":s.rng} if lead else s
 	var card: Dictionary = pool[random_int(draw,0,pool.size()-1)]

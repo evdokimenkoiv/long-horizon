@@ -18,15 +18,17 @@ const DISTRICTS = [
 const DARK = Color("233e47")
 const PAPER = Color("fff4d8")
 const GOLD = Color("ffc456")
-const TRUCK = preload("res://art/map/produce-truck.svg")
+const TRUCK = preload("res://art/map/harvest-truck.png")
 const HARVEST_TRUCK = preload("res://art/map/harvest-truck.png")
 const GRAIN_BOAT = preload("res://art/map/grain-boat.png")
-const MARKET = preload("res://art/map/market.svg")
+const MARKET = preload("res://art/map/market-stall.png")
+const FAMILY = preload("res://art/map/market-family.png")
+const MACHINERY = preload("res://art/map/repair.svg")
 const HARVEST = preload("res://art/map/harvest.svg")
 const ARRIVAL = 2.0
 const UNLOAD_TIME = 0.38
 const SHOP_TIME = 1.55
-const SPRITES = {"power":preload("res://art/map/power-station.png"),"school":preload("res://art/map/college.svg"),"repair":preload("res://art/map/repair.svg"),"work":preload("res://art/map/crane.svg")}
+const SPRITES = GameArt.SOURCES
 # Atlas coordinates stay attached to the same terrain at every aspect ratio.
 const SITES = [
 	{"power":Vector2(.42,.29),"school":Vector2(.34,.31),"repair":Vector2(.26,.32)},
@@ -594,7 +596,7 @@ func draw_cargo_ship(map: Rect2) -> void:
 		draw_circle(Vector2(5,-13),8,GOLD)
 		draw_string(get_theme_default_font(),Vector2(-2,-8),"?",HORIZONTAL_ALIGNMENT_CENTER,14,14,DARK)
 	else:
-		draw_texture_rect(SPRITES.repair,Rect2(-5,-18,22,19),false)
+			draw_texture_rect(MACHINERY,Rect2(-5,-18,22,19),false)
 	draw_set_transform(Vector2.ZERO)
 
 func ship_berth(map: Rect2) -> Vector2:
@@ -674,7 +676,7 @@ func draw_district(i: int, map: Rect2) -> void:
 			draw_delivery(route,map,age,i == 0)
 	for key in ["power","school","repair"]:
 		if r.built[key] > 0:
-			draw_building(SPRITES[key],SITES[i][key],map,Color.WHITE)
+			draw_building(GameArt.get_icon(key),SITES[i][key],map,Color.WHITE)
 			if r.built[key] > 1:
 				var pos = map.position+map.size*SITES[i][key]
 				var count = "×%d" % r.built[key]
@@ -687,7 +689,7 @@ func draw_district(i: int, map: Rect2) -> void:
 	var site = ROADS[i][ROADS[i].size()/2] if job.key == "roads" else SITES[i][job.key]
 	if job.key == "roads":
 		for k in range(1,route.size()): draw_dashed_line(route[k-1],route[k],Color("ffdc78"),maxf(2,w*.5),w,true,true)
-	draw_building(SPRITES.work,site,map,Color(1,1,1,.57) if job.planned else Color.WHITE)
+	draw_building(GameArt.get_icon("work"),site,map,Color(1,1,1,.57) if job.planned else Color.WHITE)
 
 func stall_rect(map: Rect2) -> Rect2:
 	var foot = map.position + map.size*ROADS[0][-1]
@@ -714,8 +716,8 @@ func draw_market(map: Rect2) -> void:
 	var unload = clampf((age-ARRIVAL)/UNLOAD_TIME,0,1) if market.crop else 1.0
 	var shopping = clampf((age-(ARRIVAL+UNLOAD_TIME if market.crop else 0.0))/SHOP_TIME,0,1)
 	if unload > 0 and market.on_sale and (market.food != "Мало еды" or shopping < .5):
-		var counter = rect.position + rect.size*Vector2(.5,.66)
-		var crate = Vector2(width*.73,width*.42)
+		var counter = rect.position + rect.size*Vector2(.5,.69)
+		var crate = Vector2(width*.48,width*.22)
 		var shift = Vector2(-clampf(map.size.x*.073,32,75)*(1-unload),-sin(PI*unload)*12)
 		draw_texture_rect(HARVEST,Rect2(counter+shift-crate*Vector2(.5,.8),crate),false)
 	if unload < .999: return
@@ -766,31 +768,13 @@ func draw_family(stall: Rect2, progress: float, basket_fill: float, short_of_cas
 	if basket_fill >= 1.0: distance += smoothstep(.55,1,progress)
 	var feet = stall.end+Vector2(8+stall.size.x*.58*distance,1)
 	feet.x = minf(feet.x,size.x-25)
-	var scale_factor = clampf(stall.size.x/34.0,1.10,1.50)
-	draw_set_transform(feet,0,Vector2.ONE*scale_factor)
-	draw_circle(Vector2(1,-11),17,DARK)
-	draw_circle(Vector2(1,-11),15.6,PAPER)
-	for i in range(2):
-		var p = Vector2(i*8,i*3)
-		var h = 16 if i == 0 else 11
-		draw_line(p-Vector2(0,h),p-Vector2(2,0),DARK,5,true)
-		draw_line(p-Vector2(0,h-1),p-Vector2(0,5),Color("f78359") if i == 0 else Color("6bc8ad"),6,true)
-		draw_circle(p-Vector2(0,h+4),4.5,DARK)
-		draw_circle(p-Vector2(0,h+3),3.4,Color("ffcd95"))
-	var basket = Rect2(-13,-10,12,8)
-	draw_arc(basket.position+Vector2(6,1),5,PI,TAU,9,DARK,2,true)
-	draw_rect(basket,Color("dfa15a"))
-	draw_rect(basket,DARK,false,1.5)
-	if progress >= .5:
-		if basket_fill > 0:
-			var height = lerpf(3,11,basket_fill)
-			draw_texture_rect(HARVEST,Rect2(-15,-5-height,17,height),false)
-		if short_of_cash:
-			draw_rect(Rect2(4,-24,16,11),DARK)
-			draw_rect(Rect2(5,-23,14,9),Color("ca8158"))
-			draw_line(Vector2(7,-20),Vector2(17,-20),DARK,1.2)
-			draw_circle(Vector2(17,-18),1.6,GOLD)
-	draw_set_transform(Vector2.ZERO)
+	var width = clampf(stall.size.x*.95,36,60)
+	var rect = Rect2(feet-Vector2(width*.5,width*.84),Vector2.ONE*width)
+	draw_texture_rect(FAMILY,rect,false)
+	if progress >= .5 and basket_fill > 0:
+		var goods = Rect2(rect.position+rect.size*Vector2(.10,.51-.20*basket_fill),rect.size*Vector2(.30,.20*basket_fill))
+		draw_texture_rect(HARVEST,goods,false)
+	# The shortage itself remains in the labelled market callout / delivery scene.
 
 func draw_delivery(route: PackedVector2Array, map: Rect2, age: float, to_market: bool) -> void:
 	var trip = minf(age/ARRIVAL,1) if to_market else clampf((age-.35)/4.3,0,1)

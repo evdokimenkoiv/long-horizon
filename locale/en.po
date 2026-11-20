@@ -2666,10 +2666,10 @@ msgid "Груз ждёт мира"
 msgstr "Cargo awaits peace"
 
 msgid "%s\n%d х."
-msgstr "%s\n%d turns"
+msgstr "%s\n%d qtr."
 
 msgid "%s. До завершения: %d ходов."
-msgstr "%s. Finishes in %d turns."
+msgstr "%s. Quarters until completion: %d."
 
 msgid "Затем нужен ход на выработку и топливо."
 msgstr "Generation needs fuel and starts the following turn."
@@ -2724,3 +2724,60 @@ msgstr "Bought more"
 
 msgid "Купили меньше"
 msgstr "Bought less"
+
+msgid "Первый урожай"
+msgstr "First harvest"
+
+msgid "Свет и соседи"
+msgstr "Power and neighbours"
+
+msgid "Доходы и рост"
+msgstr "Income and growth"
+
+msgid "Своя стратегия"
+msgstr "Your own strategy"
+
+msgid "Доставьте урожай на рынок."
+msgstr "Bring the harvest to market."
+
+msgid "Дайте городу свет."
+msgstr "Bring power to the town."
+
+msgid "Соедините рынок, город и порт."
+msgstr "Connect the market, town and port."
+
+msgid "Готовьте ярмарку и выбирайте свой путь."
+msgstr "Prepare the fair and choose your own path."
+
+msgid "Дорога и первая поставка"
+msgstr "A road and the first delivery"
+
+msgid "Станции и договоры"
+msgstr "Power stations and supply deals"
+
+msgid "Бюджет, кредиты и колледжи"
+msgstr "Budget, loans and colleges"
+
+msgid "Дипломатия и безопасность"
+msgstr "Diplomacy and security"
+
+msgid "Открыто: "
+msgstr "Unlocked: "
+
+msgid "Путь острова"
+msgstr "The island journey"
+
+msgid "Путь острова · "
+msgstr "Island journey · "
+
+msgid "Откроется по мере развития острова."
+msgstr "Opens as your island develops."
+
+msgid "Все возможности открыты"
+msgstr "All tools are available"
+
+msgid "Открыть все возможности"
+msgstr "Open all tools"
+
+msgid "%s. На рынке %d еды. Семьи купят %d из %d."
+msgstr "%s. Market food: %d. Families will buy %d of %d needed."

@@ -1,6 +1,7 @@
 extends Control
 
 signal finished
+signal replay_started
 signal help_requested
 
 const STALL = preload("res://art/map/market-stall.png")
@@ -39,6 +40,7 @@ func _ready() -> void:
 		if time < LENGTH: finish()
 		else:
 			time = 0.0
+			replay_started.emit()
 			set_process(true)
 			place_buttons())
 	help.name = "StoryHelp"
@@ -59,7 +61,8 @@ func present(report: Dictionary, title: String, key: String, actual: bool, basel
 	replay.visible = actual and motion
 	help.visible = not action_caption.is_empty() or (actual and not frame.is_empty() and frame.reason != "fed")
 	if not frame.is_empty():
-		accessibility_name = GameText.format("%s. На рынке %d еды. Семьи купили %d из %d.",[title,frame.available,frame.bought,frame.need])
+		var wording = "%s. На рынке %d еды. Семьи купили %d из %d." if actual else "%s. На рынке %d еды. Семьи купят %d из %d."
+		accessibility_name = GameText.format(wording,[title,frame.available,frame.bought,frame.need])
 	place_buttons()
 	queue_redraw()
 
@@ -77,7 +80,7 @@ func _process(delta: float) -> void:
 
 func place_buttons() -> void:
 	if not is_node_ready(): return
-	custom_minimum_size.y = (146 if compact_scene else 182) + (28 if help.visible else 0)
+	custom_minimum_size.y = (146 if compact_scene else 190) + (28 if help.visible else 0)
 	replay.text = "Пропустить" if time < LENGTH else "Повторить"
 	replay.size = replay.get_combined_minimum_size()
 	replay.position = Vector2(maxf(0,size.x-replay.size.x-4),0)
@@ -100,7 +103,7 @@ func sprite(texture: Texture2D, area: Rect2, tint: Color = Color.WHITE) -> Rect2
 func meter(at: Vector2, width: float, fraction: float, old: float) -> void:
 	var height = 8.0
 	draw_style_box(surface(Color("d4dfd5"),4),Rect2(at,Vector2(width,height)))
-	if fraction > 0: draw_style_box(surface(Color("6caa7a"),4),Rect2(at,Vector2(maxf(3,width*fraction),height)))
+	if fraction > 0: draw_style_box(surface(Color("417d59"),4),Rect2(at,Vector2(maxf(3,width*fraction),height)))
 	if old >= 0 and not is_equal_approx(old,fraction):
 		var x = at.x+clampf(old,0,1)*width
 		draw_line(Vector2(x,at.y-3),Vector2(x,at.y+height+3),INK,2,true)
@@ -116,8 +119,8 @@ func _draw() -> void:
 	draw_style_box(surface(Color("edf2e4"),14),Rect2(Vector2.ZERO,size))
 	var title_width = size.x-(replay.size.x+12 if replay.visible else 8)
 	text_at(caption,Rect2(6,8,title_width,23),INK,15)
-	var y = 44.0
-	var bottom = size.y-56
+	var y = 46.0 if replay.visible else (32.0 if compact_scene else 44.0)
+	var bottom = size.y-(56 if help.visible or not compact_scene else 38)
 	var picture_height = bottom-y-20
 	var cell = size.x/3.0
 	var centers = [cell*.5,cell*1.5,cell*2.5]
@@ -128,7 +131,7 @@ func _draw() -> void:
 	for i in range(2):
 		var a = Vector2(centers[i]+cell*.31,y+picture_height*.5)
 		var b = Vector2(centers[i+1]-cell*.31,y+picture_height*.5)
-		draw_line(a,b,Color("78a591"),3,true)
+		draw_line(a,b,GREEN,3,true)
 		draw_polyline(PackedVector2Array([b+Vector2(-5,-4),b,b+Vector2(-5,4)]),GREEN,2,true)
 	var truck_rect = Rect2(5,y+10,cell-10,picture_height-4)
 	if time < 1.3: truck_rect.position.x += sin(PI*arrival)*8

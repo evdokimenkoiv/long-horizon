@@ -123,6 +123,10 @@ func flow(dim: Vector2i, language: String, density=1.0, inset=Vector4i.ZERO, lis
 	if not expect(game.session.queued.size()==1 and not game.choosing_road,"Order not queued"): return
 	if not await tap(game.next_button): return
 	if not expect(game.session.state.turn==1,"End turn did not respond"): return
+	# The learning opening leaves the first three turns free of event cards.
+	while game.world_map.sign_info.is_empty() and game.session.state.turn < 8:
+		if not await tap(game.next_button): return
+	var warning_turn = game.session.state.turn
 	if game.food_scene.time < game.food_scene.LENGTH:
 		if not await tap(game.food_scene.replay,true): return
 	if not await tap(game.world_map.sign_button,true): return
@@ -139,16 +143,19 @@ func flow(dim: Vector2i, language: String, density=1.0, inset=Vector4i.ZERO, lis
 			root.size = fold_size
 			await frames(5)
 			expect(game.future_overlay == overlay and overlay.get_global_rect().size == game.size,"Fold rebuilt or clipped the open decision")
-			expect(game.session.state.turn == 1 and game.session.queued.size()==1,"Fold executed or dropped the order")
+			expect(game.session.state.turn == warning_turn and game.session.queued.size()==1,"Fold executed or dropped the order")
 		game.close_future()
+	game.open_utility("journey")
+	await frames()
+	if not await tap(game.future_overlay.find_child("OpenAllTools",true,false),true): return
 	game.open_utility("country")
 	await frames()
 	if not await tap(named(game.future_overlay,"Бюджет и торговля"),true): return
 	if not expect(game.current_tab==1 and game.inspector.is_visible_in_tree(),"Budget failed to open"): return
 	if not await tap(game.next_button): return
-	if not expect(game.session.state.turn==2 and game.session.state.report.command_spending==14,"Order lost or executed twice"): return
+	if not expect(game.session.state.turn==warning_turn+1 and game.session.state.report.command_spending==14,"Order lost or executed twice"): return
 	if not await tap(game.next_button): return
-	if not expect(game.session.state.turn==3 and game.session.state.report.has("sign_result"),"Outcome missing"): return
+	if not expect(game.session.state.turn==warning_turn+2 and game.session.state.report.has("sign_result"),"Outcome missing"): return
 	game.session.tutorial_enabled=false
 	game.render()
 	await frames()
@@ -163,7 +170,7 @@ func flow(dim: Vector2i, language: String, density=1.0, inset=Vector4i.ZERO, lis
 	game.show_epilogue()
 	await frames()
 	if not await tap(named(game.future_overlay,"Вернуться в страну")): return
-	expect(game.session.state.turn==3 and not is_instance_valid(game.future_overlay),"Epilogue changed the campaign")
+	expect(game.session.state.turn==warning_turn+2 and not is_instance_valid(game.future_overlay),"Epilogue changed the campaign")
 	cases += 1
 
 func reset_fixture():
