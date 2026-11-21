@@ -1,9 +1,11 @@
 class_name Catalog
 extends RefCounted
 
-const RULES_VERSION = 6
+const RULES_VERSION = 7
 const MAX_TURNS = 20
-const MARKET_ACTIONS = {"market_payout":"Выплата","market_order":"Закупка","tax":"Налог","trade":"Импорт"}
+const MARKET_ACTIONS = {"market_payout":"Выплата","market_order":"Закупка","tax":"Налог","trade":"Импорт","market_package":"Меры рынка"}
+const TRADE_MODES = ["balanced","food","exports","both"]
+const MATERIAL_RESERVE = 25
 const MARKET_PAYOUT = 30
 const MARKET_ORDER_UNITS = 10
 const GRAIN_OFFER = {"id":"grain_ship","title":"Сосед просит зерно","body":"У соседей неурожай. За 8 еды предприятия получат 16 монет. Через два квартала после продажи сосед привезёт 3 станка. Если начнётся война, корабль дождётся мира.","kind":"opportunity","cost":0,"help":"Продать зерно","wait":"Оставить дома"}
@@ -29,6 +31,8 @@ const PROJECTS = {
 # Only copy changed for these events. Keep older saves with a pending card valid,
 # without accepting arbitrary modified event costs, rewards or wording.
 const LEGACY_EVENT_COPY = {
+	"export":{"body":"Северный союз готов принять дополнительную партию материалов. Торговая миссия откроет разовый заказ; для продажи нужны свободные материалы."},
+	"flood":{"title":"Размытые дороги","body":"Паводок затруднил перевозки. Выпуск материалов снизится на два квартала, если не организовать временные переправы."},
 	"port":{"body":"Топливные поставки временно сокращены. Дополнительные расходы позволят использовать обходной маршрут.","wait":"Использовать запас топлива"},
 	"fuel":{"title":"Проверка топливных терминалов","body":"Плановая проверка ограничит импорт топлива на один квартал. Можно временно перенаправить поставки.","wait":"Обойтись запасами"}}
 
@@ -44,6 +48,14 @@ static func refresh_legacy_event(card: Dictionary) -> Dictionary:
 
 static func market_road_order(extra_crew: bool) -> Dictionary:
 	return {"type":"project","project":"roads","region":0,"extra_crew":extra_crew}
+
+static func trade_enabled(mode: String, channel: String) -> bool:
+	return mode == channel or mode == "both"
+
+static func trade_with(mode: String, channel: String, enabled: bool) -> String:
+	var food = enabled if channel == "food" else trade_enabled(mode,"food")
+	var exports = enabled if channel == "exports" else trade_enabled(mode,"exports")
+	return "both" if food and exports else ("food" if food else ("exports" if exports else "balanced"))
 
 static func project_terms(order: Dictionary) -> Dictionary:
 	var base: Dictionary = PROJECTS[order.project]

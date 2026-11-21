@@ -2826,3 +2826,552 @@ msgstr "The town workshop assembles up to 5 units per quarter. Each needs 2 open
 
 msgid "Энергия идёт местным производствам и соседним районам."
 msgstr "Power supplies local production and neighbouring districts."
+
+msgid " · %d монет"
+msgstr " · %d coins"
+
+msgid "Армия набрана"
+msgstr "Troops recruited"
+
+msgid "Армия несёт потери и требует содержания. Производство и импорт ограничены."
+msgstr "The army takes losses and needs upkeep. Production and imports are restricted."
+
+msgid "Армия обучена"
+msgstr "Troops trained"
+
+msgid "Армия стала меньше, её содержание снизилось. Состояние границы зависит и от отношений с соседом."
+msgstr "The army is smaller and costs less to maintain. Border safety also depends on relations with the neighbour."
+
+msgid "Беспорядки армии"
+msgstr "Army unrest"
+
+msgid "Болезнь временно ограничивает доступность услуг."
+msgstr "Illness temporarily limits service capacity."
+
+msgid "Болезнь ограничивала возможный выпуск услуг."
+msgstr "Illness limited potential service output."
+
+msgid "В этом квартале по границе проходило меньше еды и топлива."
+msgstr "Border capacity for food and fuel was reduced this quarter."
+
+msgid "Взят аварийный заём"
+msgstr "Emergency loan taken"
+
+msgid "Во время войны пассажирских рейсов нет."
+msgstr "Passenger ferries do not run during war."
+
+msgid "Военные ограничения сняты. Армия продолжает требовать содержания."
+msgstr "Wartime restrictions are lifted. The army still needs upkeep."
+
+msgid "Возвращено %d. На эту часть долга проценты больше не начисляются."
+msgstr "%d repaid. That part of the debt no longer accrues interest."
+
+msgid "Война требует содержания, сокращает производство и ограничивает поставки."
+msgstr "War costs money, reduces production and restricts deliveries."
+
+msgid "Восстановлены существующие объекты. Новых постоянных расходов нет."
+msgstr "Existing facilities were restored. There is no added recurring cost."
+
+msgid "Восстановлены существующие объекты. Это не новая постройка и не новая плата за содержание."
+msgstr "Existing facilities were restored. This adds neither a new building nor a new upkeep charge."
+
+msgid "Выплаты сокращены"
+msgstr "Payments reduced"
+
+msgid "Выпуск ограничен мощностью, состоянием станций, топливом и передачей по сети."
+msgstr "Output depends on plant capacity, condition, fuel and grid transfers."
+
+msgid "Выпускники дома"
+msgstr "Graduates are home"
+
+msgid "Гости на ярмарке"
+msgstr "Guests at the fair"
+
+msgid "Гости оплатили места. Каждое место использует одну единицу услуг."
+msgstr "Guests paid for places. Each place uses one unit of services."
+
+msgid "Граница задерживает груз"
+msgstr "Cargo delayed at the border"
+
+msgid "Груз по договору не пришёл"
+msgstr "Contract cargo did not arrive"
+
+msgid "Деньги и запасы на это предложение не потрачены."
+msgstr "No money or stocks were spent on this offer."
+
+msgid "Деньги — семьям"
+msgstr "Money for families"
+
+msgid "Для заказа нужны материалы сверх строительного резерва."
+msgstr "The order needs materials above the building reserve."
+
+msgid "До шести мест забронировано для гостей. Для жителей может остаться меньше услуг."
+msgstr "Up to six places are reserved for visitors. Fewer services may remain for residents."
+
+msgid "Договор завершён"
+msgstr "Contract ended"
+
+msgid "Договор подписан"
+msgstr "Contract signed"
+
+msgid "Договор прекращён войной."
+msgstr "War ended the contract."
+
+msgid "Долг погашен"
+msgstr "Debt repaid"
+
+msgid "Дорога открыта"
+msgstr "Road opened"
+
+msgid "Еда закуплена"
+msgstr "Food purchased"
+
+msgid "Еда поступает на общий рынок; семьи покупают её за свои деньги."
+msgstr "Food reaches the shared market. Families buy it with their own money."
+
+msgid "Еда прибыла"
+msgstr "Food arrived"
+
+msgid "Есть неоплаченные проценты. Сам по себе этот долг не портит уже обслуженные дороги."
+msgstr "Interest remains unpaid. This debt alone does not damage roads whose maintenance was paid."
+
+msgid "Жители покупают услуги первыми."
+msgstr "Residents buy services first."
+
+msgid "За %d материалов предприятия получили %d монет. Это не прямой доход казны."
+msgstr "For %d materials, businesses received %d coins. This is not direct treasury income."
+
+msgid "За местное обучение платим предприятиям острова."
+msgstr "Local training is paid to businesses on the island."
+
+msgid "За прошедший ход"
+msgstr "Last turn"
+
+msgid "Заказ на материалы"
+msgstr "Materials order"
+
+msgid "Запас еды от соседа"
+msgstr "Food reserve from a neighbour"
+
+msgid "Засуха на полях"
+msgstr "Drought in the fields"
+
+msgid "Затопленная переправа ограничивала выпуск материалов."
+msgstr "The flooded crossing limited material output."
+
+msgid "Защита оплачена"
+msgstr "Protection funded"
+
+msgid "Защита подготовлена заранее. Угроза может не наступить."
+msgstr "Protection was prepared in advance. The threat may not materialise."
+
+msgid "Заём покрывает нехватку на обязательные расходы в пределах общего лимита долга."
+msgstr "Credit covers shortfalls in mandatory bills within the total debt limit."
+
+msgid "Заём получен"
+msgstr "Loan received"
+
+msgid "Зерно отправляется сейчас, станки прибудут позднее. Война задерживает обратный рейс."
+msgstr "Grain leaves now. Equipment arrives later. War delays the return voyage."
+
+msgid "Зерно продано за деньги предприятий. Остальной запас сохранён."
+msgstr "Grain was sold for business income. The remaining stocks were kept."
+
+msgid "Из казны оплачено %d еды. Наличие еды ещё не означает, что все смогут её купить."
+msgstr "The treasury paid for %d food. Having food available does not mean everyone can afford it."
+
+msgid "Из казны семьям переведено %d монет на покупки."
+msgstr "The treasury transferred %d coins to families for purchases."
+
+msgid "Импорт еды и экспорт материалов работают независимо. Фактические грузы показаны отдельно."
+msgstr "Food imports and material exports work independently. Actual cargo is shown separately."
+
+msgid "Казна без изменений"
+msgstr "Treasury unchanged"
+
+msgid "Казна пополнена на %d. Это долг, а не заработанный доход."
+msgstr "%d added to the treasury. This is debt, not earned income."
+
+msgid "Казна пополнилась"
+msgstr "Treasury increased"
+
+msgid "Казна уменьшилась"
+msgstr "Treasury decreased"
+
+msgid "Кампания завершена"
+msgstr "Campaign ended"
+
+msgid "Кампания началась"
+msgstr "Campaign started"
+
+msgid "Кампания не удалась"
+msgstr "Campaign failed"
+
+msgid "Кампания продолжается"
+msgstr "Campaign continues"
+
+msgid "Квалификация уже на максимуме."
+msgstr "Skills are already at the maximum."
+
+msgid "Колледж открыт"
+msgstr "College opened"
+
+msgid "Кредитная линия изменена"
+msgstr "Credit line changed"
+
+msgid "Маршруты изменены"
+msgstr "Routes changed"
+
+msgid "Мастерская ждёт энергии"
+msgstr "Workshop needs power"
+
+msgid "Мастерская работает"
+msgstr "Workshop is working"
+
+msgid "Мастерские восстанавливают объекты во всех районах."
+msgstr "Workshops restore facilities in every district."
+
+msgid "Материалы и деньги выделены. Результат появится после завершения работ."
+msgstr "Materials and money were allocated. The result arrives when work is complete."
+
+msgid "Материалы отправлены"
+msgstr "Materials shipped"
+
+msgid "Меры рынка"
+msgstr "Market measures"
+
+msgid "Места распределены"
+msgstr "Places allocated"
+
+msgid "Миссия за 12 монет откроет продажу до 15 материалов по 4. Резерв 25 остаётся для строек; выручка поступает предприятиям."
+msgstr "A 12-coin mission sells up to 15 materials at 4 each. A reserve of 25 stays for construction. Businesses receive the proceeds."
+
+msgid "Можно включить оба. Покупки и выручка — у предприятий."
+msgstr "Both can be enabled. Businesses pay for imports and receive sales income."
+
+msgid "На карте: %s. Посмотреть причину и результат"
+msgstr "On the map: %s. View cause and result"
+
+msgid "На обслуживание не хватило денег. Объекты изнашиваются быстрее."
+msgstr "Maintenance was underfunded. Facilities wear out faster."
+
+msgid "На рынок поступило %d еды. Её покупают семьи, если хватает денег."
+msgstr "%d food arrived at the market. Families buy it if they can afford it."
+
+msgid "На склад поступило %d оборудования для будущих строек."
+msgstr "%d equipment arrived for future construction."
+
+msgid "Навыки повысились. Оплата — местным предприятиям."
+msgstr "Skills improved. Local businesses received payment."
+
+msgid "Навыки повысились. Оплата — преподавателям из соседней страны."
+msgstr "Skills improved. Teachers from the neighbouring country received payment."
+
+msgid "Награды нет. Пострадали приграничные объекты."
+msgstr "There is no reward. Border facilities were damaged."
+
+msgid "Нагрузка на сеть"
+msgstr "Grid under strain"
+
+msgid "Налог изменён"
+msgstr "Tax changed"
+
+msgid "Налоги, решения, содержание, выплаты и долг вместе определяют остаток казны."
+msgstr "Taxes, decisions, upkeep, support and debt together determine the treasury balance."
+
+msgid "Налёт на границе"
+msgstr "Border raid"
+
+msgid "Не всем хватило услуг"
+msgstr "Not enough services for everyone"
+
+msgid "Не профинансировано обязательств: %d."
+msgstr "Unpaid obligations: %d."
+
+msgid "Не хватило на содержание. Объекты изнашиваются быстрее."
+msgstr "Upkeep was underfunded. Facilities wear out faster."
+
+msgid "Некорректная мера для рынка."
+msgstr "Invalid market measure."
+
+msgid "Низкая дисциплина привела к повреждению объектов. Помогут обучение и возвращение солдат к работе."
+msgstr "Low discipline caused damage to facilities. Training and reintegration can help."
+
+msgid "Новая дорога уже участвовала в доставке этого квартала."
+msgstr "The new road already helped deliveries this quarter."
+
+msgid "Новая ставка действует на зарплаты этого квартала. Остаток денег остаётся семьям."
+msgstr "The new rate applies to this quarter's wages. Families keep the rest."
+
+msgid "Новая теплица даст первый урожай на следующем ходу."
+msgstr "The new greenhouse produces its first harvest next turn."
+
+msgid "Новые бойцы требуют содержания. Набор снижает общую дисциплину."
+msgstr "New troops need upkeep. Recruitment lowers overall discipline."
+
+msgid "Новые мощности работают со следующего хода. Городской колледж также принимает ребят с полей."
+msgstr "New capacity works from next turn. The town college also accepts students from the fields."
+
+msgid "Нужно решение"
+msgstr "Decision needed"
+
+msgid "Обмен преподавателями"
+msgstr "Teacher exchange"
+
+msgid "Обмен с соседом"
+msgstr "Exchange with a neighbour"
+
+msgid "Оборудование пополняет запас для будущих строек."
+msgstr "Equipment is added to the stock for future construction."
+
+msgid "Оборудование собрано из материалов с использованием свободной энергии."
+msgstr "Equipment was assembled from materials using spare power."
+
+msgid "Обучение повысило дисциплину. Обычное снижение дисциплины за квартал учитывается отдельно."
+msgstr "Training improved discipline. Normal quarterly discipline loss is applied separately."
+
+msgid "Обучение повышает квалификацию во всех районах."
+msgstr "Training improves skills in every district."
+
+msgid "Объекты уже полностью восстановлены."
+msgstr "Facilities are already fully restored."
+
+msgid "Обязательные расходы оплачены новым долгом. Это не доход страны."
+msgstr "Mandatory bills were paid with new debt. This is not national income."
+
+msgid "Огонь прекращён"
+msgstr "Ceasefire agreed"
+
+msgid "Ограничена вместимость поставок еды и топлива."
+msgstr "Food and fuel delivery capacity is restricted."
+
+msgid "Основные производства получили энергию первыми. На сборку оборудования её не хватило."
+msgstr "Essential production received power first. There was not enough left to assemble equipment."
+
+msgid "Ответ в плане"
+msgstr "Response in the plan"
+
+msgid "Отгружено %d материалов. Выручка поступила предприятиям."
+msgstr "%d materials shipped. Businesses received the proceeds."
+
+msgid "Отношения улучшились. При хороших отношениях предприятия выгоднее продают материалы."
+msgstr "Relations improved. Good relations give businesses a better material export price."
+
+msgid "Паводок мешает подвозу сырья. Выпуск материалов снизится на два квартала, если не организовать временные переправы."
+msgstr "Flooding delays raw materials. Material output falls for two quarters unless temporary crossings are built."
+
+msgid "Паром ждёт мира"
+msgstr "Ferry waiting for peace"
+
+msgid "Первый выпуск — на следующем ходу при наличии топлива."
+msgstr "First output is next turn, if fuel is available."
+
+msgid "Переговоры состоялись"
+msgstr "Talks completed"
+
+msgid "Переправа затоплена"
+msgstr "Crossing flooded"
+
+msgid "Переправа к мастерским"
+msgstr "Crossing to the workshops"
+
+msgid "План выплат изменён"
+msgstr "Support plan changed"
+
+msgid "Плохие отношения и слабая оборона привели к налёту. Пострадали приграничные объекты."
+msgstr "Poor relations and weak defence led to a raid. Border facilities were damaged."
+
+msgid "Погода снижала возможный урожай в этом квартале."
+msgstr "Weather reduced potential harvest this quarter."
+
+msgid "Подвоз сырья ограничивает выпуск материалов."
+msgstr "Raw material deliveries limit material output."
+
+msgid "Подготовка выбрана"
+msgstr "Preparation selected"
+
+msgid "Полив защищает урожай от этой засухи."
+msgstr "Irrigation protects the harvest from this drought."
+
+msgid "Получены материалы и оборудование со склада. Армия остаётся на содержании."
+msgstr "Materials and equipment were captured from the depot. The army still needs upkeep."
+
+msgid "После обязательных расходов на обещанные выплаты не хватило денег."
+msgstr "After mandatory bills, there was not enough left for the promised support."
+
+msgid "Последнее: "
+msgstr "Latest: "
+
+msgid "Последний срок поставки прошёл. Для новых рейсов можно заключить следующий договор."
+msgstr "The final delivery period has passed. You can sign another contract for new voyages."
+
+msgid "Поставки идут три квартала при наличии денег предприятий. Война прекращает договор."
+msgstr "Deliveries last three quarters if businesses have money. War ends the contract."
+
+msgid "Поставки ограничены"
+msgstr "Deliveries restricted"
+
+msgid "Предложение пропущено"
+msgstr "Offer declined"
+
+msgid "Предприятия оплатили %d еды. Она доступна семьям на рынке."
+msgstr "Businesses paid for %d food. Families can buy it at the market."
+
+msgid "Предприятия оплатили %d топлива для станций."
+msgstr "Businesses paid for %d fuel for power plants."
+
+msgid "Предприятиям не хватило денег или доступной вместимости поставки."
+msgstr "Businesses lacked money or available delivery capacity."
+
+msgid "Предыдущее изменение"
+msgstr "Previous change"
+
+msgid "Причина и результат"
+msgstr "Cause and effect"
+
+msgid "Проверка в порту"
+msgstr "Port inspection"
+
+msgid "Профилактика объектов"
+msgstr "Facility maintenance"
+
+msgid "Проценты не оплачены"
+msgstr "Interest unpaid"
+
+msgid "Работы начались"
+msgstr "Work started"
+
+msgid "Ребята едут учиться"
+msgstr "Students leave for college"
+
+msgid "Резерв для строек остаётся дома. Выручка — предприятиям."
+msgstr "The construction reserve stays at home. Businesses receive the proceeds."
+
+msgid "Ремонт выполнен"
+msgstr "Repairs completed"
+
+msgid "Ремонт снимает ограничение мощности от этого события."
+msgstr "Repairs remove the capacity restriction caused by this event."
+
+msgid "Решено обойтись запасами. Деньги на защиту не потрачены."
+msgstr "You chose to use reserves. No money was spent on protection."
+
+msgid "Семьи получат доступную сумму после обязательных расходов. Автозаём выплаты не покрывает."
+msgstr "Families receive what is available after mandatory bills. Automatic loans do not cover support."
+
+msgid "Сеть ограничена"
+msgstr "Grid restricted"
+
+msgid "Следующее изменение"
+msgstr "Next change"
+
+msgid "Следующее →"
+msgstr "Next →"
+
+msgid "Службам нужна помощь"
+msgstr "Services need help"
+
+msgid "Службы болеют"
+msgstr "Services hit by illness"
+
+msgid "Снять меры рынка"
+msgstr "Remove market measures"
+
+msgid "Содержание не оплачено"
+msgstr "Upkeep unpaid"
+
+msgid "Солдаты возвращаются"
+msgstr "Soldiers return to work"
+
+msgid "Сосед выполнил обещание после отправки зерна."
+msgstr "The neighbour fulfilled the promise made when grain was shipped."
+
+msgid "Стажировки на острове"
+msgstr "Training on the island"
+
+msgid "Станки для острова"
+msgstr "Equipment for the island"
+
+msgid "Станки прибыли"
+msgstr "Equipment arrived"
+
+msgid "Станция построена"
+msgstr "Power plant built"
+
+msgid "Сухо на полях"
+msgstr "Dry fields"
+
+msgid "Сырьё задержалось"
+msgstr "Raw materials delayed"
+
+msgid "Топливо прибыло"
+msgstr "Fuel arrived"
+
+msgid "Три квартала подряд: еды хватает, бюджет покрывает счета, страна живёт в мире."
+msgstr "Three quarters in a row: enough food, bills covered and the country at peace."
+
+msgid "Уже построенная площадка остаётся. Для открытия нужна новая серия устойчивых кварталов."
+msgstr "The built fairground remains. Opening requires a new run of sustainable quarters."
+
+msgid "Услуг мало."
+msgstr "Service supply is low."
+
+msgid "Услуги есть, но после покупки еды семьям не хватило денег."
+msgstr "Services are available, but families ran short of money after buying food."
+
+msgid "Часть мощности была недоступна в этом квартале."
+msgstr "Some capacity was unavailable this quarter."
+
+msgid "Через два хода группа вернётся и откроет теплицу на полях."
+msgstr "In two turns, the group returns and opens a greenhouse in the fields."
+
+msgid "Энергии не хватает"
+msgstr "Not enough power"
+
+msgid "импорт еды и экспорт материалов"
+msgstr "food imports and material exports"
+
+msgid "Можно сочетать разные решения: переговоры и договор, перемирие и возвращение солдат. Одно и то же действие выполняется один раз за квартал.\n\nПереговоры: отношения +15. От 80 предприятия получают 5 за экспорт материала вместо 4.\n\nОборона: боеспособность = армия × дисциплина / 100. При отношениях ниже 35 и боеспособности ниже 18 раз в 4 квартала возможен налёт: состояние приграничного региона −6. В этой модели он происходит по этому правилу, без случайного броска. После кампании или прекращения огня действует пауза 8 кварталов.\n\nКампания: 4 квартала, прогресс каждого хода = (боеспособность −18)/2 +12, в пределах 3–30. От 55 при ненулевой армии — успех: 24 материала и 4 оборудования со склада. Каждый ход армия теряет 3, дисциплина −6. При поражении состояние региона −8.\n\nМирная армия теряет 1 дисциплины за квартал. Если не оплачено содержание — ещё −8. При армии от 8 и дисциплине ниже 40 беспорядки снижают состояние региона на 3 каждый квартал. Возвращение солдат снижает армию на 12, дисциплина +10.\n\nАрмия требует денег даже после победы. Сосед пока моделируется этими правилами: тактики и присоединения территорий нет."
+msgstr "You can combine different actions: talks and a contract, or a ceasefire and reintegration. The same action can be performed once per quarter.\n\nTalks: relations +15. From 80, businesses receive 5 per exported material instead of 4.\n\nDefence: strength = army × discipline / 100. Relations below 35 and strength below 18 can trigger a border raid every 4 quarters: border condition −6. This model follows that rule without a random roll. A campaign or ceasefire starts an 8-quarter pause.\n\nCampaign: 4 quarters; progress per turn = (strength −18)/2 +12, capped at 3–30. At least 55 progress with surviving troops wins 24 materials and 4 equipment from a depot. Each turn loses 3 troops and 6 discipline. Defeat lowers border condition by 8.\n\nA peaceful army loses 1 discipline per quarter. Unpaid upkeep costs another 8. At least 8 troops with discipline below 40 cause unrest: condition −3 per quarter. Reintegration removes 12 troops and adds 10 discipline.\n\nAn army costs money even after victory. The neighbour follows these rules for now; tactical battles and territorial annexation are not simulated."
+
+msgid "Неоплаченные проценты перенесены на следующий квартал. Обслуженные дороги из-за этого не портятся."
+msgstr "Unpaid interest carries into the next quarter. Roads that received maintenance are not damaged by it."
+
+msgid "Займы сейчас %d · после решений %d / 300"
+msgstr "Loans now %d · after decisions %d / 300"
+
+msgid "Неоплаченные проценты: %d · переносятся на следующий ход"
+msgstr "Unpaid interest: %d · carried into next turn"
+
+msgid "Проценты округляются вверх. Основную сумму займа погашаете сами. Неоплаченные проценты переносятся на следующий квартал и оплачиваются после содержания. Штрафов и процентов на проценты нет.\n\nЛимит займов — 300; просроченные проценты учитываются отдельно и могут увеличить общий долг сверх этого лимита. Автозаём покрывает обязательные расходы. Если не оплачено содержание, объекты изнашиваются быстрее."
+msgstr "Interest is rounded up. You repay the loan principal yourself. Unpaid interest carries into the next quarter and is paid after upkeep. There are no late fees or interest on interest.\n\nLoans are capped at 300; unpaid interest is tracked separately and can increase total debt beyond that limit. Emergency credit covers mandatory bills. Unpaid upkeep causes faster wear."
+
+msgid "%s\nСлабое место: %s.\n\nУсловия жизни: %d/100\nСостояние объектов: %d/100\nКазна: %d · долг: %d\nОтношения с соседом: %d/100\nАрмия: %d · дисциплина: %d/100\n\nСмайлик — сигнал по самому слабому из четырёх направлений: жизнь, объекты, финансы, безопасность. Он не заменяет индекс благополучия.\n\nФинансы: 100 минус общий долг (включая просроченные проценты)/3; при казне меньше 30 оценка не выше 35. Безопасность: 25 во время войны или при беспорядках армии; 40 при отношениях ниже 35; иначе 100.\n\nОт 70 — улыбка; 40–69 — внимание; ниже 40 — тревога. Это подсказка модели, не оценка реальной страны."
+msgstr "%s\nWeak spot: %s.\n\nLiving conditions: %d/100\nFacility condition: %d/100\nTreasury: %d · debt: %d\nNeighbour relations: %d/100\nArmy: %d · discipline: %d/100\n\nThe face shows the weakest of four areas: living conditions, facilities, finances and security. Well-being has its own score.\n\nFinances start at 100 minus total debt (including unpaid interest)/3 and cannot exceed 35 if the treasury holds less than 30. Security scores 25 during war or army unrest, 40 for relations below 35, and 100 otherwise.\n\n70 and up: a smile. 40–69: needs attention. Below 40: under strain."
+
+msgid "Было в казне: %d\nНалог с зарплат: +%d\nСбор с прироста денег предприятий: +%d\nСодержание: −%d\nСоциальные выплаты: −%d (план %d)\nПроценты: −%d (к оплате %d, включая просрочку)\nСтройки, помощь рынку и события: −%d\nРучные займы: +%d\nАварийный заём: +%d\nПогашение основной суммы: −%d\nОсталось: %d · изменение %+d"
+msgstr "Opening treasury: %d\nWage tax: +%d\nLevy on business cash growth: +%d\nUpkeep: −%d\nFamily payments: −%d (planned %d)\nInterest: −%d (due %d, including arrears)\nProjects, market aid and events: −%d\nManual loans: +%d\nEmergency loan: +%d\nPrincipal repaid: −%d\nClosing treasury: %d · change %+d"
+
+msgid "Станки ждут мира"
+msgstr "Equipment awaits peace"
+
+msgid "Во время войны обратный рейс отложен. Груз прибудет после восстановления мира."
+msgstr "The return trip is delayed by war. The cargo will arrive when peace is restored."
+
+msgid "Прогноз всех выбранных мер рынка вместе"
+msgstr "Forecast for all selected market measures together"
+
+msgid "Полив защитил посевы от этой засухи."
+msgstr "Irrigation protected the crops from this drought."
+
+msgid "Аварийный ремонт снял ограничение мощности от этого события."
+msgstr "Emergency repairs removed the capacity limit caused by this event."
+
+msgid "Обходной маршрут сохранил обычную вместимость поставок еды и топлива."
+msgstr "The alternate route preserved normal food and fuel shipment capacity."
+
+msgid "Поддержка местных служб сняла ограничение выпуска от этой болезни."
+msgstr "Support for local services removed the production limit caused by this illness."
+
+msgid "Временная переправа сохранила подвоз сырья к мастерским."
+msgstr "The temporary crossing kept raw materials flowing to workshops."

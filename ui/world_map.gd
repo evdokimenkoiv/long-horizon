@@ -7,6 +7,11 @@ signal ferry_pressed
 signal road_confirmed
 signal harvest_pressed
 signal sign_pressed
+signal change_pressed
+var changes = preload("res://ui/map_effects.gd").new()
+var incoming = {"food":0,"fuel":0,"equipment":0}
+var outgoing = 0
+var outgoing_food = 0
 const ISLAND = preload("res://art/atlas-island.png")
 const WATER = preload("res://ui/map_water.gdshader")
 const ANCHORS = [Vector2(0.22,0.55),Vector2(0.80,0.50),Vector2(0.55,0.82)]
@@ -150,6 +155,9 @@ func _ready() -> void:
 	sign_button.add_theme_stylebox_override("normal",harvest_tag)
 	sign_button.pressed.connect(func(): sign_pressed.emit())
 	add_child(sign_button)
+	add_child(changes)
+	changes.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	changes.pressed.connect(func(): change_pressed.emit())
 	resized.connect(place_buttons)
 	place_buttons()
 
@@ -208,6 +216,11 @@ func place_buttons() -> void:
 		route_target.position.x = clampf(left,side_width,maxf(side_width,size.x-route_target.size.x))
 		route_target.position.y = maxf(top_margin,tip.position.y-route_target.size.y+3)
 	place_reason()
+	changes.visible = not road_preview and not story_busy and not is_instance_valid(reason_card)
+	var blocked = []
+	for pin in map_buttons+[market_button,scene_button,ship_button,ferry_button,harvest_button,sign_button]:
+		if pin.visible: blocked.append(pin.get_rect())
+	changes.place(blocked)
 	queue_redraw()
 
 func place_reason() -> void:
@@ -255,6 +268,19 @@ func market_can_act() -> bool:
 
 func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 	regions = state.regions
+	changes.update(state,pending)
+	for good in incoming: incoming[good] = int(state.report.get("imports",{}).get(good,0))
+	# Military warehouse gains also enter imports, but do not arrive by trade ship.
+	incoming.equipment = 3 if state.report.get("ship_return",false) else 0
+	outgoing = int(state.report.get("exports",{}).get("materials",0))
+	outgoing_food = 0
+	for entry in state.report.get("ledger",[]):
+		match entry.reason:
+			"event_export": outgoing += int(entry.amount)/4
+			"grain_sale": outgoing_food += int(entry.amount)/2
+			"market_order": incoming.food += int(entry.amount)/3
+			"event:food_relief": incoming.food += 20
+			"event:equipment": incoming.equipment += 5
 	sign_info = EventSigns.on_map(state,pending)
 	if state.turn != market_turn or state.seed != market_seed:
 		flicker_time = 0.0 if sign_info.get("id") == "grid" and sign_info.stage == "lead" else 4.0
@@ -296,7 +322,7 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 	for p in state.projects: work[p.region] = {"key":p.key,"label":tr("Стройка · %d кв.") % p.remaining,"planned":false}
 	for c in pending:
 		if c.type == "project": work[c.region] = {"key":c.project,"label":"В плане","planned":true}
-	set_process(not road_age.is_empty() or not light_age.is_empty() or pact_cargo > 0 or ship_return or ferry_guests > 0 or flicker_time < 4.0)
+	set_process(not road_age.is_empty() or not light_age.is_empty() or incoming.values().any(func(n): return n > 0) or outgoing > 0 or outgoing_food > 0 or ship_return or ferry_guests > 0 or flicker_time < 4.0)
 	place_buttons()
 	queue_redraw()
 
@@ -318,7 +344,7 @@ static func market_result(state: Dictionary) -> Dictionary:
 func _process(delta: float) -> void:
 	if not is_visible_in_tree(): return
 	flicker_time = minf(4.0,flicker_time+delta)
-	var ship_moving = pact_cargo > 0 or ship_return or ferry_guests > 0
+	var ship_moving = incoming.values().any(func(n): return n > 0) or outgoing > 0 or outgoing_food > 0 or ship_return or ferry_guests > 0
 	if ship_moving and ship_age < 2.0:
 		ship_age = minf(2.0,ship_age+delta)
 		if ferry_guests > 0: place_ferry_button(plate())
@@ -415,7 +441,8 @@ func _draw() -> void:
 	draw_region_links(map)
 	if fair_stage > 0: draw_fair(map)
 	if fair_open: draw_ferry(map)
-	if pact_cargo > 0 or ship_offer or ship_return: draw_cargo_ship(map)
+	if incoming.values().any(func(n): return n > 0) or ship_offer or ship_return: draw_cargo_ship(map)
+	if outgoing > 0 or outgoing_food > 0: draw_export_ship(map)
 	for i in range(regions.size()): draw_district(i,map)
 	if sign_button.visible and not sign_info.is_empty(): draw_sign(map)
 	if show_harvest:
@@ -582,8 +609,12 @@ func draw_cargo_ship(map: Rect2) -> void:
 	var center = berth if ship_offer else start.lerp(berth,smoothstep(0.0,2.0,ship_age))
 	var scale_factor = clampf(map.size.x/400.0,.9,2.2)
 	draw_set_transform(center,0,Vector2.ONE*scale_factor)
-	if pact_cargo > 0 and not ship_return and not ship_offer:
+	if incoming.food > 0 and not ship_return and not ship_offer:
 		draw_texture_rect(GRAIN_BOAT,Rect2(-24,-22,48,32),false)
+		if incoming.fuel > 0:
+			draw_rect(Rect2(10,-19,9,13),Color("447f86"))
+			draw_line(Vector2(9,-16),Vector2(20,-16),PAPER,1,true)
+		if incoming.equipment > 0: draw_texture_rect(MACHINERY,Rect2(-8,-23,19,16),false)
 		draw_set_transform(Vector2.ZERO)
 		return
 	var hull = PackedVector2Array([Vector2(-18,0),Vector2(18,-2),Vector2(11,7),Vector2(-12,7)])
@@ -596,7 +627,28 @@ func draw_cargo_ship(map: Rect2) -> void:
 		draw_circle(Vector2(5,-13),8,GOLD)
 		draw_string(get_theme_default_font(),Vector2(-2,-8),"?",HORIZONTAL_ALIGNMENT_CENTER,14,14,DARK)
 	else:
-			draw_texture_rect(MACHINERY,Rect2(-5,-18,22,19),false)
+		if ship_return or incoming.equipment > 0: draw_texture_rect(MACHINERY,Rect2(-5,-18,22,19),false)
+		else:
+			draw_rect(Rect2(-3,-15,12,15),Color("447f86"))
+			draw_line(Vector2(-4,-11),Vector2(10,-11),PAPER,2,true)
+	draw_set_transform(Vector2.ZERO)
+
+func draw_export_ship(map: Rect2) -> void:
+	var start = map.position+map.size*Vector2(.60,.88)
+	var end = map.position+map.size*Vector2(.87,.96)
+	var place = start.lerp(end,smoothstep(0,2,ship_age))
+	var zoom = clampf(map.size.x/440.0,.85,1.8)
+	draw_set_transform(place,0,Vector2.ONE*zoom)
+	var hull = PackedVector2Array([Vector2(-20,0),Vector2(21,0),Vector2(14,8),Vector2(-13,8)])
+	draw_colored_polygon(hull,Color("e88b50"))
+	hull.append(hull[0]); draw_polyline(hull,DARK,2,true)
+	draw_rect(Rect2(-16,-10,9,10),PAPER)
+	if outgoing > 0:
+		for i in 3:
+			var box_rect = Rect2(-5+i*7,-7,6,7)
+			draw_rect(box_rect,Color("c89759")); draw_rect(box_rect,DARK,false,1)
+	if outgoing_food > 0: draw_texture_rect(HARVEST,Rect2(2,-20,18,18),false)
+	draw_line(Vector2(-21,11),Vector2(-30,11),Color("c9f0e4"),2,true)
 	draw_set_transform(Vector2.ZERO)
 
 func ship_berth(map: Rect2) -> Vector2:
@@ -674,7 +726,7 @@ func draw_district(i: int, map: Rect2) -> void:
 		if i != 0 or market.get("crop",false):
 			var age: float = road_age[i]
 			draw_delivery(route,map,age,i == 0)
-	for key in ["power","school","repair"]:
+	for key in ["power","school"]:
 		if r.built[key] > 0:
 			draw_building(GameArt.get_icon(key),SITES[i][key],map,Color.WHITE)
 			if r.built[key] > 1:

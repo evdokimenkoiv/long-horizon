@@ -62,9 +62,10 @@ static func apply(s: Dictionary, action: String) -> void:
 		"reintegrate": m.army = maxi(0,m.army-12); m.discipline = mini(100,m.discipline+10)
 	m.last = ACTIONS[action].name + ": " + ACTIONS[action].effect
 
-static func tick(s: Dictionary, imports: Dictionary, unpaid: int) -> void:
+static func tick(s: Dictionary, imports: Dictionary, unpaid: int, new_cooldown: bool = false) -> Array:
 	var m = s.security
-	if m.cooldown > 0: m.cooldown -= 1
+	var events = []
+	if m.cooldown > 0 and not new_cooldown: m.cooldown -= 1
 	if m.war:
 		m.elapsed += 1
 		var gain = clampi((strength(s)-18)/2+12,3,30)
@@ -72,6 +73,7 @@ static func tick(s: Dictionary, imports: Dictionary, unpaid: int) -> void:
 		m.army = maxi(0,m.army-3)
 		m.discipline = maxi(0,m.discipline-6)
 		m.last = "Кампания %d/4 · прогресс %d/55 · потери 3 бойца" % [m.elapsed,m.progress]
+		events.append(MapChanges.cue("security:campaign",0,"shield","money","Кампания продолжается","Армия несёт потери и требует содержания. Производство и импорт ограничены.",-1,"alert"))
 		if m.elapsed >= 4 or m.army == 0:
 			var won = m.progress >= 55 and m.army > 0
 			m.war = false
@@ -80,19 +82,24 @@ static func tick(s: Dictionary, imports: Dictionary, unpaid: int) -> void:
 				s.stocks.materials += 24; s.stocks.equipment += 4
 				imports.materials += 24; imports.equipment += 4
 				m.last = "Кампания успешна: склад +24 материала, +4 оборудования. Армия остаётся на содержании."
+				events.append(MapChanges.cue("security:won",0,"shield","equipment","Кампания завершена","Получены материалы и оборудование со склада. Армия остаётся на содержании."))
 			else:
 				s.regions[0].condition = maxi(20,s.regions[0].condition-8)
 				m.last = "Кампания не удалась. Награды нет; состояние приграничного региона −8."
+				events.append(MapChanges.cue("security:lost",0,"shield","repair","Кампания не удалась","Награды нет. Пострадали приграничные объекты.",-1,"alert"))
 	elif m.army > 0:
 		m.discipline = maxi(0,m.discipline-1)
 	if unpaid > 0 and m.army > 0: m.discipline = maxi(0,m.discipline-8)
 	if not m.war and m.army >= 8 and m.discipline < 40:
 		s.regions[0].condition = maxi(20,s.regions[0].condition-3)
 		m.last = "Низкая дисциплина: беспорядки армии. Состояние приграничного региона −3."
+		events.append(MapChanges.cue("security:unrest",0,"shield","repair","Беспорядки армии","Низкая дисциплина привела к повреждению объектов. Помогут обучение и возвращение солдат к работе.",-1,"alert"))
 	if not m.war and m.cooldown == 0 and m.relations < 35 and strength(s) < 18 and (s.turn+1)%4 == 0:
 		s.regions[0].condition = maxi(20,s.regions[0].condition-6)
 		m.last = "Пограничный налёт: слабая оборона и плохие отношения. Состояние региона −6."
-	if m.army > 0 or m.relations < 35 or m.elapsed > 0: s.log.append(m.last)
+		events.append(MapChanges.cue("security:raid",0,"shield","repair","Налёт на границе","Плохие отношения и слабая оборона привели к налёту. Пострадали приграничные объекты.",-1,"alert"))
+	if not events.is_empty(): s.log.append(m.last)
+	return events
 
 static func valid(m) -> bool:
 	if not m is Dictionary or not m.get("war") is bool or not m.get("last") is String: return false

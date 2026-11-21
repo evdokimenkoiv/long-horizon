@@ -13,15 +13,18 @@ func _init(seed_value: int = 42, start_points: Variant = null, first_harvest: bo
 
 func preview() -> Dictionary:
 	var copy = state.duplicate(true)
+	var import_factor = Simulation.imports_for_plan(state,queued)
 	for c in queued:
-		Simulation.command(copy, c)
+		Simulation.command(copy, c, import_factor)
 	return copy
 
 func proposed_plan(c: Dictionary) -> Array:
 	var candidate = queued.duplicate(true)
-	if c.get("market",false):
-		candidate = candidate.filter(func(old): return not old.get("market",false))
-	if c.get("type", "") in ["tax", "trade", "event", "support", "auto_credit", "security","market_payout","market_order","fair_seating","prepare_sign"]:
+	if c.get("type") == "trade" and c.has("channel"):
+		candidate = candidate.filter(func(old): return old.type != "trade" or old.get("channel") != c.channel)
+	elif c.get("type") == "security":
+		candidate = candidate.filter(func(old): return old.type != "security" or old.get("action") != c.get("action"))
+	elif c.get("type", "") in ["tax", "trade", "event", "support", "auto_credit","market_payout","market_order","fair_seating","prepare_sign"]:
 		candidate = candidate.filter(func(old): return old.type != c.type)
 	if c.get("type") == "fair_seating" and state.has("prosperity_turn") and state.turn < Catalog.MAX_TURNS:
 		if c.get("value") == state.get("fair_seating","residents"): return candidate
@@ -36,8 +39,9 @@ func plan_error(candidate: Array) -> String:
 	if candidate.size() > 32:
 		return "Слишком много решений в одном квартале. Завершите ход или отмените выборы."
 	var copy = state.duplicate(true)
+	var import_factor = Simulation.imports_for_plan(state,candidate)
 	for item in candidate:
-		var error = Simulation.command(copy, item)
+		var error = Simulation.command(copy, item, import_factor)
 		if not error.is_empty():
 			return error
 	return ""
@@ -196,7 +200,7 @@ static func valid_state(s) -> bool:
 	if (streak == 3) != s.has("prosperity_turn"): return false
 	if s.has("prosperity_turn") and (not s.prosperity_turn is int or s.prosperity_turn < 3 or s.prosperity_turn > s.turn): return false
 	if s.has("fair_seating") and (not s.has("prosperity_turn") or not Catalog.FAIR_SEATING.has(s.fair_seating)): return false
-	if s.tax not in [10, 20, 30] or s.get("trade") not in ["balanced", "food", "exports"]:
+	if s.tax not in [10, 20, 30] or s.get("trade") not in Catalog.TRADE_MODES:
 		return false
 	if not s.get("support_limit") is int or s.support_limit not in [0, 15, 35] or not s.get("auto_credit") is bool:
 		return false
@@ -205,6 +209,7 @@ static func valid_state(s) -> bool:
 			return false
 	if s.wellbeing > 100 or s.trust > 100 or s.debt > 300:
 		return false
+	if not s.get("interest_arrears",0) is int or s.get("interest_arrears",0) < 0 or s.get("interest_arrears",0) > 1000000: return false
 	if not s.get("stocks") is Dictionary or not s.get("regions") is Array or s.regions.size() != 3:
 		return false
 	for good in Catalog.GOODS:
@@ -220,7 +225,7 @@ static func valid_state(s) -> bool:
 		if r.id != i or r.access > 100 or r.condition > 100 or r.education > 100:
 			return false
 		if r.has("built"):
-			for field in ["grid_gain","grid_in","grid_out"]:
+			for field in ["grid_gain","grid_in","grid_out","generated_energy","used_fuel"]:
 				if not r.get(field,0) is int or r.get(field,0) < 0: return false
 			if not r.built is Dictionary or not r.get("extra_energy") is int or r.extra_energy < 0: return false
 			for key in Catalog.PROJECTS:
@@ -240,6 +245,14 @@ static func valid_state(s) -> bool:
 		var done = s.report.sign_result
 		if not EventSigns.valid_record(done,true) or done.get("due") != s.turn-1 or (done.hit and done.choice == ""): return false
 	if not s.report.is_empty():
+		if s.report.has("map_changes"):
+			if not s.report.map_changes is Array or s.report.map_changes.size() > 96: return false
+			for item in s.report.map_changes:
+				if not MapChanges.valid(item): return false
+		if s.report.has("map_conditions"):
+			if not s.report.map_conditions is Array or s.report.map_conditions.size() > 100: return false
+			for item in s.report.map_conditions:
+				if not item is Dictionary or item.get("kind") not in MapChanges.SHOCKS or not item.get("factor") is int or item.factor < 0 or item.factor > 100: return false
 		if s.report.has("pact_food") or s.report.has("pact_note"):
 			if not s.report.get("pact_food") is int or s.report.pact_food < 0 or s.report.pact_food > 12 or not s.report.get("pact_note") is String: return false
 		if s.report.has("market_effect"):
@@ -380,6 +393,10 @@ static func decode_save(contents: String) -> Dictionary:
 		data.state.version = Catalog.RULES_VERSION
 		data.migrated_from = 5
 		data.migrated = true
+	if data is Dictionary and data.get("state") is Dictionary and data.state.get("version") == 6:
+		data.state.version = Catalog.RULES_VERSION
+		data.migrated_from = 6
+		data.migrated = true
 	if data is Dictionary and data.get("migrated",false) and data.state.get("event") is Dictionary:
 		data.state.event = Catalog.refresh_legacy_event(data.state.event)
 	if data is Dictionary and data.has("full_controls") and not data.full_controls is bool: return {}
@@ -396,7 +413,7 @@ static func decode_save(contents: String) -> Dictionary:
 		var school = maxi(0,(r.service-base.service)/6)
 		r.built = {"power":power,"roads":roads,"school":school,"repair":maxi(0,r.upkeep-5*power-3*roads-4*school)}
 		r.extra_energy = 0
-	if data.get("migrated",false):
+	if data.get("migrated",false) and data.get("migrated_from",0) <= 5:
 		for r in data.state.regions:
 			# One repair used to add one permanent unit of upkeep. Remove that
 			# surcharge once, while retaining buildings and their actual upkeep.
@@ -405,10 +422,11 @@ static func decode_save(contents: String) -> Dictionary:
 		return {}
 	var copy = data.state.duplicate(true)
 	var ids = {}
+	var import_factor = Simulation.imports_for_plan(data.state,data.queued)
 	for c in data.queued:
 		if not c is Dictionary or not c.get("command_id") is String or ids.has(c.command_id):
 			return {}
 		ids[c.command_id] = true
-		if not Simulation.command(copy, c).is_empty():
+		if not Simulation.command(copy, c, import_factor).is_empty():
 			return {}
 	return data

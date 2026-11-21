@@ -89,7 +89,7 @@ func run() -> void:
 	expect(advance(border).regions[0].condition == border.regions[0].condition-1,"Defence does not deter raid")
 	var session = GameSession.new(42)
 	expect(session.queue_command({"type":"security","action":"recruit"}).is_empty(),"Security queue rejected")
-	expect(session.queue_command({"type":"security","action":"talk"}).is_empty() and session.queued.size() == 1,"Security choices stack in one turn")
+	expect(session.queue_command({"type":"security","action":"talk"}).is_empty() and session.queued.size() == 2,"Negotiation erased recruitment")
 	var forecast = session.forecast()
 	expect(forecast.ok and session.state == source,"Security forecast changed live state")
 	session.advance()

@@ -32,7 +32,7 @@ static func _starting_world(seed_value: int, points: Array) -> Dictionary:
 	var s = {"version": Catalog.RULES_VERSION, "seed": seed_value, "rng": normalized,
 		"origin": {"version":IslandOrigin.VERSION, "points":points.duplicate()},
 		"turn": 0, "treasury": IslandOrigin.treasury(points), "firms": 1500, "households": 700,
-		"external": 0, "debt": 0, "tax": 20, "trade": "balanced", "wellbeing": 60,
+		"external": 0, "debt": 0, "interest_arrears":0, "tax": 20, "trade": "balanced", "wellbeing": 60,
 		"support_limit": 15, "auto_credit": true, "security": Security.initial(),
 		"trust": 55, "regions": [], "projects": [], "shocks": [], "event": {}, "seen": [],
 		"stocks": {"food": 95, "fuel": 75, "energy": 0, "materials": 80, "equipment": 35, "services": 0},
@@ -59,7 +59,10 @@ static func _starting_world(seed_value: int, points: Array) -> Dictionary:
 static func metrics(s: Dictionary) -> Dictionary:
 	return {"turn": int(s.turn), "treasury": int(s.treasury), "wellbeing": int(s.wellbeing),
 		"education": average(s, "education"), "condition": average(s, "condition"),
-		"food": int(s.stocks.food), "debt": int(s.debt)}
+		"food": int(s.stocks.food), "debt": total_debt(s)}
+
+static func total_debt(s: Dictionary) -> int:
+	return int(s.debt)+int(s.get("interest_arrears",0))
 
 # Keep first achievements even when a later quarter has no fuel or no ship.
 static func island_results(s: Dictionary) -> Dictionary:
@@ -90,7 +93,20 @@ static func move_money(s: Dictionary, from: String, to: String, amount: int, rea
 	if s.has("_ledger") and amount > 0:
 		s._ledger.append({"from": from, "to": to, "amount": amount, "reason": reason})
 
-static func command(s: Dictionary, c: Dictionary) -> String:
+static func imports_for_plan(source: Dictionary, orders: Array) -> int:
+	# Border/weather restrictions and the final war status apply to the whole
+	# quarter, including a one-off order selected before the event answer.
+	var context = {"shocks":source.shocks.duplicate(true),"security":{"war":source.security.war}}
+	for order in orders:
+		if not order is Dictionary: continue
+		if order.get("type") == "security":
+			if order.get("action") == "campaign": context.security.war = true
+			elif order.get("action") == "ceasefire": context.security.war = false
+		if order.get("type") == "event" and order.get("id") == source.event.get("id") and order.get("choice") == "wait" and source.event.get("kind") == "imports":
+			context.shocks.append({"kind":"imports","factor":source.event.factor})
+	return factor(context,"imports")
+
+static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> String:
 	if not c.get("country") is int or not c.get("type") is String:
 		return "Некорректный формат команды."
 	if int(c.get("country", -1)) != 0:
@@ -123,7 +139,7 @@ static func command(s: Dictionary, c: Dictionary) -> String:
 			if s.treasury < Catalog.MARKET_PAYOUT: return "Не хватает денег в казне."
 			move_money(s,"treasury","households",Catalog.MARKET_PAYOUT,"market_payout")
 		"market_order":
-			var units = Catalog.MARKET_ORDER_UNITS * factor(s,"imports") / 100
+			var units = Catalog.MARKET_ORDER_UNITS * (factor(s,"imports") if import_factor < 0 else import_factor) / 100
 			if units == 0: return "Поставки недоступны."
 			if s.treasury < units * 3: return "Не хватает денег в казне."
 			move_money(s,"treasury","external",units * 3,"market_order")
@@ -162,11 +178,12 @@ static func command(s: Dictionary, c: Dictionary) -> String:
 				return "Налог должен быть 10, 20 или 30%."
 			s.tax = value
 		"trade":
-			if not c.get("value") is String:
-				return "Некорректная торговая политика."
-			if str(c.get("value", "")) not in ["balanced", "food", "exports"]:
-				return "Неизвестная торговая политика."
-			s.trade = c.value
+			if c.has("channel"):
+				if c.channel not in ["food","exports"] or not c.get("enabled") is bool: return "Некорректная торговая политика."
+				s.trade = Catalog.trade_with(s.trade,c.channel,c.enabled)
+			else:
+				if c.get("value") not in Catalog.TRADE_MODES: return "Неизвестная торговая политика."
+				s.trade = c.value
 		"support":
 			if not c.get("value") is int or c.value not in [0, 15, 35]:
 				return "Выберите выплаты 0, 15 или 35 за квартал."
@@ -204,6 +221,12 @@ static func command(s: Dictionary, c: Dictionary) -> String:
 				return "Неизвестный ответ на событие."
 			var e = s.event
 			if c.choice == "help":
+				if e.get("reward") == "export" and s.stocks.materials <= Catalog.MATERIAL_RESERVE:
+					return "Для заказа нужны материалы сверх строительного резерва."
+				if e.get("reward") == "education" and s.regions.all(func(r): return r.education == 100):
+					return "Квалификация уже на максимуме."
+				if e.get("reward") == "condition" and s.regions.all(func(r): return r.condition == 100):
+					return "Объекты уже полностью восстановлены."
 				if e.id == "grain_ship":
 					if s.security.war or s.stocks.food < Catalog.GRAIN_UNITS: return "Для продажи нужны мир и 8 еды на складе."
 					s.stocks.food -= Catalog.GRAIN_UNITS
@@ -212,7 +235,7 @@ static func command(s: Dictionary, c: Dictionary) -> String:
 					s.ship_due = s.turn+3
 				if int(s.treasury) < int(e.cost):
 					return "Недостаточно средств для этого ответа."
-				var recipient = "external" if e.get("reward", "") in ["food", "equipment", "education"] else "firms"
+				var recipient = "external" if e.id in ["food_relief","equipment","exchange"] else "firms"
 				move_money(s, "treasury", recipient, int(e.cost), "event:" + str(e.id))
 				match e.get("reward", ""):
 					"education":
@@ -224,7 +247,7 @@ static func command(s: Dictionary, c: Dictionary) -> String:
 					"food": s.stocks.food += 20
 					"equipment": s.stocks.equipment += 5
 					"export":
-						var units = mini(15, maxi(0, int(s.stocks.materials) - 20))
+						var units = mini(15, maxi(0, int(s.stocks.materials) - Catalog.MATERIAL_RESERVE))
 						s.stocks.materials -= units
 						move_money(s, "external", "firms", units * 4, "event_export")
 				s.log.append("%s: %s." % [e.title,e.help] if e.cost == 0 else "%s: %s (−%d из казны)." % [e.title, e.help, e.cost])
@@ -255,7 +278,7 @@ static func valid_market_trends(value) -> bool:
 		if not value.get(key) is int or value[key] not in [-1,0,1]: return false
 	return true
 
-static func step(source: Dictionary, commands: Array = [], reveal_next_event: bool = true) -> Dictionary:
+static func step(source: Dictionary, commands: Array = [], reveal_next_event: bool = true, hold_road: bool = false) -> Dictionary:
 	var s = source.duplicate(true)
 	s.log = []
 	s._ledger = []
@@ -264,23 +287,32 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	var decisions: Array = []
 	var ids = {}
 	var market_choice = {}
+	var market_count = 0
+	var import_factor = imports_for_plan(source,commands)
+	var map_decisions = []
 	for c in commands:
 		if not c is Dictionary or not c.has("command_id") or ids.has(str(c.command_id)):
 			return {"ok": false, "error": "Повторная или некорректная команда."}
 		ids[str(c.command_id)] = true
-		var error = command(s, c)
+		var before_command = MapChanges.snapshot(s)
+		var error = command(s, c, import_factor)
 		if not error.is_empty():
 			return {"ok": false, "error": error}
+		map_decisions.append(MapChanges.decision(c,before_command,s))
 		if c.get("market",false):
-			if not market_choice.is_empty() or not Catalog.MARKET_ACTIONS.has(c.type):
-				return {"ok":false,"error":"Выберите одну меру для рынка."}
+			if c.type not in ["market_payout","market_order","tax","trade"]:
+				return {"ok":false,"error":"Некорректная мера для рынка."}
 			market_choice = c
+			market_count += 1
 		match c.type:
 			"project": decisions.append("%s: начат проект «%s». Из казны — %d монет." % [s.regions[c.region].name,Catalog.PROJECTS[c.project].name,Catalog.project_terms(c).cost])
 			"security": decisions.append("%s: %s" % [Security.ACTIONS[c.action].name,Security.ACTIONS[c.action].effect])
 			"event": decisions.append("%s: %s" % [source.event.title,source.event.help if c.choice == "help" else source.event.wait])
 	if not s.event.is_empty():
 		return {"ok": false, "error": "Сначала выберите ответ на событие."}
+	if hold_road:
+		for project in s.projects:
+			if project.region == 0 and project.key == "roads" and project.remaining == 1: project.remaining += 1
 	var opening = s.stocks.duplicate(true)
 	var command_delta = {}
 	for good in Catalog.GOODS:
@@ -294,6 +326,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		elif entry.from == "treasury": command_spending += entry.amount
 	var firm_open = int(s.firms)
 	var peaceful_quarter = not s.security.war
+	var applied_shocks = s.shocks.duplicate(true)
 	var imports = {"food": 0, "fuel": 0, "energy": 0, "materials": 0, "equipment": 0, "services": 0}
 	var exports = imports.duplicate()
 	var produced = imports.duplicate()
@@ -329,7 +362,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 			pact_note += " Договор завершён."
 	elif source.security.has("pact_turns") and s.security.war:
 		pact_note = "Поставки прекращены из-за войны."
-	if s.trade == "food":
+	if Catalog.trade_enabled(s.trade,"food"):
 		var food_buy = mini(22 * factor(s,"imports") / 100, int(s.firms) / 3)
 		move_money(s, "firms", "external", food_buy * 3, "food_import")
 		s.stocks.food += food_buy
@@ -339,11 +372,20 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	var total_power = 0
 	var generation = []
 	var base_generation = []
+	var capacities = []
+	var fuel_needs = []
 	for r in s.regions:
-		var capacity = int(r.power) * int(r.condition) / 100 * factor(s, "energy") / 100
-		var fuel_needed = (capacity + 9) / 10
-		var fuel_used = mini(fuel_needed, int(s.stocks.fuel))
+		var capacity = int(r.power) * int(r.condition) / 100 * factor(s,"energy") / 100
+		capacities.append(capacity)
+		fuel_needs.append((capacity+9)/10)
+	var total_fuel: int = fuel_needs.reduce(func(a,b): return a+b,0)
+	var fuel_shares = Grid.split(mini(s.stocks.fuel,total_fuel),fuel_needs)
+	for r in s.regions:
+		var capacity = capacities[r.id]
+		var fuel_used = fuel_shares[r.id]
 		var power = mini(capacity, fuel_used * 10)
+		r.generated_energy = power
+		r.used_fuel = fuel_used
 		# Same fuel and conditions, counting only output above the pre-expansion capacity.
 		var old_capacity = maxi(0,int(r.power)-24*int(r.built.power))*int(r.condition)/100*factor(s,"energy")/100
 		var previous_extra = int(r.extra_energy)
@@ -432,7 +474,9 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	for r in s.regions:
 		population += int(r.population)
 		upkeep += int(r.upkeep)
-	var interest = (int(s.debt) + 19) / 20
+	var current_interest = (int(s.debt) + 19) / 20
+	var arrears_open = int(s.get("interest_arrears",0))
+	var interest = current_interest+arrears_open
 	var obligation = upkeep + interest
 	var borrowed = maxi(0, obligation - int(s.treasury))
 	borrowed = mini(borrowed, maxi(0, 300 - int(s.debt)))
@@ -446,9 +490,12 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	move_money(s, "treasury", "firms", maintenance_paid, "upkeep")
 	var interest_paid = mini(interest, int(s.treasury))
 	move_money(s, "treasury", "external", interest_paid, "interest")
+	s.interest_arrears = interest-interest_paid
 	var unmet = obligation - maintenance_paid - interest_paid
+	var unpaid_upkeep = upkeep-maintenance_paid
 	if unmet > 0:
-		s.log.append("Не профинансировано обязательств: %d. Состояние активов снижается быстрее." % unmet)
+		s.log.append("Не профинансировано обязательств: %d." % unmet)
+		if unpaid_upkeep > 0: s.log.append("Не хватило на содержание. Объекты изнашиваются быстрее.")
 	# An explicit budget limit, paid BEFORE household purchases in rules v2.
 	var support = mini(int(s.support_limit), int(s.treasury))
 	move_money(s, "treasury", "households", support, "social_support")
@@ -476,8 +523,8 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		s.stocks.services -= visitors
 		move_money(s,"external","firms",visitors*Catalog.VISITOR_FARE,"fair_visitors")
 	var material_price = 5 if s.security.relations >= 80 and not s.security.war else 4
-	if s.trade == "exports":
-		var material_sale = mini(20, maxi(0, int(s.stocks.materials) - 25))
+	if Catalog.trade_enabled(s.trade,"exports"):
+		var material_sale = mini(20, maxi(0, int(s.stocks.materials) - Catalog.MATERIAL_RESERVE))
 		s.stocks.materials -= material_sale
 		exports.materials = material_sale
 		move_money(s, "external", "firms", material_sale * material_price, "material_export")
@@ -487,8 +534,8 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	s.wellbeing = clampi((int(s.wellbeing) * 2 + target) / 3, 0, 100)
 	s.trust = clampi(int(s.trust) + (1 if target >= 80 else -2), 0, 100)
 	for r in s.regions:
-		r.condition = maxi(20, int(r.condition) - (3 if unmet > 0 else 1))
-	Security.tick(s, imports, unmet)
+		r.condition = maxi(20, int(r.condition) - (3 if unpaid_upkeep > 0 else 1))
+	var security_events = Security.tick(s, imports, unpaid_upkeep, commands.any(func(c): return c.type == "security" and c.get("action") == "ceasefire"))
 	var completed = []
 	for p in s.projects:
 		p.remaining -= 1
@@ -567,7 +614,9 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		"balance": int(s.treasury) - before_money, "command_spending": command_spending,
 		"treasury_open": before_money, "treasury_close": int(s.treasury), "income_tax": income_tax, "business_levy": profit_tax,
 		"manual_borrowed": manual_borrowed, "repaid": repaid, "support_limit": s.support_limit, "unmet": unmet,
-		"interest_due": interest, "energy_available": available_power, "energy_need": demand, "grid_loss":grid_loss, "wages": wages,
+		"interest_due": interest, "interest_current":current_interest,"interest_arrears_open":arrears_open,
+		"upkeep_due":upkeep,"unpaid_upkeep":unpaid_upkeep,"unpaid_interest":s.interest_arrears,
+		"energy_available": available_power, "energy_need": demand, "grid_loss":grid_loss, "wages": wages,
 		"food_available": food_available, "food_affordable": food_affordable,
 		"service_available": service_available, "service_affordable": service_affordable,
 		"material_price":material_price, "security_upkeep":security_upkeep, "ledger": s._ledger.duplicate(true),"news":news}
@@ -592,26 +641,24 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		if s.stable_quarters == 3: s.prosperity_turn = s.turn
 		s.report.peaceful_quarter = peaceful_quarter
 	s.history.append(metrics(s))
-	if s.regions[0].built.roads > source.regions[0].built.roads:
-		# Compare this exact quarter without the newly opened valley road. For
-		# an ongoing build its sunk cost stays paid; only completion is withheld.
-		var without_road = source.duplicate(true)
-		without_road.projects = without_road.projects.filter(func(p): return not (p.region == 0 and p.key == "roads"))
-		var other_orders = commands.filter(func(c): return not (c.type == "project" and c.region == 0 and c.project == "roads"))
-		var alternative = step(without_road,other_orders,false)
+	s.report.map_conditions = applied_shocks
+	s.report.map_changes = MapChanges.build(source,s,map_decisions,applied_shocks,security_events)
+	if not hold_road and s.regions[0].built.roads > source.regions[0].built.roads:
+		# Keep the same paid builders and stocks; withhold only road completion.
+		var alternative = step(source,commands,false,true)
 		if alternative.ok:
 			var r: Dictionary = alternative.state.report
 			s.report.road_effect = {"food_available":r.food_available,"food_sold":r.food_sold,"food_affordable":r.food_affordable,"food_need":r.food_need}
 	if not market_choice.is_empty():
 		# Same opening stocks, other orders and event answer. Do not draw another event.
 		var other = commands.filter(func(c): return not c.get("market",false))
-		var without = step(source,other,false)
+		var without = step(source,other,false,hold_road)
 		if without.ok:
 			var bought = food_sold-without.state.report.food_sold
 			var actual = {"food":signi(food_available-without.state.report.food_available),
 				"bought":signi(bought),"treasury":signi(s.treasury-without.state.treasury)}
 			var evidence = MarketFeedback.evidence(s.report,without.state.report)
-			s.report.market_effect = {"action":market_choice.type,"difference":bought,"actual":actual,"evidence":evidence}
+			s.report.market_effect = {"action":"market_package" if market_count > 1 else market_choice.type,"difference":bought,"actual":actual,"evidence":evidence}
 			if valid_market_trends(market_choice.get("outlook")):
 				s.report.market_effect.outlook = market_choice.outlook.duplicate()
 				var reasons = {}

@@ -5,7 +5,7 @@ static func assess(s: Dictionary) -> Dictionary:
 	# A transparent weakest-link warning, not an extra hidden happiness mechanic.
 	var living = int(s.wellbeing)
 	var assets = Simulation.average(s,"condition")
-	var finance = clampi(100-int(s.debt)/3,0,100)
+	var finance = clampi(100-Simulation.total_debt(s)/3,0,100)
 	if s.treasury < 30: finance = mini(finance,35)
 	var peace = 25 if s.security.war else (40 if s.security.relations < 35 else 100)
 	if s.security.army >= 8 and s.security.discipline < 40: peace = mini(peace,25)
