@@ -362,6 +362,10 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	var demand = 0
 	var needs = []
 	var potentials = []
+	# The town's assembly workshop needs opening materials and spare grid power.
+	# Existing production has priority: machinery must not silently starve farms.
+	var assembly_capacity = mini(5,int(opening.materials)/2)
+	if s.regions[1].industry == 0: assembly_capacity = 0
 	# A road opening this quarter is ready for this quarter's deliveries.
 	var opening_roads = {}
 	for p in s.projects:
@@ -381,32 +385,39 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		needs.append(need)
 	var grid = Grid.dispatch(generation,needs)
 	var base_grid = Grid.dispatch(base_generation,needs)
-	var supplied: int = grid.served.reduce(func(a,b): return a+b,0)
-	var available_power = total_power - int(grid.loss) if supplied == demand else supplied
+	var assembly_need = [0,assembly_capacity*Catalog.EQUIPMENT_ENERGY,0]
+	var assembly_grid = Grid.dispatch(Grid.remaining(generation,needs,grid),assembly_need)
+	var base_assembly_grid = Grid.dispatch(Grid.remaining(base_generation,needs,base_grid),assembly_need)
+	var equipment = int(assembly_grid.served[1])/Catalog.EQUIPMENT_ENERGY
+	demand += assembly_need[1]
+	var grid_loss: int = grid.loss+assembly_grid.loss
+	var supplied: int = grid.served.reduce(func(a,b): return a+b,0)+assembly_grid.served[1]
+	var available_power = total_power - grid_loss if supplied == demand else supplied
 	var energy_ratio = mini(100, available_power * 100 / maxi(demand, 1))
-	s.stocks.energy -= grid.loss
-	used.energy += grid.loss
+	s.stocks.energy -= grid_loss
+	used.energy += grid_loss
 	for i in range(s.regions.size()):
 		var r = s.regions[i]
 		var p = potentials[i]
 		var served = int(grid.served[i])
 		var local_ratio = mini(100,served*100/maxi(1,p.energy_need))
-		r.grid_in = grid.received[i]
-		r.grid_out = grid.sent[i]
-		r.grid_gain = maxi(0,int(grid.received[i])-int(base_grid.received[i]))
+		r.grid_in = grid.received[i]+assembly_grid.received[i]
+		r.grid_out = grid.sent[i]+assembly_grid.sent[i]
+		r.grid_gain = maxi(0,int(r.grid_in)-int(base_grid.received[i])-int(base_assembly_grid.received[i]))
 		var out = {"food": int(p.food) * local_ratio / 100, "materials": int(p.materials) * local_ratio / 100, "services": int(p.services) * local_ratio / 100}
+		var assembled = equipment if i == 1 else 0
 		for good in out:
 			s.stocks[good] += out[good]
 			produced[good] += out[good]
-		var energy_used = served
+		var energy_used = served+assembled*Catalog.EQUIPMENT_ENERGY
 		s.stocks.energy -= energy_used
 		used.energy += energy_used
-		var employment = mini(int(r.population) / 2, out.food / 2 + out.materials + out.services)
+		var employment = mini(int(r.population) / 2, out.food / 2 + out.materials + out.services + assembled)
 		wages += employment
+		out.equipment = assembled
 		r.last_output = out
 		r.last_limit = "Энергия: обеспечено %d%% потребности" % local_ratio if local_ratio < 90 else "Доступность дорог %d%% · состояние %d%%" % [r.access, r.condition]
 	# Equipment production uses opening materials, so same-turn output cannot feed itself.
-	var equipment = mini(5, mini(int(opening.materials) / 2, int(s.stocks.materials) / 2))
 	s.stocks.materials -= equipment * 2
 	used.materials += equipment * 2
 	s.stocks.equipment += equipment
@@ -556,7 +567,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		"balance": int(s.treasury) - before_money, "command_spending": command_spending,
 		"treasury_open": before_money, "treasury_close": int(s.treasury), "income_tax": income_tax, "business_levy": profit_tax,
 		"manual_borrowed": manual_borrowed, "repaid": repaid, "support_limit": s.support_limit, "unmet": unmet,
-		"interest_due": interest, "energy_available": available_power, "energy_need": demand, "grid_loss":grid.loss, "wages": wages,
+		"interest_due": interest, "energy_available": available_power, "energy_need": demand, "grid_loss":grid_loss, "wages": wages,
 		"food_available": food_available, "food_affordable": food_affordable,
 		"service_available": service_available, "service_affordable": service_affordable,
 		"material_price":material_price, "security_upkeep":security_upkeep, "ledger": s._ledger.duplicate(true),"news":news}

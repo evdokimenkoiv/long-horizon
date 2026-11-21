@@ -19,7 +19,17 @@ static func advance(s: Dictionary) -> void:
 	if results.has("power") or s.turn >= 5: target = maxi(target,2)
 	if (results.size() == 3 and s.turn >= 6) or s.turn >= 8: target = 3
 	s.learning_stage = mini(previous+1,target)
-	if s.learning_stage > previous: s.report.learning_unlocked = s.learning_stage
+	if s.learning_stage > previous:
+		s.report.learning_unlocked = s.learning_stage
+		var reason = "time"
+		match s.learning_stage:
+			1: reason = "road" if results.has("roads") else ("supply" if results.has("port") else "time")
+			2: reason = "power" if results.has("power") else "time"
+			3: reason = "connected" if results.size() == 3 else "time"
+		s.report.learning_reason = reason
+
+static func explanation(s: Dictionary) -> String:
+	return {"road":"Дорога готова — можно заняться светом.","supply":"Поставки начались — можно заняться светом.","power":"В городе появился свет — можно развивать производство и обучение.","connected":"Рынок, свет и соседи освоены — выбирайте свою стратегию.","time":"Новые возможности открылись со временем. Предыдущие задачи можно завершить позже."}.get(s.report.get("learning_reason",""),"")
 
 static func available(s: Dictionary, feature: String, expanded: bool = false) -> bool:
 	if expanded or not s.has("learning_stage"): return true

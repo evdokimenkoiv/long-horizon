@@ -351,6 +351,9 @@ static func decode_save(contents: String) -> Dictionary:
 	if parse_error != OK:
 		return {}
 	var data = integers(parser.data)
+	if data is Dictionary:
+		data.erase("migrated")
+		data.erase("migrated_from")
 	if data is Dictionary and data.get("state") is Dictionary and data.state.get("version") == 1:
 		data.state.version = 2
 		data.migrated_from = 1
@@ -373,6 +376,12 @@ static func decode_save(contents: String) -> Dictionary:
 		data.state.version = Catalog.RULES_VERSION
 		data.migrated_from = 4
 		data.migrated = true
+	if data is Dictionary and data.get("state") is Dictionary and data.state.get("version") == 5:
+		data.state.version = Catalog.RULES_VERSION
+		data.migrated_from = 5
+		data.migrated = true
+	if data is Dictionary and data.get("migrated",false) and data.state.get("event") is Dictionary:
+		data.state.event = Catalog.refresh_legacy_event(data.state.event)
 	if data is Dictionary and data.has("full_controls") and not data.full_controls is bool: return {}
 	if not data is Dictionary or data.get("schema") != 1 or not valid_state(data.get("state")):
 		return {}
@@ -387,6 +396,11 @@ static func decode_save(contents: String) -> Dictionary:
 		var school = maxi(0,(r.service-base.service)/6)
 		r.built = {"power":power,"roads":roads,"school":school,"repair":maxi(0,r.upkeep-5*power-3*roads-4*school)}
 		r.extra_energy = 0
+	if data.get("migrated",false):
+		for r in data.state.regions:
+			# One repair used to add one permanent unit of upkeep. Remove that
+			# surcharge once, while retaining buildings and their actual upkeep.
+			r.upkeep = maxi(0,r.upkeep-r.built.repair)
 	if not data.get("queued") is Array or data.queued.size() > 32 or not data.get("next_id") is int or data.next_id < 1:
 		return {}
 	var copy = data.state.duplicate(true)

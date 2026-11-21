@@ -2781,3 +2781,48 @@ msgstr "Open all tools"
 
 msgid "%s. На рынке %d еды. Семьи купят %d из %d."
 msgstr "%s. Market food: %d. Families will buy %d of %d needed."
+
+msgid "+20 состояния активов, до 100. Восстанавливает существующие объекты без новых постоянных расходов."
+msgstr "+20 asset condition, up to 100. Restores existing facilities without adding recurring costs."
+
+msgid "Дорога готова — можно заняться светом."
+msgstr "The road is ready. Now you can bring in power."
+
+msgid "Поставки начались — можно заняться светом."
+msgstr "Supplies have arrived. Now you can bring in power."
+
+msgid "В городе появился свет — можно развивать производство и обучение."
+msgstr "The town has power. Now you can develop production and education."
+
+msgid "Рынок, свет и соседи освоены — выбирайте свою стратегию."
+msgstr "Market, power and neighbours are connected. Choose your own strategy."
+
+msgid "Новые возможности открылись со временем. Предыдущие задачи можно завершить позже."
+msgstr "Time has opened new options. You can finish earlier goals later."
+
+msgid "Городская мастерская собирает до 5 единиц за квартал. На каждую нужны 2 материала из начального запаса и 2 энергии. При нехватке электричества выпуск сокращается. Оборудование нужно для строек."
+msgstr "The town workshop assembles up to 5 units per quarter. Each needs 2 opening-stock materials and 2 energy. Power shortages reduce output. Construction uses equipment."
+
+msgid "Поставки еды и топлива из-за границы временно сокращены вдвое. Дополнительные расходы позволят использовать обходной маршрут."
+msgstr "Cross-border food and fuel deliveries are temporarily halved. Paying for an alternative route can preserve supplies."
+
+msgid "Проверка портовых терминалов"
+msgstr "Port terminal inspection"
+
+msgid "Плановая проверка на один квартал сократит вдвое поставки еды и топлива из-за границы. Можно временно перенаправить поставки."
+msgstr "A scheduled inspection halves cross-border food and fuel deliveries for one quarter. You can temporarily reroute supplies."
+
+msgid "Использовать запасы"
+msgstr "Use reserves"
+
+msgid "Почему результаты различаются? Износ уменьшает выпуск → доступных покупок становится меньше → благополучие снижается. Ремонты поддерживают выпуск, но требуют разовых затрат денег, материалов и оборудования. Это простое правило, а не оптимальная стратегия: при нехватке средств оно тоже может не спасти страну."
+msgstr "Why do the results differ? Wear reduces output, leaving less to buy and lowering well-being. Repairs maintain supply but cost coins, materials and equipment once. This simple rule can still fall short when funds are tight."
+
+msgid "В обоих вариантах сохраняются налоги, торговля, выплаты и автозаём. Начатая кампания продолжается, новые решения безопасности не выбираются. Новых электростанций и колледжей, ручных займов и погашений нет; ответы на события — бесплатные. Ремонт: 35 денег, 5 материалов, 1 оборудование; постоянное содержание не растёт. События следуют тому же коду мира."
+msgstr "Both scenarios keep taxes, trade, payments and auto-borrowing. An ongoing campaign continues. Neither starts new security actions, power plants, colleges, manual loans or repayments. Events take the free response. A repair costs 35 coins, 5 materials and 1 equipment, with no added recurring upkeep. Events use the same world code."
+
+msgid "Городская мастерская собирает до 5 единиц за квартал. На каждую нужны 2 материала из начального запаса и 2 энергии, оставшиеся после основного производства. При нехватке электричества выпуск сокращается. Оборудование нужно для строек."
+msgstr "The town workshop assembles up to 5 units per quarter. Each needs 2 opening-stock materials and 2 energy left after essential production. Power shortages reduce output. Construction uses equipment."
+
+msgid "Энергия идёт местным производствам и соседним районам."
+msgstr "Power supplies local production and neighbouring districts."

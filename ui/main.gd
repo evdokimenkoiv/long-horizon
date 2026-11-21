@@ -1335,6 +1335,8 @@ func learning_hint(parent: Node, feature: String) -> void:
 
 func render_learning_path(parent: Node) -> void:
 	var level = LearningPath.level(session.state)
+	var explanation = LearningPath.explanation(session.state)
+	if not explanation.is_empty(): parent.add_child(label(explanation,15,GREEN,true))
 	for i in 4:
 		var row = HBoxContainer.new()
 		parent.add_child(row)
@@ -1739,7 +1741,7 @@ func render_region(v: VBoxContainer, view: Dictionary) -> void:
 		heading.add_child(label(Catalog.SCHOOL_NAMES[selected_region] if selected_project == "school" else d.name,20,INK,true))
 		var effects = {"roads":tr("Доступность дорог  %d → %d") % [r.access,mini(100,r.access+15)],"power":tr("Мощность станции  %d → %d") % [r.power,r.power+24],"school":tr("Навыки  %d → %d") % [r.education,mini(100,r.education+12)],"repair":tr("Состояние объектов  до %d/100") % mini(100,r.condition+20)}
 		info.add_child(label(effects[selected_project],18,GREEN,true))
-		if selected_project == "power": info.add_child(label("Сначала снабжает свой район. Избыток идёт соседям.",15,INK,true))
+		if selected_project == "power": info.add_child(label("Энергия идёт местным производствам и соседним районам.",15,INK,true))
 		if selected_project == "school": info.add_child(label(["Теплица на полях → больше еды.","Поля → колледж → домой с проектом теплицы.","Готовит специалистов для услуг в порту."][selected_region],15,INK,true))
 		info.add_child(label(tr("Стройка · %d кв.") % d.turns,15,MUTED))
 		var estimate = GameText.format("%s\n\nСтройка: %d монет, %d материалов, %d оборудования.\nПосле открытия: %d монет за квартал.", [d.description,d.cost,d.materials,d.equipment,d.upkeep])
@@ -1978,7 +1980,7 @@ func show_resource(good: String, use_forecast: bool = false) -> void:
 		elif good == "food":
 			text += tr("Еду производят аграрные предприятия; возможен импорт. Жители покупают по 2 за единицу в пределах денег и предложения. Нехватка еды снижает благополучие.")
 		else:
-			text += tr("Из 2 материалов производится 1 оборудование, максимум 5 за квартал. Используются материалы, доступные после решений и до производства. Оборудование нужно для строек.")
+			text += tr("Городская мастерская собирает до 5 единиц за квартал. На каждую нужны 2 материала из начального запаса и 2 энергии, оставшиеся после основного производства. При нехватке электричества выпуск сокращается. Оборудование нужно для строек.")
 	show_text(Catalog.GOOD_NAMES[good], text)
 
 func show_living(use_forecast: bool = false) -> void:
@@ -2141,8 +2143,8 @@ func show_epilogue() -> void:
 			card.add_child(label(tr("Казна %d · долг %d") % [point.treasury,point.debt], 19, INK, true))
 			card.add_child(label(tr("Квалификация: %d / 100") % point.education, 14, MUTED, true))
 		card.add_child(label(tr("Ремонтов за 10 лет: %d · разовые затраты: %d\nКварталов с аварийным займом: %d") % [result.repairs,result.repair_spending,result.borrowing_turns], 15, MUTED, true))
-	content.add_child(label("Почему результаты различаются? Износ уменьшает выпуск → доступных покупок становится меньше → благополучие снижается. Ремонты поддерживают выпуск, но требуют денег, материалов и постоянного содержания. Это простое правило, а не оптимальная стратегия: при нехватке средств оно тоже может не спасти страну.", 17, INK, true))
-	content.add_child(label("В обоих вариантах сохраняются налоги, торговля, выплаты и автозаём. Начатая кампания продолжается, новые решения безопасности не выбираются. Новых электростанций и колледжей, ручных займов и погашений нет; ответы на события — бесплатные. Ремонт: 35 денег, 5 материалов, 1 оборудование; содержание +1 за квартал после завершения. События следуют тому же коду мира.", 14, MUTED, true))
+	content.add_child(label("Почему результаты различаются? Износ уменьшает выпуск → доступных покупок становится меньше → благополучие снижается. Ремонты поддерживают выпуск, но требуют разовых затрат денег, материалов и оборудования. Это простое правило, а не оптимальная стратегия: при нехватке средств оно тоже может не спасти страну.", 17, INK, true))
+	content.add_child(label("В обоих вариантах сохраняются налоги, торговля, выплаты и автозаём. Начатая кампания продолжается, новые решения безопасности не выбираются. Новых электростанций и колледжей, ручных займов и погашений нет; ответы на события — бесплатные. Ремонт: 35 денег, 5 материалов, 1 оборудование; постоянное содержание не растёт. События следуют тому же коду мира.", 14, MUTED, true))
 	frame.add_child(button("Вернуться в страну", close_future, true))
 
 func icon_heading(v: Node, kind: String, text: String) -> void:

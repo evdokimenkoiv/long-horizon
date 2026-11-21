@@ -1,7 +1,7 @@
 class_name Catalog
 extends RefCounted
 
-const RULES_VERSION = 5
+const RULES_VERSION = 6
 const MAX_TURNS = 20
 const MARKET_ACTIONS = {"market_payout":"Выплата","market_order":"Закупка","tax":"Налог","trade":"Импорт"}
 const MARKET_PAYOUT = 30
@@ -13,6 +13,7 @@ const FERRY_SEATS = 6
 const VISITOR_FARE = 3
 const FAIR_SEATING = {"residents":"Сначала жители","visitors":"Бронь гостям"}
 const EXTRA_ROAD_CREW_COST = 20
+const EQUIPMENT_ENERGY = 2
 const DISTRICTS = ["Поля","Город","Порт"]
 const SCHOOL_NAMES = ["Агрошкола","Городской колледж","Морской колледж"]
 const LOCAL_PROJECTS = [["roads","school","repair","power"],["power","school","repair","roads"],["repair","roads","school","power"]]
@@ -22,8 +23,24 @@ const PROJECTS = {
 	"power": {"name": "Новая электростанция", "cost": 90, "turns": 3, "materials": 12, "equipment": 4, "upkeep": 5, "description": "Мощность вырастет на 24. Выпуск зависит от топлива и состояния объектов. Окна загорятся, когда станция впервые даст дополнительную энергию."},
 	"roads": {"name": "Обновление дорог", "cost": 60, "turns": 2, "materials": 10, "equipment": 2, "upkeep": 3, "description": "+15 п.п. доступности мощностей региона, до 100%. Улучшает доставку и выпуск."},
 	"school": {"name": "Технический колледж", "cost": 75, "turns": 4, "materials": 6, "equipment": 3, "upkeep": 4, "description": "+12 квалификации; +6 мощности услуг. Результат созревает спустя год."},
-	"repair": {"name": "Ремонт инфраструктуры", "cost": 35, "turns": 1, "materials": 5, "equipment": 1, "upkeep": 1, "description": "+20 состояния активов, до 100. Износ постепенно снижает доступный выпуск."}
+	"repair": {"name": "Ремонт инфраструктуры", "cost": 35, "turns": 1, "materials": 5, "equipment": 1, "upkeep": 0, "description": "+20 состояния активов, до 100. Восстанавливает существующие объекты без новых постоянных расходов."}
 }
+
+# Only copy changed for these events. Keep older saves with a pending card valid,
+# without accepting arbitrary modified event costs, rewards or wording.
+const LEGACY_EVENT_COPY = {
+	"port":{"body":"Топливные поставки временно сокращены. Дополнительные расходы позволят использовать обходной маршрут.","wait":"Использовать запас топлива"},
+	"fuel":{"title":"Проверка топливных терминалов","body":"Плановая проверка ограничит импорт топлива на один квартал. Можно временно перенаправить поставки.","wait":"Обойтись запасами"}}
+
+static func refresh_legacy_event(card: Dictionary) -> Dictionary:
+	if not LEGACY_EVENT_COPY.has(card.get("id")): return card
+	var old: Dictionary = LEGACY_EVENT_COPY[card.id]
+	for key in old:
+		if card.get(key) != old[key]: return card
+	var result = card.duplicate(true)
+	var current: Dictionary = events().filter(func(e): return e.id == card.id)[0]
+	for key in old: result[key] = current[key]
+	return result
 
 static func market_road_order(extra_crew: bool) -> Dictionary:
 	return {"type":"project","project":"roads","region":0,"extra_crew":extra_crew}

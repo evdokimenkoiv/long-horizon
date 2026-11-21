@@ -36,3 +36,9 @@ static func dispatch(generation: Array, demand: Array) -> Dictionary:
 	var sent = split(delivery+loss,surplus)
 	for i in range(local.size()): local[i] += received[i]
 	return {"served":local,"received":received,"sent":sent,"loss":loss}
+
+static func remaining(generation: Array, demand: Array, allocation: Dictionary) -> Array:
+	var reserve = []
+	for i in generation.size():
+		reserve.append(generation[i]-mini(generation[i],demand[i])-allocation.sent[i])
+	return reserve

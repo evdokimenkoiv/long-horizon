@@ -4,13 +4,13 @@ extends Control
 # so a fold never restarts the story or skips to another shot.
 const DURATION = 7.0
 const ART = [
-	preload("res://art/intro/seed.png"),
-	preload("res://art/intro/bridge.png"),
-	preload("res://art/intro/city.png")]
+	preload("res://art/intro/v0.35/seed.png"),
+	preload("res://art/intro/v0.35/bridge.png"),
+	preload("res://art/intro/v0.35/city.png")]
 const PORTRAIT_ART = [
-	preload("res://art/intro/seed.png"),
-	preload("res://art/intro/bridge-portrait.png"),
-	preload("res://art/intro/city-portrait.png")]
+	preload("res://art/intro/v0.35/seed-portrait.png"),
+	preload("res://art/intro/v0.35/bridge-portrait.png"),
+	preload("res://art/intro/v0.35/city-portrait.png")]
 const PAINT = preload("res://ui/intro_art.gdshader")
 const STARTS = [0.0,1.95,4.05]
 const ENDS = [2.35,4.45,DURATION]
@@ -46,12 +46,13 @@ func framing(texture: Texture2D, shot: int) -> Rect2:
 	var visible = size/(extent*scale_factor)
 	var center = Vector2(0.5,0.52)
 	if shot == 1 and not portrait: center.x = 0.55
+	if shot == 2 and not portrait: center.x = 0.60
 	var origin = (center-visible*0.5).clamp(Vector2.ZERO,Vector2.ONE-visible)
 	return Rect2(origin,visible)
 
 func update_frame() -> void:
 	if size.x <= 0 or size.y <= 0: return
-	portrait = size.x/size.y < 0.82
+	portrait = size.x/size.y < 1.1
 	scene_number = 2 if time >= ENDS[1] else (1 if time >= ENDS[0] else 0)
 	var next_scene = mini(scene_number+1,2)
 	var blend = smoothstep(STARTS[next_scene],ENDS[scene_number],time) if next_scene != scene_number else 0.0
