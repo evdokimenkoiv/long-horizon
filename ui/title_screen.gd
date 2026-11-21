@@ -51,8 +51,8 @@ func _ready() -> void:
 	add_child(actions)
 	actions.add_theme_constant_override("separation",8)
 	if not progress.is_empty():
-		var caption = tr("Продолжить  ·  ход %d") % mini(progress.turn+1,Catalog.MAX_TURNS)
-		if progress.turn >= Catalog.MAX_TURNS: caption = "Открыть итоги партии"
+		var caption = tr("Продолжить  ·  ход %d") % mini(progress.turn+1,progress.get("limit",Catalog.MAX_TURNS))
+		if progress.turn >= progress.get("limit",Catalog.MAX_TURNS): caption = "Открыть итоги партии"
 		resume_button = add_action(actions,caption,func(): resume_game.emit(),true)
 	new_game_button = add_action(actions,"Новая игра",request_new,progress.is_empty())
 	settings_button = add_action(actions,"Настройки",open_settings)
@@ -225,6 +225,7 @@ func build_settings() -> void:
 	box.add_child(intro_choice)
 	replay_button = add_action(box,"Посмотреть заставку",replay_intro)
 	settings_error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_action(box,"Звук",func(): utility_requested.emit("sound"))
 	add_action(box,"Перенести партию",func(): utility_requested.emit("transfer"))
 	add_action(box,"Конфиденциальность",func(): utility_requested.emit("privacy"))
 	layout.add_child(settings_error)
@@ -261,6 +262,7 @@ func save_settings() -> void:
 		settings_error.show()
 		return
 	var updated = ConfigFile.new()
+	updated.load(settings_path)
 	updated.set_value("start","seed",code)
 	updated.set_value("start","goals",goals_toggle.button_pressed)
 	updated.set_value("start","map_motion",motion_toggle.button_pressed)
@@ -273,7 +275,7 @@ func save_settings() -> void:
 		return
 	prefs = updated
 	GameText.set_language(language)
-	if resume_button and progress.turn < Catalog.MAX_TURNS:
+	if resume_button and progress.turn < progress.get("limit",Catalog.MAX_TURNS):
 		resume_button.text = tr("Продолжить  ·  ход %d") % (progress.turn + 1)
 	language_choice.accessibility_name = tr("Сменить язык")
 	intro_choice.accessibility_name = tr("Заставка при запуске")

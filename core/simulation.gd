@@ -114,6 +114,16 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 	if not c.get("turn") is int or c.turn != int(s.turn):
 		return "Команда относится к другому кварталу."
 	match c.get("type", ""):
+		"island_goal": return IslandChapter.choose(s,c.get("value"))
+		"chapter_choice": return IslandChapter.respond(s,c.get("choice"))
+		"contract":
+			var error = NeighbourDeals.validate(s,c.get("value"))
+			if error: return error
+			NeighbourDeals.sign(s,c.value)
+		"trade_rule":
+			if c.get("channel") not in ["food","fuel"] or c.get("value") not in ["fixed","reserve"]: return "Выберите правило закупки."
+			if not s.has("trade_rules"): s.trade_rules = {}
+			s.trade_rules[c.channel] = c.value
 		"prepare_sign":
 			var sign = s.get("sign",{})
 			if sign.is_empty() or sign.due != s.turn+1 or sign.id != c.get("id") or sign.choice != "":
@@ -132,7 +142,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 			sign.choice = choice
 		"fair_seating":
 			if not s.has("prosperity_turn"): return "Сначала откройте ярмарку."
-			if s.turn >= Catalog.MAX_TURNS: return "Партия завершена"
+			if s.turn >= turn_limit(s): return "Партия завершена"
 			if not Catalog.FAIR_SEATING.has(c.get("value")): return "Выберите, кому оставить места."
 			s.fair_seating = c.value
 		"market_payout":
@@ -310,6 +320,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 			"event": decisions.append("%s: %s" % [source.event.title,source.event.help if c.choice == "help" else source.event.wait])
 	if not s.event.is_empty():
 		return {"ok": false, "error": "Сначала выберите ответ на событие."}
+	if IslandChapter.needs_choice(s): return {"ok":false,"error":"Выберите решение для новой главы."}
 	if hold_road:
 		for project in s.projects:
 			if project.region == 0 and project.key == "roads" and project.remaining == 1: project.remaining += 1
@@ -339,7 +350,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		news.append("Корабль вернулся. В порту разгрузили 3 станка.")
 	var wages = 0
 	# External suppliers are an explicit boundary of this early model.
-	var fuel_buy = mini(18 * factor(s, "imports") / 100, int(s.firms) / 2)
+	var fuel_buy = mini(TradePolicy.wanted(s,"fuel",18 * factor(s, "imports") / 100), int(s.firms) / 2)
 	move_money(s, "firms", "external", fuel_buy * 2, "fuel_import")
 	s.stocks.fuel += fuel_buy
 	imports.fuel = fuel_buy
@@ -363,7 +374,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	elif source.security.has("pact_turns") and s.security.war:
 		pact_note = "Поставки прекращены из-за войны."
 	if Catalog.trade_enabled(s.trade,"food"):
-		var food_buy = mini(22 * factor(s,"imports") / 100, int(s.firms) / 3)
+		var food_buy = mini(TradePolicy.wanted(s,"food",22 * factor(s,"imports") / 100), int(s.firms) / 3)
 		move_money(s, "firms", "external", food_buy * 3, "food_import")
 		s.stocks.food += food_buy
 		imports.food += food_buy
@@ -406,7 +417,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	var potentials = []
 	# The town's assembly workshop needs opening materials and spare grid power.
 	# Existing production has priority: machinery must not silently starve farms.
-	var assembly_capacity = mini(5,int(opening.materials)/2)
+	var assembly_capacity = mini(IslandChapter.workshop_capacity(s),int(opening.materials)/2)
 	if s.regions[1].industry == 0: assembly_capacity = 0
 	# A road opening this quarter is ready for this quarter's deliveries.
 	var opening_roads = {}
@@ -417,7 +428,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 			district.access = mini(100, district.access + 15)
 	for r in s.regions:
 		var available = int(r.access) * int(r.condition) / 100
-		var greenhouses = int(r.built.school) + int(s.get("graduates",0)) if r.id == 0 else 0
+		var greenhouses = int(r.built.school) + int(s.get("graduates",0)) + IslandChapter.greenhouses(s) if r.id == 0 else 0
 		var food = (int(r.farm) + 6*greenhouses) * available / 100 * factor(s, "food") / 100
 		var material = int(r.industry) * available / 100 * factor(s, "materials") / 100
 		var service = int(r.service) * available / 100 * (50 + int(r.education)) / 100 * factor(s, "services") / 100
@@ -509,7 +520,8 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	var service_need = population / 10
 	# Every ticket uses one unit of this quarter's services. Food is bought first.
 	var fair_open = source.has("prosperity_turn")
-	var ferry_seats = mini(Catalog.FERRY_SEATS,int(s.stocks.services)) if fair_open and peaceful_quarter else 0
+	var ferry_limit = IslandChapter.visitor_limit(s)
+	var ferry_seats = mini(ferry_limit,int(s.stocks.services)) if fair_open and peaceful_quarter else 0
 	var reserved = ferry_seats if s.get("fair_seating","residents") == "visitors" else 0
 	var service_available = int(s.stocks.services) - reserved
 	var service_affordable = int(s.households) / 2
@@ -522,12 +534,16 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		exports.services = visitors
 		s.stocks.services -= visitors
 		move_money(s,"external","firms",visitors*Catalog.VISITOR_FARE,"fair_visitors")
+	var contract_receipt = NeighbourDeals.settle(s,exports)
 	var material_price = 5 if s.security.relations >= 80 and not s.security.war else 4
 	if Catalog.trade_enabled(s.trade,"exports"):
 		var material_sale = mini(20, maxi(0, int(s.stocks.materials) - Catalog.MATERIAL_RESERVE))
 		s.stocks.materials -= material_sale
-		exports.materials = material_sale
+		exports.materials += material_sale
 		move_money(s, "external", "firms", material_sale * material_price, "material_export")
+	var material_revenue = 0
+	for entry in s._ledger:
+		if entry.reason in ["material_export","contract:materials"]: material_revenue += entry.amount
 	var profit_tax = maxi(0, int(s.firms) - firm_open) / 10
 	move_money(s, "firms", "treasury", profit_tax, "business_levy")
 	var target = food_sold * 65 / maxi(food_need, 1) + services_sold * 35 / maxi(service_need, 1)
@@ -595,7 +611,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	for c in commands:
 		match c.type:
 			"tax": news.append("Налог %d%%: из зарплат в казну поступило %d монет." % [s.tax,income_tax])
-			"trade": news.append("Предприятия купили %d топлива и %d еды, продали %d материалов. Выручка %d — у предприятий." % [imports.fuel,imports.food,exports.materials,exports.materials*material_price])
+			"trade": news.append("Предприятия купили %d топлива и %d еды, продали %d материалов. Выручка %d — у предприятий." % [imports.fuel,imports.food,exports.materials,material_revenue])
 			"support": news.append("Жителям перевели %d из запланированных %d монет на покупки." % [support,s.support_limit])
 			"borrow","repay": news.append("Долг %d → %d. За квартал уплачено процентов: %d." % [source.debt,s.debt,interest_paid])
 			"auto_credit": news.append("Аварийный заём %s. Автоматически занято: %d." % ["включён" if s.auto_credit else "выключен",borrowed])
@@ -620,6 +636,10 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		"food_available": food_available, "food_affordable": food_affordable,
 		"service_available": service_available, "service_affordable": service_affordable,
 		"material_price":material_price, "security_upkeep":security_upkeep, "ledger": s._ledger.duplicate(true),"news":news}
+	s.report.material_revenue = material_revenue
+	s.report.peaceful_quarter = peaceful_quarter
+	s.report.ferry_limit = ferry_limit
+	if not contract_receipt.is_empty(): s.report.contract = contract_receipt
 	s.erase("_ledger")
 	if not settled_sign.is_empty(): s.report.sign_result = settled_sign
 	if fair_open: s.report.ferry_open = peaceful_quarter
@@ -643,6 +663,8 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	s.history.append(metrics(s))
 	s.report.map_conditions = applied_shocks
 	s.report.map_changes = MapChanges.build(source,s,map_decisions,applied_shocks,security_events)
+	s.report.map_changes.append_array(IslandChapter.after_turn(s))
+	s.report.map_changes.append_array(IslandPeople.moments(source,s))
 	if not hold_road and s.regions[0].built.roads > source.regions[0].built.roads:
 		# Keep the same paid builders and stocks; withhold only road completion.
 		var alternative = step(source,commands,false,true)
@@ -670,16 +692,19 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 				s.report.market_effect.reasons = reasons
 	return {"ok": true, "state": s}
 
+static func turn_limit(s: Dictionary) -> int:
+	return IslandChapter.turn_limit(s)
+
 static func schedule_event(s: Dictionary) -> void:
 	if s.has("learning_stage") and s.turn < 4: return
-	var lead = s.turn % 3 == 1 and s.turn+2 <= Catalog.MAX_TURNS
+	var lead = s.turn % 3 == 1 and s.turn+2 <= turn_limit(s)
 	var due = s.turn % 3 == 2
 	if not lead and not due: return
 	# Let a new capability have its own moment. An already published warning
 	# is always resolved on its promised turn, even when a chapter opens.
 	if lead and s.report.has("learning_unlocked") and s.has("learning_stage"): return
 	var event_turn: int = s.turn+1 if lead else s.turn
-	var ship_window = event_turn >= 5 and event_turn <= Catalog.MAX_TURNS-3 and not s.get("ship_offered",false)
+	var ship_window = event_turn >= 5 and event_turn <= turn_limit(s)-3 and not s.get("ship_offered",false)
 	if s.has("learning_stage"): ship_window = ship_window and event_turn >= 8 and LearningPath.level(s) >= 2
 	# Reserve the first trade visit. Later, defer another possible visit only
 	# if a weather observation has already given the player a decision.
@@ -727,6 +752,8 @@ static func epilogue(source: Dictionary, maintain: bool = false) -> Dictionary:
 	var maintenance_spent = 0
 	for i in range(40):
 		var commands = []
+		if IslandChapter.needs_choice(s):
+			commands.append({"country":0,"turn":s.turn,"type":"chapter_choice","choice":"small" if s.chapter.stage == 0 and s.turn+2 <= turn_limit(s) else "pass","command_id":"future-chapter:%d" % i})
 		if maintain and s.treasury >= 35 and s.stocks.materials >= 5 and s.stocks.equipment >= 1:
 			var region_id = -1
 			var lowest = 70
@@ -752,4 +779,4 @@ static func epilogue(source: Dictionary, maintain: bool = false) -> Dictionary:
 		if i in [19, 39]:
 			points.append(metrics(s))
 	return {"start": metrics(source), "points": points, "borrowing_turns": interventions, "repairs": repairs, "repair_spending": maintenance_spent,
-		"assumptions": ("Включено обслуживание: один доступный ремонт худшего свободного региона ниже 70% за квартал. " if maintain else "Без новых ремонтов. ") + "Один условный сценарий: налоги, торговля, лимит выплат и режим аварийного кредита сохраняются. Начатые проекты завершаются. Начатая кампания продолжается по правилам; новые решения безопасности не выбираются. Кроме указанного обслуживания, новые проекты, ручные займы, погашения и платные ответы на события не выбираются. Это результат модели, а не предсказание."}
+		"assumptions": ("Включено обслуживание: один доступный ремонт худшего свободного региона ниже 70% за квартал. " if maintain else "Без новых ремонтов. ") + "В новой главе без ответа выбираются бесплатный малый праздник и пропуск новых обязательств. Один условный сценарий: налоги, торговля, лимит выплат и режим аварийного кредита сохраняются. Начатые проекты завершаются. Начатая кампания продолжается по правилам; новые решения безопасности не выбираются. Кроме указанного обслуживания, новые проекты, ручные займы, погашения и платные ответы на события не выбираются. Это результат модели, а не предсказание."}

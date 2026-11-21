@@ -8,6 +8,10 @@ signal road_confirmed
 signal harvest_pressed
 signal sign_pressed
 signal change_pressed
+signal resident_pressed(index: int)
+var resident_button = Button.new()
+var outgoing_equipment = 0
+var practice_workshop = false
 var changes = preload("res://ui/map_effects.gd").new()
 var incoming = {"food":0,"fuel":0,"equipment":0}
 var outgoing = 0
@@ -156,6 +160,13 @@ func _ready() -> void:
 	sign_button.pressed.connect(func(): sign_pressed.emit())
 	add_child(sign_button)
 	add_child(changes)
+	resident_button.name = "ResidentPortrait"
+	resident_button.expand_icon = true
+	resident_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	resident_button.custom_minimum_size = Vector2(48,48)
+	resident_button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	resident_button.pressed.connect(func(): resident_pressed.emit(selected))
+	add_child(resident_button)
 	changes.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	changes.pressed.connect(func(): change_pressed.emit())
 	resized.connect(place_buttons)
@@ -220,6 +231,20 @@ func place_buttons() -> void:
 	var blocked = []
 	for pin in map_buttons+[market_button,scene_button,ship_button,ferry_button,harvest_button,sign_button]:
 		if pin.visible: blocked.append(pin.get_rect())
+	resident_button.visible = not road_preview and not story_busy and not is_instance_valid(reason_card)
+	resident_button.icon = PeopleArt.texture(selected,true)
+	resident_button.accessibility_name = GameText.message(IslandPeople.NAMES[selected])
+	resident_button.tooltip_text = resident_button.accessibility_name
+	resident_button.size = Vector2(48,48)
+	if resident_button.visible:
+		resident_button.hide()
+		for spot in [Vector2(6,6),Vector2(size.x-54,size.y-54),Vector2(size.x-54,6),Vector2(6,size.y-54)]:
+			var rect = Rect2(spot,Vector2(48,48))
+			if blocked.any(func(other): return rect.grow(3).intersects(other)): continue
+			resident_button.position = spot
+			resident_button.show()
+			blocked.append(rect)
+			break
 	changes.place(blocked)
 	queue_redraw()
 
@@ -273,7 +298,8 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 	# Military warehouse gains also enter imports, but do not arrive by trade ship.
 	incoming.equipment = 3 if state.report.get("ship_return",false) else 0
 	outgoing = int(state.report.get("exports",{}).get("materials",0))
-	outgoing_food = 0
+	outgoing_food = int(state.report.get("exports",{}).get("food",0))
+	outgoing_equipment = int(state.report.get("exports",{}).get("equipment",0))
 	for entry in state.report.get("ledger",[]):
 		match entry.reason:
 			"event_export": outgoing += int(entry.amount)/4
@@ -285,7 +311,8 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 	if state.turn != market_turn or state.seed != market_seed:
 		flicker_time = 0.0 if sign_info.get("id") == "grid" and sign_info.stage == "lead" else 4.0
 	study_left = state.get("study_turns",0)
-	greenhouses = state.get("graduates",0) + regions[0].built.school
+	greenhouses = state.get("graduates",0) + regions[0].built.school + IslandChapter.greenhouses(state)
+	practice_workshop = state.get("chapter",{}).get("workshops",0) > 0
 	selected = selection
 	coach_region = -1
 	for i in range(regions.size()):
@@ -322,7 +349,7 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 	for p in state.projects: work[p.region] = {"key":p.key,"label":tr("Стройка · %d кв.") % p.remaining,"planned":false}
 	for c in pending:
 		if c.type == "project": work[c.region] = {"key":c.project,"label":"В плане","planned":true}
-	set_process(not road_age.is_empty() or not light_age.is_empty() or incoming.values().any(func(n): return n > 0) or outgoing > 0 or outgoing_food > 0 or ship_return or ferry_guests > 0 or flicker_time < 4.0)
+	set_process(not road_age.is_empty() or not light_age.is_empty() or incoming.values().any(func(n): return n > 0) or outgoing > 0 or outgoing_food > 0 or outgoing_equipment > 0 or ship_return or ferry_guests > 0 or flicker_time < 4.0)
 	place_buttons()
 	queue_redraw()
 
@@ -344,7 +371,7 @@ static func market_result(state: Dictionary) -> Dictionary:
 func _process(delta: float) -> void:
 	if not is_visible_in_tree(): return
 	flicker_time = minf(4.0,flicker_time+delta)
-	var ship_moving = incoming.values().any(func(n): return n > 0) or outgoing > 0 or outgoing_food > 0 or ship_return or ferry_guests > 0
+	var ship_moving = incoming.values().any(func(n): return n > 0) or outgoing > 0 or outgoing_food > 0 or outgoing_equipment > 0 or ship_return or ferry_guests > 0
 	if ship_moving and ship_age < 2.0:
 		ship_age = minf(2.0,ship_age+delta)
 		if ferry_guests > 0: place_ferry_button(plate())
@@ -442,8 +469,11 @@ func _draw() -> void:
 	if fair_stage > 0: draw_fair(map)
 	if fair_open: draw_ferry(map)
 	if incoming.values().any(func(n): return n > 0) or ship_offer or ship_return: draw_cargo_ship(map)
-	if outgoing > 0 or outgoing_food > 0: draw_export_ship(map)
+	if outgoing > 0 or outgoing_food > 0 or outgoing_equipment > 0: draw_export_ship(map)
 	for i in range(regions.size()): draw_district(i,map)
+	if practice_workshop and regions[1].built.repair == 0:
+		var extent = Vector2(52,40)*clampf(map.size.x/700,0.65,1.4)
+		draw_texture_rect(GameArt.get_icon("repair"),Rect2(map.position+map.size*SITES[1].repair-extent*.5,extent),false)
 	if sign_button.visible and not sign_info.is_empty(): draw_sign(map)
 	if show_harvest:
 		var farm = map.position + map.size*ROADS[0][0]
@@ -648,6 +678,7 @@ func draw_export_ship(map: Rect2) -> void:
 			var box_rect = Rect2(-5+i*7,-7,6,7)
 			draw_rect(box_rect,Color("c89759")); draw_rect(box_rect,DARK,false,1)
 	if outgoing_food > 0: draw_texture_rect(HARVEST,Rect2(2,-20,18,18),false)
+	if outgoing_equipment > 0: draw_texture_rect(MACHINERY,Rect2(-16,-20,18,18),false)
 	draw_line(Vector2(-21,11),Vector2(-30,11),Color("c9f0e4"),2,true)
 	draw_set_transform(Vector2.ZERO)
 
@@ -684,7 +715,7 @@ func draw_ferry(map: Rect2) -> void:
 	var fair = map.position + map.size*Vector2(.70,.69)
 	for i in ferry_guests:
 		var leave = smoothstep(1.20+i*.06,1.66+i*.06,ship_age)
-		var deck = center + Vector2(-13+i*5,-13)*zoom
+		var deck = center + Vector2(-13+(i%6)*5,-13-(i/6)*7)*zoom
 		var place = fair + Vector2((i%3)*6,(i/3)*6)*zoom
 		var person = deck.lerp(place,leave)
 		draw_line(person,person+Vector2(0,4)*zoom,Color("823e71"),3.4*zoom,true)

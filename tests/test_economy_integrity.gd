@@ -174,7 +174,7 @@ func check_migration():
 	game.state.regions[0].built.power = 1
 	game.state.regions[0].upkeep = 5
 	var decoded = GameSession.decode_save(game.serialized_game())
-	expect(not decoded.is_empty() and decoded.state.version == 7 and decoded.state.regions[0].upkeep == 5,"Rules 6 migration removed the old repair surcharge a second time")
+	expect(not decoded.is_empty() and decoded.state.version == Catalog.RULES_VERSION and decoded.state.regions[0].upkeep == 5,"Rules 6 migration removed the old repair surcharge a second time")
 	game.state = decoded.state
 	expect(GameSession.decode_save(game.serialized_game()).state == game.state,"Rules 7 migration is not idempotent")
 

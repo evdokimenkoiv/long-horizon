@@ -49,6 +49,10 @@ static func snapshot(s: Dictionary) -> Dictionary:
 static func decision(c: Dictionary, before: Dictionary, after: Dictionary) -> Dictionary:
 	var id = "decision:"+c.type
 	match c.type:
+		"island_goal": return cue(id,1,"flag","family",IslandChapter.GOALS[c.value],"Новая глава началась. Впереди праздник, договор и первое своё дело.",1)
+		"chapter_choice": return cue(id,2 if after.chapter.stage < 2 else 1,"clock","family","План новой главы","Решение принято. Результат появится в отмеченный ход.")
+		"contract": return cue(id,2,"port",c.value,"Договор подписан","Две поставки. Жители и резерв имеют приоритет; неполную поставку сосед запомнит.")
+		"trade_rule": return cue(id+":"+c.channel,2,"port",c.channel,"Закупки по правилу","Перед производством пополняем запас на два хода в пределах поставок и денег предприятий." if c.value == "reserve" else "Каждый ход закупаем обычную партию в пределах поставок и денег предприятий.")
 		"event":
 			var e: Dictionary = before.event
 			var d: Array = EVENTS[e.id]
@@ -76,7 +80,7 @@ static func decision(c: Dictionary, before: Dictionary, after: Dictionary) -> Di
 		"auto_credit": return cue(id,1,"money","clock","Кредитная линия изменена","Заём покрывает нехватку на обязательные расходы в пределах общего лимита долга.")
 		"borrow": return cue(id,1,"money","clock","Заём получен","Казна пополнена на %d. Это долг, а не заработанный доход." % (after.debt-before.debt),0,"in")
 		"repay": return cue(id,1,"clock","money","Долг погашен","Возвращено %d. На эту часть долга проценты больше не начисляются." % (before.debt-after.debt),1,"out")
-		"fair_seating": return cue(id,2,"port","services","Места распределены","Жители покупают услуги первыми." if c.value == "residents" else "До шести мест забронировано для гостей. Для жителей может остаться меньше услуг.")
+		"fair_seating": return cue(id,2,"port","services","Места распределены","Жители покупают услуги первыми." if c.value == "residents" else "Сначала бронируем места гостям: до шести на обычный рейс, до двенадцати на большой праздник. Жителям может остаться меньше услуг.")
 		"prepare_sign":
 			var place = 0 if c.id == "harvest" else 1
 			var effect = "food" if place == 0 else "energy"
@@ -116,7 +120,10 @@ static func build(before: Dictionary, s: Dictionary, decisions: Array, shocks: A
 	var r: Dictionary = s.report
 	if r.imports.food > 0: result.append(cue("flow:food",2,"port","food","Еда прибыла","Предприятия оплатили %d еды. Она доступна семьям на рынке." % r.imports.food,1,"in"))
 	if r.imports.fuel > 0: result.append(cue("flow:fuel",2,"port","fuel","Топливо прибыло","Предприятия оплатили %d топлива для станций." % r.imports.fuel,0,"in"))
-	if r.exports.materials > 0: result.append(cue("flow:materials",2,"materials","money","Материалы отправлены","За %d материалов предприятия получили %d монет. Это не прямой доход казны." % [r.exports.materials,r.exports.materials*r.material_price],1,"out"))
+	if r.exports.materials > 0: result.append(cue("flow:materials",2,"materials","money","Материалы отправлены","За %d материалов предприятия получили %d монет. Это не прямой доход казны." % [r.exports.materials,r.get("material_revenue",r.exports.materials*r.material_price)],1,"out"))
+	if r.has("contract"):
+		var d: Dictionary = r.contract
+		result.push_front(cue("contract:receipt",2,d.good,"port","Обещание выполнено" if d.ok else "Груза не хватило","Сосед получил всю поставку. Доверие выросло." if d.ok else ("Во время войны поставка не состоялась. Доверие снизилось." if d.war else "Жители и резерв получили приоритет. Обещание выполнено не полностью; доверие снизилось."),1 if d.ok else -1,"out" if d.units > 0 else "stop"))
 	if r.get("ship_return",false): result.append(cue("ship:return",2,"port","equipment","Станки прибыли","Сосед выполнил обещание после отправки зерна.",1,"in"))
 	if s.has("ship_due") and s.turn >= s.ship_due and not r.get("ship_return",false): result.append(cue("ship:waiting",2,"shield","equipment","Станки ждут мира","Во время войны обратный рейс отложен. Груз прибудет после восстановления мира.",-1,"stop"))
 	if r.get("graduate_return",false): result.append(cue("school:return",0,"school","food","Выпускники дома","Новая теплица даст первый урожай на следующем ходу.",1,"in"))

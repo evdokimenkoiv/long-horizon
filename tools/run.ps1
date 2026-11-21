@@ -20,6 +20,8 @@ if ($Tests) {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & $taskGodot --headless --path $taskRoot --script res://tests/test_fair.gd
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    & $taskGodot --headless --path $taskRoot --script res://tests/test_new_chapter.gd
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & $taskGodot --headless --path $taskRoot --script res://tests/test_turn_presentation.gd
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & $taskGodot --headless --path $taskRoot --script res://tests/test_learning_path.gd
@@ -36,12 +38,14 @@ if ($Tests) {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & $taskGodot --headless --fixed-fps 120 --path $taskRoot --script res://tests/test_mobile_layout.gd
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    & $taskGodot --headless --fixed-fps 120 --path $taskRoot --script res://tests/test_chapter_ui.gd
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & $taskGodot --headless --path $taskRoot --script res://tests/test_transfer.gd
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & $taskGodot --headless --path $taskRoot --script res://tests/test_localization.gd
 } elseif ($Editor) {
     & $taskGodot --path $taskRoot --editor
 } else {
-    & $taskGodot --path $taskRoot --audio-driver Dummy
+    & $taskGodot --path $taskRoot
 }
 exit $LASTEXITCODE

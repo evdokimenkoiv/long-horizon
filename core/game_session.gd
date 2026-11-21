@@ -20,13 +20,13 @@ func preview() -> Dictionary:
 
 func proposed_plan(c: Dictionary) -> Array:
 	var candidate = queued.duplicate(true)
-	if c.get("type") == "trade" and c.has("channel"):
-		candidate = candidate.filter(func(old): return old.type != "trade" or old.get("channel") != c.channel)
+	if c.get("type") in ["trade","trade_rule"] and c.has("channel"):
+		candidate = candidate.filter(func(old): return old.type != c.type or old.get("channel") != c.channel)
 	elif c.get("type") == "security":
 		candidate = candidate.filter(func(old): return old.type != "security" or old.get("action") != c.get("action"))
-	elif c.get("type", "") in ["tax", "trade", "event", "support", "auto_credit","market_payout","market_order","fair_seating","prepare_sign"]:
+	elif c.get("type", "") in ["tax", "trade", "event", "support", "auto_credit","market_payout","market_order","fair_seating","prepare_sign","island_goal","chapter_choice","contract"]:
 		candidate = candidate.filter(func(old): return old.type != c.type)
-	if c.get("type") == "fair_seating" and state.has("prosperity_turn") and state.turn < Catalog.MAX_TURNS:
+	if c.get("type") == "fair_seating" and state.has("prosperity_turn") and state.turn < Simulation.turn_limit(preview()):
 		if c.get("value") == state.get("fair_seating","residents"): return candidate
 	var cmd = c.duplicate(true)
 	cmd.country = 0
@@ -89,7 +89,7 @@ func market_estimate(c: Dictionary) -> Dictionary:
 
 func forecast() -> Dictionary:
 	# Same current event answer in both alternatives; never draw or disclose a future event.
-	var common = queued.filter(func(c): return c.type == "event")
+	var common = queued.filter(func(c): return c.type in ["event","chapter_choice"])
 	var baseline = Simulation.step(state, common, false)
 	var planned = Simulation.step(state, queued, false)
 	if not planned.ok:
@@ -97,7 +97,7 @@ func forecast() -> Dictionary:
 	return {"ok": true, "baseline_available": baseline.ok, "baseline": baseline.state if baseline.ok else {}, "planned": planned.state}
 
 func advance() -> String:
-	if int(state.turn) >= Catalog.MAX_TURNS:
+	if int(state.turn) >= Simulation.turn_limit(preview()):
 		return "Кампания завершена. Откройте итоги или начните новый мир."
 	var result = Simulation.step(state, queued)
 	if not result.ok:
@@ -173,6 +173,9 @@ static func integers(value):
 static func valid_state(s) -> bool:
 	if not s is Dictionary:
 		return false
+	if s.has("chapter") and not IslandChapter.valid(s.chapter): return false
+	if s.has("partner") and not NeighbourDeals.valid(s.partner): return false
+	if s.has("trade_rules") and not TradePolicy.valid(s.trade_rules): return false
 	if s.has("opening") and s.opening != "first_harvest": return false
 	if s.has("learning_stage") and (not s.learning_stage is int or s.learning_stage < 0 or s.learning_stage > 3): return false
 	if s.has("origin"):
@@ -181,8 +184,18 @@ static func valid_state(s) -> bool:
 	for key in ["version", "seed", "rng", "turn", "treasury", "firms", "households", "external", "debt", "tax", "wellbeing", "trust"]:
 		if not s.get(key) is int or absi(s[key]) > 2147483647:
 			return false
-	if s.version != Catalog.RULES_VERSION or s.turn < 0 or s.turn > Catalog.MAX_TURNS or s.rng <= 0 or s.rng >= 2147483647:
+	if s.version != Catalog.RULES_VERSION or s.turn < 0 or s.turn > Simulation.turn_limit(s) or s.rng <= 0 or s.rng >= 2147483647:
 		return false
+	if s.has("chapter"):
+		if not s.get("prosperity_turn") is int or s.chapter.started > s.turn or s.chapter.started < s.prosperity_turn: return false
+		if s.chapter.choice != "" and (s.chapter.due <= s.turn or s.chapter.due > Simulation.turn_limit(s)): return false
+		for outcome in s.chapter.outcomes:
+			if outcome.turn > s.turn: return false
+	if s.has("partner"):
+		if s.partner.last_delivery > s.turn: return false
+		if s.partner.has("active") and s.partner.active.signed > s.turn: return false
+		for receipt in s.partner.history:
+			if receipt.turn > s.turn: return false
 	if not Simulation.Security.valid(s.get("security")): return false
 	for field in ["study_turns","graduates"]:
 		var value = s.get(field,0)
@@ -195,7 +208,7 @@ static func valid_state(s) -> bool:
 	var stage = s.get("fair_stage",0)
 	if not stage is int or stage < 0 or stage > 3: return false
 	if not s.get("ship_offered",false) is bool: return false
-	if s.has("ship_due") and (not s.ship_due is int or s.ship_due < 1 or s.ship_due > Catalog.MAX_TURNS+2): return false
+	if s.has("ship_due") and (not s.ship_due is int or s.ship_due < 1 or s.ship_due > Simulation.turn_limit(s)+2): return false
 	if not streak is int or streak < 0 or streak > 3 or (streak > 0 and results.size() != 3): return false
 	if (streak == 3) != s.has("prosperity_turn"): return false
 	if s.has("prosperity_turn") and (not s.prosperity_turn is int or s.prosperity_turn < 3 or s.prosperity_turn > s.turn): return false
@@ -237,7 +250,7 @@ static func valid_state(s) -> bool:
 		return false
 	if s.has("sign"):
 		var sign = s.sign
-		if not sign is Dictionary or not sign.get("due") is int or sign.due % 3 != 2 or sign.due >= Catalog.MAX_TURNS: return false
+		if not sign is Dictionary or not sign.get("due") is int or sign.due % 3 != 2 or sign.due >= Simulation.turn_limit(s): return false
 		if sign.due not in [s.turn,s.turn+1] or not EventSigns.valid_record(sign,sign.due == s.turn): return false
 		if sign.due > s.turn and (sign.choice != "" or not s.event.is_empty()): return false
 		if sign.due == s.turn and sign.hit and (sign.choice == "") != (s.event.get("id") == sign.id): return false
@@ -286,7 +299,10 @@ static func valid_state(s) -> bool:
 		if s.report.has("ferry_open"):
 			if not s.report.ferry_open is bool or not s.has("prosperity_turn") or s.turn <= s.prosperity_turn: return false
 			var guests = s.report.exports.services
-			if guests < 0 or guests > Catalog.FERRY_SEATS or (not s.report.ferry_open and guests != 0): return false
+			var limit = s.report.get("ferry_limit",Catalog.FERRY_SEATS)
+			if not limit is int or limit not in [6,12] or (limit == 12 and not s.has("chapter")): return false
+			if guests < 0 or guests > limit or (not s.report.ferry_open and guests != 0): return false
+		if s.report.has("contract") and (not NeighbourDeals.valid_receipt(s.report.contract) or s.report.contract.turn != s.turn): return false
 		if not s.report.get("ledger") is Array or s.report.ledger.size() > 100:
 			return false
 		for entry in s.report.ledger:
@@ -320,7 +336,7 @@ func saved_progress() -> Dictionary:
 	var loaded = _read_save(save_path)
 	if loaded.is_empty(): loaded = _read_save(save_path + ".bak")
 	if loaded.is_empty(): return {}
-	return {"turn":loaded.state.turn,"seed":loaded.state.seed}
+	return {"turn":loaded.state.turn,"seed":loaded.state.seed,"limit":Simulation.turn_limit(loaded.state)}
 
 func load_game() -> String:
 	var loaded = _read_save(save_path)
@@ -396,6 +412,10 @@ static func decode_save(contents: String) -> Dictionary:
 	if data is Dictionary and data.get("state") is Dictionary and data.state.get("version") == 6:
 		data.state.version = Catalog.RULES_VERSION
 		data.migrated_from = 6
+		data.migrated = true
+	if data is Dictionary and data.get("state") is Dictionary and data.state.get("version") == 7:
+		data.state.version = Catalog.RULES_VERSION
+		data.migrated_from = 7
 		data.migrated = true
 	if data is Dictionary and data.get("migrated",false) and data.state.get("event") is Dictionary:
 		data.state.event = Catalog.refresh_legacy_event(data.state.event)

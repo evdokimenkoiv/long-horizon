@@ -3375,3 +3375,453 @@ msgstr "Support for local services removed the production limit caused by this i
 
 msgid "Временная переправа сохранила подвоз сырья к мастерским."
 msgstr "The temporary crossing kept raw materials flowing to workshops."
+
+msgid "Можно готовить остров: стройки, выплаты и торговлю. Итог будет зависеть от настоящих поставок и покупок."
+msgstr "Prepare the island with buildings, support and trade. Actual deliveries and purchases will decide the outcome."
+
+msgid "Послушать остров"
+msgstr "Preview island sounds"
+
+msgid "Вибрация — на поддерживаемых телефонах. При сворачивании игры звук приостанавливается."
+msgstr "Haptics work on supported phones. Audio pauses when the game goes into the background."
+
+msgid "Колледж или новая мастерская"
+msgstr "A college or a new workshop"
+
+msgid "Недавние выполненные поставки удержали торгового соседа от налёта."
+msgstr "Recent fulfilled orders persuaded your trading neighbour to keep the peace."
+
+msgid "6 гостей · через 2 х. · бесплатно"
+msgstr "6 guests · in 2 turns · free"
+
+msgid "Соседи знают: нашему слову можно верить."
+msgstr "Our neighbours know we keep our word."
+
+msgid "В новой главе без ответа выбираются бесплатный малый праздник и пропуск новых обязательств. Один условный сценарий: налоги, торговля, лимит выплат и режим аварийного кредита сохраняются. Начатые проекты завершаются. Начатая кампания продолжается по правилам; новые решения безопасности не выбираются. Кроме указанного обслуживания, новые проекты, ручные займы, погашения и платные ответы на события не выбираются. Это результат модели, а не предсказание."
+msgstr "Unanswered chapter choices default to a free small celebration when time permits, and no new commitments. In this conditional scenario, taxes, trade, support limits and emergency credit stay unchanged. Existing projects finish. An active military campaign continues under its rules; no new security decisions are made. Apart from the stated maintenance, there are no new projects, manual loans, repayments or paid event responses. This is a model outcome, not a prediction."
+
+msgid "Выбери, чем будет славиться остров"
+msgstr "What will your island be known for?"
+
+msgid "Выкл."
+msgstr "Off"
+
+msgid "Обычно"
+msgstr "Normal"
+
+msgid "Лёгкая вибрация"
+msgstr "Gentle haptics"
+
+msgid "Звук"
+msgstr "Sound"
+
+msgid "Ребята готовы к практике"
+msgstr "Ready for hands-on practice"
+
+msgid "Звуки решений"
+msgstr "Action sounds"
+
+msgid "До конца главы не хватит ходов на этот план."
+msgstr "There are not enough turns left for this plan."
+
+msgid "Еда и услуги семьям · %d/3 х."
+msgstr "Food and services for families · %d/3 turns"
+
+msgid "Перед производством пополняем запас на два хода в пределах поставок и денег предприятий."
+msgstr "Before production, buy toward a two-turn stock target, within route and business cash limits."
+
+msgid "Урожай соседям"
+msgstr "Harvest for neighbours"
+
+msgid "Готовлю причал к новым рейсам."
+msgstr "Getting the dock ready for new voyages."
+
+msgid "12 гостей · через 3 х. · 12 монет"
+msgstr "12 guests · in 3 turns · 12 coins"
+
+msgid "Ребята открыли теплицу. Первый дополнительный урожай — со следующего хода."
+msgstr "The apprentices opened a greenhouse. Extra harvest can begin next turn."
+
+msgid "Торговый мир"
+msgstr "Peace through trade"
+
+msgid "Проверенный партнёр"
+msgstr "Trusted partner"
+
+msgid "Выполнить наш договор"
+msgstr "Finish our current order"
+
+msgid "Выберите решение для новой главы."
+msgstr "Choose a response for the new chapter."
+
+msgid "Запас на 2 хода"
+msgstr "2-turn stock target"
+
+msgid "Свой урожай кормит всех · %d/3 х."
+msgstr "Our harvest feeds everyone · %d/3 turns"
+
+msgid "Тихо"
+msgstr "Quiet"
+
+msgid "Большой праздник"
+msgstr "A grand celebration"
+
+msgid "Отправлено соседям · %d/24 еды"
+msgstr "Sent to neighbours · %d/24 food"
+
+msgid "Выпускники вернулись домой и открыли теплицу."
+msgstr "Graduates came home and opened a greenhouse."
+
+msgid "Лена · студентка"
+msgstr "Lena · student"
+
+msgid "Заказ соседа"
+msgstr "A neighbour's order"
+
+msgid "Заказы соседа"
+msgstr "Neighbour's orders"
+
+msgid "%s · ещё %d поставки"
+msgstr "%s · %d deliveries left"
+
+msgid "Остров достиг выбранной цели. Можно продолжить развитие до конца главы."
+msgstr "The island reached its goal. You can keep developing it until the chapter ends."
+
+msgid "Больше своего урожая"
+msgstr "More homegrown food"
+
+msgid "Гости и жители получили места на празднике."
+msgstr "Visitors and residents all got a place at the celebration."
+
+msgid "\nЭкспорт материалов: %d. Выручка предприятий: %d."
+msgstr "\nMaterials exported: %d. Business revenue: %d."
+
+msgid "Договоры откроются вместе с развитием острова."
+msgstr "Orders unlock as your island develops."
+
+msgid "Продолжай развивать выбранное направление"
+msgstr "Keep building toward your goal"
+
+msgid "Отправлять материалы"
+msgstr "Send materials"
+
+msgid "Урожай ждёт дорогу к рынку."
+msgstr "The harvest needs a road to market."
+
+msgid "%s · через %d х."
+msgstr "%s · in %d turns"
+
+msgid "Сначала заслужите доверие поставками."
+msgstr "Earn trust by fulfilling orders first."
+
+msgid "Будущее острова"
+msgstr "The island's future"
+
+msgid "Урожай покупают соседи. Часть еды всегда остаётся дома."
+msgstr "Neighbours buy our harvest. We always keep some food at home."
+
+msgid "Праздник у моря"
+msgstr "A seaside celebration"
+
+msgid "Сосед сохранил торговый мир: надёжные поставки важнее налёта."
+msgstr "Your neighbour kept the trading peace: reliable deliveries were worth more than a raid."
+
+msgid "Щедрый остров"
+msgstr "A generous island"
+
+msgid "Выбрать направление"
+msgstr "Choose this goal"
+
+msgid "Мира · фермер"
+msgstr "Mira · farmer"
+
+msgid "После выбора — не меньше 12 ходов. Праздник, заказ соседа и первое своё дело."
+msgstr "At least 12 turns after choosing. A celebration, a neighbour's order and a first venture."
+
+msgid "Больше гостей — больше выручки предприятиям. Если мест мало, кто-то останется без услуг."
+msgstr "More visitors bring businesses more revenue. Too few places mean someone misses out on services."
+
+msgid "Что построим дальше?"
+msgstr "What shall we build next?"
+
+msgid "Каждый ход"
+msgstr "Every turn"
+
+msgid "Во время войны поставка не состоялась. Доверие снизилось."
+msgstr "War stopped the delivery. Trust fell."
+
+msgid "Музыка острова"
+msgstr "Island music"
+
+msgid "Город мастеров"
+msgstr "A town of makers"
+
+msgid "План новой главы"
+msgstr "Chapter plan"
+
+msgid "Жители покупают первыми. Дома остаётся еды на ход, 25 материалов или 4 станка. Выполненные обещания открывают заказы и лучшую цену. Выручка — предприятиям."
+msgstr "Residents buy first. Keep one turn of food, 25 materials or 4 machines at home. Kept promises unlock orders and better prices. Revenue goes to businesses."
+
+msgid "Закупка топлива"
+msgstr "Fuel purchases"
+
+msgid "На полях появилась теплица: знаний хватило на новое дело."
+msgstr "A greenhouse appeared on the fields: new skills made a new venture possible."
+
+msgid "Закупка еды"
+msgstr "Food purchases"
+
+msgid "Для практики нужны материалы и оборудование."
+msgstr "The apprenticeship needs materials and equipment."
+
+msgid "Ещё ход на подготовку"
+msgstr "One more turn to prepare"
+
+msgid "%s · цель достигнута"
+msgstr "%s · goal reached"
+
+msgid "На ярмарку ходит паром. Места нужны и гостям, и жителям."
+msgstr "The ferry brings fairgoers. Visitors and residents both need places."
+
+msgid "Сначала завершите текущий договор."
+msgstr "Finish the current order first."
+
+msgid "Для нового договора нужен мир."
+msgstr "New orders need peace."
+
+msgid "Две поставки → доверие и выручка"
+msgstr "Two deliveries → trust and revenue"
+
+msgid "Для договора сначала улучшите отношения."
+msgstr "Improve relations before signing an order."
+
+msgid "Заказ пропущен. Обязательств перед соседом не было."
+msgstr "Order skipped. You made no promise to your neighbour."
+
+msgid "Уютный праздник"
+msgstr "A small celebration"
+
+msgid "Сосед помнит последние поставки"
+msgstr "Your neighbour remembers recent deliveries"
+
+msgid "Дорога готова. Урожай быстрее добирается до прилавка."
+msgstr "The road is ready. Harvests reach the market faster."
+
+msgid "Новая глава началась. Впереди праздник, договор и первое своё дело."
+msgstr "A new chapter begins: a celebration, an order and a first venture."
+
+msgid "12 гостей · через 2 х. · 12 монет"
+msgstr "12 guests · in 2 turns · 12 coins"
+
+msgid "Новая цель доступна после открытия ярмарки."
+msgstr "A new goal is available after the fair opens."
+
+msgid "Свой урожай кормит остров и соседей"
+msgstr "Grow food for your island and its neighbours"
+
+msgid "Для двух поставок осталось мало ходов."
+msgstr "Not enough turns remain for two deliveries."
+
+msgid "Каждый ход закупаем обычную партию в пределах поставок и денег предприятий."
+msgstr "Buy the usual shipment each turn, within route and business cash limits."
+
+msgid "Материалы для пристани"
+msgstr "Materials for the dock"
+
+msgid "Ещё одно место для сборки станков"
+msgstr "An extra machinery assembly slot"
+
+msgid "Остров справился. Можно продолжить до конца главы или посмотреть будущее."
+msgstr "Your island made it. Keep playing until the chapter ends, or explore its future."
+
+msgid "Эта ситуация больше не ждёт ответа."
+msgstr "This situation is no longer awaiting a response."
+
+msgid "Станки партнёрам"
+msgstr "Machinery for partners"
+
+msgid "Цель достигнута!"
+msgstr "Goal reached!"
+
+msgid "Первое своё дело открыто. Результат зависит от сырья и энергии."
+msgstr "The first venture is open. Output depends on materials and energy."
+
+msgid "Практика отложена. Учёбу и стройки можно продолжить обычными проектами."
+msgstr "Apprenticeship postponed. Regular projects can still support study and construction."
+
+msgid "Обещанные поставки выполнены. Сосед запомнил надёжность."
+msgstr "Promised deliveries fulfilled. Your neighbour remembers your reliability."
+
+msgid "Выберите правило закупки."
+msgstr "Choose a purchasing rule."
+
+msgid "В городском колледже началась учёба."
+msgstr "Classes have started at the town college."
+
+msgid "Праздник прошёл, но мест или покупок хватило не всем."
+msgstr "The celebration happened, but there were not enough places or purchases for everyone."
+
+msgid "Закупки по правилу"
+msgstr "Purchasing rule"
+
+msgid "Истории острова · %d/3"
+msgstr "Island stories · %d/3"
+
+msgid "30 монет · 6 материалов · 2 станка · 2 хода"
+msgstr "30 coins · 6 materials · 2 machines · 2 turns"
+
+msgid "Мастерская получила рабочее место. Со следующего хода можно собирать на один станок больше при наличии сырья и энергии."
+msgstr "The workshop gained an assembly slot. From next turn, it can make one extra machine if materials and energy are available."
+
+msgid "Хочу учиться дома, на нашем острове."
+msgstr "I want to study here, on our island."
+
+msgid "Отправлять урожай"
+msgstr "Send harvests"
+
+msgid "Лев · порт"
+msgstr "Lev · harbour"
+
+msgid "Доверие пошатнулось"
+msgstr "Trust has slipped"
+
+msgid "Груза не хватило"
+msgstr "Shipment fell short"
+
+msgid "Теплица дома"
+msgstr "A greenhouse at home"
+
+msgid "Две поставки. Жители и резерв имеют приоритет; неполную поставку сосед запомнит."
+msgstr "Two deliveries. Residents and reserves come first; your neighbour remembers short shipments."
+
+msgid "Новая глава"
+msgstr "A new chapter"
+
+msgid "Большой праздник отложен. Обычный паром продолжает ходить."
+msgstr "The big celebration is postponed. The regular ferry keeps running."
+
+msgid "Пока без обязательств"
+msgstr "No new commitments"
+
+msgid "Выберите предложение соседа."
+msgstr "Choose an offer from your neighbour."
+
+msgid "Гостям и жителям нужны свободные места"
+msgstr "Visitors and residents need places"
+
+msgid "Сосед получил всю поставку. Доверие выросло."
+msgstr "Your neighbour received the full shipment. Trust grew."
+
+msgid "Место в мастерской"
+msgstr "A workshop opportunity"
+
+msgid "Действующего договора пока нет."
+msgstr "There is no active order yet."
+
+msgid "Первое своё дело"
+msgstr "A first venture"
+
+msgid "Знакомимся с соседом"
+msgstr "Getting to know our neighbour"
+
+msgid "Обещание выполнено"
+msgstr "Promise kept"
+
+msgid "Первая обещанная поставка пришла вовремя."
+msgstr "The first promised shipment arrived on time."
+
+msgid "Договор выполнен не полностью. Следующие поставки помогут вернуть доверие."
+msgstr "The order was only partly fulfilled. Future deliveries can rebuild trust."
+
+msgid "Решение принято. Результат появится в отмеченный ход."
+msgstr "Plan chosen. The result will appear on the marked turn."
+
+msgid "%d за ход · по %d монеты"
+msgstr "%d per turn · %d coins each"
+
+msgid "Выберите вариант для этой ситуации."
+msgstr "Choose a response to this situation."
+
+msgid "Собрано станков · %d/20"
+msgstr "Machines assembled · %d/20"
+
+msgid "Жители острова"
+msgstr "Island residents"
+
+msgid "Учёба, мастерские и жизнь без перебоев"
+msgstr "Learning, workshops and a dependable daily life"
+
+msgid "Сначала жители и резерв. Если груза не хватит, сосед потеряет доверие."
+msgstr "Residents and reserves first. Short shipments cost your neighbour's trust."
+
+msgid "Жители и резерв получили приоритет. Обещание выполнено не полностью; доверие снизилось."
+msgstr "Residents and reserves came first. The promise was only partly kept; trust fell."
+
+msgid "Из-за войны гости не приехали."
+msgstr "War kept the visitors away."
+
+msgid "Запас проверяется до производства. Закупки ограничены маршрутом и деньгами предприятий. Еда закупается только при включённом импорте."
+msgstr "Stocks are checked before production. Routes and business cash limit purchases. Food is bought only when food imports are on."
+
+msgid "Без большого праздника"
+msgstr "Skip the big celebration"
+
+msgid "Все сыты, ≥80%% еды своей · %d/3 х."
+msgstr "All fed, ≥80%% homegrown · %d/3 turns"
+
+msgid "Мечта"
+msgstr "A dream"
+
+msgid "Домой"
+msgstr "Home"
+
+msgid "Практика"
+msgstr "Practice"
+
+msgid "Причал"
+msgstr "Dock"
+
+msgid "Ярмарка"
+msgstr "Fair"
+
+msgid "Заказ"
+msgstr "Order"
+
+msgid "Доверие"
+msgstr "Trust"
+
+msgid "Урожай"
+msgstr "Harvest"
+
+msgid "Сначала бронируем места гостям: до шести на обычный рейс, до двенадцати на большой праздник. Жителям может остаться меньше услуг."
+msgstr "Reserve places for guests first: up to six on a regular sailing, twelve for a grand celebration. Residents may get fewer services."
+
+msgid "Поставки по договорам · %d/24 еды"
+msgstr "Contract deliveries · %d/24 food"
+
+msgid "Для серии нужен мир."
+msgstr "The streak needs peace."
+
+msgid "Не все семьи купили еду."
+msgstr "Some families could not buy enough food."
+
+msgid "Налоги не покрыли счета и обещанные выплаты."
+msgstr "Taxes did not cover bills and promised support."
+
+msgid "Для серии нужно больше местного урожая."
+msgstr "The streak needs more homegrown food."
+
+msgid "Семьи купили мало услуг."
+msgstr "Families bought too few services."
+
+msgid "Не все семьи смогли купить еду. Праздник не стал общим."
+msgstr "Some families could not buy enough food. Not everyone could join the celebration."
+
+msgid "Не всем жителям достались услуги на празднике."
+msgstr "Some residents missed out on services at the celebration."
+
+msgid "Свободных мест не хватило всем приглашённым гостям."
+msgstr "There were not enough spare places for all invited guests."
+
+msgid "Праздник состоялся, но налоги не покрыли счета и обещанные выплаты."
+msgstr "The celebration went ahead, but taxes did not cover bills and promised support."

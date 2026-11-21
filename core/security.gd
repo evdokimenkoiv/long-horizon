@@ -95,9 +95,13 @@ static func tick(s: Dictionary, imports: Dictionary, unpaid: int, new_cooldown: 
 		m.last = "Низкая дисциплина: беспорядки армии. Состояние приграничного региона −3."
 		events.append(MapChanges.cue("security:unrest",0,"shield","repair","Беспорядки армии","Низкая дисциплина привела к повреждению объектов. Помогут обучение и возвращение солдат к работе.",-1,"alert"))
 	if not m.war and m.cooldown == 0 and m.relations < 35 and strength(s) < 18 and (s.turn+1)%4 == 0:
-		s.regions[0].condition = maxi(20,s.regions[0].condition-6)
-		m.last = "Пограничный налёт: слабая оборона и плохие отношения. Состояние региона −6."
-		events.append(MapChanges.cue("security:raid",0,"shield","repair","Налёт на границе","Плохие отношения и слабая оборона привели к налёту. Пострадали приграничные объекты.",-1,"alert"))
+		if NeighbourDeals.peace_interest(s):
+			m.last = "Сосед сохранил торговый мир: надёжные поставки важнее налёта."
+			events.append(MapChanges.cue("security:trade_peace",2,"port","shield","Торговый мир","Недавние выполненные поставки удержали торгового соседа от налёта.",1))
+		else:
+			s.regions[0].condition = maxi(20,s.regions[0].condition-6)
+			m.last = "Пограничный налёт: слабая оборона и плохие отношения. Состояние региона −6."
+			events.append(MapChanges.cue("security:raid",0,"shield","repair","Налёт на границе","Плохие отношения и слабая оборона привели к налёту. Пострадали приграничные объекты.",-1,"alert"))
 	if not events.is_empty(): s.log.append(m.last)
 	return events
 

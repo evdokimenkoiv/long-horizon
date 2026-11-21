@@ -28,6 +28,8 @@ const EVENT_CHOICES = {
 	"equipment":["Купить станки","Отказаться"], "food_relief":["Купить еду","Отказаться"],
 	"fuel":["Сменить маршрут","Ждать поставок"], "training":["Обучить рабочих","Отложить"]}
 var session = GameSession.new(42)
+@onready var game_audio = get_node("/root/GameAudio")
+var selected_person = 0
 var selected_region = 0
 var current_tab = 0
 var seed_text = "42"
@@ -175,6 +177,9 @@ func open_title() -> void:
 		content_margin = null
 		root_box = null
 		world_map = null
+	game_audio.configure(GameText.settings_path(session.save_path))
+	game_audio.level = 0
+	game_audio.apply_volume()
 	title_screen = TitleScreen.new()
 	title_screen.animate_on_entry = at_launch
 	title_screen.progress = session.saved_progress()
@@ -238,9 +243,11 @@ func continue_from_title() -> void:
 	var error = loaded.load_game()
 	if error: title_screen.show_error(error); return
 	enter_game(loaded)
-	if session.state.turn >= Catalog.MAX_TURNS: show_epilogue()
+	if session.state.turn >= Simulation.turn_limit(session.preview()): show_epilogue()
 
 func enter_game(game: GameSession) -> void:
+	game_audio.configure(GameText.settings_path(game.save_path))
+	game_audio.island(game.state)
 	choosing_road = false
 	ferry_expanded = false
 	if is_instance_valid(title_screen):
@@ -455,7 +462,7 @@ func render() -> void:
 		var focus = TurnPresentation.next_goal(s,goal_focus)
 		if goal_focus.is_empty() and lesson.get("action") == "food_pact": focus = "port"
 		if focus: selected_region = {"roads":0,"power":1,"port":2}[focus]
-	forecast_result = session.forecast() if s.turn < Catalog.MAX_TURNS else {"ok":false,"error":"Кампания завершена."}
+	forecast_result = session.forecast() if s.turn < Simulation.turn_limit(session.preview()) else {"ok":false,"error":"Кампания завершена."}
 	render_toolbar(root_box)
 	if narrow_page != 0 and (narrow or session.tutorial_enabled):
 		root_box.add_child(button("‹  Вернуться на карту",func(): narrow_page = 0; render()))
@@ -519,6 +526,7 @@ func render() -> void:
 		world_map.harvest_pressed.connect(open_road_preview)
 		world_map.sign_pressed.connect(func(): open_utility("sign"))
 		world_map.change_pressed.connect(func(): open_utility("changes"))
+		world_map.resident_pressed.connect(func(who): selected_person = who; open_utility("people"))
 	world_map.size_flags_vertical = SIZE_EXPAND_FILL
 	world_map.size_flags_horizontal = SIZE_EXPAND_FILL if split_map else SIZE_FILL
 	world_map.visible = not (split_map and size.y < 560 and choosing_road)
@@ -553,7 +561,11 @@ func render() -> void:
 	else:
 		food_scene.finish()
 		world_map.place_buttons()
-	if s.has("prosperity_turn") and expanded:
+	if s.has("prosperity_turn") and ferry_expanded and expanded:
+		render_ferry(map_box,view)
+	elif s.has("chapter") or IslandChapter.available(s):
+		ChapterPanel.strip(self,map_box)
+	elif s.has("prosperity_turn") and expanded:
 		render_ferry(map_box,view)
 	elif session.tutorial_enabled:
 		if choosing_road: render_road_preview(map_box)
@@ -631,7 +643,7 @@ func render_toolbar(parent: Node) -> void:
 	var funds = label(tr("Казна %d") % s.treasury,15,Color("ffe09d"))
 	funds.size_flags_horizontal = SIZE_EXPAND_FILL
 	status.add_child(funds)
-	status.add_child(label(tr("Квартал %d/%d") % [mini(Catalog.MAX_TURNS,s.turn+1),Catalog.MAX_TURNS],14,Color("d0ebe4")))
+	status.add_child(label(tr("Квартал %d/%d") % [mini(Simulation.turn_limit(session.preview()),s.turn+1),Simulation.turn_limit(session.preview())],14,Color("d0ebe4")))
 
 func render_map_story(parent: Node) -> void:
 	var s = session.state
@@ -644,7 +656,7 @@ func render_map_story(parent: Node) -> void:
 		parent.add_child(label(tr("Поля → колледж · ещё %d кв.") % s.study_turns,14,GREEN,true))
 	elif s.report.get("graduate_return",false):
 		parent.add_child(label("Выпускники открыли теплицу на полях!",15,GREEN,true))
-	if not s.event.is_empty() and session.tutorial_enabled and s.turn < Catalog.MAX_TURNS:
+	if not s.event.is_empty() and session.tutorial_enabled and s.turn < Simulation.turn_limit(session.preview()):
 		render_map_event(parent)
 	if session.queued.any(func(c): return c.get("action") == "food_pact"):
 		parent.add_child(label("Договор на 3 хода. За еду платят предприятия.",15,GREEN,true))
@@ -839,7 +851,7 @@ func render_island_actions(parent: Node, goals: Dictionary) -> void:
 			elif key == "roads":
 				open_road_preview()
 			else: queue(cmd))
-		b.disabled = locked or s.turn >= Catalog.MAX_TURNS
+		b.disabled = locked or s.turn >= Simulation.turn_limit(session.preview())
 		b.icon = GameArt.get_icon(key)
 		b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		b.expand_icon = true
@@ -978,7 +990,7 @@ func render_ferry(parent: Node, view: Dictionary) -> void:
 		card.add_child(label(outcome,14,GREEN,true))
 	else:
 		card.add_child(label("★ " + tr("Победа в квартале %d") % s.prosperity_turn,14,GREEN,true))
-	if s.turn >= Catalog.MAX_TURNS: return
+	if s.turn >= Simulation.turn_limit(session.preview()): return
 	var reports = render_ferry_choices(card,view.get("fair_seating","residents"))
 	if not forecast_result.ok:
 		card.add_child(label("Ответьте на событие для прогноза рейса.",14,MUTED,true))
@@ -992,9 +1004,9 @@ func render_ferry(parent: Node, view: Dictionary) -> void:
 		if r.produced.services == 0: hint = "Для ярмарки нужны услуги."
 		elif reports.visitors[0] < reports.residents[0]: hint = "Бронь гостям оставит меньше мест жителям."
 		card.add_child(label(hint,14,MUTED,true))
-	var demand = mini(r.service_need,r.service_affordable) + Catalog.FERRY_SEATS
+	var demand = mini(r.service_need,r.service_affordable) + r.get("ferry_limit",Catalog.FERRY_SEATS)
 	var port_available = view.regions[2].education < 100 and not view.projects.any(func(p): return p.region == 2)
-	if port_available and r.produced.services < demand and s.turn + Catalog.PROJECTS.school.turns < Catalog.MAX_TURNS:
+	if port_available and r.produced.services < demand and s.turn + Catalog.PROJECTS.school.turns < Simulation.turn_limit(session.preview()):
 		card.add_child(button(tr("Морской колледж · %d монет") % Catalog.PROJECTS.school.cost,func():
 			selected_region = 2
 			selected_project = "school"
@@ -1094,7 +1106,7 @@ func render_turn_bar(parent: Node) -> void:
 	var line = tr("Прогноз")
 	if forecast_result.ok:
 		line += tr(" казны: %d → %d") % [session.state.treasury,forecast_result.planned.treasury]
-	elif not session.state.event.is_empty() and session.state.turn < Catalog.MAX_TURNS: line = "Событие ждёт вашего решения"
+	elif not session.state.event.is_empty() and session.state.turn < Simulation.turn_limit(session.preview()): line = "Событие ждёт вашего решения"
 	else: line = "Партия завершена"
 	var row: Container = VBoxContainer.new() if compact else HBoxContainer.new()
 	frame.add_child(row)
@@ -1121,7 +1133,7 @@ func render_turn_bar(parent: Node) -> void:
 	primary.border_color = Color("bc7c31")
 	primary.border_width_bottom = 3
 	next_button.add_theme_stylebox_override("normal",primary)
-	if not choosing_road and session.tutorial_enabled and narrow_page == 0 and not session.state.event.is_empty() and not forecast_result.ok and session.state.turn < Catalog.MAX_TURNS:
+	if not choosing_road and session.tutorial_enabled and narrow_page == 0 and not session.state.event.is_empty() and not forecast_result.ok and session.state.turn < Simulation.turn_limit(session.preview()):
 		next_button.text = "Выбери ответ на событие"
 		next_button.disabled = true
 	next_button.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -1134,12 +1146,15 @@ func guided_choice() -> bool:
 	return selected_region == lesson.region and not project_list and (selected_project.is_empty() or selected_project == lesson.project)
 
 func turn_caption() -> String:
-	if session.state.turn >= Catalog.MAX_TURNS: return "Итоги"
+	if IslandChapter.available(session.state) and session.state.turn >= Simulation.turn_limit(session.preview()): return "Новая глава"
+	if session.state.turn >= Simulation.turn_limit(session.preview()): return "Итоги"
+	if IslandChapter.needs_choice(session.preview()): return "Выбрать решение"
 	if not forecast_result.ok: return "К событию"
 	return "Следующий ход"
 
 func turn_action() -> void:
-	if session.state.turn >= Catalog.MAX_TURNS: show_epilogue()
+	if IslandChapter.needs_choice(session.preview()) or (IslandChapter.available(session.state) and session.state.turn >= Simulation.turn_limit(session.preview())): open_utility("chapter")
+	elif session.state.turn >= Simulation.turn_limit(session.preview()): show_epilogue()
 	elif not forecast_result.ok and not session.state.event.is_empty():
 		current_tab = 2
 		narrow_page = 3
@@ -1148,6 +1163,10 @@ func turn_action() -> void:
 
 func plan_line(c: Dictionary) -> String:
 	match c.type:
+		"island_goal": return GameText.message(IslandChapter.GOALS[c.value])
+		"chapter_choice": return GameText.message(ChapterPanel.CHOICE_NAMES[c.choice])
+		"contract": return GameText.message(NeighbourDeals.OFFERS[c.value].name)
+		"trade_rule": return GameText.format("%s · %s",[Catalog.GOOD_NAMES[c.channel],"Запас на 2 хода" if c.value == "reserve" else "Каждый ход"])
 		"prepare_sign": return GameText.format("%s · %s",[EventSigns.TITLES[c.id],EventSigns.choice_name(c.id,c.choice)])
 		"fair_seating": return GameText.format("Ярмарка · %s",Catalog.FAIR_SEATING[c.value])
 		"market_order": return "Разовая закупка еды для рынка"
@@ -1392,7 +1411,7 @@ func open_utility(kind: String) -> void:
 	card.add_child(frame)
 	var heading = HBoxContainer.new()
 	frame.add_child(heading)
-	var titles = {"details":"Детали страны","plan":"План квартала","menu":"Меню","country":"Страна","updates":"Обновления","privacy":"Конфиденциальность","transfer":"Перенести партию"}
+	var titles = {"chapter":"Новая глава","people":"Жители острова","deals":"Заказы соседа","sound":"Звук","details":"Детали страны","plan":"План квартала","menu":"Меню","country":"Страна","updates":"Обновления","privacy":"Конфиденциальность","transfer":"Перенести партию"}
 	if kind == "licenses": titles.licenses = "Лицензии"
 	if kind == "journey": titles.journey = "Путь острова"
 	if kind == "market": titles.market = world_map.market.get("food","Рынок")
@@ -1410,6 +1429,18 @@ func open_utility(kind: String) -> void:
 	var v = VBoxContainer.new()
 	v.size_flags_horizontal = SIZE_EXPAND_FILL
 	scroll.add_child(v)
+	if kind == "chapter":
+		ChapterPanel.render(self,v)
+		return
+	if kind == "people":
+		ChapterPanel.people(self,v)
+		return
+	if kind == "deals":
+		ChapterPanel.deals(self,v)
+		return
+	if kind == "sound":
+		SoundPanel.render(self,v)
+		return
 	if kind == "changes":
 		render_map_change(v)
 		return
@@ -1449,6 +1480,9 @@ func open_utility(kind: String) -> void:
 		render_market_choices(v)
 		return
 	if kind == "country":
+		v.add_child(button("Жители острова",func(): open_utility("people")))
+		if session.state.has("chapter") or IslandChapter.available(session.state): v.add_child(button("Новая глава",func(): open_utility("chapter")))
+		if learning_available("school"): v.add_child(button("Заказы соседа",func(): open_utility("deals")))
 		if session.state.has("learning_stage"):
 			v.add_child(button(tr("Путь острова · ")+tr(LearningPath.TITLES[LearningPath.level(session.state)]),func(): open_utility("journey")))
 		for item in [["Развитие регионов",0],["Бюджет и торговля",1],["События",2],["Соседи и безопасность",3]]:
@@ -1464,6 +1498,7 @@ func open_utility(kind: String) -> void:
 		frame.add_child(button(turn_caption(),func(): close_future(); turn_action(),true))
 		return
 	if kind == "menu":
+		v.add_child(button("Звук",func(): open_utility("sound")))
 		v.add_child(label(tr("Долгий горизонт · ") + str(ProjectSettings.get_setting("application/config/version")).trim_suffix("-prototype"),14,MUTED,true))
 		v.add_child(label("Язык",14,MUTED))
 		var languages = GameText.language_picker()
@@ -1667,6 +1702,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func render_security(v: VBoxContainer, view: Dictionary) -> void:
+	if learning_available("school"): v.add_child(button("Заказы соседа",func(): open_utility("deals")))
 	var m = view.security
 	v.add_child(label("Соседняя страна",24,INK,true))
 	v.add_child(label("Идёт кампания" if m.war else ("Торговый партнёр" if m.relations >= 80 else "Мир · отношения требуют внимания" if m.relations < 35 else "Мир · нейтральные отношения"),16,ACCENT,true))
@@ -1679,7 +1715,7 @@ func render_security(v: VBoxContainer, view: Dictionary) -> void:
 		offer.add_child(label("Три квартала предприятия покупают до 12 ед. еды по 2 монеты. При начале войны поставки прекратятся.",15,INK,true))
 		var error = session.plan_error(session.proposed_plan({"type":"security","action":"food_pact"}))
 		var sign_pact = button("В план · договор о еде",func(): queue({"type":"security","action":"food_pact"}))
-		sign_pact.disabled = not error.is_empty() or session.state.turn >= Catalog.MAX_TURNS
+		sign_pact.disabled = not error.is_empty() or session.state.turn >= Simulation.turn_limit(session.preview())
 		offer.add_child(sign_pact)
 		if error: offer.add_child(label(error,14,ACCENT,true))
 	if session.state.report.has("pact_note"):
@@ -1726,7 +1762,7 @@ func render_security(v: VBoxContainer, view: Dictionary) -> void:
 		info.add_child(label(d.detail,15,MUTED,true))
 		var error = session.plan_error(session.proposed_plan({"type":"security","action":selected_security}))
 		var choice = button("Подготовить решение",func(): queue({"type":"security","action":selected_security}),true)
-		choice.disabled = not error.is_empty() or session.state.turn >= Catalog.MAX_TURNS
+		choice.disabled = not error.is_empty() or session.state.turn >= Simulation.turn_limit(session.preview())
 		info.add_child(choice)
 		if not error.is_empty(): info.add_child(label(error,14,ACCENT,true))
 	for c in session.queued:
@@ -1795,12 +1831,12 @@ func render_region(v: VBoxContainer, view: Dictionary) -> void:
 		info.add_child(button("Смета и эффект",func(): show_text(d.name,estimate)))
 		var cmd = {"type":"project","project":selected_project,"region":selected_region,"country":0,"turn":session.state.turn}
 		var reason = Simulation.command(view.duplicate(true),cmd)
-		if session.tutorial_enabled and selected_region == 0 and selected_project == "roads" and reason.is_empty() and session.state.turn < Catalog.MAX_TURNS and not finished.built.roads:
+		if session.tutorial_enabled and selected_region == 0 and selected_project == "roads" and reason.is_empty() and session.state.turn < Simulation.turn_limit(session.preview()) and not finished.built.roads:
 			info.add_child(button("Выбрать бригаду на карте",open_road_preview))
 		if not reason.is_empty(): info.add_child(label(reason,15,ACCENT,true))
 		if not guided_choice():
 			var build = button(build_caption(),func(): queue(cmd),true)
-			build.disabled = not reason.is_empty() or session.state.turn >= Catalog.MAX_TURNS
+			build.disabled = not reason.is_empty() or session.state.turn >= Simulation.turn_limit(session.preview())
 			info.add_child(build)
 		v.add_child(button("Все проекты",func(): selected_project = ""; project_list = true; render()))
 		return
@@ -1852,12 +1888,12 @@ func render_region(v: VBoxContainer, view: Dictionary) -> void:
 		b.tooltip_text = tr(d.description)
 		b.add_theme_font_size_override("font_size",14)
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
-		b.disabled = session.state.turn >= Catalog.MAX_TURNS
+		b.disabled = session.state.turn >= Simulation.turn_limit(session.preview())
 		b.add_theme_stylebox_override("normal",ticket({"power":Color("f5dfcc"),"roads":Color("f8e8bf"),"school":Color("e8edda"),"repair":Color("d6ebe5")}[key]))
 		cards.add_child(b)
 
 func suggest_project(view: Dictionary) -> String:
-	if session.state.turn >= Catalog.MAX_TURNS: return ""
+	if session.state.turn >= Simulation.turn_limit(session.preview()): return ""
 	if lesson.get("region",-1) == selected_region and lesson.get("project","") != "": return lesson.project
 	var r = view.regions[selected_region]
 	var priorities = Catalog.LOCAL_PROJECTS[selected_region].duplicate()
@@ -1909,6 +1945,7 @@ func render_policy(outer_v: VBoxContainer, view: Dictionary) -> void:
 			toggle.name = "FoodImportToggle" if key == "food" else "MaterialExportToggle"
 			v.add_child(toggle)
 		v.add_child(label("Можно включить оба. Покупки и выручка — у предприятий.", 14, MUTED, true))
+		ChapterPanel.trade(self,v,view)
 		v.add_child(button("Откуда берётся топливо?", func(): show_resource("fuel")))
 		if forecast_result.ok:
 			var r = forecast_result.planned.report
@@ -1917,7 +1954,7 @@ func render_policy(outer_v: VBoxContainer, view: Dictionary) -> void:
 			var ordinary_food = r.imports.food - pact_units
 			var supply = tr("Ожидаемые поставки\nТопливо: %d × 2 = %d денег предприятий.\nЕда: %d × 3 = %d денег предприятий.") % [r.imports.fuel,r.imports.fuel*2,ordinary_food,ordinary_food*3]
 			if pact_units: supply += tr("\nЕда по договору: %d × 2 = %d денег предприятий.") % [pact_units,pact_units*2]
-			v.add_child(label(supply + tr("\nЭкспорт: %d материалов × %d = %d выручки предприятий.") % [r.exports.materials,price,r.exports.materials*price],15,INK,true))
+			v.add_child(label(supply + tr("\nЭкспорт материалов: %d. Выручка предприятий: %d.") % [r.exports.materials,r.get("material_revenue",r.exports.materials*price)],15,INK,true))
 			v.add_child(label("Прямой доход казны от экспорта: 0. В бюджет поступает отдельный сбор с прироста денег предприятий. Резерв материалов для обычного экспорта — 25.", 14, MUTED, true))
 			if Catalog.trade_enabled(view.trade,"exports") and r.exports.materials == 0:
 				v.add_child(label("Продажи не ожидаются: после производства нет материалов сверх резерва.", 15, ACCENT, true))
@@ -2082,11 +2119,12 @@ func select_region(index: int) -> void:
 
 func queue(c: Dictionary) -> void:
 	choosing_road = false
-	if session.state.turn >= Catalog.MAX_TURNS:
+	if session.state.turn >= Simulation.turn_limit(session.preview()) and c.type != "island_goal":
 		show_status("Кампания завершена. Посмотрите итоги или создайте новый мир.", true)
 		return
 	var scroll_position = main_scroll.scroll_vertical if is_instance_valid(main_scroll) else 0
 	var error = session.queue_command(c)
+	if error.is_empty(): game_audio.confirm()
 	if error.is_empty() and c.type == "project":
 		selected_project = ""
 		project_list = false
@@ -2103,6 +2141,7 @@ func show_status(text: String, error: bool = false) -> void:
 	render()
 
 func next_turn() -> void:
+	var before = session.state
 	choosing_road = false
 	var error = session.advance()
 	if not error.is_empty():
@@ -2115,6 +2154,7 @@ func next_turn() -> void:
 	narrow_page = 0
 	selected_project = ""
 	project_list = false
+	game_audio.turn(before,session.state)
 	var saved = session.save_game()
 	show_status("Квартал завершён. " + ("Партия сохранена." if saved.is_empty() else saved), not saved.is_empty())
 
