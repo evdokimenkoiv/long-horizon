@@ -86,6 +86,19 @@ func check_repairs_and_migration():
 		expect(not updated.is_empty() and updated.state.event == Catalog.events().filter(func(e): return e.id == id)[0],"Pending legacy port event was lost")
 		old.state.event.cost = 999
 		expect(GameSession.decode_save(old.serialized_game()).is_empty(),"Migration accepted a forged event price")
+	# Text-only revisions must also load in current-rules saves, including a
+	# queued response and an older event inside the island's timeline.
+	for event in Catalog.events():
+		var old = GameSession.new(42)
+		old.state.event = event.duplicate(true)
+		for key in Catalog.PREVIOUS_EVENT_COPY[event.id]: old.state.event[key] = Catalog.PREVIOUS_EVENT_COPY[event.id][key]
+		old.journal.start = old.state.duplicate(true)
+		expect(old.queue_command({"type":"event","id":event.id,"choice":"wait"}).is_empty(),"Old event cannot be answered")
+		var updated = GameSession.decode_save(old.serialized_game())
+		expect(not updated.is_empty() and updated.state.event == event and updated.queued == old.queued,"Copy revision lost event or planned answer")
+		expect(GameSession.valid_state(updated.journal.start),"Copy revision lost historical event")
+		old.state.event.body += " forged"
+		expect(GameSession.decode_save(old.serialized_game()).is_empty(),"Copy migration accepted arbitrary event text")
 	var path = "res://.local/rules5-audit-%d.json" % Time.get_ticks_usec()
 	var f = FileAccess.open(path,FileAccess.WRITE)
 	f.store_string(bytes)

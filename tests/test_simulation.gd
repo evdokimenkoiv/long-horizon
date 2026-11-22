@@ -345,13 +345,13 @@ func test_explanations_v3(original: Dictionary) -> void:
 			for line in state.log:
 				expect(not line.contains("Нехватка ограничивает"), "False energy warning")
 	var fixture = {"food_sold":2,"food_need":10,"food_available":20,"food_affordable":2}
-	expect(explain.needs(fixture,"food").contains("денег"), "Money shortage hidden")
+	expect(explain.needs(fixture,"food").contains("не могут их оплатить"), "Money shortage hidden")
 	fixture.food_available = 2
-	expect(explain.needs(fixture,"food").contains("и предложения, и денег"), "Combined shortage hidden")
+	expect(explain.needs(fixture,"food").contains("и товаров, и денег"), "Combined shortage hidden")
 	fixture.food_affordable = 20
 	expect(explain.needs(fixture,"food").contains("Еды доступно меньше"), "Supply shortage hidden")
 	fixture.erase("food_available")
-	expect(explain.needs(fixture,"food").contains("уточнится"), "Legacy report invents a cause")
+	expect(explain.needs(fixture,"food").contains("После хода станет понятно"), "Legacy report invents a cause")
 	var legacy = GameSession.new(42)
 	legacy.state = state
 	for key in ["food_available","food_affordable","service_available","service_affordable"]: legacy.state.report.erase(key)

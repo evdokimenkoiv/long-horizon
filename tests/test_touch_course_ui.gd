@@ -9,7 +9,7 @@ func snap(tag: String):
 	if not native_capture: return
 	await frames(6)
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png("res://.local/v39-"+context+"-"+tag+".png")
+	root.get_texture().get_image().save_png("res://.local/v40-"+context+"-"+tag+".png")
 
 func finger_at(point: Vector2, down: bool, index=0, canceled=false, viewport=null):
 	var e = InputEventScreenTouch.new()
@@ -177,10 +177,12 @@ func flow(dim: Vector2i, language: String):
 	await inspect_course()
 	await tap("CourseSkip")
 	expect(not is_instance_valid(game.play_course),"Course skip failed")
-	for kind in ["menu","details","people","deals","sound","journey","privacy","transfer","future","replay","plan","licenses"]:
+	for kind in ["menu","details","people","deals","sound","journey","privacy","transfer","future","future_rules","future_why","replay","plan","licenses"]:
+		if kind == "future": game.album_page = 2
 		game.open_utility(kind); await frames()
 		await inspect_scroll(game.future_overlay.find_child("SheetScroll",true,false),kind)
 		if kind == "menu": await snap("menu-scroll")
+		if kind in ["future_rules","future_why"]: await snap(kind)
 	game.close_future()
 	game.show_guide(); await frames()
 	await inspect_scroll(game.future_overlay.find_children("*","ScrollContainer",true,false)[0],"Reference")
@@ -192,6 +194,26 @@ func flow(dim: Vector2i, language: String):
 	await inspect_scroll(game.find_child("MapScroll",true,false),"Map")
 	game.show_mood(); await frames()
 	await inspect_scroll(game.report_scroll,"Explanations")
+	var brief = game.report_content.text
+	# Details are an explicit disclosure and remain touch-scrollable.
+	for i in 12:
+		if game.report_scroll.get_global_rect().encloses(game.report_more.get_global_rect()): break
+		await swipe(game.report_scroll)
+	expect(game.report_scroll.get_global_rect().encloses(game.report_more.get_global_rect()),"Calculation button cannot be reached by swiping")
+	var more = game.report_more.get_global_rect().get_center()
+	# Window.push_input bypasses Input's touch-to-mouse emulation. Send the
+	# paired pointer events used by BaseButton in this separate dialog viewport.
+	for down in [true,false]:
+		await finger_at(more,down,0,false,game.report_more.get_viewport())
+		var pointer = InputEventMouseButton.new()
+		pointer.position = more; pointer.global_position = more
+		pointer.button_index = MOUSE_BUTTON_LEFT; pointer.pressed = down
+		game.report_more.get_viewport().push_input(pointer,true)
+		await frames(3)
+	expect(game.report_content.text.length() > brief.length() and not game.report_more.visible,"Calculation disclosure did not open")
+	await inspect_scroll(game.report_scroll,"Detailed explanation")
+	game.show_resource("fuel"); await frames()
+	expect(game.report_more.visible and game.report_content.text != brief,"New explanation retained old expanded calculation")
 	game.report_dialog.hide()
 	# Read-only course: Next/Back/Skip cannot spend or advance the real island.
 	var world = game.session.state.duplicate(true)
@@ -240,9 +262,10 @@ func flow(dim: Vector2i, language: String):
 	for suffix in ["",".bak",".settings.cfg"]: DirAccess.remove_absolute(path+suffix)
 
 func run():
+	var quick_language = "en" if "--touch-english" in OS.get_cmdline_user_args() else "ru"
 	for language in ["ru","en"]:
 		for dim in PROFILES:
-			if "--touch-quick" in OS.get_cmdline_user_args() and (dim != Vector2i(374,873) or language != "ru"): continue
+			if "--touch-quick" in OS.get_cmdline_user_args() and (dim != Vector2i(374,873) or language != quick_language): continue
 			await flow(dim,language)
 	root.get_node("GameAudio").queue_free(); await frames(8)
 	print("TOUCH_COURSE_UI: ",surfaces," surfaces, ",swipes," swipes, ",clicks," touch taps, ",course_steps," course steps, ",failures," failures")

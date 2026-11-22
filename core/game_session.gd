@@ -105,7 +105,7 @@ func forecast() -> Dictionary:
 func advance() -> String:
 	if not alternative.is_empty() and alternative.steps >= alternative.horizon: return "Эксперимент завершён. Сравните острова."
 	if int(state.turn) >= Simulation.turn_limit(preview()):
-		return "Кампания завершена. Откройте итоги или начните новый мир."
+		return "Партия закончилась. Посмотри итоги или начни новый остров."
 	var result = Simulation.step(state, queued)
 	if not result.ok:
 		return result.error
@@ -369,8 +369,9 @@ static func valid_state(s) -> bool:
 			return false
 	if not s.event.is_empty():
 		var found = false
+		var event_copy = Catalog.refresh_legacy_event(s.event)
 		for definition in Catalog.events()+[Catalog.GRAIN_OFFER]:
-			if definition.id == s.event.get("id") and integers(definition) == s.event:
+			if definition.id == s.event.get("id") and integers(definition) == event_copy:
 				found = true
 		if not found:
 			return false
@@ -470,7 +471,7 @@ static func decode_save(contents: String) -> Dictionary:
 		data.state.version = Catalog.RULES_VERSION
 		data.migrated_from = 8
 		data.migrated = true
-	if data is Dictionary and data.get("migrated",false) and data.state.get("event") is Dictionary:
+	if data is Dictionary and data.get("state") is Dictionary and data.state.get("event") is Dictionary:
 		data.state.event = Catalog.refresh_legacy_event(data.state.event)
 	if data is Dictionary and data.has("full_controls") and not data.full_controls is bool: return {}
 	if not data is Dictionary or data.get("schema") != 1 or not valid_state(data.get("state")):

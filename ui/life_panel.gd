@@ -26,7 +26,7 @@ static func request(game, v: Node) -> void:
 	header.add_child(copy)
 	copy.add_child(game.label(IslandPeople.NAMES[who],18,game.INK,true))
 	copy.add_child(game.label(ResidentRequests.WISHES[who],18,game.INK,true))
-	var target = ["Два мирных хода с полными корзинами", "Новые навыки: колледж или обмен с соседом", "Два рейса с гостями и местами для жителей"][who]
+	var target = ["Два хода без войны: все семьи купили еду", "Поднять навыки: построить колледж или позвать преподавателей", "Два рейса с гостями и местами для жителей"][who]
 	ChapterPanel.fact(game,v,ResidentRequests.ICONS[who],target)
 	if not a.accepted:
 		var yes = game.button("Поможем",func():
@@ -53,9 +53,9 @@ static func request(game, v: Node) -> void:
 				return
 			var road = s.regions[0].built.roads == 0
 			if road or s.regions[0].condition < 100:
-				measure(game,v,"Дорога к рынку" if road else "Восстановить поля",Catalog.market_road_order(false) if road else {"type":"project","project":"repair","region":0},"RequestBuild")
+				measure(game,v,"Дорога к рынку" if road else "Отремонтировать объекты на полях",Catalog.market_road_order(false) if road else {"type":"project","project":"repair","region":0},"RequestBuild")
 			ChapterPanel.choose(game,v,"Закупать еду",{"type":"trade","channel":"food","enabled":true},"RequestFood")
-			measure(game,v,"Помочь семьям купить",{"type":"market_payout"},"RequestCash")
+			measure(game,v,"Дать семьям деньги на еду",{"type":"market_payout"},"RequestCash")
 			v.add_child(game.label("Еда на прилавке + деньги у семей → полные корзины",14,game.MUTED,true))
 		1:
 			measure(game,v,"Открыть колледж",{"type":"project","project":"school","region":1},"RequestSchool")
@@ -64,7 +64,7 @@ static func request(game, v: Node) -> void:
 			v.add_child(game.label("Колледж: +12 навыков. Полная поставка станков соседу: +2. Нужно +4, до предела 100.",14,game.MUTED,true))
 		2:
 			ChapterPanel.choose(game,v,"Сначала места жителям",{"type":"fair_seating","value":"residents"},"RequestSeats")
-			measure(game,v,"Развить услуги порта",{"type":"project","project":"school","region":2},"RequestServices")
+			measure(game,v,"Открыть морской колледж",{"type":"project","project":"school","region":2},"RequestServices")
 			v.add_child(game.label("Жители получают услуги, гости покупают оставшиеся места.",14,game.MUTED,true))
 	# Every suggested measure remains an ordinary order with visible real costs.
 	v.add_child(game.button("Посмотреть план и стоимость",func(): game.open_utility("plan")))

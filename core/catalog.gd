@@ -3,7 +3,7 @@ extends RefCounted
 
 const RULES_VERSION = 9
 const MAX_TURNS = 20
-const MARKET_ACTIONS = {"market_payout":"Выплата","market_order":"Закупка","tax":"Налог","trade":"Импорт","market_package":"Меры рынка"}
+const MARKET_ACTIONS = {"market_payout":"Выплата","market_order":"Закупка","tax":"Налог","trade":"Импорт","market_package":"Помощь рынку"}
 const TRADE_MODES = ["balanced","food","exports","both"]
 const MATERIAL_RESERVE = 25
 const MARKET_PAYOUT = 30
@@ -20,12 +20,12 @@ const DISTRICTS = ["Поля","Город","Порт"]
 const SCHOOL_NAMES = ["Агрошкола","Городской колледж","Морской колледж"]
 const LOCAL_PROJECTS = [["roads","school","repair","power"],["power","school","repair","roads"],["repair","roads","school","power"]]
 const GOODS = ["food", "fuel", "energy", "materials", "equipment", "services"]
-const GOOD_NAMES = {"food": "Продовольствие", "fuel": "Топливо", "energy": "Энергия", "materials": "Материалы", "equipment": "Оборудование", "services": "Услуги"}
+const GOOD_NAMES = {"food": "Еда", "fuel": "Топливо", "energy": "Энергия", "materials": "Материалы", "equipment": "Оборудование", "services": "Услуги"}
 const PROJECTS = {
-	"power": {"name": "Новая электростанция", "cost": 90, "turns": 3, "materials": 12, "equipment": 4, "upkeep": 5, "description": "Мощность вырастет на 24. Выпуск зависит от топлива и состояния объектов. Окна загорятся, когда станция впервые даст дополнительную энергию."},
-	"roads": {"name": "Обновление дорог", "cost": 60, "turns": 2, "materials": 10, "equipment": 2, "upkeep": 3, "description": "+15 п.п. доступности мощностей региона, до 100%. Улучшает доставку и выпуск."},
-	"school": {"name": "Технический колледж", "cost": 75, "turns": 4, "materials": 6, "equipment": 3, "upkeep": 4, "description": "+12 квалификации; +6 мощности услуг. Результат созревает спустя год."},
-	"repair": {"name": "Ремонт инфраструктуры", "cost": 35, "turns": 1, "materials": 5, "equipment": 1, "upkeep": 0, "description": "+20 состояния активов, до 100. Восстанавливает существующие объекты без новых постоянных расходов."}
+	"power": {"name": "Новая электростанция", "cost": 90, "turns": 3, "materials": 12, "equipment": 4, "upkeep": 5, "description": "Станция сможет давать на 24 энергии больше за ход. Ей нужны топливо и уход. Окна загорятся после первой выработки, на ходу после постройки."},
+	"roads": {"name": "Обновление дорог", "cost": 60, "turns": 2, "materials": 10, "equipment": 2, "upkeep": 3, "description": "Хорошие дороги помогают району производить и доставлять больше товаров. Качество дорог вырастет на 15 из 100."},
+	"school": {"name": "Технический колледж", "cost": 75, "turns": 4, "materials": 6, "equipment": 3, "upkeep": 4, "description": "Учёба повышает навыки жителей на 12 и добавляет 6 мест для услуг. Строительство займёт 4 хода."},
+	"repair": {"name": "Ремонт инфраструктуры", "cost": 35, "turns": 1, "materials": 5, "equipment": 1, "upkeep": 0, "description": "Ремонт восстанавливает дороги и здания: +20 к состоянию, не выше 100. Новых расходов на уход не добавляет."}
 }
 
 # Only copy changed for these events. Keep older saves with a pending card valid,
@@ -36,14 +36,80 @@ const LEGACY_EVENT_COPY = {
 	"port":{"body":"Топливные поставки временно сокращены. Дополнительные расходы позволят использовать обходной маршрут.","wait":"Использовать запас топлива"},
 	"fuel":{"title":"Проверка топливных терминалов","body":"Плановая проверка ограничит импорт топлива на один квартал. Можно временно перенаправить поставки.","wait":"Обойтись запасами"}}
 
+const PREVIOUS_EVENT_COPY = {
+	"harvest": {
+		"body": "Осадков меньше обычного. В ближайшие два квартала сельское хозяйство выпустит меньше продовольствия. Можно профинансировать защиту посевов.",
+		"help": "Поддержать орошение",
+		"wait": "Использовать резервы"
+	},
+	"grid": {
+		"body": "Электросеть перегружена. В этом квартале часть мощности будет недоступна; аварийная бригада может восстановить снабжение.",
+		"help": "Оплатить аварийный ремонт",
+		"wait": "Пережить ограничение"
+	},
+	"port": {
+		"body": "Поставки еды и топлива из-за границы временно сокращены вдвое. Дополнительные расходы позволят использовать обходной маршрут.",
+		"help": "Оплатить обходной маршрут",
+		"wait": "Использовать запасы"
+	},
+	"exchange": {
+		"body": "Университеты соседней страны предлагают обучение преподавателей. Программа добавит три пункта квалификации каждому региону.",
+		"help": "Присоединиться к программе",
+		"wait": "Сохранить средства"
+	},
+	"export": {
+		"body": "Миссия за 12 монет откроет продажу до 15 материалов по 4. Резерв 25 остаётся для строек; выручка поступает предприятиям.",
+		"help": "Отправить торговую миссию",
+		"wait": "Оставить текущие контракты"
+	},
+	"health": {
+		"body": "На два квартала снижается доступность работников сферы услуг. Поддержка местных служб поможет сохранить обычный выпуск.",
+		"help": "Поддержать медицинские службы",
+		"wait": "Принять временное снижение"
+	},
+	"workshop": {
+		"body": "Местные предприятия предлагают программу профилактики. Она восстановит восемь пунктов состояния инфраструктуры во всех регионах.",
+		"help": "Софинансировать программу",
+		"wait": "Отложить программу"
+	},
+	"flood": {
+		"body": "Паводок мешает подвозу сырья. Выпуск материалов снизится на два квартала, если не организовать временные переправы.",
+		"help": "Организовать переправы",
+		"wait": "Дождаться спада воды"
+	},
+	"equipment": {
+		"body": "Прибрежная лига предлагает пять единиц оборудования за 24 бюджетные единицы. Передача предприятиям позволит использовать его в будущих проектах.",
+		"help": "Закупить оборудование",
+		"wait": "Отказаться от закупки"
+	},
+	"food_relief": {
+		"body": "Сосед предлагает продать двадцать единиц продовольствия за 30 бюджетных единиц. Запас может пригодиться при неурожае.",
+		"help": "Пополнить резерв",
+		"wait": "Сохранить средства"
+	},
+	"fuel": {
+		"body": "Плановая проверка на один квартал сократит вдвое поставки еды и топлива из-за границы. Можно временно перенаправить поставки.",
+		"help": "Перенаправить поставки",
+		"wait": "Обойтись запасами"
+	},
+	"training": {
+		"body": "Производители предлагают совместные стажировки. Три пункта квалификации в каждом регионе помогут расширить доступность услуг.",
+		"help": "Оплатить стажировки",
+		"wait": "Вернуться к этому позже"
+	}
+}
+
 static func refresh_legacy_event(card: Dictionary) -> Dictionary:
-	if not LEGACY_EVENT_COPY.has(card.get("id")): return card
-	var old: Dictionary = LEGACY_EVENT_COPY[card.id]
-	for key in old:
-		if card.get(key) != old[key]: return card
-	var result = card.duplicate(true)
+	if not PREVIOUS_EVENT_COPY.has(card.get("id")): return card
 	var current: Dictionary = events().filter(func(e): return e.id == card.id)[0]
-	for key in old: result[key] = current[key]
+	var previous: Dictionary = PREVIOUS_EVENT_COPY[card.id]
+	var older: Dictionary = LEGACY_EVENT_COPY.get(card.id,{})
+	# Accept only known text revisions. Costs, rewards and all other fields still
+	# have to match the canonical event in GameSession.valid_state.
+	for key in ["title","body","help","wait"]:
+		if card.get(key) not in [current[key],previous.get(key,current[key]),older.get(key,current[key])]: return card
+	var result = card.duplicate(true)
+	for key in ["title","body","help","wait"]: result[key] = current[key]
 	return result
 
 static func market_road_order(extra_crew: bool) -> Dictionary:

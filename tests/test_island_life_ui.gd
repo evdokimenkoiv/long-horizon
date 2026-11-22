@@ -17,7 +17,7 @@ func snap(tag: String):
 	if not capture: return
 	await frames(6)
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png("res://.local/v38-"+context+"-"+tag+".png")
+	root.get_texture().get_image().save_png("res://.local/v40-"+context+"-"+tag+".png")
 
 func life_flow(dim: Vector2i, language: String):
 	context = "%dx%d-%s" % [dim.x,dim.y,language]
@@ -71,6 +71,19 @@ func life_flow(dim: Vector2i, language: String):
 	await snap("before"); scan(game.future_overlay)
 	await tap("Album_2")
 	await snap("future"); scan(game.future_overlay)
+	var future_copy = game.session.serialized_game()
+	for detail in ["FutureRules","FutureWhy"]:
+		await tap(detail)
+		await snap(detail); scan(game.future_overlay)
+		var opened = game.future_overlay
+		root.size = Vector2i(740,824) if dim.x < 600 else Vector2i(374,873)
+		await frames(8)
+		expect(game.future_overlay == opened,"Fold closed the future explanation")
+		scan(game.future_overlay)
+		await tap("FutureBack")
+		expect(game.overlay_kind == "future" and game.album_page == 2,"Explanation did not return to selected future")
+		expect(game.session.serialized_game() == future_copy,"Future explanation changed the game or plan")
+		root.size = dim; await frames(8)
 	await tap("AlbumMaintain_0")
 	await tap("AlbumYear_1")
 	var before = game.session.serialized_game()

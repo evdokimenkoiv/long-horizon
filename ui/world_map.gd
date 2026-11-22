@@ -374,7 +374,7 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 		market_note = GameText.format("%s · %s", [Catalog.MARKET_ACTIONS[effect.action],change])
 	if market_pending: market_note = tr("В плане · ") + tr(market_pending)
 	work.clear()
-	for p in state.projects: work[p.region] = {"key":p.key,"label":tr("Стройка · %d кв.") % p.remaining,"planned":false}
+	for p in state.projects: work[p.region] = {"key":p.key,"label":tr("Ходов на стройку: %d") % p.remaining,"planned":false}
 	for c in pending:
 		if c.type == "project": work[c.region] = {"key":c.project,"label":"В плане","planned":true}
 	set_process(not road_age.is_empty() or not light_age.is_empty() or incoming.values().any(func(n): return n > 0) or outgoing > 0 or outgoing_food > 0 or outgoing_equipment > 0 or ship_return or ferry_guests > 0 or flicker_time < 4.0)

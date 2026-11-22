@@ -1,7 +1,7 @@
 class_name ChapterPanel
 extends RefCounted
 
-const CHOICE_NAMES = {"large":"Большой праздник","small":"Уютный праздник","later":"Ещё ход на подготовку","food":"Отправлять урожай","materials":"Отправлять материалы","keep":"Выполнить наш договор","pass":"Пока без обязательств","greenhouse":"Теплица дома","workshop":"Место в мастерской"}
+const CHOICE_NAMES = {"large":"Большой праздник","small":"Уютный праздник","later":"Ещё ход на подготовку","food":"Отправлять урожай","materials":"Отправлять материалы","keep":"Выполнить наш договор","pass":"Пока отказаться","greenhouse":"Открыть теплицу","workshop":"Расширить мастерскую"}
 
 static func strip(game, parent: Node) -> void:
 	var s: Dictionary = game.session.preview()
@@ -199,4 +199,4 @@ static func trade(game, v: Node, s: Dictionary) -> void:
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			row.add_child(b)
-	v.add_child(game.label("Запас проверяется до производства. Закупки ограничены маршрутом и деньгами предприятий. Еда закупается только при включённом импорте.",14,game.MUTED,true))
+	v.add_child(game.label("«Запас на 2 хода» докупает только недостающее до производства. Платят предприятия. Для еды сначала включи покупки у соседей.",14,game.MUTED,true))

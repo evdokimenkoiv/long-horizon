@@ -29,7 +29,7 @@ static func scene(game, v: Node, s: Dictionary) -> void:
 	var living = VBoxContainer.new()
 	living.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(living)
-	living.add_child(game.label("Жителям хорошо" if s.wellbeing >= 70 else ("Жизнь налаживается" if s.wellbeing >= 40 else "Семьям трудно"),18,game.INK,true))
+	living.add_child(game.label("Жителям хорошо" if s.wellbeing >= 70 else ("Не всем живётся хорошо" if s.wellbeing >= 40 else "Семьям трудно"),18,game.INK,true))
 	var icons = HBoxContainer.new()
 	living.add_child(icons)
 	var bought: int = s.report.get("food_sold",0)
@@ -73,7 +73,7 @@ static func render(game, v: Node) -> void:
 		picture = game.session.journal.get("start",s)
 		controls.add_child(game.label(GameText.format("Первый снимок · ход %d",picture.turn),14,game.MUTED,true))
 	elif game.album_page == 2:
-		controls.add_child(game.label("Если продолжить этот курс…",18,game.INK,true))
+		controls.add_child(game.label("Если больше ничего не менять…",18,game.INK,true))
 		var choices = HBoxContainer.new()
 		controls.add_child(choices)
 		for upkeep in [false,true]:
@@ -91,23 +91,22 @@ static func render(game, v: Node) -> void:
 			var b = game.button("Через 5 лет" if i == 0 else "Через 10 лет",func(): game.album_year = index; game.show_epilogue(),game.album_year == i)
 			b.name = "AlbumYear_"+str(i); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			years.add_child(b)
-		controls.add_child(game.label("Условный сценарий. Подготовленный план не включён.",14,game.MUTED,true))
+		controls.add_child(game.label("Это пример будущего. Твоя партия не изменится.",14,game.MUTED,true))
 	scene(game,panorama,picture)
 	if game.album_page == 2:
-		for who in 3:
-			var row = HBoxContainer.new()
-			v.add_child(row)
-			row.add_child(PeopleArt.picture(who,Vector2(48,55),true))
-			var line = "Семьи покупают весь нужный урожай." if picture.report.food_sold == picture.report.food_need else "Не каждой семье хватает покупок на рынке."
-			if who == 1: line = "Навыки помогают производству." if Simulation.average(picture,"education") >= 60 else "Учёба ещё нужна острову."
-			if who == 2: line = "Гости продолжают приезжать." if picture.report.exports.services > 0 else "Паром не привёз гостей."
-			row.add_child(game.label(line,16,game.INK,true))
-		v.add_child(game.button("Почему такой результат?",func(): game.show_text("Условия будущего",game.album_cache[game.album_maintain].assumptions)))
+		var why = game.button("Почему жизнь изменилась?",func(): game.open_utility("future_why"),true)
+		why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		why.name = "FutureWhy"; v.add_child(why)
+		var rules = game.button("Что учитывает прогноз?",func(): game.open_utility("future_rules"))
+		rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rules.name = "FutureRules"; v.add_child(rules)
 	else:
 		if game.album_page == 1:
 			v.add_child(game.label("Решения, которые оставили след",18,game.INK,true))
 			moments(game,v,false)
-	v.add_child(game.button("Цифры этого снимка",func(): game.show_text("Снимок острова",GameText.format("Благополучие %d · казна %d · долг %d",[picture.wellbeing,picture.treasury,Simulation.total_debt(picture)]))))
+	var numbers = game.button("Благополучие, деньги и долг",func(): game.show_text("Состояние острова",GameText.format("Благополучие %d · казна %d · долг %d",[picture.wellbeing,picture.treasury,Simulation.total_debt(picture)])))
+	numbers.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(numbers)
 
 static func moments(game, v: Node, replay: bool = true) -> void:
 	var items: Array = game.session.journal.moments
@@ -122,7 +121,7 @@ static func moments(game, v: Node, replay: bool = true) -> void:
 		difference(game,card,m.before,m.after)
 		var b = game.button("Попробовать иначе",func(): game.begin_alternative(index))
 		b.name = "TryMoment_"+str(i); card.add_child(b)
-	if replay: v.add_child(game.label("До трёх ходов в отдельной копии. Основной остров и его план сохраняются.",14,game.MUTED,true))
+	if replay: v.add_child(game.label("Попробуй другие решения за три хода. Потом вернёшься на свой остров — вместе с прежним планом.",14,game.MUTED,true))
 
 static func difference(game, v: Node, before: Dictionary, after: Dictionary) -> void:
 	var row = HBoxContainer.new()
@@ -151,13 +150,13 @@ static func compare(game, v: Node) -> void:
 	v.add_child(tabs)
 	for trial in [false,true]:
 		var selected = trial
-		var b = game.button("Мой вариант" if trial else "Исходный курс",func(): game.compare_trial = selected; game.open_utility("compare"),game.compare_trial == trial)
+		var b = game.button("Мой вариант" if trial else "Прежние решения",func(): game.compare_trial = selected; game.open_utility("compare"),game.compare_trial == trial)
 		b.name = "Compare_"+str(int(trial)); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tabs.add_child(b)
 	scene(game,v,game.session.state if game.compare_trial else a.baseline)
-	v.add_child(game.label("Мой вариант относительно исходного курса",16,game.INK,true))
+	v.add_child(game.label("Что изменили мои новые решения",16,game.INK,true))
 	difference(game,v,a.baseline,game.session.state)
-	v.add_child(game.label("Общая погода, разные решения. Исходный курс повторяет выбранный ход; затем сохраняет правила и выбирает бесплатные ответы.",14,game.MUTED,true))
+	v.add_child(game.label("Погода в обоих вариантах одинаковая. В прежнем варианте повторяется старый план, а дальше игра ничего нового не строит и не оплачивает помощь при событиях.",14,game.MUTED,true))
 	var original = PackedStringArray()
 	for order in a.orders: original.append(game.plan_line(order))
 	v.add_child(game.button("Какой ход сравниваем?",func(): game.show_text("Исходный план","\n".join(original))))

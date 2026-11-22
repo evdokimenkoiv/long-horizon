@@ -4,13 +4,13 @@ extends RefCounted
 const IDS = ["harvest", "grid"]
 const COST = {"harvest":14, "grid":12}
 const TITLES = {"harvest":"Река мелеет", "grid":"Мигают окна"}
-const PROTECT = {"harvest":"Пустить воду", "grid":"Проверить сеть"}
-const KEEP = {"harvest":"Оставить зерно", "grid":"Переждать пик"}
+const PROTECT = {"harvest":"Полить поля", "grid":"Проверить электросеть"}
+const KEEP = {"harvest":"Оставить зерно", "grid":"Обойтись без ремонта"}
 
 static func choice_name(id: String, choice: String) -> String:
 	match choice:
 		"protect": return PROTECT[id]
-		"sell": return "Продать соседу"
+		"sell": return "Продать зерно соседу"
 		"late": return "Полить поля" if id == "harvest" else "Починить сеть"
 	return KEEP[id]
 

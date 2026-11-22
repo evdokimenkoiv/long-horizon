@@ -19,22 +19,22 @@ static func tip(game: GameSession) -> Dictionary:
 	if valley.built.roads and city.built.power:
 		if city.extra_energy > 0:
 			return card("lit",1,"Город зажёгся",TranslationServer.translate("В домах горит свет · +%d энергии за ход") % city.extra_energy)
-		return card("ready",1,"Станция готова","Станция построена. Первый свет — после выработки на топливе.")
+		return card("ready",1,"Станция готова","Станция построена. На следующем ходу она даст энергию, если хватит топлива.")
 	var road = not valley.built.roads
 	var i = 0 if road else 1
 	var key = "roads" if road else "power"
-	var noun = TranslationServer.translate("Дорога" if road else "Станция")
+	var noun = TranslationServer.translate("Дорога" if road else "Электростанция")
 	for p in s.projects:
 		if p.region != i: continue
 		if p.key != key: return card("busy",i,"Район занят","Здесь уже строится другой объект.")
-		return card("work",i,noun + TranslationServer.translate(" строится"),GameText.format("%s откроется через %d кв.", [noun,p.remaining]))
+		return card("work",i,noun + TranslationServer.translate(" строится"),GameText.format("%s · ходов до готовности: %d", [noun,p.remaining]))
 	for c in game.queued:
 		if c.type != "project" or c.region != i: continue
 		if c.project != key: return card("busy",i,"Другой проект в плане","В этом районе запланирована другая стройка.")
 		return card("planned",i,noun + TranslationServer.translate(" в плане"),GameText.format("%s в плане. Стройка начнётся в конце хода.", noun))
-	var hint = card("choose",i,"Первая дорога" if road else "От дороги к свету",
-		"Соедините поля с рынком." if road else
-		"Поля соединены с рынком. Теперь дайте городу свет.")
+	var hint = card("choose",i,"Первая дорога" if road else "Электростанция для города",
+		"Построй дорогу от полей к рынку." if road else
+		"Дорога готова. Построй электростанцию в городе.")
 	var reason = Simulation.command(game.preview(),{"type":"project","project":key,"country":0,"region":i,"turn":s.turn})
 	if not reason.is_empty(): return card("blocked",i,noun + TranslationServer.translate(" пока недоступна"),GameText.message(reason) + TranslationServer.translate(" Можно вернуться позже."))
 	hint.project = key

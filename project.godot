@@ -4,7 +4,7 @@ config_version=5
 [application]
 config/name="Долгий горизонт"
 config/icon="res://art/map/plant.svg"
-config/version="0.39.0"
+config/version="0.40.0"
 config/name_localized={"en": "Long Horizon", "ru": "Долгий горизонт"}
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0.045, 0.16, 0.23, 1)

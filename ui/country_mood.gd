@@ -11,8 +11,8 @@ static func assess(s: Dictionary) -> Dictionary:
 	if s.security.army >= 8 and s.security.discipline < 40: peace = mini(peace,25)
 	var values = [living,assets,finance,peace]
 	var value = values.min()
-	var reason = ["Условия жизни","Износ объектов","Казна и долг","Безопасность"][values.find(value)]
-	return {"score":value,"name":"Всё устойчиво" if value >= 70 else ("Нужно внимание" if value >= 40 else "Стране трудно"),"reason":reason}
+	var reason = ["Условия жизни","Дороги и здания","Казна и долг","Безопасность"][values.find(value)]
+	return {"score":value,"name":"Всё в порядке" if value >= 70 else ("Нужно внимание" if value >= 40 else "Стране трудно"),"reason":reason}
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(60,60)
