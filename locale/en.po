@@ -3825,3 +3825,354 @@ msgstr "There were not enough spare places for all invited guests."
 
 msgid "Праздник состоялся, но налоги не покрыли счета и обещанные выплаты."
 msgstr "The celebration went ahead, but taxes did not cover bills and promised support."
+
+msgid "А если иначе?"
+msgstr "What if?"
+
+msgid "Без ремонта"
+msgstr "No repairs"
+
+msgid "Без срока и штрафа. Решение за тобой."
+msgstr "No deadline or penalty. It is your choice."
+
+msgid "Благополучие %d · казна %d · долг %d"
+msgstr "Wellbeing %d · treasury %d · debt %d"
+
+msgid "Будущее"
+msgstr "Future"
+
+msgid "Было"
+msgstr "Before"
+
+msgid "Стало"
+msgstr "After"
+
+msgid "Вернуться на свой остров"
+msgstr "Back to my island"
+
+msgid "Война остановила рейс"
+msgstr "War stopped the voyage"
+
+msgid "Война остановила рейс. Обещанная поставка сорвана."
+msgstr "War stopped the voyage. The promised delivery was missed."
+
+msgid "Восстановить поля"
+msgstr "Restore the fields"
+
+msgid "Выбери свой способ"
+msgstr "Choose your approach"
+
+msgid "Выберите ответ жителю."
+msgstr "Choose a reply to the resident."
+
+msgid "Выберите соседа."
+msgstr "Choose a neighbour."
+
+msgid "Гости продолжают приезжать."
+msgstr "Guests keep coming."
+
+msgid "Гости, которым рады"
+msgstr "Welcome guests"
+
+msgid "Два мирных хода с полными корзинами"
+msgstr "Full baskets for two peaceful turns"
+
+msgid "Два пути острова"
+msgstr "Two island paths"
+
+msgid "Два рейса с гостями и местами для жителей"
+msgstr "Two guest trips with enough room for locals"
+
+msgid "Две полные поставки укрепят доверие. Затем поддерживай торговлю: скидка действует 3 хода."
+msgstr "Two full deliveries build trust. Keep trading: the discount lasts 3 turns."
+
+msgid "До трёх ходов в отдельной копии. Основной остров и его план сохраняются."
+msgstr "Up to three turns in a separate copy. Your main island and its plan stay saved."
+
+msgid "Еда на прилавке + деньги у семей → полные корзины"
+msgstr "Food at the stall + family income → full baskets"
+
+msgid "Если продолжить этот курс…"
+msgstr "If this course continues…"
+
+msgid "Жизнь налаживается"
+msgstr "Life is improving"
+
+msgid "Жители получают услуги, гости покупают оставшиеся места."
+msgstr "Locals receive services; guests buy the remaining places."
+
+msgid "Жителям хорошо"
+msgstr "Residents are doing well"
+
+msgid "Закупать еду"
+msgstr "Import food"
+
+msgid "История новой главы"
+msgstr "A chapter decision"
+
+msgid "История твоего острова"
+msgstr "Your island story"
+
+msgid "Исходный курс"
+msgstr "Original course"
+
+msgid "Исходный план"
+msgstr "Original plan"
+
+msgid "Какой ход сравниваем?"
+msgstr "Which turn are we comparing?"
+
+msgid "Колледж: +12 навыков. Полная поставка станков соседу: +2. Нужно +4, до предела 100."
+msgstr "College: +12 skills. A full machinery delivery: +2. Aim for +4, up to 100."
+
+msgid "Корзины для каждой семьи"
+msgstr "A basket for every family"
+
+msgid "Маячный берег"
+msgstr "Lighthouse Coast"
+
+msgid "Остров мастеров"
+msgstr "Craft Island"
+
+msgid "Мой вариант"
+msgstr "My alternative"
+
+msgid "Мой вариант относительно исходного курса"
+msgstr "My alternative compared with the original course"
+
+msgid "Мой остров"
+msgstr "My island"
+
+msgid "На свой остров"
+msgstr "Back home"
+
+msgid "Навыки помогают производству."
+msgstr "Skills support production."
+
+msgid "Налоги и покупки семей"
+msgstr "Taxes and family purchases"
+
+msgid "Не каждой семье хватает покупок на рынке."
+msgstr "Not every family can buy enough at the market."
+
+msgid "Недавние выполненные обещания снизили цену топлива для предприятий вдвое."
+msgstr "Recent fulfilled promises halved the fuel price for businesses."
+
+msgid "Новые навыки: колледж или обмен с соседом"
+msgstr "New skills: a college or an exchange"
+
+msgid "Общая погода, разные решения. Исходный курс повторяет выбранный ход; затем сохраняет правила и выбирает бесплатные ответы."
+msgstr "Same weather, different decisions. The original course repeats the chosen turn, then keeps its policies and uses free responses."
+
+msgid "Оплачен только доставленный груз. Доверие снизилось."
+msgstr "Only delivered cargo was paid for. Trust fell."
+
+msgid "Острову мастеров нужны станки."
+msgstr "Craft Island needs machinery."
+
+msgid "Открыть колледж"
+msgstr "Open a college"
+
+msgid "Отложить просьбу"
+msgstr "Set the request aside"
+
+msgid "Паром не привёз гостей."
+msgstr "The ferry brought no guests."
+
+msgid "Первые решения появятся здесь после хода."
+msgstr "Your first decisions will appear here after a turn."
+
+msgid "Первый снимок · ход %d"
+msgstr "First snapshot · turn %d"
+
+msgid "Первый ход впереди"
+msgstr "First turn still ahead"
+
+msgid "Позвать преподавателей"
+msgstr "Invite teachers"
+
+msgid "Пока новых просьб нет"
+msgstr "No new requests yet"
+
+msgid "Покупает станки. За полную поставку приезжают преподаватели."
+msgstr "Buys machinery. Each full delivery brings visiting teachers."
+
+msgid "Покупает урожай и материалы. Надёжным партнёрам — топливо дешевле."
+msgstr "Buys crops and materials. Reliable partners get cheaper fuel."
+
+msgid "Покупки семей"
+msgstr "Family purchases"
+
+msgid "Полная поставка укрепила доверие. Выручку получили предприятия."
+msgstr "A full delivery built trust. Businesses received the revenue."
+
+msgid "Полный груз → преподаватели → +2 навыка в городе. Первый эффект в выпуске — на следующий ход."
+msgstr "Full cargo → teachers → +2 town skills. Production benefits from next turn."
+
+msgid "Поможем"
+msgstr "Let's help"
+
+msgid "Помочь жителю"
+msgstr "Help a resident"
+
+msgid "Помочь семьям купить"
+msgstr "Help families buy food"
+
+msgid "Помощь рынку"
+msgstr "Market support"
+
+msgid "Попробовать иначе"
+msgstr "Try another way"
+
+msgid "Посмотреть план и стоимость"
+msgstr "View plan and cost"
+
+msgid "Почему такой результат?"
+msgstr "Why this outcome?"
+
+msgid "Приехали преподаватели"
+msgstr "Teachers arrived"
+
+msgid "Продолжаем"
+msgstr "Keep going"
+
+msgid "Продолжить эксперимент"
+msgstr "Continue experiment"
+
+msgid "Просьба жителя"
+msgstr "A resident's request"
+
+msgid "Просьба исполнена. Это результат работы острова."
+msgstr "Request fulfilled through the island's real progress."
+
+msgid "Пусть гости приезжают, а жителям хватает мест."
+msgstr "Let's welcome guests and keep enough places for locals."
+
+msgid "Развить услуги порта"
+msgstr "Expand port services"
+
+msgid "Решения, которые оставили след"
+msgstr "Decisions that left a mark"
+
+msgid "С ремонтом"
+msgstr "With repairs"
+
+msgid "Сейчас другие планы"
+msgstr "Other plans for now"
+
+msgid "Семьи покупают весь нужный урожай."
+msgstr "Families can buy all the food they need."
+
+msgid "Семьям трудно"
+msgstr "Families are struggling"
+
+msgid "Сначала места жителям"
+msgstr "Places for locals first"
+
+msgid "Сначала покупки жителей и резерв. Две поставки; оплачивается только доставленное. Выручка — предприятиям."
+msgstr "Local purchases and reserves come first. Two deliveries; only actual cargo is paid for. Revenue goes to businesses."
+
+msgid "Снимок острова"
+msgstr "Island snapshot"
+
+msgid "Сосед получил станки. Преподаватели передали навыки городу; выпуск учтёт их на следующем ходу."
+msgstr "The neighbour received machinery. Visiting teachers shared skills with the town; production uses them from next turn."
+
+msgid "Сравнить острова"
+msgstr "Compare islands"
+
+msgid "Топливо от партнёра"
+msgstr "Partner fuel"
+
+msgid "Топливо по 1 вместо 2: доверие от 65 и полная поставка за последние 3 хода."
+msgstr "Fuel at 1 instead of 2: trust of at least 65 and a full delivery within 3 turns."
+
+msgid "Торговые соседи"
+msgstr "Trading neighbours"
+
+msgid "Торговый курс"
+msgstr "Trade policy"
+
+msgid "Ты снова на своём острове. Его решения сохранены."
+msgstr "Back on your island. Its decisions are preserved."
+
+msgid "Условия будущего"
+msgstr "Future assumptions"
+
+msgid "Условный сценарий. Подготовленный план не включён."
+msgstr "A conditional scenario. Pending orders are excluded."
+
+msgid "Учиться на своём острове"
+msgstr "Learn on our island"
+
+msgid "Учёба ещё нужна острову."
+msgstr "The island still needs education."
+
+msgid "Ход %d · %s"
+msgstr "Turn %d · %s"
+
+msgid "Ход %d из %d"
+msgstr "Turn %d of %d"
+
+msgid "Хочу освоить новое дело здесь, дома."
+msgstr "I want to learn a new trade here at home."
+
+msgid "Хочу, чтобы семьи уходили с полными корзинами."
+msgstr "I want families to leave with full baskets."
+
+msgid "Цифры этого снимка"
+msgstr "Snapshot figures"
+
+msgid "Через 10 лет"
+msgstr "In 10 years"
+
+msgid "Через 5 лет"
+msgstr "In 5 years"
+
+msgid "Эксперимент · %d из %d ходов"
+msgstr "Experiment · %d of %d turns"
+
+msgid "Эксперимент · %d/%d"
+msgstr "Trial · %d/%d"
+
+msgid "Эксперимент завершён. Сравните острова."
+msgstr "Experiment complete. Compare the islands."
+
+msgid "Эксперимент: выбери другой путь. Основной остров сохранён."
+msgstr "Experiment: choose another path. Your main island is saved."
+
+msgid "Эта просьба уже не ждёт ответа."
+msgstr "This request no longer needs a reply."
+
+msgid "%d монет · %d х."
+msgstr "%d coins · %d turns"
+
+msgid "Стоимость списывается после хода."
+msgstr "Costs are paid when the turn runs."
+
+msgid "Ожидаемые поставки\nТопливо: %d × %d = %d денег предприятий.\nЕда: %d × 3 = %d денег предприятий."
+msgstr "Expected deliveries\nFuel: %d × %d = %d business coins.\nFood: %d × 3 = %d business coins."
+
+msgid "Топливо привозят соседи. Предприятия покупают до 18 ед. за ход по 2 монеты; надёжная торговля с Маячным берегом снижает цену до 1. Объём ограничен деньгами предприятий, правилом запаса, событиями и войной. Топливо расходуют станции."
+msgstr "Neighbours supply fuel. Businesses buy up to 18 units per turn at 2 coins; reliable trade with Lighthouse Coast lowers the price to 1. Business cash, the stock rule, events and war limit purchases. Power stations consume fuel."
+
+msgid "Просьба проверяет настоящие результаты острова; за обещание награды нет."
+msgstr "Requests track real island outcomes; making a promise gives no reward."
+
+msgid "Еды и денег хватает. Дай рынку поработать."
+msgstr "There is enough food and money. Give the market time."
+
+msgid "Проверить на следующем ходу"
+msgstr "Check next turn"
+
+msgid "Жизнь"
+msgstr "Wellbeing"
+
+msgid "Цель: %s"
+msgstr "Goal: %s"
+
+msgid "Учимся у преподавателей с соседнего острова."
+msgstr "We learn from teachers visiting from the neighbouring island."
+
+msgid "Обмен"
+msgstr "Exchange"

@@ -151,9 +151,10 @@ func test_chapters():
 	expect(late.state.turn == 21 and Simulation.turn_limit(late.state) == 32,"Finished legacy campaign could not continue")
 	var inherited = JSON.parse_string(late.serialized_game())
 	inherited.state.erase("chapter"); inherited.state.turn = 20; inherited.state.version = 7
+	inherited.erase("journal"); inherited.erase("alternative") # Rules 7 did not have snapshots.
 	inherited.state.report = {}; inherited.state.event = {}; inherited.state.erase("sign")
 	var migrated = GameSession.decode_save(JSON.stringify(inherited))
-	expect(not migrated.is_empty() and migrated.migrated_from == 7 and migrated.state.version == 8,"Rules-7 migration failed")
+	expect(not migrated.is_empty() and migrated.migrated_from == 7 and migrated.state.version == Catalog.RULES_VERSION,"Rules-7 migration failed")
 	late.state.turn = 31; late.state.event = {}; late.state.erase("sign")
 	late.queue_command({"type":"chapter_choice","choice":"pass"})
 	advance(late)

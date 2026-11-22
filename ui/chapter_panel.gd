@@ -127,6 +127,10 @@ static func render_dilemma(game, v: Node, s: Dictionary) -> void:
 static func people(game, v: Node) -> void:
 	var who: int = game.selected_person
 	var s: Dictionary = game.session.state
+	if not ResidentRequests.active(s).is_empty():
+		var request = game.button("Просьба жителя",func(): game.open_utility("request"),true)
+		request.name = "OpenResidentRequest"
+		v.add_child(request)
 	var tabs = HBoxContainer.new()
 	v.add_child(tabs)
 	for i in 3:
@@ -143,11 +147,12 @@ static func people(game, v: Node) -> void:
 	v.add_child(PeopleArt.picture(who,Vector2(100,140)))
 	v.add_child(game.label(IslandPeople.NAMES[who],22,game.INK,true))
 	var current = IslandPeople.stage(s,who)
-	v.add_child(game.label(IslandPeople.STORIES[who][current],18,game.INK,true))
+	v.add_child(game.label(IslandPeople.story(s,who),18,game.INK,true))
 	var path = GridContainer.new()
 	path.columns = 4
 	v.add_child(path)
 	var captions = [["Урожай","Дорога","Теплица","Соседи"],["Мечта","Колледж","Домой","Практика"],["Причал","Ярмарка","Заказ","Доверие"]]
+	if who == 1 and s.regions[1].built.school == 0 and NeighbourDeals.view(s,"academy").met > 0: captions[1][1] = "Обмен"
 	for i in 4:
 		var tile = VBoxContainer.new()
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL

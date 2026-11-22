@@ -43,7 +43,7 @@ static func valid(item) -> bool:
 
 static func snapshot(s: Dictionary) -> Dictionary:
 	return {"event":s.event.duplicate(),"stocks":s.stocks.duplicate(),"treasury":s.treasury,"firms":s.firms,"households":s.households,
-		"security":s.security.duplicate(),"debt":s.debt,"trade":s.trade,
+		"security":s.security.duplicate(),"debt":s.debt,"trade":s.trade,"request":ResidentRequests.active(s).get("id",""),
 		"education":s.regions.reduce(func(a,r): return a+r.education,0),"condition":s.regions.reduce(func(a,r): return a+r.condition,0)}
 
 static func decision(c: Dictionary, before: Dictionary, after: Dictionary) -> Dictionary:
@@ -51,7 +51,8 @@ static func decision(c: Dictionary, before: Dictionary, after: Dictionary) -> Di
 	match c.type:
 		"island_goal": return cue(id,1,"flag","family",IslandChapter.GOALS[c.value],"Новая глава началась. Впереди праздник, договор и первое своё дело.",1)
 		"chapter_choice": return cue(id,2 if after.chapter.stage < 2 else 1,"clock","family","План новой главы","Решение принято. Результат появится в отмеченный ход.")
-		"contract": return cue(id,2,"port",c.value,"Договор подписан","Две поставки. Жители и резерв имеют приоритет; неполную поставку сосед запомнит.")
+		"contract": return cue(id+":"+c.get("partner","harbor"),2,"port",c.value,NeighbourDeals.NAMES[c.get("partner","harbor")],"Две поставки. Жители и резерв имеют приоритет; неполную поставку сосед запомнит.")
+		"resident_request": return cue(id,ResidentRequests.IDS.find(before.request),"family","flag","Помочь жителю" if c.choice == "accept" else "Отложить просьбу","Просьба проверяет настоящие результаты острова; за обещание награды нет.")
 		"trade_rule": return cue(id+":"+c.channel,2,"port",c.channel,"Закупки по правилу","Перед производством пополняем запас на два хода в пределах поставок и денег предприятий." if c.value == "reserve" else "Каждый ход закупаем обычную партию в пределах поставок и денег предприятий.")
 		"event":
 			var e: Dictionary = before.event
@@ -121,7 +122,7 @@ static func build(before: Dictionary, s: Dictionary, decisions: Array, shocks: A
 	if r.imports.food > 0: result.append(cue("flow:food",2,"port","food","Еда прибыла","Предприятия оплатили %d еды. Она доступна семьям на рынке." % r.imports.food,1,"in"))
 	if r.imports.fuel > 0: result.append(cue("flow:fuel",2,"port","fuel","Топливо прибыло","Предприятия оплатили %d топлива для станций." % r.imports.fuel,0,"in"))
 	if r.exports.materials > 0: result.append(cue("flow:materials",2,"materials","money","Материалы отправлены","За %d материалов предприятия получили %d монет. Это не прямой доход казны." % [r.exports.materials,r.get("material_revenue",r.exports.materials*r.material_price)],1,"out"))
-	if r.has("contract"):
+	if r.has("contract") and not r.has("contracts"):
 		var d: Dictionary = r.contract
 		result.push_front(cue("contract:receipt",2,d.good,"port","Обещание выполнено" if d.ok else "Груза не хватило","Сосед получил всю поставку. Доверие выросло." if d.ok else ("Во время войны поставка не состоялась. Доверие снизилось." if d.war else "Жители и резерв получили приоритет. Обещание выполнено не полностью; доверие снизилось."),1 if d.ok else -1,"out" if d.units > 0 else "stop"))
 	if r.get("ship_return",false): result.append(cue("ship:return",2,"port","equipment","Станки прибыли","Сосед выполнил обещание после отправки зерна.",1,"in"))

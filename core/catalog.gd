@@ -1,7 +1,7 @@
 class_name Catalog
 extends RefCounted
 
-const RULES_VERSION = 8
+const RULES_VERSION = 9
 const MAX_TURNS = 20
 const MARKET_ACTIONS = {"market_payout":"Выплата","market_order":"Закупка","tax":"Налог","trade":"Импорт","market_package":"Меры рынка"}
 const TRADE_MODES = ["balanced","food","exports","both"]

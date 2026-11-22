@@ -135,6 +135,7 @@ func run() -> void:
 	expect(legacy_session.load_game().is_empty() and legacy_session.state.regions[0].built == built.regions[0].built, "Old saves lost completed infrastructure")
 	var roundtrip = GameSession.new(0)
 	roundtrip.state = lit
+	roundtrip.journal = IslandChronicle.initial(lit)
 	roundtrip.save_path = "res://.local/powered-atlas-save.json"
 	expect(roundtrip.save_game().is_empty() and roundtrip.load_game().is_empty() and roundtrip.state == lit,"Lit city did not survive save/load")
 	expect(not Simulation.step(original, [project, project]).ok, "Duplicate command executed")

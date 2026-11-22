@@ -116,10 +116,11 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 	match c.get("type", ""):
 		"island_goal": return IslandChapter.choose(s,c.get("value"))
 		"chapter_choice": return IslandChapter.respond(s,c.get("choice"))
+		"resident_request": return ResidentRequests.respond(s,c.get("choice"))
 		"contract":
-			var error = NeighbourDeals.validate(s,c.get("value"))
+			var error = NeighbourDeals.validate(s,c.get("value"),c.get("partner","harbor"))
 			if error: return error
-			NeighbourDeals.sign(s,c.value)
+			NeighbourDeals.sign(s,c.value,c.get("partner","harbor"))
 		"trade_rule":
 			if c.get("channel") not in ["food","fuel"] or c.get("value") not in ["fixed","reserve"]: return "Выберите правило закупки."
 			if not s.has("trade_rules"): s.trade_rules = {}
@@ -350,8 +351,9 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		news.append("Корабль вернулся. В порту разгрузили 3 станка.")
 	var wages = 0
 	# External suppliers are an explicit boundary of this early model.
-	var fuel_buy = mini(TradePolicy.wanted(s,"fuel",18 * factor(s, "imports") / 100), int(s.firms) / 2)
-	move_money(s, "firms", "external", fuel_buy * 2, "fuel_import")
+	var fuel_price = NeighbourDeals.fuel_price(s)
+	var fuel_buy = mini(TradePolicy.wanted(s,"fuel",18 * factor(s, "imports") / 100), int(s.firms) / fuel_price)
+	move_money(s, "firms", "external", fuel_buy * fuel_price, "fuel_import")
 	s.stocks.fuel += fuel_buy
 	imports.fuel = fuel_buy
 	var pact_food = 0
@@ -535,6 +537,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		s.stocks.services -= visitors
 		move_money(s,"external","firms",visitors*Catalog.VISITOR_FARE,"fair_visitors")
 	var contract_receipt = NeighbourDeals.settle(s,exports)
+	var academy_receipt = NeighbourDeals.settle(s,exports,"academy")
 	var material_price = 5 if s.security.relations >= 80 and not s.security.war else 4
 	if Catalog.trade_enabled(s.trade,"exports"):
 		var material_sale = mini(20, maxi(0, int(s.stocks.materials) - Catalog.MATERIAL_RESERVE))
@@ -639,6 +642,10 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	s.report.material_revenue = material_revenue
 	s.report.peaceful_quarter = peaceful_quarter
 	s.report.ferry_limit = ferry_limit
+	s.report.fuel_price = fuel_price
+	s.report.contracts = []
+	if not contract_receipt.is_empty(): s.report.contracts.append(contract_receipt)
+	if not academy_receipt.is_empty(): s.report.contracts.append(academy_receipt)
 	if not contract_receipt.is_empty(): s.report.contract = contract_receipt
 	s.erase("_ledger")
 	if not settled_sign.is_empty(): s.report.sign_result = settled_sign
@@ -665,6 +672,8 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	s.report.map_changes = MapChanges.build(source,s,map_decisions,applied_shocks,security_events)
 	s.report.map_changes.append_array(IslandChapter.after_turn(s))
 	s.report.map_changes.append_array(IslandPeople.moments(source,s))
+	s.report.map_changes.append_array(NeighbourDeals.cues(s))
+	s.report.map_changes.append_array(ResidentRequests.after_turn(s))
 	if not hold_road and s.regions[0].built.roads > source.regions[0].built.roads:
 		# Keep the same paid builders and stocks; withhold only road completion.
 		var alternative = step(source,commands,false,true)
@@ -696,6 +705,9 @@ static func turn_limit(s: Dictionary) -> int:
 	return IslandChapter.turn_limit(s)
 
 static func schedule_event(s: Dictionary) -> void:
+	if s.has("experiment_weather"):
+		IslandChronicle.schedule_weather(s)
+		return
 	if s.has("learning_stage") and s.turn < 4: return
 	var lead = s.turn % 3 == 1 and s.turn+2 <= turn_limit(s)
 	var due = s.turn % 3 == 2
@@ -747,6 +759,7 @@ static func schedule_event(s: Dictionary) -> void:
 static func epilogue(source: Dictionary, maintain: bool = false) -> Dictionary:
 	var s = source.duplicate(true)
 	var points = []
+	var scenes = []
 	var interventions = 0
 	var repairs = 0
 	var maintenance_spent = 0
@@ -778,5 +791,7 @@ static func epilogue(source: Dictionary, maintain: bool = false) -> Dictionary:
 			interventions += 1
 		if i in [19, 39]:
 			points.append(metrics(s))
+			scenes.append(s.duplicate(true))
 	return {"start": metrics(source), "points": points, "borrowing_turns": interventions, "repairs": repairs, "repair_spending": maintenance_spent,
+		"scenes":scenes,
 		"assumptions": ("Включено обслуживание: один доступный ремонт худшего свободного региона ниже 70% за квартал. " if maintain else "Без новых ремонтов. ") + "В новой главе без ответа выбираются бесплатный малый праздник и пропуск новых обязательств. Один условный сценарий: налоги, торговля, лимит выплат и режим аварийного кредита сохраняются. Начатые проекты завершаются. Начатая кампания продолжается по правилам; новые решения безопасности не выбираются. Кроме указанного обслуживания, новые проекты, ручные займы, погашения и платные ответы на события не выбираются. Это результат модели, а не предсказание."}

@@ -10,6 +10,11 @@ signal sign_pressed
 signal change_pressed
 signal resident_pressed(index: int)
 var resident_button = Button.new()
+var read_only = false
+var resident_request: Dictionary = {}
+var partner_routes: Array = []
+var show_partners = false
+var request_mark = Label.new()
 var outgoing_equipment = 0
 var practice_workshop = false
 var changes = preload("res://ui/map_effects.gd").new()
@@ -100,7 +105,7 @@ var story_expanded = false
 func _ready() -> void:
 	clip_contents = true
 	custom_minimum_size.x = 240
-	mouse_filter = Control.MOUSE_FILTER_PASS
+	mouse_filter = Control.MOUSE_FILTER_IGNORE if read_only else Control.MOUSE_FILTER_PASS
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	atlas_material.shader = WATER
 	atlas_material.set_shader_parameter("island",ISLAND)
@@ -165,8 +170,20 @@ func _ready() -> void:
 	resident_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	resident_button.custom_minimum_size = Vector2(48,48)
 	resident_button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	resident_button.pressed.connect(func(): resident_pressed.emit(selected))
+	resident_button.pressed.connect(func(): resident_pressed.emit(ResidentRequests.IDS.find(resident_request.id) if not resident_request.is_empty() else selected))
 	add_child(resident_button)
+	request_mark.text = "!"
+	request_mark.position = Vector2(33,0)
+	request_mark.size = Vector2(18,20)
+	request_mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	request_mark.add_theme_color_override("font_color",DARK)
+	request_mark.add_theme_font_size_override("font_size",16)
+	var request_badge = StyleBoxFlat.new()
+	request_badge.bg_color = GOLD
+	request_badge.set_corner_radius_all(10)
+	request_mark.add_theme_stylebox_override("normal",request_badge)
+	request_mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	resident_button.add_child(request_mark)
 	changes.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	changes.pressed.connect(func(): change_pressed.emit())
 	resized.connect(place_buttons)
@@ -204,7 +221,8 @@ func place_buttons() -> void:
 		map_buttons[i].position = rect.position
 		map_buttons[i].size = rect.size
 	place_market_button()
-	ship_button.visible = ship_offer
+	ship_button.visible = ship_offer or (show_partners and not road_preview and not story_busy)
+	ship_button.accessibility_name = tr("Корабль соседа. Рассмотреть предложение" if ship_offer else "Торговые соседи")
 	ship_button.position = ship_berth(map)-Vector2(23,26)
 	ship_button.size = Vector2(46,46)
 	place_ferry_button(map)
@@ -232,9 +250,11 @@ func place_buttons() -> void:
 	for pin in map_buttons+[market_button,scene_button,ship_button,ferry_button,harvest_button,sign_button]:
 		if pin.visible: blocked.append(pin.get_rect())
 	resident_button.visible = not road_preview and not story_busy and not is_instance_valid(reason_card)
-	resident_button.icon = PeopleArt.texture(selected,true)
-	resident_button.accessibility_name = GameText.message(IslandPeople.NAMES[selected])
+	var resident = ResidentRequests.IDS.find(resident_request.id) if not resident_request.is_empty() else selected
+	resident_button.icon = PeopleArt.texture(resident,true)
+	resident_button.accessibility_name = GameText.message(ResidentRequests.TITLES[resident] if not resident_request.is_empty() else IslandPeople.NAMES[resident])
 	resident_button.tooltip_text = resident_button.accessibility_name
+	request_mark.visible = not resident_request.is_empty()
 	resident_button.size = Vector2(48,48)
 	if resident_button.visible:
 		resident_button.hide()
@@ -246,6 +266,10 @@ func place_buttons() -> void:
 			blocked.append(rect)
 			break
 	changes.place(blocked)
+	if read_only:
+		for pin in map_buttons+[market_button,scene_button,ship_button,ferry_button,harvest_button,sign_button,resident_button,route_target]:
+			pin.hide(); pin.focus_mode = Control.FOCUS_NONE
+		changes.hide()
 	queue_redraw()
 
 func place_reason() -> void:
@@ -292,6 +316,9 @@ func market_can_act() -> bool:
 	return not market.is_empty() and market.food != "Еды хватило" and market_turn < Catalog.MAX_TURNS
 
 func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
+	resident_request = ResidentRequests.active(state)
+	partner_routes = state.report.get("contracts",[])
+	show_partners = state.turn >= 4 and LearningPath.level(state) >= 2
 	regions = state.regions
 	changes.update(state,pending)
 	for good in incoming: incoming[good] = int(state.report.get("imports",{}).get(good,0))
@@ -432,6 +459,7 @@ func callout_rect(map: Rect2) -> Rect2:
 	return Rect2(clampf(below.get_center().x-width/2,2,size.x-width-2),minf(size.y-25,y),width,24)
 
 func _gui_input(event: InputEvent) -> void:
+	if read_only: return
 	if event is InputEventMouseMotion:
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if district_at(event.position) >= 0 else Control.CURSOR_ARROW
 	if event is InputEventMouseButton:
@@ -459,6 +487,7 @@ func _gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var map = plate()
+	if show_partners and not road_preview: draw_partner_routes(map)
 	if not road_preview and (map.position.y > 48 or map.position.x > 60):
 		var center = Vector2(size.x-28,28)
 		draw_circle(center,14,Color("278481"),false,1,true)
@@ -468,7 +497,7 @@ func _draw() -> void:
 	draw_region_links(map)
 	if fair_stage > 0: draw_fair(map)
 	if fair_open: draw_ferry(map)
-	if incoming.values().any(func(n): return n > 0) or ship_offer or ship_return: draw_cargo_ship(map)
+	if incoming.values().any(func(n): return n > 0) or ship_offer or ship_return or show_partners: draw_cargo_ship(map)
 	if outgoing > 0 or outgoing_food > 0 or outgoing_equipment > 0: draw_export_ship(map)
 	for i in range(regions.size()): draw_district(i,map)
 	if practice_workshop and regions[1].built.repair == 0:
@@ -501,6 +530,7 @@ func _draw() -> void:
 		if preview_basket >= 0:
 			draw_family(stall_rect(map),.5,preview_basket)
 	if not market.is_empty(): draw_market(map)
+	if read_only: return
 	var font = get_theme_default_font()
 	var fs = 15 if size.x > 490 else 14
 	for i in range(regions.size()):
@@ -604,6 +634,36 @@ func draw_sign(map: Rect2) -> void:
 		draw_colored_polygon(PackedVector2Array([site+Vector2(0,-6),site+Vector2(4,1),site+Vector2(3,4),site+Vector2(-3,4),site+Vector2(-4,1)]),PAPER)
 	else:
 		draw_polyline(PackedVector2Array([site+Vector2(2,-6),site+Vector2(-3,0),site+Vector2(3,0),site+Vector2(-2,6)]),PAPER,2.5,true)
+
+func draw_partner_routes(map: Rect2) -> void:
+	var harbor = map.position+map.size*Vector2(.55,.94)
+	for i in 2:
+		var target = (map.position+map.size*Vector2(.035 if i == 0 else .965,.26)).clamp(Vector2(20,20),size-Vector2(20,20))
+		var id = "harbor" if i == 0 else "academy"
+		var color = Color("26766c") if i == 0 else Color("736096")
+		draw_circle(target+Vector2(0,4),18,Color("599a94"),true,-1,true)
+		draw_circle(target,18,PAPER,true,-1,true)
+		if i == 0:
+			draw_rect(Rect2(target-Vector2(7,10),Vector2(14,20)),color)
+			for y in [-5,5]: draw_line(target+Vector2(-8,y),target+Vector2(8,y),PAPER,2,true)
+		else: draw_texture_rect(GameArt.get_icon("school"),Rect2(target-Vector2(12,12),Vector2(24,24)),false)
+		var receipt = {}
+		for item in partner_routes:
+			if item.get("partner","harbor") == id: receipt = item
+		if receipt.is_empty(): continue
+		var bend = map.position+map.size*Vector2(.035 if i == 0 else .965,.94)
+		var path = PackedVector2Array([harbor,bend,target])
+		for n in 2: draw_dashed_line(path[n],path[n+1],color,2,5,true,true)
+		if receipt.units > 0:
+			var t = fmod(ship_age*.16,1.0)*2.0
+			var pos = path[mini(int(t),1)].lerp(path[mini(int(t)+1,2)],fmod(t,1.0))
+			draw_circle(pos,9,PAPER,true,-1,true)
+			if receipt.good == "materials":
+				for n in 3: draw_rect(Rect2(pos+Vector2(-6+n*4,-4),Vector2(3,8)),color)
+			else: draw_texture_rect(HARVEST if receipt.good == "food" else MACHINERY,Rect2(pos-Vector2(7,7),Vector2(14,14)),false)
+		else:
+			draw_line(target-Vector2(6,6),target+Vector2(6,6),Color("963c27"),3,true)
+			draw_line(target+Vector2(-6,6),target+Vector2(6,-6),Color("963c27"),3,true)
 
 func draw_region_links(map: Rect2) -> void:
 	for sender in regions:

@@ -5,36 +5,45 @@ const OFFERS = {
 	"food":{"name":"Урожай соседям","good":"food","units":12,"price":3,"reputation":0},
 	"materials":{"name":"Материалы для пристани","good":"materials","units":8,"price":5,"reputation":0},
 	"equipment":{"name":"Станки партнёрам","good":"equipment","units":3,"price":9,"reputation":65}}
+const PARTNERS = ["harbor","academy"]
+const NAMES = {"harbor":"Маячный берег","academy":"Остров мастеров"}
+const INTERESTS = {"harbor":"Покупает урожай и материалы. Надёжным партнёрам — топливо дешевле.","academy":"Покупает станки. За полную поставку приезжают преподаватели."}
+
+static func offers(partner: String) -> Array:
+	return ["equipment"] if partner == "academy" else ["food","materials"]
 
 static func initial() -> Dictionary:
 	return {"reputation":50,"met":0,"missed":0,"last_delivery":-10,"food_sent":0,"history":[]}
 
-static func view(s: Dictionary) -> Dictionary:
-	return s.get("partner",initial())
+static func view(s: Dictionary, partner: String = "harbor") -> Dictionary:
+	return s.get("academy",initial()) if partner == "academy" else s.get("partner",initial())
 
-static func terms(s: Dictionary, key: String) -> Dictionary:
+static func terms(s: Dictionary, key: String, partner: String = "harbor") -> Dictionary:
 	var result: Dictionary = OFFERS[key].duplicate()
-	result.price += 1 if view(s).reputation >= 80 else 0
+	result.price += 1 if view(s,partner).reputation >= 80 else 0
 	return result
 
-static func validate(s: Dictionary, key) -> String:
+static func validate(s: Dictionary, key, partner = "harbor") -> String:
+	if partner not in PARTNERS: return "Выберите соседа."
 	if not key is String or key not in OFFERS: return "Выберите предложение соседа."
-	if view(s).has("active"): return "Сначала завершите текущий договор."
+	if partner == "academy" and key != "equipment": return "Острову мастеров нужны станки."
+	if view(s,partner).has("active"): return "Сначала завершите текущий договор."
 	if s.security.war: return "Для нового договора нужен мир."
 	if s.security.relations < 45: return "Для договора сначала улучшите отношения."
 	if s.turn+2 > IslandChapter.turn_limit(s): return "Для двух поставок осталось мало ходов."
-	if view(s).reputation < OFFERS[key].reputation: return "Сначала заслужите доверие поставками."
+	if partner == "harbor" and view(s,partner).reputation < OFFERS[key].reputation: return "Сначала заслужите доверие поставками."
 	return ""
 
-static func sign(s: Dictionary, key: String) -> void:
-	if not s.has("partner"): s.partner = initial()
-	var deal = terms(s,key)
+static func sign(s: Dictionary, key: String, partner: String = "harbor") -> void:
+	var field = "academy" if partner == "academy" else "partner"
+	if not s.has(field): s[field] = initial()
+	var deal = terms(s,key,partner)
 	deal.id = key; deal.left = 2; deal.signed = s.turn
-	s.partner.active = deal
+	s[field].active = deal
 
-static func settle(s: Dictionary, exports: Dictionary) -> Dictionary:
-	if not s.has("partner") or not s.partner.has("active"): return {}
-	var p: Dictionary = s.partner
+static func settle(s: Dictionary, exports: Dictionary, partner: String = "harbor") -> Dictionary:
+	var p = view(s,partner)
+	if not p.has("active"): return {}
 	var d: Dictionary = p.active
 	var reserve = TradePolicy.demand(s,"food") if d.good == "food" else (Catalog.MATERIAL_RESERVE if d.good == "materials" else 4)
 	var sold = mini(d.units,maxi(0,s.stocks[d.good]-reserve)) if not s.security.war else 0
@@ -50,11 +59,32 @@ static func settle(s: Dictionary, exports: Dictionary) -> Dictionary:
 	s.security.relations = clampi(s.security.relations+(2 if complete else -4),0,100)
 	if complete: p.last_delivery = s.turn+1
 	var receipt = {"id":d.id,"good":d.good,"units":sold,"promised":d.units,"price":d.price,"turn":s.turn+1,"ok":complete,"war":s.security.war}
+	if partner == "academy":
+		receipt.partner = partner
+		receipt.teaching = mini(2,100-s.regions[1].education) if complete else 0
+		s.regions[1].education += receipt.teaching
 	p.history.append(receipt)
 	if p.history.size() > 6: p.history.pop_front()
 	d.left -= 1
 	if d.left == 0: p.erase("active")
 	return receipt
+
+static func fuel_price(s: Dictionary) -> int:
+	var p = view(s)
+	return 1 if not s.security.war and p.reputation >= 65 and p.met >= 2 and p.last_delivery >= s.turn-2 else 2
+
+static func cues(s: Dictionary) -> Array:
+	var result = []
+	for receipt in s.report.get("contracts",[]):
+		var partner = receipt.get("partner","harbor")
+		var detail = "Полная поставка укрепила доверие. Выручку получили предприятия." if receipt.ok else "Оплачен только доставленный груз. Доверие снизилось."
+		if receipt.war: detail = "Война остановила рейс. Обещанная поставка сорвана."
+		result.append(MapChanges.cue("partner:"+partner,2,receipt.good,"port",NAMES[partner],detail,1 if receipt.ok else -1))
+		if receipt.get("teaching",0) > 0:
+			result.append(MapChanges.cue("teachers",1,"port","school","Приехали преподаватели","Сосед получил станки. Преподаватели передали навыки городу; выпуск учтёт их на следующем ходу.",1))
+	if s.report.get("fuel_price",2) == 1 and s.report.imports.fuel > 0:
+		result.append(MapChanges.cue("partner:fuel",2,"port","fuel","Топливо от партнёра","Недавние выполненные обещания снизили цену топлива для предприятий вдвое.",1))
+	return result
 
 static func peace_interest(s: Dictionary) -> bool:
 	var p = view(s)
@@ -83,4 +113,6 @@ static func valid_receipt(r) -> bool:
 	for key in ["units","promised","price","turn"]:
 		if not r.get(key) is int or r[key] < 0 or r[key] > 10000: return false
 	if r.promised != known.units or r.price not in [known.price,known.price+1] or r.units > r.promised: return false
+	if r.has("partner") and (r.partner != "academy" or r.id != "equipment"): return false
+	if r.has("teaching") and (r.get("partner") != "academy" or not r.teaching is int or r.teaching < 0 or r.teaching > 2 or (not r.ok and r.teaching != 0)): return false
 	return r.get("ok") is bool and r.get("war") is bool and r.ok == (r.units == r.promised) and (not r.war or r.units == 0)

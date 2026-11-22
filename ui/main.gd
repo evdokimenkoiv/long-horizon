@@ -30,6 +30,13 @@ const EVENT_CHOICES = {
 var session = GameSession.new(42)
 @onready var game_audio = get_node("/root/GameAudio")
 var selected_person = 0
+var selected_partner = "harbor"
+var album_page = 1
+var album_year = 0
+var album_maintain = true
+var album_cache: Dictionary = {}
+var main_campaign: GameSession
+var compare_trial = true
 var selected_region = 0
 var current_tab = 0
 var seed_text = "42"
@@ -162,6 +169,7 @@ func _ready() -> void:
 		call_deferred("capture_and_exit")
 
 func open_title() -> void:
+	if main_campaign != null: end_alternative()
 	var at_launch = not playing
 	if playing:
 		var error = session.save_game()
@@ -246,6 +254,8 @@ func continue_from_title() -> void:
 	if session.state.turn >= Simulation.turn_limit(session.preview()): show_epilogue()
 
 func enter_game(game: GameSession) -> void:
+	album_cache.clear()
+	album_page = 1
 	game_audio.configure(GameText.settings_path(game.save_path))
 	game_audio.island(game.state)
 	choosing_road = false
@@ -464,6 +474,14 @@ func render() -> void:
 		if focus: selected_region = {"roads":0,"power":1,"port":2}[focus]
 	forecast_result = session.forecast() if s.turn < Simulation.turn_limit(session.preview()) else {"ok":false,"error":"Кампания завершена."}
 	render_toolbar(root_box)
+	if not session.alternative.is_empty():
+		var trial_bar = HBoxContainer.new()
+		root_box.add_child(trial_bar)
+		var compare = button(GameText.format("Эксперимент · %d/%d",[session.alternative.steps,session.alternative.horizon]),func(): open_utility("compare"),true)
+		compare.name = "TrialCompare"; compare.size_flags_horizontal = SIZE_EXPAND_FILL
+		trial_bar.add_child(compare)
+		var home = button("На свой остров",end_alternative)
+		home.name = "TrialHome"; trial_bar.add_child(home)
 	if narrow_page != 0 and (narrow or session.tutorial_enabled):
 		root_box.add_child(button("‹  Вернуться на карту",func(): narrow_page = 0; render()))
 	var body = HBoxContainer.new()
@@ -520,13 +538,17 @@ func render() -> void:
 		world_map = MapView.new()
 		world_map.region_selected.connect(select_region)
 		world_map.market_pressed.connect(func(): open_utility("market"))
-		world_map.ship_pressed.connect(func(): choosing_road = false; current_tab = 2; narrow_page = 3; render())
+		world_map.ship_pressed.connect(func():
+			if session.state.event.get("id") != "grain_ship": open_utility("deals"); return
+			choosing_road = false; current_tab = 2; narrow_page = 3; render())
 		world_map.ferry_pressed.connect(open_ferry)
 		world_map.road_confirmed.connect(confirm_market_road)
 		world_map.harvest_pressed.connect(open_road_preview)
 		world_map.sign_pressed.connect(func(): open_utility("sign"))
 		world_map.change_pressed.connect(func(): open_utility("changes"))
-		world_map.resident_pressed.connect(func(who): selected_person = who; open_utility("people"))
+		world_map.resident_pressed.connect(func(who):
+			selected_person = who
+			open_utility("request" if not ResidentRequests.active(session.state).is_empty() else "people"))
 	world_map.size_flags_vertical = SIZE_EXPAND_FILL
 	world_map.size_flags_horizontal = SIZE_EXPAND_FILL if split_map else SIZE_FILL
 	world_map.visible = not (split_map and size.y < 560 and choosing_road)
@@ -1129,6 +1151,7 @@ func render_turn_bar(parent: Node) -> void:
 		action_name = tr("В план · %d монет") % Catalog.project_terms(Catalog.market_road_order(extra_road_crew)).cost
 		action = confirm_market_road
 	next_button = button(action_name,action,true)
+	next_button.name = "NextTurn"
 	var primary = box(Color("ffcb69"),11,8)
 	primary.border_color = Color("bc7c31")
 	primary.border_width_bottom = 3
@@ -1146,6 +1169,7 @@ func guided_choice() -> bool:
 	return selected_region == lesson.region and not project_list and (selected_project.is_empty() or selected_project == lesson.project)
 
 func turn_caption() -> String:
+	if not session.alternative.is_empty() and session.alternative.steps >= session.alternative.horizon: return "Сравнить острова"
 	if IslandChapter.available(session.state) and session.state.turn >= Simulation.turn_limit(session.preview()): return "Новая глава"
 	if session.state.turn >= Simulation.turn_limit(session.preview()): return "Итоги"
 	if IslandChapter.needs_choice(session.preview()): return "Выбрать решение"
@@ -1153,6 +1177,9 @@ func turn_caption() -> String:
 	return "Следующий ход"
 
 func turn_action() -> void:
+	if not session.alternative.is_empty() and session.alternative.steps >= session.alternative.horizon:
+		open_utility("compare")
+		return
 	if IslandChapter.needs_choice(session.preview()) or (IslandChapter.available(session.state) and session.state.turn >= Simulation.turn_limit(session.preview())): open_utility("chapter")
 	elif session.state.turn >= Simulation.turn_limit(session.preview()): show_epilogue()
 	elif not forecast_result.ok and not session.state.event.is_empty():
@@ -1163,9 +1190,10 @@ func turn_action() -> void:
 
 func plan_line(c: Dictionary) -> String:
 	match c.type:
+		"resident_request": return GameText.message("Помочь жителю" if c.choice == "accept" else "Отложить просьбу")
 		"island_goal": return GameText.message(IslandChapter.GOALS[c.value])
 		"chapter_choice": return GameText.message(ChapterPanel.CHOICE_NAMES[c.choice])
-		"contract": return GameText.message(NeighbourDeals.OFFERS[c.value].name)
+		"contract": return GameText.format("%s · %s",[NeighbourDeals.NAMES[c.get("partner","harbor")],NeighbourDeals.OFFERS[c.value].name])
 		"trade_rule": return GameText.format("%s · %s",[Catalog.GOOD_NAMES[c.channel],"Запас на 2 хода" if c.value == "reserve" else "Каждый ход"])
 		"prepare_sign": return GameText.format("%s · %s",[EventSigns.TITLES[c.id],EventSigns.choice_name(c.id,c.choice)])
 		"fair_seating": return GameText.format("Ярмарка · %s",Catalog.FAIR_SEATING[c.value])
@@ -1385,6 +1413,7 @@ func render_learning_path(parent: Node) -> void:
 
 func open_utility(kind: String) -> void:
 	close_future()
+	if not session.alternative.is_empty() and kind in ["menu","transfer","replay","future"]: kind = "compare"
 	if kind == "updates" and OS.has_feature("google_play"): return
 	if kind == "market" and not world_map.market_can_act(): return
 	if kind == "sign" and world_map.sign_info.is_empty(): return
@@ -1412,6 +1441,7 @@ func open_utility(kind: String) -> void:
 	var heading = HBoxContainer.new()
 	frame.add_child(heading)
 	var titles = {"chapter":"Новая глава","people":"Жители острова","deals":"Заказы соседа","sound":"Звук","details":"Детали страны","plan":"План квартала","menu":"Меню","country":"Страна","updates":"Обновления","privacy":"Конфиденциальность","transfer":"Перенести партию"}
+	titles.merge({"request":"Просьба жителя","replay":"А если иначе?","compare":"Два пути острова","future":"Мой остров"})
 	if kind == "licenses": titles.licenses = "Лицензии"
 	if kind == "journey": titles.journey = "Путь острова"
 	if kind == "market": titles.market = world_map.market.get("food","Рынок")
@@ -1429,6 +1459,19 @@ func open_utility(kind: String) -> void:
 	var v = VBoxContainer.new()
 	v.size_flags_horizontal = SIZE_EXPAND_FILL
 	scroll.add_child(v)
+	if kind == "future":
+		IslandAlbum.render(self,v)
+		frame.add_child(button("Вернуться в страну",close_future,true))
+		return
+	if kind == "request":
+		LifePanel.request(self,v)
+		return
+	if kind == "replay":
+		IslandAlbum.moments(self,v)
+		return
+	if kind == "compare":
+		IslandAlbum.compare(self,v)
+		return
 	if kind == "chapter":
 		ChapterPanel.render(self,v)
 		return
@@ -1436,7 +1479,7 @@ func open_utility(kind: String) -> void:
 		ChapterPanel.people(self,v)
 		return
 	if kind == "deals":
-		ChapterPanel.deals(self,v)
+		LifePanel.neighbours(self,v)
 		return
 	if kind == "sound":
 		SoundPanel.render(self,v)
@@ -1480,7 +1523,10 @@ func open_utility(kind: String) -> void:
 		render_market_choices(v)
 		return
 	if kind == "country":
+		if not ResidentRequests.active(session.state).is_empty(): v.add_child(button("Просьба жителя",func(): open_utility("request")))
 		v.add_child(button("Жители острова",func(): open_utility("people")))
+		v.add_child(button("Мой остров",show_epilogue))
+		if not session.journal.moments.is_empty(): v.add_child(button("А если иначе?",func(): open_utility("replay")))
 		if session.state.has("chapter") or IslandChapter.available(session.state): v.add_child(button("Новая глава",func(): open_utility("chapter")))
 		if learning_available("school"): v.add_child(button("Заказы соседа",func(): open_utility("deals")))
 		if session.state.has("learning_stage"):
@@ -1592,6 +1638,14 @@ func suspend_background_focus() -> void:
 func size_utility_card(card: Control, kind: String) -> void:
 	var width = minf(680 if kind == "details" else 420,size.x-24)
 	var height = minf(650 if kind == "details" else 510,size.y-24)
+	if kind in ["future","compare"]:
+		width = minf(780,size.x-24)
+		height = size.y-24
+	if kind == "deals": height = minf(610,size.y-24)
+	if kind == "request":
+		var request = ResidentRequests.active(session.preview())
+		var ready = request.get("id") == "market" and forecast_result.get("ok",false) and forecast_result.planned.report.food_sold == forecast_result.planned.report.food_need
+		height = minf(620 if request.get("accepted",false) and not ready else 430,size.y-24)
 	if kind == "market": height = minf(412,size.y-24)
 	if kind == "changes": height = minf(355,size.y-24)
 	if kind == "sign":
@@ -1952,7 +2006,8 @@ func render_policy(outer_v: VBoxContainer, view: Dictionary) -> void:
 			var price = int(r.get("material_price",4))
 			var pact_units = int(r.get("pact_food",0))
 			var ordinary_food = r.imports.food - pact_units
-			var supply = tr("Ожидаемые поставки\nТопливо: %d × 2 = %d денег предприятий.\nЕда: %d × 3 = %d денег предприятий.") % [r.imports.fuel,r.imports.fuel*2,ordinary_food,ordinary_food*3]
+			var fuel_price = int(r.get("fuel_price",2))
+			var supply = tr("Ожидаемые поставки\nТопливо: %d × %d = %d денег предприятий.\nЕда: %d × 3 = %d денег предприятий.") % [r.imports.fuel,fuel_price,r.imports.fuel*fuel_price,ordinary_food,ordinary_food*3]
 			if pact_units: supply += tr("\nЕда по договору: %d × 2 = %d денег предприятий.") % [pact_units,pact_units*2]
 			v.add_child(label(supply + tr("\nЭкспорт материалов: %d. Выручка предприятий: %d.") % [r.exports.materials,r.get("material_revenue",r.exports.materials*price)],15,INK,true))
 			v.add_child(label("Прямой доход казны от экспорта: 0. В бюджет поступает отдельный сбор с прироста денег предприятий. Резерв материалов для обычного экспорта — 25.", 14, MUTED, true))
@@ -2063,7 +2118,7 @@ func show_resource(good: String, use_forecast: bool = false) -> void:
 		if not r.is_empty():
 			text += tr("Начало %d · решения %+d\nИзвне +%d · производство +%d\nРасход −%d · экспорт −%d\nКонец квартала: %d ед.\n\n") % [r.opening[good], r.command_stock_delta[good], r.imports[good], r.produced[good], r.used[good], r.exports[good], r.closing[good]]
 		if good == "fuel":
-			text += tr("Источник — внешние поставщики; своей добычи пока нет. Во всех торговых режимах предприятия покупают до 18 ед. по 2. Объём ограничен их деньгами, событиями и войной. Платят предприятия, прямой расход казны — 0. Топливо расходуют электростанции.")
+			text += tr("Топливо привозят соседи. Предприятия покупают до 18 ед. за ход по 2 монеты; надёжная торговля с Маячным берегом снижает цену до 1. Объём ограничен деньгами предприятий, правилом запаса, событиями и войной. Топливо расходуют станции.")
 		elif good == "materials":
 			text += tr("Производятся промышленностью. Нужны для оборудования и строек. Экспорт — до 20 по 4 (по 5 при отношениях от 80 в мирное время), с резервом 25. Выручка идёт предприятиям. Поступления извне также включают трофеи успешной кампании.")
 		elif good == "food":
@@ -2155,8 +2210,10 @@ func next_turn() -> void:
 	selected_project = ""
 	project_list = false
 	game_audio.turn(before,session.state)
+	album_cache.clear()
 	var saved = session.save_game()
 	show_status("Квартал завершён. " + ("Партия сохранена." if saved.is_empty() else saved), not saved.is_empty())
+	if not session.alternative.is_empty() and session.alternative.steps >= session.alternative.horizon: open_utility("compare")
 
 func save_game() -> void:
 	var error = session.save_game()
@@ -2166,6 +2223,7 @@ func load_game() -> void:
 	var error = session.load_game()
 	choosing_road = false
 	if error.is_empty():
+		album_cache.clear()
 		ferry_expanded = false
 		seed_text = str(session.state.seed)
 		selected_project = ""
@@ -2196,48 +2254,33 @@ func close_future() -> void:
 	return_focus = null
 
 func show_epilogue() -> void:
+	open_utility("future")
+
+func begin_alternative(index: int) -> void:
+	var trial = session.start_alternative(index)
+	if trial == null: return
+	var error = session.save_game()
+	if error:
+		show_text("А если иначе?",error)
+		return
 	close_future()
-	overlay_kind = "future"
-	future_overlay = PanelContainer.new()
-	future_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	future_overlay.add_theme_stylebox_override("panel", box(Color("edf3f6"), 0, 16 if narrow else 36))
-	add_child(future_overlay)
-	var frame = VBoxContainer.new()
-	future_overlay.add_child(frame)
-	var goals = Simulation.island_results(session.state)
-	var headline = tr("Дела острова · %d из 3") % goals.size()
-	if goals.size() == 3: headline = tr("Мирные кварталы · %d из 3") % session.state.get("stable_quarters",0)
-	if session.state.has("prosperity_turn"): headline = tr("Победа в квартале %d") % session.state.prosperity_turn
-	frame.add_child(label(headline, 24 if narrow else 32, INK, true))
-	frame.add_child(label("Два условных сценария, а не предсказание. Текущая партия и подготовленные решения не изменяются; очередь в расчёт не входит.", 15, MUTED, true))
-	var scroll = ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	frame.add_child(scroll)
-	var content = VBoxContainer.new()
-	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(content)
-	var s = session.state
-	content.add_child(label(tr("Сейчас · прошло кварталов: %d из 20\nБлагополучие %d/100 · казна %d · долг %d") % [s.turn,s.wellbeing,s.treasury,Simulation.total_debt(s)], 19, INK, true))
-	var columns = GridContainer.new()
-	columns.columns = 1 if narrow else 2
-	content.add_child(columns)
-	for maintain in [false, true]:
-		var result = Simulation.epilogue(s, maintain)
-		var card = panel(columns, Color("e1f0e9") if maintain else Color("fff0dc"))
-		card.add_child(label("С обслуживанием" if maintain else "Без новых ремонтов", 24, GREEN if maintain else ACCENT, true))
-		card.add_child(label("Раз в квартал: один ремонт худшего свободного региона с состоянием ниже 70%, если хватает денег и ресурсов." if maintain else "Начатые проекты завершаются. Новых строек и ремонтов нет: инфраструктура постепенно изнашивается.", 16, INK, true))
-		for i in range(2):
-			var point = result.points[i]
-			card.add_child(label(tr("ЧЕРЕЗ %d ЛЕТ") % (5 if i == 0 else 10), 14, MUTED))
-			progress_row(card, "Благополучие", point.wellbeing, 100, Color("238b75"))
-			progress_row(card, "Состояние объектов", point.condition, 100, Color("418bc0"))
-			card.add_child(label(tr("Казна %d · долг %d") % [point.treasury,point.debt], 19, INK, true))
-			card.add_child(label(tr("Квалификация: %d / 100") % point.education, 14, MUTED, true))
-		card.add_child(label(tr("Ремонтов за 10 лет: %d · разовые затраты: %d\nКварталов с аварийным займом: %d") % [result.repairs,result.repair_spending,result.borrowing_turns], 15, MUTED, true))
-	content.add_child(label("Почему результаты различаются? Износ уменьшает выпуск → доступных покупок становится меньше → благополучие снижается. Ремонты поддерживают выпуск, но требуют разовых затрат денег, материалов и оборудования. Это простое правило, а не оптимальная стратегия: при нехватке средств оно тоже может не спасти страну.", 17, INK, true))
-	content.add_child(label("В обоих вариантах сохраняются налоги, торговля, выплаты и автозаём. Начатая кампания продолжается, новые решения безопасности не выбираются. Новых электростанций и колледжей, ручных займов и погашений нет; ответы на события — бесплатные. Ремонт: 35 денег, 5 материалов, 1 оборудование; постоянное содержание не растёт. События следуют тому же коду мира.", 14, MUTED, true))
-	frame.add_child(button("Вернуться в страну", close_future, true))
+	main_campaign = session
+	session = trial
+	album_cache.clear()
+	current_tab = 0; narrow_page = 0; choosing_road = false
+	selected_project = ""; project_list = false
+	compare_trial = true
+	show_status("Эксперимент: выбери другой путь. Основной остров сохранён.")
+
+func end_alternative() -> void:
+	if main_campaign == null: return
+	close_future()
+	session = main_campaign
+	main_campaign = null
+	album_cache.clear()
+	current_tab = 0; narrow_page = 0; choosing_road = false
+	selected_project = ""; project_list = false
+	show_status("Ты снова на своём острове. Его решения сохранены.")
 
 func icon_heading(v: Node, kind: String, text: String) -> void:
 	var row = HBoxContainer.new()

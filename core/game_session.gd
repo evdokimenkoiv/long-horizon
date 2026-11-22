@@ -7,9 +7,13 @@ var next_id = 1
 var tutorial_enabled = true
 var full_controls = false
 var save_path = "user://campaign.json"
+var journal: Dictionary = {}
+# A trial has its own save path and never owns the main campaign's save file.
+var alternative: Dictionary = {}
 
 func _init(seed_value: int = 42, start_points: Variant = null, first_harvest: bool = false) -> void:
 	state = Simulation.create_world(seed_value,start_points,first_harvest)
+	journal = IslandChronicle.initial(state)
 
 func preview() -> Dictionary:
 	var copy = state.duplicate(true)
@@ -24,7 +28,9 @@ func proposed_plan(c: Dictionary) -> Array:
 		candidate = candidate.filter(func(old): return old.type != c.type or old.get("channel") != c.channel)
 	elif c.get("type") == "security":
 		candidate = candidate.filter(func(old): return old.type != "security" or old.get("action") != c.get("action"))
-	elif c.get("type", "") in ["tax", "trade", "event", "support", "auto_credit","market_payout","market_order","fair_seating","prepare_sign","island_goal","chapter_choice","contract"]:
+	elif c.get("type") == "contract":
+		candidate = candidate.filter(func(old): return old.type != "contract" or old.get("partner","harbor") != c.get("partner","harbor"))
+	elif c.get("type", "") in ["tax", "trade", "event", "support", "auto_credit","market_payout","market_order","fair_seating","prepare_sign","island_goal","chapter_choice","resident_request"]:
 		candidate = candidate.filter(func(old): return old.type != c.type)
 	if c.get("type") == "fair_seating" and state.has("prosperity_turn") and state.turn < Simulation.turn_limit(preview()):
 		if c.get("value") == state.get("fair_seating","residents"): return candidate
@@ -97,14 +103,37 @@ func forecast() -> Dictionary:
 	return {"ok": true, "baseline_available": baseline.ok, "baseline": baseline.state if baseline.ok else {}, "planned": planned.state}
 
 func advance() -> String:
+	if not alternative.is_empty() and alternative.steps >= alternative.horizon: return "Эксперимент завершён. Сравните острова."
 	if int(state.turn) >= Simulation.turn_limit(preview()):
 		return "Кампания завершена. Откройте итоги или начните новый мир."
 	var result = Simulation.step(state, queued)
 	if not result.ok:
 		return result.error
+	if alternative.is_empty():
+		IslandChronicle.record(journal,state,queued,result.state)
+	else:
+		var orders: Array = alternative.orders if alternative.steps == 0 else IslandChronicle.quiet_orders(alternative.baseline)
+		var original = Simulation.step(alternative.baseline,orders)
+		if not original.ok: return original.error
+		alternative.baseline = original.state
+		alternative.steps += 1
 	state = result.state
 	queued.clear()
 	return ""
+
+func start_alternative(index: int) -> GameSession:
+	if not alternative.is_empty() or index < 0 or index >= journal.moments.size(): return null
+	var moment: Dictionary = journal.moments[index]
+	var trial = GameSession.new(state.seed)
+	trial.state = moment.before.duplicate(true)
+	trial.state.experiment_weather = moment.before.rng
+	trial.journal = IslandChronicle.initial(trial.state)
+	trial.alternative = {"baseline":trial.state.duplicate(true),"orders":moment.commands.duplicate(true),"steps":0,"horizon":mini(3,Simulation.turn_limit(moment.after)-trial.state.turn)}
+	trial.tutorial_enabled = false
+	trial.full_controls = true
+	trial.save_path = save_path + ".experiment"
+	trial.next_id = next_id
+	return trial
 
 func save_game() -> String:
 	var text = serialized_game()
@@ -132,7 +161,7 @@ func save_game() -> String:
 	return ""
 
 func serialized_game() -> String:
-	return JSON.stringify({"schema":1,"state":state,"queued":queued,"next_id":next_id,"tutorial_enabled":tutorial_enabled,"full_controls":full_controls})
+	return JSON.stringify({"schema":1,"state":state,"queued":queued,"next_id":next_id,"tutorial_enabled":tutorial_enabled,"full_controls":full_controls,"journal":journal,"alternative":alternative})
 
 func transfer_code() -> String:
 	return "LH1-" + Marshalls.raw_to_base64(serialized_game().to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP))
@@ -147,12 +176,15 @@ static func from_transfer(code: String) -> GameSession:
 	if bytes.is_empty(): return null
 	var data = decode_save(bytes.get_string_from_utf8())
 	if data.is_empty(): return null
+	if not data.get("alternative",{}).is_empty(): return null # Only the main island can be imported.
 	var game = GameSession.new()
 	game.state = data.state
 	game.queued = data.queued
 	game.next_id = data.next_id
 	game.tutorial_enabled = data.get("tutorial_enabled",false) == true
 	game.full_controls = data.get("full_controls",false) == true
+	game.journal = data.get("journal",IslandChronicle.initial(game.state))
+	game.alternative = data.get("alternative",{})
 	return game
 
 static func integers(value):
@@ -175,6 +207,9 @@ static func valid_state(s) -> bool:
 		return false
 	if s.has("chapter") and not IslandChapter.valid(s.chapter): return false
 	if s.has("partner") and not NeighbourDeals.valid(s.partner): return false
+	if s.has("academy") and not NeighbourDeals.valid(s.academy): return false
+	if s.has("requests") and not ResidentRequests.valid(s.requests,s.get("turn",-1)): return false
+	if s.has("experiment_weather") and (not s.experiment_weather is int or s.experiment_weather < 1 or s.experiment_weather >= 2147483647): return false
 	if s.has("trade_rules") and not TradePolicy.valid(s.trade_rules): return false
 	if s.has("opening") and s.opening != "first_harvest": return false
 	if s.has("learning_stage") and (not s.learning_stage is int or s.learning_stage < 0 or s.learning_stage > 3): return false
@@ -196,6 +231,11 @@ static func valid_state(s) -> bool:
 		if s.partner.has("active") and s.partner.active.signed > s.turn: return false
 		for receipt in s.partner.history:
 			if receipt.turn > s.turn: return false
+	if s.has("academy"):
+		if s.academy.last_delivery > s.turn: return false
+		if s.academy.has("active") and (s.academy.active.signed > s.turn or s.academy.active.id != "equipment"): return false
+		for receipt in s.academy.history:
+			if receipt.turn > s.turn or receipt.get("partner") != "academy": return false
 	if not Simulation.Security.valid(s.get("security")): return false
 	for field in ["study_turns","graduates"]:
 		var value = s.get(field,0)
@@ -303,6 +343,13 @@ static func valid_state(s) -> bool:
 			if not limit is int or limit not in [6,12] or (limit == 12 and not s.has("chapter")): return false
 			if guests < 0 or guests > limit or (not s.report.ferry_open and guests != 0): return false
 		if s.report.has("contract") and (not NeighbourDeals.valid_receipt(s.report.contract) or s.report.contract.turn != s.turn): return false
+		if s.report.has("contracts"):
+			if not s.report.contracts is Array or s.report.contracts.size() > 2: return false
+			var partners = []
+			for receipt in s.report.contracts:
+				if not NeighbourDeals.valid_receipt(receipt) or receipt.turn != s.turn or receipt.get("partner","harbor") in partners: return false
+				partners.append(receipt.get("partner","harbor"))
+		if s.report.has("fuel_price") and (not s.report.fuel_price is int or s.report.fuel_price not in [1,2]): return false
 		if not s.report.get("ledger") is Array or s.report.ledger.size() > 100:
 			return false
 		for entry in s.report.ledger:
@@ -360,6 +407,8 @@ func load_game() -> String:
 	# Existing campaigns predate the coach: never interrupt them on upgrade.
 	tutorial_enabled = loaded.get("tutorial_enabled",false) == true
 	full_controls = loaded.get("full_controls",false) == true
+	journal = loaded.get("journal",IslandChronicle.initial(state))
+	alternative = loaded.get("alternative",{})
 	if recovered:
 		state.log.append("Основной файл недоступен: загружена резервная копия.")
 	return ""
@@ -417,6 +466,10 @@ static func decode_save(contents: String) -> Dictionary:
 		data.state.version = Catalog.RULES_VERSION
 		data.migrated_from = 7
 		data.migrated = true
+	if data is Dictionary and data.get("state") is Dictionary and data.state.get("version") == 8:
+		data.state.version = Catalog.RULES_VERSION
+		data.migrated_from = 8
+		data.migrated = true
 	if data is Dictionary and data.get("migrated",false) and data.state.get("event") is Dictionary:
 		data.state.event = Catalog.refresh_legacy_event(data.state.event)
 	if data is Dictionary and data.has("full_controls") and not data.full_controls is bool: return {}
@@ -449,4 +502,17 @@ static func decode_save(contents: String) -> Dictionary:
 		ids[c.command_id] = true
 		if not Simulation.command(copy, c, import_factor).is_empty():
 			return {}
+	if data.has("journal") and not IslandChronicle.valid(data.journal,data.state): return {}
+	if data.has("alternative"):
+		var a = data.alternative
+		if not a is Dictionary: return {}
+		if not a.is_empty():
+			if not GameSession.valid_state(a.get("baseline")) or not a.get("orders") is Array or a.orders.size() > 32: return {}
+			if not a.get("steps") is int or not a.get("horizon") is int or a.horizon < 1 or a.horizon > 3 or a.steps < 0 or a.steps > a.horizon: return {}
+			if not data.state.has("experiment_weather") or a.baseline.get("experiment_weather") != data.state.experiment_weather or a.baseline.turn != data.state.turn or a.baseline.seed != data.state.seed: return {}
+			if not data.has("journal") or data.journal.start.turn+a.steps != data.state.turn: return {}
+			var original: Dictionary = data.journal.start.duplicate(true)
+			var imports = Simulation.imports_for_plan(original,a.orders)
+			for c in a.orders:
+				if not c is Dictionary or not Simulation.command(original,c,imports).is_empty(): return {}
 	return data
