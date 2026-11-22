@@ -41,6 +41,7 @@ func contrast(ink: Color, paper: Color) -> float:
 
 func run() -> void:
 	var settings = ConfigFile.new()
+	settings.set_value("course","offered",true)
 	settings.set_value("start","language","ru")
 	settings.set_value("start","intro_mode",2)
 	settings.save(GameText.settings_path(path))

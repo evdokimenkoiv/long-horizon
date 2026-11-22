@@ -4176,3 +4176,84 @@ msgstr "We learn from teachers visiting from the neighbouring island."
 
 msgid "Обмен"
 msgstr "Exchange"
+
+msgid "Действия"
+msgstr "Actions"
+
+msgid "Дальше"
+msgstr "Next"
+
+msgid "Остров"
+msgstr "Island"
+
+msgid "Ещё"
+msgstr "More"
+
+msgid "Как играть · короткий курс"
+msgstr "How to play · quick tour"
+
+msgid "Экономика подробно"
+msgstr "Economy in detail"
+
+msgid "%d/8 · %s"
+msgstr "%d/8 · %s"
+
+msgid "Твоя цель"
+msgstr "Your goal"
+
+msgid "Три района"
+msgstr "Three districts"
+
+msgid "До решения"
+msgstr "Before choosing"
+
+msgid "План хода"
+msgstr "Your turn plan"
+
+msgid "Время идёт"
+msgstr "Time moves on"
+
+msgid "Что изменилось"
+msgstr "What changed"
+
+msgid "Два кошелька"
+msgstr "Two wallets"
+
+msgid "Твой следующий шаг"
+msgstr "Your next step"
+
+msgid "Сделай остров местом, где хорошо жить. Еда, свет и торговля ведут к первой ярмарке."
+msgstr "Make your island a good place to live. Food, light and trade lead to your first fair."
+
+msgid "Поля выращивают еду, город даёт свет, порт связывает с соседями. Нажми район — увидишь его возможности."
+msgstr "Fields grow food, the town supplies power, the port connects neighbours. Tap a district to see its options."
+
+msgid "Сравни бригады: цена и срок. Рынок покажет, получат ли семьи еду раньше. Пока это прогноз."
+msgstr "Compare crew costs and timing. The market previews whether families get food sooner. It is still a forecast."
+
+msgid "На рынке видно, хватит ли еды и денег семьям. Прогноз показывает ожидаемый результат твоего плана."
+msgstr "The market shows whether families have enough food and money. A forecast previews your plan."
+
+msgid "План пока пуст. Выбранные решения появятся здесь. Их можно отменить до конца хода."
+msgstr "Your plan is empty. Choices will appear here. You can undo them before ending the turn."
+
+msgid "Решения пока в плане. Проверь расходы и сроки. До конца хода выбор можно отменить."
+msgstr "Choices are still in your plan. Check costs and timing. You can undo them before ending the turn."
+
+msgid "«Следующий ход» исполняет весь план. Стройке нужно время. Можно попробовать сейчас или продолжить подсказки."
+msgstr "Next turn carries out your plan. Building takes time. Try it now, or continue the tour."
+
+msgid "Это результат прошедшего хода. Посмотри на груз, покупки и окна. Нажми изменившуюся отметку, чтобы узнать причину."
+msgstr "This is the last turn’s result. Look at deliveries, purchases and windows. Tap a changed marker to find out why."
+
+msgid "После хода карта покажет результат: груз приедет, покупки изменятся, дома получат свет. Прогноз ещё не итог."
+msgstr "After a turn, the map shows deliveries, purchases and power. A forecast is not yet a result."
+
+msgid "Казна оплачивает стройки и содержание. Семьи покупают еду на свои деньги: полный прилавок ещё не значит, что все сыты."
+msgstr "The treasury pays for building and upkeep. Families buy food with their own money: a full stall does not mean everyone is fed."
+
+msgid "Первая ярмарка уже открыта. Выбери новую цель главы или просьбу жителя. Курс можно повторить в меню «Страна»."
+msgstr "Your first fair is open. Choose a chapter goal or a resident’s wish. Replay this tour from Country."
+
+msgid "Соедини еду, свет и торговлю. Затем три хода подряд: мир, всем хватает еды, доходы покрывают счета. Откроется ярмарка!"
+msgstr "Connect food, light and trade. Then keep peace, feed everyone and cover the bills for three turns. The fair opens!"

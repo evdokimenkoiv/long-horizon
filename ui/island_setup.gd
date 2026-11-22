@@ -55,7 +55,7 @@ func _ready() -> void:
 	heading.add_child(title)
 	var back = make_button("Назад",func(): dismissed.emit())
 	heading.add_child(back)
-	var scroll = ScrollContainer.new()
+	var scroll = TouchScroll.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	scroll.follow_focus = true

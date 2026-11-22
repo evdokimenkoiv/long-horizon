@@ -182,7 +182,7 @@ func build_settings() -> void:
 	settings_sheet.add_theme_stylebox_override("panel",style)
 	var layout = VBoxContainer.new()
 	settings_sheet.add_child(layout)
-	var scroll = ScrollContainer.new()
+	var scroll = TouchScroll.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	layout.add_child(scroll)

@@ -197,6 +197,7 @@ func update_accessible_names() -> void:
 	harvest_button.accessibility_name = tr("Урожай созрел. Выбрать дорогу к рынку")
 
 func _notification(what: int) -> void:
+	if what == Control.NOTIFICATION_SCROLL_BEGIN: tracking = false
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		update_accessible_names()
 		place_buttons()
@@ -465,6 +466,12 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index != MOUSE_BUTTON_LEFT: return
 	elif not event is InputEventScreenTouch: return
+	# Touch-scroll lets raw gestures bubble through buttons. A pin's own tap
+	# must not also select the district beneath it.
+	for pin in find_children("*","BaseButton",true,false):
+		if pin.is_visible_in_tree() and pin.get_global_rect().has_point(global_position+event.position):
+			tracking = false
+			return
 	if event.pressed:
 		tracking = true
 		press_position = event.position

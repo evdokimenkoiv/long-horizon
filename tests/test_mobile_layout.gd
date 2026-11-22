@@ -79,6 +79,7 @@ func flow(dim: Vector2i, language: String, density=1.0, inset=Vector4i.ZERO, lis
 	game.cutout = inset
 	game.session.save_path = save_path
 	var prefs = ConfigFile.new()
+	prefs.set_value("course","offered",true)
 	prefs.set_value("start","language",language)
 	prefs.set_value("start","seed","42")
 	prefs.set_value("start","intro_mode",2)

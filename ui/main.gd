@@ -52,6 +52,9 @@ var seed_input: LineEdit
 var next_button: Button
 var report_dialog: AcceptDialog
 var report_content: RichTextLabel
+var report_scroll: TouchScroll
+var country_page = 0
+var play_course: Control
 var island_setup: IslandSetup
 var setup_goals = true
 var capture_path = ""
@@ -126,10 +129,15 @@ func _ready() -> void:
 	report_dialog.ok_button_text = "Вернуться в страну"
 	report_dialog.get_label().hide()
 	report_content = RichTextLabel.new()
-	report_content.scroll_active = true
+	report_content.scroll_active = false
+	report_content.fit_content = true
 	report_content.bbcode_enabled = false
 	report_content.custom_minimum_size = Vector2(240, 120)
-	report_dialog.add_child(report_content)
+	report_scroll = TouchScroll.new()
+	report_scroll.custom_minimum_size = Vector2(240,120)
+	report_dialog.add_child(report_scroll)
+	report_content.size_flags_horizontal = SIZE_EXPAND_FILL
+	report_scroll.add_child(report_content)
 	add_child(report_dialog)
 	get_tree().auto_accept_quit = false
 	var preview_mode = ui_test or endgame_view or guide_view or war_view or not utility_view.is_empty() or current_tab != 0 or not capture_path.is_empty()
@@ -169,6 +177,7 @@ func _ready() -> void:
 		call_deferred("capture_and_exit")
 
 func open_title() -> void:
+	if is_instance_valid(play_course): play_course.finish(false)
 	if main_campaign != null: end_alternative()
 	var at_launch = not playing
 	if playing:
@@ -244,6 +253,7 @@ func start_island(world_seed: int, points: Array) -> void:
 		return
 	close_island_setup()
 	enter_game(fresh)
+	offer_course()
 
 func continue_from_title() -> void:
 	var loaded = GameSession.new(42)
@@ -252,6 +262,23 @@ func continue_from_title() -> void:
 	if error: title_screen.show_error(error); return
 	enter_game(loaded)
 	if session.state.turn >= Simulation.turn_limit(session.preview()): show_epilogue()
+	else: offer_course()
+
+func offer_course() -> void:
+	var preferences = ConfigFile.new()
+	preferences.load(GameText.settings_path(session.save_path))
+	if preferences.get_value("course","offered",false): return
+	preferences.set_value("course","offered",true)
+	preferences.save(GameText.settings_path(session.save_path))
+	start_course()
+
+func start_course() -> void:
+	if not playing: return
+	if is_instance_valid(play_course): play_course.finish(false)
+	close_future()
+	play_course = PlayCourse.new()
+	play_course.host = self
+	add_child(play_course)
 
 func enter_game(game: GameSession) -> void:
 	album_cache.clear()
@@ -338,6 +365,9 @@ func resize_overlay(previous_id: int) -> void:
 	if future_overlay.has_meta("utility_card"):
 		move_child(future_overlay,-1)
 		size_utility_card(future_overlay.get_meta("utility_card"),overlay_kind)
+		if overlay_kind == "country":
+			var choices = future_overlay.find_child("CountryChoices",true,false)
+			if choices: choices.columns = 2 if country_page == 1 or size.y < 480 else 1
 		suspend_background_focus()
 		return
 	var scroll = future_overlay.find_children("*","ScrollContainer",true,false)
@@ -495,7 +525,8 @@ func render() -> void:
 	body.add_child(map_shell)
 	map_shell.visible = not narrow or narrow_page == 0
 	var split_map = map_columns and session.tutorial_enabled and narrow_page == 0
-	var map_scroll = ScrollContainer.new()
+	var map_scroll = TouchScroll.new()
+	map_scroll.name = "MapScroll"
 	map_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	map_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	var map_box = VBoxContainer.new()
@@ -517,6 +548,7 @@ func render() -> void:
 	var goals = Simulation.island_results(s)
 	var next_challenge = goals.size() == 3 and s.has("stable_quarters")
 	var header = HBoxContainer.new()
+	header.name = "IslandGoal"
 	map_box.add_child(header)
 	var title = "Остров ожил!" if goals.size() == 3 else "К первой ярмарке"
 	if goals.size() < 3 and goals.get("roads",-1) == s.turn:
@@ -604,7 +636,8 @@ func render() -> void:
 	body.add_child(side)
 	var side_box = VBoxContainer.new()
 	side.add_child(side_box)
-	main_scroll = ScrollContainer.new()
+	main_scroll = TouchScroll.new()
+	main_scroll.name = "InspectorScroll"
 	main_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	main_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	side_box.add_child(main_scroll)
@@ -617,6 +650,12 @@ func render() -> void:
 		2: render_event(detail,s)
 		3: render_security(detail,view)
 	render_turn_bar(root_box)
+	# A deferred reflow may rebuild the island while a sheet is already open.
+	# Keep the sheet above the new content for both drawing and input hit testing.
+	if is_instance_valid(future_overlay):
+		move_child(future_overlay,-1)
+		suspend_background_focus()
+	if is_instance_valid(play_course): move_child(play_course,-1)
 	render_busy = false
 
 func render_toolbar(parent: Node) -> void:
@@ -663,6 +702,7 @@ func render_toolbar(parent: Node) -> void:
 	face.offset_right = 35
 	face.offset_bottom = 15
 	var funds = label(tr("Казна %d") % s.treasury,15,Color("ffe09d"))
+	funds.name = "TreasuryCaption"
 	funds.size_flags_horizontal = SIZE_EXPAND_FILL
 	status.add_child(funds)
 	status.add_child(label(tr("Квартал %d/%d") % [mini(Simulation.turn_limit(session.preview()),s.turn+1),Simulation.turn_limit(session.preview())],14,Color("d0ebe4")))
@@ -1450,9 +1490,11 @@ func open_utility(kind: String) -> void:
 	var title = label(titles[kind],20,INK,true)
 	heading.add_child(title)
 	var close = button("Закрыть",close_future)
+	close.name = "SheetClose"
 	heading.add_child(close)
 	close.grab_focus()
-	var scroll = ScrollContainer.new()
+	var scroll = TouchScroll.new()
+	scroll.name = "SheetScroll"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	frame.add_child(scroll)
@@ -1523,21 +1565,11 @@ func open_utility(kind: String) -> void:
 		render_market_choices(v)
 		return
 	if kind == "country":
-		if not ResidentRequests.active(session.state).is_empty(): v.add_child(button("Просьба жителя",func(): open_utility("request")))
-		v.add_child(button("Жители острова",func(): open_utility("people")))
-		v.add_child(button("Мой остров",show_epilogue))
-		if not session.journal.moments.is_empty(): v.add_child(button("А если иначе?",func(): open_utility("replay")))
-		if session.state.has("chapter") or IslandChapter.available(session.state): v.add_child(button("Новая глава",func(): open_utility("chapter")))
-		if learning_available("school"): v.add_child(button("Заказы соседа",func(): open_utility("deals")))
-		if session.state.has("learning_stage"):
-			v.add_child(button(tr("Путь острова · ")+tr(LearningPath.TITLES[LearningPath.level(session.state)]),func(): open_utility("journey")))
-		for item in [["Развитие регионов",0],["Бюджет и торговля",1],["События",2],["Соседи и безопасность",3]]:
-			var index: int = item[1]
-			if index == 1 and not learning_available("budget"): continue
-			if index == 2 and learning_level() == 0 and session.state.event.is_empty(): continue
-			v.add_child(button(item[0],func(): close_future(); current_tab = index; narrow_page = index+1; render()))
-		v.add_child(button("Потребности, запасы и отчёты",func(): open_utility("details")))
-		v.add_child(button("Меню партии",func(): open_utility("menu")))
+		CountryMenu.render(self,v)
+		var course_button = button("Как играть · короткий курс",start_course,true)
+		course_button.name = "StartCourse"
+		course_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		frame.add_child(course_button)
 		return
 	if kind == "plan":
 		render_plan(v)
@@ -1555,7 +1587,8 @@ func open_utility(kind: String) -> void:
 		v.add_child(button("Сохранить партию",func(): close_future(); save_game()))
 		v.add_child(button("Загрузить партию",func(): close_future(); load_game()))
 		v.add_child(button("Итоги и будущее",show_epilogue))
-		v.add_child(button("Как играть",show_guide))
+		v.add_child(button("Как играть",start_course))
+		v.add_child(button("Экономика подробно",show_guide))
 		v.add_child(button("На главный экран",open_title))
 		v.add_child(button("Перенести партию",func(): open_utility("transfer")))
 		v.add_child(button("Конфиденциальность",func(): open_utility("privacy")))
@@ -1638,6 +1671,7 @@ func suspend_background_focus() -> void:
 func size_utility_card(card: Control, kind: String) -> void:
 	var width = minf(680 if kind == "details" else 420,size.x-24)
 	var height = minf(650 if kind == "details" else 510,size.y-24)
+	if kind == "country" and size.y < 480: width = minf(620,size.x-24)
 	if kind in ["future","compare"]:
 		width = minf(780,size.x-24)
 		height = size.y-24
@@ -1746,6 +1780,10 @@ func render_android_updates(v: VBoxContainer) -> void:
 	v.add_child(button("Открыть релизы игры",func(): OS.shell_open(GAME_REPO + "/releases")))
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if is_instance_valid(play_course) and event.is_action_pressed("ui_cancel"):
+		play_course.finish(false)
+		get_viewport().set_input_as_handled()
+		return
 	if is_instance_valid(island_setup): return
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and is_instance_valid(future_overlay):
 		close_future()
@@ -2094,7 +2132,7 @@ func render_budget_report(v: VBoxContainer) -> void:
 func show_text(title: String, text: String) -> void:
 	report_dialog.title = GameText.message(title)
 	report_content.text = GameText.message(text)
-	report_content.scroll_to_line(0)
+	report_scroll.scroll_vertical = 0
 	report_dialog.popup_centered(Vector2i(mini(720, int(size.x)-30), mini(560, int(size.y)-30)))
 
 func show_resource(good: String, use_forecast: bool = false) -> void:
@@ -2312,7 +2350,7 @@ func show_guide() -> void:
 	future_overlay.add_child(frame)
 	frame.add_child(label("Страна работает благодаря обмену", 24 if narrow else 32, INK, true))
 	frame.add_child(label("Цель — обеспечить еду и услуги, сохранив средства для будущего развития.", 17, MUTED, true))
-	var scroll = ScrollContainer.new()
+	var scroll = TouchScroll.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	frame.add_child(scroll)

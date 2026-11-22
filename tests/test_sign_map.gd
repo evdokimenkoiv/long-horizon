@@ -51,6 +51,7 @@ func run():
 	saved.advance()
 	check(saved.save_game().is_empty(),"Fixture save failed")
 	var prefs = ConfigFile.new()
+	prefs.set_value("course","offered",true)
 	prefs.set_value("start","language","ru")
 	prefs.set_value("start","intro_mode",2)
 	prefs.save(GameText.settings_path(save_path))
