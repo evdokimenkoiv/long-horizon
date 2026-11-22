@@ -49,6 +49,8 @@ if ($Tests) {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & $taskGodot --headless --path $taskRoot --log-file $testLog --script res://tests/test_transfer.gd
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    & $taskGodot --headless --fixed-fps 120 --path $taskRoot --log-file $testLog --script res://tests/test_navigation_ui.gd
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & $taskGodot --headless --path $taskRoot --log-file $testLog --script res://tests/test_localization.gd
 } elseif ($Editor) {
     & $taskGodot --path $taskRoot --editor

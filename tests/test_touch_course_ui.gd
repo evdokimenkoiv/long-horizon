@@ -9,7 +9,7 @@ func snap(tag: String):
 	if not native_capture: return
 	await frames(6)
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png("res://.local/v40-"+context+"-"+tag+".png")
+	root.get_texture().get_image().save_png("res://.local/v41-"+context+"-"+tag+".png")
 
 func finger_at(point: Vector2, down: bool, index=0, canceled=false, viewport=null):
 	var e = InputEventScreenTouch.new()
@@ -83,6 +83,14 @@ func interrupted_gestures():
 		Input.parse_input_event(e); await frames(2)
 	await finger_at(at,false)
 	expect(press_count[0] == 0 and game.overlay_kind == "menu","Horizontal swipe became a tap")
+	# Use a long settings surface for the inertia/cancellation check.
+	game.open_utility("privacy"); await frames()
+	scroll = game.future_overlay.find_child("SheetScroll",true,false)
+	# The existing gesture tests below require a scrollable surface even on tablets.
+	var spacer = Control.new(); spacer.custom_minimum_size.y = game.size.y*2
+	scroll.get_child(0).add_child(spacer); await frames()
+	button = scroll.find_children("*","Button",true,false)[0]
+	button.pressed.connect(func(): press_count[0] += 1)
 	await swipe(scroll,-1.0,Vector2.INF,false)
 	var stopping_at = scroll.get_global_rect().get_center()
 	for b in scroll.find_children("*","BaseButton",true,false):
@@ -91,7 +99,7 @@ func interrupted_gestures():
 			break
 	await finger_at(stopping_at,true)
 	await finger_at(stopping_at,false)
-	expect(press_count[0] == 0 and scroll.speed == 0 and game.overlay_kind == "menu","Stopping inertia activated a button")
+	expect(press_count[0] == 0 and scroll.speed == 0 and game.overlay_kind == "privacy","Stopping inertia activated a button")
 	scroll.cancel_gesture(); scroll.scroll_vertical = 0; await frames()
 	at = button.get_global_rect().get_center()
 	await finger_at(at,true)
@@ -107,7 +115,7 @@ func interrupted_gestures():
 	root.size = Vector2i(740,824) if dim.x < 600 else Vector2i(374,873)
 	await frames(8)
 	await finger_at(at,false)
-	expect(press_count[0] == 0 and game.overlay_kind == "menu","Fold released a held action")
+	expect(press_count[0] == 0 and game.overlay_kind == "privacy","Fold released a held action")
 	expect(game.session.state == state and game.session.queued == plan,"Fold gesture changed the plan")
 	root.size = dim; await frames(8)
 	game.close_future()
@@ -167,17 +175,20 @@ func flow(dim: Vector2i, language: String):
 	game.enter_game(s); await frames()
 	await interrupted_gestures()
 	game.open_utility("country")
-	for page in 3:
+	for page in 2:
 		await tap("CountryTab_%d" % page)
 		var scroll = game.future_overlay.find_child("SheetScroll",true,false)
-		expect(scroll.get_v_scroll_bar().max_value-scroll.get_v_scroll_bar().page <= 2,"Country menu requires scrolling on page "+str(page))
+		expect(game.future_overlay.find_child("CountryChoices",true,false).columns == (2 if dim.x >= 620 else 1),"Country category changed the grid")
+		for forbidden in ["CountrySound","CountryMenu","MenuSound","MenuSave"]:
+			expect(game.future_overlay.find_child(forbidden,true,false) == null,"System action inside the country menu")
+		await inspect_scroll(scroll,"Country page "+str(page))
 		scan(game.future_overlay)
 		if page == 0: await snap("country")
 	await tap("StartCourse")
 	await inspect_course()
 	await tap("CourseSkip")
 	expect(not is_instance_valid(game.play_course),"Course skip failed")
-	for kind in ["menu","details","people","deals","sound","journey","privacy","transfer","future","future_rules","future_why","replay","plan","licenses"]:
+	for kind in ["menu","goals","details","people","deals","sound","journey","privacy","transfer","future","future_rules","future_why","replay","plan","licenses"]:
 		if kind == "future": game.album_page = 2
 		game.open_utility(kind); await frames()
 		await inspect_scroll(game.future_overlay.find_child("SheetScroll",true,false),kind)

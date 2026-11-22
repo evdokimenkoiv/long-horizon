@@ -97,6 +97,8 @@ func run():
 	check(game.future_overlay.find_children("*","Label",true,false).any(func(l): return l.text.contains(str(game.session.state.regions[0].last_output.food))),"Map outcome disagrees with the field")
 	game.close_future()
 	game.open_utility("menu")
+	await frames()
+	await tap(game.future_overlay.find_child("MenuTab_1",true,false))
 	game.future_overlay.find_child("Language",true,false).item_selected.emit(1)
 	game.close_future()
 	await frames()

@@ -4995,3 +4995,111 @@ msgstr "A loan gives you money now that you must return. Tap “Repay” to retu
 
 msgid "План следующего хода не учитываем."
 msgstr "Your next-turn plan is not included."
+
+msgid "Управлять"
+msgstr "Manage"
+
+msgid "Жизнь острова"
+msgstr "Island life"
+
+msgid "Цели острова"
+msgstr "Island goals"
+
+msgid "Как устроена экономика"
+msgstr "How the economy works"
+
+msgid "Меню игры"
+msgstr "Game menu"
+
+msgid "Подсказки на карте"
+msgstr "Map guidance"
+
+msgid "Свет в городе"
+msgstr "Light in the town"
+
+msgid "Цель достигнута"
+msgstr "Goal reached"
+
+msgid "Ярмарка открыта!"
+msgstr "The fair is open!"
+
+msgid "Выбери новую цель"
+msgstr "Choose a new goal"
+
+msgid "Открой ярмарку"
+msgstr "Open the fair"
+
+msgid "Ходов подряд: %d из 3"
+msgstr "Turns in a row: %d of 3"
+
+msgid "Готово: %d из 3"
+msgstr "Ready: %d of 3"
+
+msgid "В плане · ещё не выполнено"
+msgstr "Planned · not done yet"
+
+msgid "Строится · осталось ходов: %d"
+msgstr "Building · turns left: %d"
+
+msgid "Построена · ждём электричество"
+msgstr "Built · waiting for power"
+
+msgid "Договор есть · ждём еду"
+msgstr "Deal signed · waiting for food"
+
+msgid "Ещё не готово"
+msgstr "Not ready yet"
+
+msgid "Выбрать новую цель"
+msgstr "Choose a new goal"
+
+msgid "Сначала — дорога, свет и поставки еды."
+msgstr "First: a road, power and food deliveries."
+
+msgid "Посмотреть"
+msgstr "View"
+
+msgid "Затем — три благополучных хода подряд."
+msgstr "Then: three good turns in a row."
+
+msgid "Все купили еду. Налогов хватило на счета и помощь семьям. Страна живёт без войны."
+msgstr "Everyone bought food. Taxes covered the bills and family support. The country stayed at peace."
+
+msgid "Что улучшить сейчас?"
+msgstr "What needs help now?"
+
+msgid "Цели"
+msgstr "Goals"
+
+msgid "Партия"
+msgstr "Game"
+
+msgid "Готово"
+msgstr "Done"
+
+msgid "Строить и ремонтировать"
+msgstr "Build and repair"
+
+msgid "История и будущее"
+msgstr "History and future"
+
+msgid "Что откроется дальше"
+msgstr "What unlocks next"
+
+msgid "Запасы и отчёты"
+msgstr "Stocks and reports"
+
+msgid "В плане · отменить"
+msgstr "Planned · undo"
+
+msgid "Построить дорогу"
+msgstr "Build a road"
+
+msgid "Построить электростанцию"
+msgstr "Build a power station"
+
+msgid "Договориться о еде"
+msgstr "Arrange food deliveries"
+
+msgid "Если условие нарушено, отсчёт ходов начнётся заново."
+msgstr "If a condition fails, the turn count starts over."

@@ -47,6 +47,7 @@ var report_content: RichTextLabel
 var report_scroll: TouchScroll
 var report_more: Button
 var country_page = 0
+var menu_page = 0
 var play_course: Control
 var island_setup: IslandSetup
 var setup_goals = true
@@ -367,9 +368,9 @@ func resize_overlay(previous_id: int) -> void:
 	if future_overlay.has_meta("utility_card"):
 		move_child(future_overlay,-1)
 		size_utility_card(future_overlay.get_meta("utility_card"),overlay_kind)
-		if overlay_kind == "country":
-			var choices = future_overlay.find_child("CountryChoices",true,false)
-			if choices: choices.columns = 2 if country_page == 1 or size.y < 480 else 1
+		if overlay_kind in ["country","menu"]:
+			var choices = future_overlay.find_child("CountryChoices" if overlay_kind == "country" else "SystemChoices",true,false)
+			if choices: choices.columns = CountryMenu.columns(size.x)
 		suspend_background_focus()
 		return
 	var scroll = future_overlay.find_children("*","ScrollContainer",true,false)
@@ -552,20 +553,20 @@ func render() -> void:
 	var header = HBoxContainer.new()
 	header.name = "IslandGoal"
 	map_box.add_child(header)
-	var title = "Остров ожил!" if goals.size() == 3 else "К первой ярмарке"
-	if goals.size() < 3 and goals.get("roads",-1) == s.turn:
-		title = "Первый рейс!" if s.regions[0].last_output.get("food",0) > 0 else "Дорога открыта!"
-	if next_challenge: title = "Ярмарка открыта" if s.has("prosperity_turn") else "Три хода без войны"
-	header.add_child(label(title,22,GREEN if goals.size() == 3 else INK,true))
-	var progress = int(s.stable_quarters) if next_challenge else goals.size()
+	var progress = IslandGoals.progress(s)
+	var goal_copy = VBoxContainer.new()
+	goal_copy.add_theme_constant_override("separation",0)
+	goal_copy.size_flags_horizontal = SIZE_EXPAND_FILL
+	header.add_child(goal_copy)
+	goal_copy.add_child(label(progress.title,20,INK,true))
+	var count = label(progress.caption,14,GREEN,true)
+	count.name = "GoalProgress"
+	count.set_meta("phase",progress.phase)
+	goal_copy.add_child(count)
+	var goals_button = button("Цели",func(): open_utility("goals"))
+	goals_button.name = "OpenGoals"
+	header.add_child(goals_button)
 	var expanded = session.tutorial_enabled or (s.has("prosperity_turn") and ferry_expanded)
-	var toggle = button(GameText.format("%d/3  %s", [progress,"▴" if expanded else "▾"]),func():
-		choosing_road = false
-		ferry_expanded = false
-		session.tutorial_enabled = not expanded
-		render())
-	toggle.accessibility_name = GameText.format("%s. Выполнено %d из трёх. %s", [title,progress,"Свернуть" if expanded else "Развернуть"])
-	header.add_child(toggle)
 	if choosing_road and mobile_display() and not split_map and size.y < 760:
 		header.hide()
 	if not is_instance_valid(world_map):
@@ -623,7 +624,7 @@ func render() -> void:
 		ChapterPanel.strip(self,map_box)
 	elif s.has("prosperity_turn") and expanded:
 		render_ferry(map_box,view)
-	elif session.tutorial_enabled:
+	elif session.tutorial_enabled or choosing_road:
 		if choosing_road: render_road_preview(map_box)
 		elif next_challenge: render_prosperity(map_box)
 		else: render_island_actions(map_box,goals)
@@ -675,12 +676,20 @@ func render_toolbar(parent: Node) -> void:
 	band.add_child(rows)
 	var top = HBoxContainer.new()
 	rows.add_child(top)
-	var title = label("Долгий горизонт",20 if narrow else 26,PAPER)
+	var short_screen = size.y < 480 and size.x >= 520
+	var two_rows = size.x < 760 and not short_screen
+	var title = label("Долгий горизонт",18 if compact else (20 if two_rows else 26),PAPER,two_rows)
 	title.size_flags_horizontal = SIZE_EXPAND_FILL
+	title.visible = not (short_screen and size.x < 760)
 	top.add_child(title)
-	top.add_child(button("Страна",func(): open_utility("country")))
+	var country = button("Страна",func(): open_utility("country"),true)
+	country.name = "OpenCountry"
+	top.add_child(country)
+	var system = button("Меню",func(): open_utility("menu"))
+	system.name = "OpenMenu"
+	top.add_child(system)
 	var status = HBoxContainer.new()
-	if compact: rows.add_child(status)
+	if two_rows: rows.add_child(status)
 	else: top.add_child(status); top.move_child(status,1)
 	var mood = Mood.assess(s)
 	var mood_button = button("Оценка" if narrow else mood.name,show_mood)
@@ -758,6 +767,22 @@ func render_map_story(parent: Node) -> void:
 			story = GameText.format("В плане: %s — %s. Строители приступят после завершения хода.", [s.regions[c.region].name,Catalog.PROJECTS[c.project].name.to_lower()])
 			break
 	parent.add_child(label(story,16,INK,true))
+
+func open_goal(key: String) -> void:
+	close_future()
+	goal_focus = key
+	if key == "roads" and IslandGoals.status(session,key) == "Ещё не готово":
+		open_road_preview()
+		return
+	choosing_road = false
+	if key == "port":
+		current_tab = 3; narrow_page = 4; selected_security = "food_pact"
+	else:
+		current_tab = 0; narrow_page = 1
+		selected_region = 0 if key == "roads" else 1
+		selected_project = key
+		project_list = false
+	render()
 
 func open_road_preview() -> void:
 	extra_road_crew = false
@@ -887,7 +912,7 @@ func render_island_actions(parent: Node, goals: Dictionary) -> void:
 		if goals.has(key):
 			subtitle = "✓ Готово"
 			locked = true
-		elif not pending.is_empty(): subtitle = "✓ В плане"
+		elif not pending.is_empty(): subtitle = "В плане · отменить"
 		elif key == "port" and s.security.has("pact_turns"):
 			subtitle = "Ждём груз"
 			locked = true
@@ -902,7 +927,10 @@ func render_island_actions(parent: Node, goals: Dictionary) -> void:
 			if not locked:
 				detail = session.plan_error(session.proposed_plan(cmd))
 				if detail: subtitle = "Почему?"
-		var b = button(GameText.format("%s\n%s", [item[1],subtitle]),func():
+		var action_title = item[1]
+		if not locked and pending.is_empty() and detail.is_empty():
+			action_title = {"roads":"Построить дорогу","power":"Построить электростанцию","port":"Договориться о еде"}[key]
+		var b = button(GameText.format("%s\n%s", [action_title,subtitle]),func():
 			if detail: show_text(item[1],detail)
 			elif not pending.is_empty():
 				var rest = session.queued.duplicate()
@@ -1492,7 +1520,7 @@ func open_utility(kind: String) -> void:
 	card.add_child(frame)
 	var heading = HBoxContainer.new()
 	frame.add_child(heading)
-	var titles = {"chapter":"Новая глава","people":"Жители острова","deals":"Заказы соседа","sound":"Звук","details":"Детали страны","plan":"План хода","menu":"Меню","country":"Страна","updates":"Обновления","privacy":"Конфиденциальность","transfer":"Перенести партию"}
+	var titles = {"chapter":"Новая глава","people":"Жители острова","deals":"Заказы соседа","sound":"Звук","details":"Детали страны","plan":"План хода","menu":"Меню игры","country":"Страна","goals":"Цели острова","updates":"Обновления","privacy":"Конфиденциальность","transfer":"Перенести партию"}
 	titles.merge({"request":"Просьба жителя","replay":"А если иначе?","compare":"Два пути острова","future":"Мой остров","future_why":"Почему жизнь изменилась?","future_rules":"Что учитывает прогноз?"})
 	if kind == "licenses": titles.licenses = "Лицензии"
 	if kind == "journey": titles.journey = "Путь острова"
@@ -1584,6 +1612,13 @@ func open_utility(kind: String) -> void:
 	if kind == "market":
 		render_market_choices(v)
 		return
+	if kind in ["country","menu","goals"]:
+		var overlay_id = future_overlay.get_instance_id()
+		v.minimum_size_changed.connect(func(): resize_overlay.call_deferred(overlay_id))
+		resize_overlay.call_deferred(overlay_id)
+	if kind == "goals":
+		IslandGoals.render(self,v)
+		return
 	if kind == "country":
 		CountryMenu.render(self,v)
 		var course_button = button("Как играть · короткий курс",start_course,true)
@@ -1596,34 +1631,7 @@ func open_utility(kind: String) -> void:
 		frame.add_child(button(turn_caption(),func(): close_future(); turn_action(),true))
 		return
 	if kind == "menu":
-		v.add_child(button("Звук",func(): open_utility("sound")))
-		v.add_child(label(tr("Долгий горизонт · ") + str(ProjectSettings.get_setting("application/config/version")).trim_suffix("-prototype"),14,MUTED,true))
-		v.add_child(label("Язык",14,MUTED))
-		var languages = GameText.language_picker()
-		v.add_child(languages)
-		languages.item_selected.connect(change_game_language)
-		if OS.has_feature("android") and not OS.has_feature("google_play"):
-			v.add_child(button("Автообновление игры",func(): open_utility("updates")))
-		v.add_child(button("Сохранить партию",func(): close_future(); save_game()))
-		v.add_child(button("Загрузить партию",func(): close_future(); load_game()))
-		v.add_child(button("Итоги и будущее",show_epilogue))
-		v.add_child(button("Как играть",start_course))
-		v.add_child(button("Экономика подробно",show_guide))
-		v.add_child(button("На главный экран",open_title))
-		v.add_child(button("Перенести партию",func(): open_utility("transfer")))
-		v.add_child(button("Конфиденциальность",func(): open_utility("privacy")))
-		v.add_child(HSeparator.new())
-		if session.state.has("origin"):
-			var levels: Array = session.state.origin.points
-			v.add_child(label(tr("Старт № %d · поля %d, энергия %d, казна %d") % [session.state.seed,levels[0],levels[1],levels[2]],14,MUTED,true))
-		v.add_child(label("Код нового мира",14,MUTED))
-		seed_input = LineEdit.new()
-		seed_input.text = seed_text
-		seed_input.max_length = 9
-		seed_input.custom_minimum_size.y = 40
-		seed_input.text_changed.connect(func(value): seed_text = value)
-		v.add_child(seed_input)
-		v.add_child(button("Новый мир",new_world))
+		SessionMenu.render(self,v)
 		return
 	var tabs = HBoxContainer.new()
 	v.add_child(tabs)
@@ -1691,7 +1699,11 @@ func suspend_background_focus() -> void:
 func size_utility_card(card: Control, kind: String) -> void:
 	var width = minf(680 if kind == "details" else 420,size.x-24)
 	var height = minf(650 if kind == "details" else 510,size.y-24)
-	if kind == "country" and size.y < 480: width = minf(620,size.x-24)
+	if kind in ["country","menu","goals"]:
+		width = minf(680 if size.x >= 620 else 420,size.x-24)
+		var scroll = card.find_child("SheetScroll",true,false)
+		if scroll and scroll.get_child_count():
+			height = minf(size.y-24,card.get_combined_minimum_size().y + scroll.get_child(0).get_combined_minimum_size().y - scroll.get_combined_minimum_size().y)
 	if kind in ["future","compare"]:
 		width = minf(780,size.x-24)
 		height = size.y-24
@@ -2482,10 +2494,10 @@ func test_first_moves() -> void:
 	get_window().size = Vector2i(320,740)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	click_test_button(map_area,"Дорога к рынку\n60 монет")
+	click_test_button(map_area,"Построить дорогу\n60 монет")
 	world_map.route_target.pressed.emit()
 	assert(not choosing_road and session.queued.size() == 1 and session.queued[0].region == 0)
-	click_test_button(map_area,"Дорога к рынку\n✓ В плане")
+	click_test_button(map_area,"Дорога к рынку\nВ плане · отменить")
 	assert(session.queued.is_empty())
 	await get_tree().process_frame
 	var spot = world_map.badge(0,world_map.plate()).get_center()
@@ -2520,12 +2532,17 @@ func test_first_moves() -> void:
 	assert(world_map.road_age.is_empty())
 	assert(session.save_game().is_empty())
 	var keep = session.state.duplicate(true)
-	click_test_button(map_area,"0/3  ▴")
+	menu_page = 1
+	open_utility("menu")
+	var guidance = future_overlay.find_child("MapGuidance",true,false)
+	guidance.button_pressed = false
+	close_future()
 	assert(lesson.is_empty() and session.state == keep)
 	var resumed = GameSession.new(11)
 	resumed.save_path = session.save_path
-	assert(resumed.load_game().is_empty() and FirstMoves.tip(resumed).stage == "work")
+	assert(resumed.load_game().is_empty() and not resumed.tutorial_enabled)
 	assert(session.save_game().is_empty() and session.load_game().is_empty() and not session.tutorial_enabled)
+	resumed.tutorial_enabled = true
 	session = resumed
 	render()
 	var delayed = GameSession.new(42)
@@ -2553,13 +2570,13 @@ func test_first_moves() -> void:
 	lean.regions[0].built.roads = 0
 	assert(MapView.market_result(lean).food == "Мало еды")
 	find_child("Goal_power",true,false).pressed.emit()
-	click_test_button(map_area,"Электростанция в городе\n90 монет")
+	click_test_button(map_area,"Построить электростанцию\n90 монет")
 	assert(session.queued.size() == 1 and session.queued[0].project == "power" and narrow_page == 0)
 	find_child("Goal_port",true,false).pressed.emit()
-	click_test_button(map_area,"Договор о поставках еды\nДоговор")
-	click_test_button(map_area,"Договор о поставках еды\n✓ В плане")
+	click_test_button(map_area,"Договориться о еде\nДоговор")
+	click_test_button(map_area,"Договор о поставках еды\nВ плане · отменить")
 	assert(session.queued.size() == 1 and Simulation.island_results(session.state).size() == 1)
-	click_test_button(map_area,"Договор о поставках еды\nДоговор")
+	click_test_button(map_area,"Договориться о еде\nДоговор")
 	for i in range(4):
 		if not session.state.event.is_empty():
 			assert(next_button.disabled)
@@ -2696,6 +2713,7 @@ func run_ui_test() -> void:
 	queue({"type": "project", "project": "school", "region": 1})
 	var pending_before = session.queued.duplicate(true)
 	seed_text = "777"
+	menu_page = 0
 	open_utility("menu")
 	var previous_width = size.x
 	get_window().size = Vector2i(740, 420)

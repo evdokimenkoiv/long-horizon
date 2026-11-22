@@ -92,6 +92,7 @@ func run() -> void:
 	var state = game.session.state.duplicate(true)
 	var queued = game.session.queued.duplicate(true)
 	game.open_utility("menu")
+	game.future_overlay.find_child("MenuTab_1",true,false).pressed.emit()
 	game.future_overlay.find_child("Language",true,false).item_selected.emit(0)
 	expect(TranslationServer.get_locale() == "ru" and game.world_map.badge_text(0) == "Поля", "Return to Russian")
 	game.future_overlay.find_child("Language",true,false).item_selected.emit(1)
