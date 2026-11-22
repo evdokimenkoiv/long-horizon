@@ -18,6 +18,11 @@ static func render(host, parent: VBoxContainer) -> void:
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(grid)
 	if host.menu_page == 0:
+		if not host.session.alternative.is_empty():
+			parent.add_child(host.label("Эксперимент не меняет твой основной остров.",15,host.MUTED,true))
+			CountryMenu.add(host,grid,"Вернуться на свой остров","MenuReturnMain",host.end_alternative)
+			CountryMenu.add(host,grid,"На главный экран","MenuTitle",host.open_title)
+			return
 		CountryMenu.add(host,grid,"Сохранить партию","MenuSave",func(): host.close_future(); host.save_game())
 		CountryMenu.add(host,grid,"Загрузить партию","MenuLoad",func(): host.close_future(); host.load_game())
 		CountryMenu.add(host,grid,"Перенести партию","MenuTransfer",func(): host.open_utility("transfer"))

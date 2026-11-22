@@ -5103,3 +5103,45 @@ msgstr "Arrange food deliveries"
 
 msgid "Если условие нарушено, отсчёт ходов начнётся заново."
 msgstr "If a condition fails, the turn count starts over."
+
+msgid "Глава завершена"
+msgstr "Chapter finished"
+
+msgid "Запуск станции"
+msgstr "Starting the power station"
+
+msgid "Станция уже построена"
+msgstr "The power station is built"
+
+msgid "По прогнозу, на следующем ходу в городе будет свет."
+msgstr "The forecast shows the city getting power next turn."
+
+msgid "Для работы станции нужны топливо и исправная сеть."
+msgstr "The station needs fuel and a working grid."
+
+msgid "Для запуска этой станции не нужно строить новую."
+msgstr "You do not need another station to start this one."
+
+msgid "Сначала ответить на событие"
+msgstr "Respond to the event first"
+
+msgid "Проверить электричество"
+msgstr "Check the power supply"
+
+msgid "Что удалось сделать"
+msgstr "What you achieved"
+
+msgid "Три дела готовы, но для ярмарки не хватило трёх благополучных ходов подряд."
+msgstr "All three jobs are done, but the fair needed three good turns in a row."
+
+msgid "Не все дела завершены. Посмотри, что ждёт остров."
+msgstr "Some jobs are unfinished. See what lies ahead for the island."
+
+msgid "Эксперимент не меняет твой основной остров."
+msgstr "This experiment does not change your main island."
+
+msgid "Вернуться на карту"
+msgstr "Back to the map"
+
+msgid "Посмотри итоги и то, что ждёт остров дальше."
+msgstr "See the results and what lies ahead for the island."

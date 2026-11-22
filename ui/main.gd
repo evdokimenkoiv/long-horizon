@@ -81,6 +81,9 @@ var playing = false
 var food_scene
 var goal_focus = ""
 var map_motion = true
+var layout_profile: Array = []
+var reflow_pending = false
+var utility_history: Array = []
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -143,6 +146,7 @@ func _ready() -> void:
 	report_body.add_child(report_more)
 	add_child(report_dialog)
 	get_tree().auto_accept_quit = false
+	get_tree().quit_on_go_back = false
 	var preview_mode = ui_test or endgame_view or guide_view or war_view or not utility_view.is_empty() or current_tab != 0 or not capture_path.is_empty()
 	if not preview_mode:
 		open_title()
@@ -284,6 +288,8 @@ func start_course() -> void:
 	add_child(play_course)
 
 func enter_game(game: GameSession) -> void:
+	if is_instance_valid(play_course): play_course.finish(false)
+	close_future()
 	album_cache.clear()
 	album_page = 1
 	game_audio.configure(GameText.settings_path(game.save_path))
@@ -345,20 +351,38 @@ func use_narrow_layout() -> bool:
 func use_map_columns() -> bool:
 	return (use_narrow_layout() and size.x >= 560 and size.y < 480) or (mobile_display() and size.x >= 840 and size.x > size.y)
 
+func layout_key() -> Array:
+	return [use_narrow_layout(),size.x < 520,use_map_columns(),size.x < 390,size.x < 760,size.y < 480,size.y < 560,size.y < 700,size.y < 760]
+
+func reflow_layout() -> void:
+	reflow_pending = false
+	if not playing or is_instance_valid(island_setup): return
+	var offsets = {}
+	for name in ["MapScroll","InspectorScroll"]:
+		var scroll = content_margin.find_child(name,true,false) if is_instance_valid(content_margin) else null
+		if scroll: offsets[name] = scroll.scroll_vertical
+	render()
+	for name in offsets:
+		var scroll = content_margin.find_child(name,true,false)
+		if scroll: scroll.set_deferred("scroll_vertical",offsets[name])
+	if is_instance_valid(play_course): play_course.reveal.call_deferred()
+
 func on_resize() -> void:
 	if not playing or is_instance_valid(island_setup):
 		if is_instance_valid(future_overlay): resize_overlay.call_deferred(future_overlay.get_instance_id())
 		return
 	var new_narrow = use_narrow_layout()
 	var new_compact = size.x < 520
-	if (new_narrow != narrow or new_compact != compact or use_map_columns() != map_columns) and is_instance_valid(root_box):
+	if layout_profile != layout_key() and is_instance_valid(root_box):
 		if not mobile_display() and new_narrow and not narrow and not session.tutorial_enabled:
 			var map_explains = (is_instance_valid(future_overlay) and overlay_kind in ["sign","changes"]) or (is_instance_valid(world_map) and is_instance_valid(world_map.reason_card))
 			narrow_page = 0 if map_explains else current_tab + 1
 		narrow = new_narrow
 		compact = new_compact
 		map_columns = use_map_columns()
-		render.call_deferred()
+		if not reflow_pending:
+			reflow_pending = true
+			reflow_layout.call_deferred()
 	if is_instance_valid(future_overlay): resize_overlay.call_deferred(future_overlay.get_instance_id())
 	if is_instance_valid(report_dialog) and report_dialog.visible:
 		report_dialog.popup_centered(Vector2i(mini(760, int(size.x) - 40), mini(550, int(size.y) - 40)))
@@ -482,6 +506,7 @@ func render() -> void:
 	if not playing: return
 	if render_busy: return
 	render_busy = true
+	layout_profile = layout_key()
 	map_columns = use_map_columns()
 	# Keep a delivery in motion when a fold or a tab switch rebuilds the layout.
 	if is_instance_valid(world_map):
@@ -769,9 +794,13 @@ func render_map_story(parent: Node) -> void:
 	parent.add_child(label(story,16,INK,true))
 
 func open_goal(key: String) -> void:
+	if IslandGoals.progress(session.state).phase == "ended": show_epilogue(); return
+	var stage = IslandGoals.stage(session,key)
+	if stage == "planned": open_utility("plan"); return
+	if stage == "power_ready": open_utility("goal_power"); return
 	close_future()
 	goal_focus = key
-	if key == "roads" and IslandGoals.status(session,key) == "Ещё не готово":
+	if key == "roads" and stage == "available":
 		open_road_preview()
 		return
 	choosing_road = false
@@ -1491,17 +1520,42 @@ func render_learning_path(parent: Node) -> void:
 	all_tools.disabled = session.full_controls
 	parent.add_child(all_tools)
 
-func open_utility(kind: String) -> void:
-	close_future()
-	if not session.alternative.is_empty() and kind in ["menu","transfer","replay","future"]: kind = "compare"
+func prepare_utility(kind: String, remember: bool = true) -> void:
+	var trail = utility_history.duplicate(true)
+	var previous_focus = get_viewport().gui_get_focus_owner()
+	var root_focus = return_focus
+	if remember and is_instance_valid(future_overlay) and overlay_kind != kind:
+		var scrolls = future_overlay.find_children("*","ScrollContainer",true,false)
+		trail.append({"kind":overlay_kind,"scroll":scrolls[0].scroll_vertical if not scrolls.is_empty() else 0,"focus":str(previous_focus.name) if is_instance_valid(previous_focus) else ""})
+	close_future(false)
+	utility_history = trail
+	overlay_kind = kind
+	return_focus = root_focus if root_focus != null else (weakref(previous_focus) if is_instance_valid(previous_focus) else null)
+	suspend_background_focus()
+	if not playing and is_instance_valid(title_screen): title_screen.set_process_unhandled_key_input(false)
+
+func back_utility() -> void:
+	if utility_history.is_empty(): close_future(); return
+	var previous = utility_history.pop_back()
+	if previous.kind == "guide": show_guide(false)
+	else: open_utility(previous.kind,false)
+	if not is_instance_valid(future_overlay): return
+	var scrolls = future_overlay.find_children("*","ScrollContainer",true,false)
+	if not scrolls.is_empty(): scrolls[0].set_deferred("scroll_vertical",previous.scroll)
+	var focus = future_overlay.find_child(previous.focus,true,false) if previous.focus else null
+	if is_instance_valid(focus): focus.grab_focus.call_deferred()
+
+func back_to_future() -> void:
+	if not utility_history.is_empty() and utility_history.back().kind == "future": back_utility()
+	else: open_utility("future",false)
+
+func open_utility(kind: String, remember: bool = true) -> void:
+	if not session.alternative.is_empty() and kind in ["transfer","replay","future"]: kind = "compare"
 	if kind == "updates" and OS.has_feature("google_play"): return
 	if kind == "market" and not world_map.market_can_act(): return
 	if kind == "sign" and world_map.sign_info.is_empty(): return
 	if kind == "changes" and world_map.changes.items.is_empty(): return
-	var focused = get_viewport().gui_get_focus_owner()
-	return_focus = weakref(focused) if is_instance_valid(focused) else null
-	suspend_background_focus()
-	if not playing and is_instance_valid(title_screen): title_screen.set_process_unhandled_key_input(false)
+	prepare_utility(kind,remember)
 	overlay_kind = kind
 	future_overlay = Control.new()
 	future_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1524,13 +1578,14 @@ func open_utility(kind: String) -> void:
 	titles.merge({"request":"Просьба жителя","replay":"А если иначе?","compare":"Два пути острова","future":"Мой остров","future_why":"Почему жизнь изменилась?","future_rules":"Что учитывает прогноз?"})
 	if kind == "licenses": titles.licenses = "Лицензии"
 	if kind == "journey": titles.journey = "Путь острова"
+	if kind == "goal_power": titles.goal_power = "Запуск станции"
 	if kind == "market": titles.market = world_map.market.get("food","Рынок")
 	if kind == "sign": titles.sign = EventSigns.caption(world_map.sign_info)
 	if kind == "changes": titles.changes = "Причина и результат"
 	var title = label(titles[kind],20,INK,true)
 	heading.add_child(title)
 	var future_detail = kind in ["future_why","future_rules"]
-	var close = button("Назад" if future_detail else "Закрыть",show_epilogue if future_detail else close_future)
+	var close = button("Назад" if future_detail or not utility_history.is_empty() else "Закрыть",back_to_future if future_detail else back_utility)
 	close.name = "SheetClose"
 	heading.add_child(close)
 	close.grab_focus()
@@ -1545,7 +1600,7 @@ func open_utility(kind: String) -> void:
 	if future_detail:
 		if kind == "future_why": FutureStory.render_result(self,v)
 		else: FutureStory.render_rules(self,v)
-		var back = button("Назад к будущему",show_epilogue,true)
+		var back = button("Назад к будущему",back_to_future,true)
 		back.name = "FutureBack"
 		frame.add_child(back)
 		return
@@ -1612,10 +1667,13 @@ func open_utility(kind: String) -> void:
 	if kind == "market":
 		render_market_choices(v)
 		return
-	if kind in ["country","menu","goals"]:
+	if kind in ["country","menu","goals","goal_power"]:
 		var overlay_id = future_overlay.get_instance_id()
 		v.minimum_size_changed.connect(func(): resize_overlay.call_deferred(overlay_id))
 		resize_overlay.call_deferred(overlay_id)
+	if kind == "goal_power":
+		IslandGoals.power_detail(self,v)
+		return
 	if kind == "goals":
 		IslandGoals.render(self,v)
 		return
@@ -1668,7 +1726,7 @@ static func obtainium_link() -> String:
 	return "obtainium://app/" + JSON.stringify(config.apps[0]).uri_encode()
 
 func change_game_language(index: int) -> void:
-	var path = GameText.settings_path(session.save_path)
+	var path = GameText.settings_path(main_campaign.save_path if main_campaign != null else session.save_path)
 	var settings = ConfigFile.new()
 	var read_error = settings.load(path)
 	if read_error != OK and read_error != ERR_FILE_NOT_FOUND:
@@ -1699,8 +1757,8 @@ func suspend_background_focus() -> void:
 func size_utility_card(card: Control, kind: String) -> void:
 	var width = minf(680 if kind == "details" else 420,size.x-24)
 	var height = minf(650 if kind == "details" else 510,size.y-24)
-	if kind in ["country","menu","goals"]:
-		width = minf(680 if size.x >= 620 else 420,size.x-24)
+	if kind in ["country","menu","goals","goal_power"]:
+		width = minf(680 if size.x >= 620 and kind != "goal_power" else 420,size.x-24)
 		var scroll = card.find_child("SheetScroll",true,false)
 		if scroll and scroll.get_child_count():
 			height = minf(size.y-24,card.get_combined_minimum_size().y + scroll.get_child(0).get_combined_minimum_size().y - scroll.get_combined_minimum_size().y)
@@ -1814,18 +1872,42 @@ func render_android_updates(v: VBoxContainer) -> void:
 	v.add_child(button("Открыть релизы игры",func(): OS.shell_open(GAME_REPO + "/releases")))
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if is_instance_valid(play_course) and event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_cancel"):
+		navigate_back()
+		get_viewport().set_input_as_handled()
+
+func navigate_back() -> void:
+	if is_instance_valid(report_dialog) and report_dialog.visible:
+		report_dialog.hide()
+	elif is_instance_valid(play_course):
 		play_course.finish(false)
-		get_viewport().set_input_as_handled()
-		return
-	if is_instance_valid(island_setup): return
-	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and is_instance_valid(future_overlay):
-		close_future()
-		get_viewport().set_input_as_handled()
-	elif choosing_road and event.is_action_pressed("ui_cancel"):
+	elif is_instance_valid(island_setup):
+		if island_setup.confirm.visible: island_setup.confirm.hide()
+		else: cancel_island_setup()
+	elif is_instance_valid(future_overlay):
+		back_utility()
+	elif choosing_road:
 		choosing_road = false
 		render()
-		get_viewport().set_input_as_handled()
+	elif playing and narrow_page != 0:
+		narrow_page = 0
+		render()
+	elif playing:
+		open_utility("menu")
+	elif is_instance_valid(title_screen) and title_screen.settings_sheet.visible:
+		title_screen.close_settings()
+	elif is_instance_valid(title_screen) and title_screen.skip.visible:
+		title_screen.finish_intro()
+	else:
+		request_app_exit()
+
+func request_app_exit() -> void:
+	if not playing:
+		get_tree().quit()
+		return
+	var error = session.save_game()
+	if error.is_empty(): get_tree().quit()
+	else: show_status(error + " Закрытие отменено.",true)
 
 func render_security(v: VBoxContainer, view: Dictionary) -> void:
 	if learning_available("school"): v.add_child(button("Заказы соседа",func(): open_utility("deals")))
@@ -2310,15 +2392,8 @@ func save_game() -> void:
 
 func load_game() -> void:
 	var error = session.load_game()
-	choosing_road = false
 	if error.is_empty():
-		album_cache.clear()
-		ferry_expanded = false
-		seed_text = str(session.state.seed)
-		selected_project = ""
-		project_list = false
-		current_tab = 0
-		narrow_page = 0
+		enter_game(session)
 	show_status("Партия восстановлена." if error.is_empty() else error, not error.is_empty())
 
 func new_world() -> void:
@@ -2327,7 +2402,10 @@ func new_world() -> void:
 		return
 	open_island_setup(int(seed_text),session.tutorial_enabled)
 
-func close_future() -> void:
+func close_future(clear_history: bool = true) -> void:
+	if clear_history:
+		utility_history.clear()
+		overlay_kind = ""
 	if not playing and is_instance_valid(title_screen): title_screen.set_process_unhandled_key_input(true)
 	for item in suspended_focus:
 		var node = item[0].get_ref()
@@ -2352,23 +2430,27 @@ func begin_alternative(index: int) -> void:
 	if error:
 		show_text("А если иначе?",error)
 		return
+	if is_instance_valid(play_course): play_course.finish(false)
 	close_future()
 	main_campaign = session
 	session = trial
 	album_cache.clear()
 	current_tab = 0; narrow_page = 0; choosing_road = false
 	selected_project = ""; project_list = false
+	goal_focus = ""; selected_security = ""; ferry_expanded = false
 	compare_trial = true
 	show_status("Эксперимент: выбери другой путь. Основной остров сохранён.")
 
 func end_alternative() -> void:
 	if main_campaign == null: return
+	if is_instance_valid(play_course): play_course.finish(false)
 	close_future()
 	session = main_campaign
 	main_campaign = null
 	album_cache.clear()
 	current_tab = 0; narrow_page = 0; choosing_road = false
 	selected_project = ""; project_list = false
+	goal_focus = ""; selected_security = ""; ferry_expanded = false
 	show_status("Ты снова на своём острове. Его решения сохранены.")
 
 func icon_heading(v: Node, kind: String, text: String) -> void:
@@ -2390,9 +2472,8 @@ func progress_row(v: Node, text: String, value: int, total: int, color: Color) -
 	bar.add_theme_stylebox_override("fill", box(color, 5, 0))
 	v.add_child(bar)
 
-func show_guide() -> void:
-	close_future()
-	overlay_kind = "guide"
+func show_guide(remember: bool = true) -> void:
+	prepare_utility("guide",remember)
 	future_overlay = PanelContainer.new()
 	future_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	future_overlay.add_theme_stylebox_override("panel", box(Color("edf3f6"), 0, 16 if narrow else 32))
@@ -2434,7 +2515,10 @@ func show_guide() -> void:
 	why.add_child(label("Экспорт и высокий налог не гарантируют рост казны",20,ACCENT,true))
 	why.add_child(label("Экспортная выручка достаётся предприятиям. Казна получает только налоги и сборы. Если расходы выше сборов, деньги убывают даже при ставке 30%. Заём покрывает разрыв сейчас, но добавляет долг и проценты.",17,INK,true))
 	content.add_child(label("Найди, чего не хватает → выбери помощь → посмотри прогноз → нажми «Следующий ход». До этого план можно изменить. Новые здания работают после постройки и требуют денег на уход.",17,INK,true))
-	frame.add_child(button("Понятно, вернуться к игре",close_future,true))
+	var back = button("Назад" if not utility_history.is_empty() else "Понятно, вернуться к игре",back_utility,true)
+	back.name = "GuideBack"
+	frame.add_child(back)
+	back.grab_focus()
 
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_WM_DPI_CHANGE,NOTIFICATION_APPLICATION_RESUMED] and is_node_ready():
@@ -2442,14 +2526,9 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_TRANSLATION_CHANGED and is_inside_tree():
 		get_window().title = tr("Долгий горизонт")
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
-		if not playing:
-			get_tree().quit()
-			return
-		var error = session.save_game()
-		if error.is_empty():
-			get_tree().quit()
-		else:
-			show_status(error + " Закрытие отменено.", true)
+		request_app_exit()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		navigate_back()
 	elif what == NOTIFICATION_APPLICATION_PAUSED and playing:
 		session.save_game()
 

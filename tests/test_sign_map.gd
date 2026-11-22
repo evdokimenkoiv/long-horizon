@@ -86,6 +86,7 @@ func run():
 	game.save_game()
 	game.load_game()
 	await frames()
+	marker = game.world_map.sign_button
 	check(marker.text.begins_with("✓") and game.session.state.sign.choice == "","Continue lost or executed the plan")
 	await tap(game.next_button)
 	if game.food_scene.time < game.food_scene.LENGTH: await tap(game.food_scene.replay)

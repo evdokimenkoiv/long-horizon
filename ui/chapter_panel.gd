@@ -9,7 +9,8 @@ static func strip(game, parent: Node) -> void:
 	if s.has("chapter"):
 		var ch: Dictionary = s.chapter
 		title = IslandChapter.GOALS[ch.goal]
-		if ch.won: title = GameText.format("%s · цель достигнута",title)
+		if s.turn >= Simulation.turn_limit(s): title = "Глава завершена"
+		elif ch.won: title = GameText.format("%s · цель достигнута",title)
 		elif IslandChapter.needs_choice(s): title = IslandChapter.CHALLENGES[ch.stage]
 		elif ch.choice != "": title = GameText.format("%s · через %d х.",[CHOICE_NAMES[ch.choice],ch.due-s.turn])
 	var b = game.button(title,func(): game.open_utility("chapter"),true)
@@ -68,7 +69,13 @@ static func render(game, v: Node) -> void:
 		return
 	var ch: Dictionary = s.chapter
 	v.add_child(game.label(IslandChapter.GOALS[ch.goal],22,game.INK,true))
-	if ch.won:
+	if s.turn >= Simulation.turn_limit(s):
+		fact(game,v,"flag","Цель достигнута!" if ch.won else "Глава завершена",ch.won)
+		v.add_child(game.label("Посмотри итоги и то, что ждёт остров дальше.",16,game.INK,true))
+		var results = game.button("Итоги и будущее",game.show_epilogue,true)
+		results.name = "ChapterResults"
+		v.add_child(results)
+	elif ch.won:
 		fact(game,v,"flag","Цель достигнута!",true)
 		v.add_child(game.label("Остров справился. Можно продолжить до конца главы или посмотреть будущее.",16,game.INK,true))
 		v.add_child(game.button("Будущее острова",func(): game.close_future(); game.show_epilogue()))
