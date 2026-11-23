@@ -1,0 +1,40 @@
+; Long Horizon — Godot 4.7.2, GDScript, Compatibility renderer.
+config_version=5
+
+[application]
+config/name="Долгий горизонт"
+config/icon="res://art/map/plant.svg"
+config/version="0.42.0"
+config/name_localized={"en": "Long Horizon", "ru": "Долгий горизонт"}
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.045, 0.16, 0.23, 1)
+run/main_scene="res://ui/main.tscn"
+
+[autoload]
+GameAudio="*res://ui/island_audio.gd"
+
+[display]
+window/size/viewport_width=1440
+window/size/viewport_height=900
+window/size/window_width_override=1280
+window/size/window_height_override=800
+window/size/resizable=true
+window/stretch/mode="canvas_items"
+window/handheld/orientation=6
+
+[gui]
+theme/custom_font="res://art/fonts/Inter.ttf"
+
+[internationalization]
+locale/fallback="ru"
+locale/translations=PackedStringArray("res://locale/en.po")
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+textures/default_filters/use_nearest_mipmap_filter=false
+environment/defaults/default_clear_color=Color(0.906, 0.933, 0.906, 1)
+
+[debug]
+gdscript/warnings/integer_division=0

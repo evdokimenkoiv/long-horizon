@@ -1,0 +1,5147 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Доходы: налоги"
+msgstr "Tax income"
+
+msgid "Текущие расходы"
+msgstr "Running costs"
+
+msgid "Разовые решения"
+msgstr "One-off decisions"
+
+msgid "Займы — не доход"
+msgstr "Borrowing"
+
+msgid "Условия жизни"
+msgstr "Living conditions"
+
+msgid "Износ объектов"
+msgstr "Wear and tear"
+
+msgid "Казна и долг"
+msgstr "Treasury and debt"
+
+msgid "Безопасность"
+msgstr "Security"
+
+msgid "Всё устойчиво"
+msgstr "Doing well"
+
+msgid "Нужно внимание"
+msgstr "Needs attention"
+
+msgid "Стране трудно"
+msgstr "Under strain"
+
+msgid "Потребность обеспечена"
+msgstr "Needs met"
+
+msgid "Не хватает %d. Причина уточнится после следующего хода."
+msgstr "Short by %d. The next turn will show why."
+
+msgid "Не хватает и предложения, и денег у жителей"
+msgstr "Too little supply and too little spending money"
+
+msgid "Товары есть, но жителям не хватает денег"
+msgstr "Goods are available, but families cannot afford them"
+
+msgid "Еды доступно меньше, чем нужно"
+msgstr "There is too little food to go around"
+
+msgid "Услуг доступно меньше, чем нужно"
+msgstr "There are too few services to go around"
+
+msgid "Пять лет вашей страны позади"
+msgstr "Five years on your island"
+
+msgid "Посмотрите итоги партии и сравните два варианта дальнейшего обслуживания. Будущее ещё зависит от решений."
+msgstr "See how you did and compare two ways to maintain your country. Your future choices still matter."
+
+msgid "Итоги и два сценария"
+msgstr "Results and outlook"
+
+msgid "Событие требует вашего решения"
+msgstr "An event needs your decision"
+
+msgid ". Сначала выберите ответ — после этого обновится прогноз квартала."
+msgstr ". Choose a response to update the forecast."
+
+msgid "Выбрать ответ"
+msgstr "Choose a response"
+
+msgid "Начните с потребностей жителей"
+msgstr "Start with what people need"
+
+msgid "Откройте регион, подготовьте один проект и сравните результат перед ходом."
+msgstr "Open a region, plan one project and check the forecast before ending the turn."
+
+msgid "Выбрать проект"
+msgstr "Pick a project"
+
+msgid "Не всем хватает еды"
+msgstr "Some families are short of food"
+
+msgid "Покупки %d из %d. %s."
+msgstr "Bought %d of %d. %s."
+
+msgid "Разобрать питание"
+msgstr "Check food"
+
+msgid "Производству не хватает энергии"
+msgstr "Producers need more power"
+
+msgid "Доступно %d из %d. Проверьте мощность и состояние станций: топлива на складе может быть достаточно."
+msgstr "Available %d of %d. Check plant capacity and condition, even if there is fuel in storage."
+
+msgid "Разобрать энергию"
+msgstr "Check power"
+
+msgid "Следующая задача — доступность услуг"
+msgstr "Next up: access to services"
+
+msgid "Жители получили %d из %d. %s."
+msgstr "People received %d of %d. %s."
+
+msgid "Разобрать услуги"
+msgstr "Check services"
+
+msgid "Проверьте расходы и запас казны"
+msgstr "Check spending and reserves"
+
+msgid "За квартал казна изменится на %d. Разовые стройки отделены от текущих расходов в бюджете."
+msgstr "The treasury will change by %d this quarter. The budget lists construction separately from running costs."
+
+msgid "Открыть бюджет"
+msgstr "Open budget"
+
+msgid "Базовые потребности обеспечены"
+msgstr "Basic needs are met"
+
+msgid "Можно укрепить резерв или вложиться в развитие. У новых объектов будет постоянное содержание."
+msgstr "Build up reserves or invest in a project. New facilities cost money to maintain."
+
+msgid "Город получил свет"
+msgstr "Power reached town"
+
+msgid "Соседняя станция снабдила город по сети."
+msgstr "A nearby plant sent power to town through the grid."
+
+msgid "Город зажёгся"
+msgstr "Town lights up"
+
+msgid "В домах горит свет · +%d энергии за ход"
+msgstr "The windows are lit · +%d power per turn"
+
+msgid "Станция готова"
+msgstr "Plant built"
+
+msgid "Станция построена. Первый свет — после выработки на топливе."
+msgstr "The plant is ready. The lights come on once it generates power using fuel."
+
+msgid "Дорога"
+msgstr "Road"
+
+msgid "Станция"
+msgstr "Power plant"
+
+msgid "Район занят"
+msgstr "Site occupied"
+
+msgid "Здесь уже строится другой объект."
+msgstr "Another project is under construction here."
+
+msgid " строится"
+msgstr " under construction"
+
+msgid "%s откроется через %d кв."
+msgstr "%s opens in %d qtrs."
+
+msgid "Другой проект в плане"
+msgstr "Another project is planned"
+
+msgid "В этом районе запланирована другая стройка."
+msgstr "This region already has a project in the plan."
+
+msgid " в плане"
+msgstr " in plan"
+
+msgid "%s в плане. Стройка начнётся в конце хода."
+msgstr "%s is in the plan. Work starts at the end of the turn."
+
+msgid "Первая дорога"
+msgstr "Your first road"
+
+msgid "От дороги к свету"
+msgstr "From roads to lights"
+
+msgid "Соедините поля с рынком."
+msgstr "Connect the fields to the market."
+
+msgid "Поля соединены с рынком. Теперь дайте городу свет."
+msgstr "The fields are connected. Bring power to town next."
+
+msgid " пока недоступна"
+msgstr " unavailable for now"
+
+msgid " Можно вернуться позже."
+msgstr " You can come back later."
+
+msgid "Продать 8 еды"
+msgstr "Sell 8 food"
+
+msgid "Оставить дома"
+msgstr "Keep the grain"
+
+msgid "Полить поля"
+msgstr "Water the fields"
+
+msgid "Ждать дождя"
+msgstr "Wait for rain"
+
+msgid "Починить сеть"
+msgstr "Fix the grid"
+
+msgid "Ждать ремонта"
+msgstr "Wait for repairs"
+
+msgid "Обойти границу"
+msgstr "Reroute freight"
+
+msgid "Ждать груз"
+msgstr "Wait for cargo"
+
+msgid "Обучить учителей"
+msgstr "Train teachers"
+
+msgid "Отложить"
+msgstr "Put it off"
+
+msgid "Заключить сделку"
+msgstr "Make a deal"
+
+msgid "Без сделки"
+msgstr "Pass on deal"
+
+msgid "Помочь врачам"
+msgstr "Help the doctors"
+
+msgid "Переждать"
+msgstr "Wait it out"
+
+msgid "Оплатить ремонт"
+msgstr "Pay for repairs"
+
+msgid "Навести переправу"
+msgstr "Build a crossing"
+
+msgid "Ждать спада"
+msgstr "Wait for low water"
+
+msgid "Купить станки"
+msgstr "Buy machines"
+
+msgid "Отказаться"
+msgstr "Decline"
+
+msgid "Купить еду"
+msgstr "Buy food"
+
+msgid "Сменить маршрут"
+msgstr "Change route"
+
+msgid "Ждать поставок"
+msgstr "Wait for supplies"
+
+msgid "Обучить рабочих"
+msgstr "Train workers"
+
+msgid "Начните с одного проекта. Выборы вступают в силу после завершения квартала."
+msgstr "Start with one project. Your choices take effect when you end the quarter."
+
+msgid "Начать новый мир?"
+msgstr "Start a new world?"
+
+msgid "Текущая партия будет сохранена перед началом нового мира."
+msgstr "Your current game will be saved before the new world starts."
+
+msgid "Будущее страны"
+msgstr "Your country's future"
+
+msgid "Вернуться в страну"
+msgstr "Back to the island"
+
+msgid "Кампания завершена."
+msgstr "Campaign complete."
+
+msgid "‹  Вернуться на карту"
+msgstr "‹  Back to map"
+
+msgid "Остров ожил!"
+msgstr "Island alive!"
+
+msgid "Оживи остров"
+msgstr "Grow your island"
+
+msgid "Первый рейс!"
+msgstr "First delivery!"
+
+msgid "Дорога открыта!"
+msgstr "Road open!"
+
+msgid "Остров процветает!"
+msgstr "Island thriving!"
+
+msgid "Три мирных квартала"
+msgstr "Three peaceful quarters"
+
+msgid "%s. Выполнено %d из трёх. %s"
+msgstr "%s. %d of three complete. %s"
+
+msgid "Свернуть"
+msgstr "Collapse"
+
+msgid "Развернуть"
+msgstr "Expand"
+
+msgid "Долгий горизонт"
+msgstr "Long Horizon"
+
+msgid "Страна"
+msgstr "Country"
+
+msgid "Оценка"
+msgstr "Mood"
+
+msgid "Оценка страны. "
+msgstr "Country mood. "
+
+msgid "Казна %d"
+msgstr "Treasury %d"
+
+msgid "Квартал %d/%d"
+msgstr "Quarter %d/%d"
+
+msgid "Корабль вернулся · +3 станка в порту"
+msgstr "Ship returned · +3 machines at port"
+
+msgid "Станки из порта · через %d кв."
+msgstr "Machines from port · in %d qtrs."
+
+msgid "Корабль ждёт мира"
+msgstr "Ship waiting for peace"
+
+msgid "Поля → колледж · ещё %d кв."
+msgstr "Fields → college · %d qtrs. left"
+
+msgid "Выпускники открыли теплицу на полях!"
+msgstr "Graduates opened a greenhouse in the fields!"
+
+msgid "Договор на 3 хода. За еду платят предприятия."
+msgstr "Three-turn deal. Businesses pay for the food."
+
+msgid "Прогноз при выборе"
+msgstr "Forecast for this choice"
+
+msgid "Завершите квартал, чтобы увидеть результат."
+msgstr "End the quarter to see what happens."
+
+msgid "Рынок сравнивает покупки с тем же кварталом без этой меры."
+msgstr "The market compares purchases with the same quarter without this measure."
+
+msgid "%s · %d кв."
+msgstr "%s · %d qtrs."
+
+msgid "Дальше — три сытых квартала в мире, без новых займов."
+msgstr "Next: three well-fed, peaceful quarters without new loans."
+
+msgid "ПЛАН СТРОИТЕЛЬСТВА"
+msgstr "BUILD PLAN"
+
+msgid "НА КАРТЕ"
+msgstr "ON THE MAP"
+
+msgid "ИТОГ КВАРТАЛА %d"
+msgstr "QUARTER %d RESULTS"
+
+msgid "Все итоги"
+msgstr "All results"
+
+msgid "Выберите на острове поля, город или порт. У каждого района есть идея для развития."
+msgstr "Pick the fields, town or port on the island. Each region has a project to try."
+
+msgid "В плане: %s — %s. Строители приступят после завершения хода."
+msgstr "In plan: %s — %s. Work starts when you end the turn."
+
+msgid "Дорога к рынку"
+msgstr "Road to market"
+
+msgid "Отмена"
+msgstr "Cancel"
+
+msgid "Две бригады"
+msgstr "Two crews"
+
+msgid "Одна бригада"
+msgstr "One crew"
+
+msgid "%d ход"
+msgstr "%d turn"
+
+msgid "%d хода"
+msgstr "%d turns"
+
+msgid "%s%s\n%s · %d монет"
+msgstr "%s%s\n%s · %d coins"
+
+msgid "После заказа в казне %d монет"
+msgstr "%d coins left after hiring"
+
+msgid "К рынку"
+msgstr "To market"
+
+msgid "Свет в город"
+msgstr "Light up town"
+
+msgid "Еда в порт"
+msgstr "Food at port"
+
+msgid "Договор"
+msgstr "Food deal"
+
+msgid "%d монет"
+msgstr "%d coins"
+
+msgid "✓ Готово"
+msgstr "✓ Done"
+
+msgid "✓ В плане"
+msgstr "✓ Planned"
+
+msgid "Ждём груз"
+msgstr "Awaiting cargo"
+
+msgid "Ещё %d кв."
+msgstr "%d qtrs. left"
+
+msgid "Ждём ток"
+msgstr "Awaiting power"
+
+msgid "На этот ход уже выбрано решение о соседях. Его можно изменить в плане."
+msgstr "A neighbour action is already planned for this turn. You can change it in your plan."
+
+msgid "Почему?"
+msgstr "Why?"
+
+msgid "Другие решения зависят от этого"
+msgstr "Other choices depend on this"
+
+msgid "Подробнее о событии «%s»"
+msgstr "About the event “%s”"
+
+msgid "После продажи останется %d еды"
+msgstr "%d food left after sale"
+
+msgid "Для продажи не хватает зерна"
+msgstr "Too little grain to sell"
+
+msgid "%s. Предприятиям +16 монет, через 2 кв. +3 станка."
+msgstr "%s. Businesses get 16 coins, then 3 machines in 2 quarters."
+
+msgid "★ Ярмарка открыта! Победа в квартале %d"
+msgstr "★ Fair open! You won in quarter %d"
+
+msgid "Еда"
+msgstr "Food"
+
+msgid "Бюджет"
+msgstr "Budget"
+
+msgid "Мир"
+msgstr "Peace"
+
+msgid "Готовим ярмарку · нужны три сытых и мирных квартала без займов."
+msgstr "Prepare the fair: three well-fed and peaceful quarters without borrowing."
+
+msgid "Потребности · "
+msgstr "Needs · "
+
+msgid "прогноз"
+msgstr "forecast"
+
+msgid "последний квартал"
+msgstr "last quarter"
+
+msgid "Услуги"
+msgstr "Services"
+
+msgid "Энергия"
+msgstr "Power"
+
+msgid "Нажмите, чтобы узнать причину"
+msgstr "Tap to see why"
+
+msgid "Прогноз"
+msgstr "Forecast"
+
+msgid " казны: %d → %d"
+msgstr " treasury: %d → %d"
+
+msgid "Событие ждёт вашего решения"
+msgstr "An event needs your decision"
+
+msgid "Партия завершена"
+msgstr "Game complete"
+
+msgid "План · %d"
+msgstr "Plan · %d"
+
+msgid "Выбрать дорогу"
+msgstr "Pick a road"
+
+msgid "Выбрать станцию"
+msgstr "Pick a plant"
+
+msgid "В план · %d монет"
+msgstr "Plan · %d coins"
+
+msgid "Выбери ответ на событие"
+msgstr "Respond to the event"
+
+msgid "Итоги"
+msgstr "Results"
+
+msgid "К событию"
+msgstr "View event"
+
+msgid "Завершить квартал"
+msgstr "End quarter"
+
+msgid "Разовая закупка еды для рынка"
+msgstr "One-off market food purchase"
+
+msgid "Разовая выплата жителям · %d монет"
+msgstr "One-off payment to families · %d coins"
+
+msgid "Налог с зарплат: %d%%"
+msgstr "Wage tax: %d%%"
+
+msgid "Торговля: "
+msgstr "Trade: "
+
+msgid "базовое топливо"
+msgstr "basic fuel supply"
+
+msgid "импорт еды"
+msgstr "food imports"
+
+msgid "экспорт материалов"
+msgstr "material exports"
+
+msgid "Выплаты жителям: до %d за квартал"
+msgstr "Family payments: up to %d per quarter"
+
+msgid "Аварийный заём: "
+msgstr "Emergency loan: "
+
+msgid "включить"
+msgstr "on"
+
+msgid "выключить"
+msgstr "off"
+
+msgid "Взять в долг: %d"
+msgstr "Borrow: %d"
+
+msgid "Погасить долг: %d"
+msgstr "Repay: %d"
+
+msgid "Новых решений нет"
+msgstr "No new decisions"
+
+msgid "Текущие налоги, торговля и начатые стройки продолжат действовать."
+msgstr "Current taxes, trade and construction will continue."
+
+msgid "Снять стройку"
+msgstr "Remove project"
+
+msgid "План квартала"
+msgstr "Quarter plan"
+
+msgid "К концу квартала"
+msgstr "By quarter end"
+
+msgid "При том же ответе на событие, без остальных решений"
+msgstr "With the same event response and no other new decisions"
+
+msgid "Без новых решений"
+msgstr "With no new decisions"
+
+msgid "%s в казне было бы %d. С вашим планом — %d."
+msgstr "%s the treasury would hold %d. With your plan: %d."
+
+msgid "Казна"
+msgstr "Treasury"
+
+msgid "Благополучие"
+msgstr "Well-being"
+
+msgid "Долг"
+msgstr "Debt"
+
+msgid "Прогноз без новых случайных событий."
+msgstr "Forecast excludes new random events."
+
+msgid "Снять все решения"
+msgstr "Clear plan"
+
+msgid "План очищен."
+msgstr "Plan cleared."
+
+msgid "Мало денег"
+msgstr "Short of cash"
+
+msgid "Прогноз на квартал по сравнению с ходом без меры"
+msgstr "This quarter compared with taking no action"
+
+msgid "При ответе «%s» на событие"
+msgstr "With event response “%s”"
+
+msgid "Выплатить семьям"
+msgstr "Give families cash"
+
+msgid "Разово из казны"
+msgstr "Once, from the treasury"
+
+msgid "Снизить налог"
+msgstr "Cut wage tax"
+
+msgid "С каждой зарплаты"
+msgstr "On each paycheck"
+
+msgid "Закупить еду"
+msgstr "Buy food for market"
+
+msgid "Включить импорт"
+msgstr "Start importing"
+
+msgid "За счёт предприятий каждый ход"
+msgstr "Businesses pay each turn"
+
+msgid "Снять решение рынка"
+msgstr "Remove market action"
+
+msgid "В плане"
+msgstr "Planned"
+
+msgid "Уже действует"
+msgstr "Already active"
+
+msgid "Прогноз пока недоступен"
+msgstr "Forecast unavailable"
+
+msgid "Покупки"
+msgstr "Purchases"
+
+msgid "меньше"
+msgstr "less"
+
+msgid "без изменений"
+msgstr "unchanged"
+
+msgid "больше"
+msgstr "more"
+
+msgid "Без прогноза"
+msgstr "No forecast"
+
+msgid "Как ожидали"
+msgstr "As expected"
+
+msgid "Итог отличается"
+msgstr "Different result"
+
+msgid "Итог"
+msgstr "Result"
+
+msgid "%s. %s — %s. Почему итог отличается?"
+msgstr "%s. %s — %s. Why did the result differ?"
+
+msgid "Почему итог отличается?"
+msgstr "Why did the result differ?"
+
+msgid " · почему?"
+msgstr " · why?"
+
+msgid "Закрыть подсказку"
+msgstr "Close hint"
+
+msgid "В этом сохранении есть стрелки, но причина расхождения не записана."
+msgstr "This save has the arrows but no record of what caused the difference."
+
+msgid "Помочь с покупкой"
+msgstr "Help families buy food"
+
+msgid "Пополнить прилавок"
+msgstr "Restock the stall"
+
+msgid "Почему такой смайлик?"
+msgstr "Why this face?"
+
+msgid "%s\nСлабое место: %s.\n\nУсловия жизни: %d/100\nСостояние объектов: %d/100\nКазна: %d · долг: %d\nОтношения с соседом: %d/100\nАрмия: %d · дисциплина: %d/100\n\nСмайлик — сигнал по самому слабому из четырёх направлений: жизнь, объекты, финансы, безопасность. Он не заменяет индекс благополучия.\n\nФинансы: 100 минус долг/3; при казне меньше 30 оценка не выше 35. Безопасность: 25 во время войны или при беспорядках армии; 40 при отношениях ниже 35; иначе 100.\n\nОт 70 — улыбка; 40–69 — внимание; ниже 40 — тревога. Это подсказка модели, не оценка реальной страны."
+msgstr "%s\nWeak spot: %s.\n\nLiving conditions: %d/100\nFacility condition: %d/100\nTreasury: %d · debt: %d\nNeighbour relations: %d/100\nArmy: %d · discipline: %d/100\n\nThe face shows the weakest of four areas: living conditions, facilities, finances and security. Well-being has its own score.\n\nFinances start at 100 minus debt/3 and cannot exceed 35 if the treasury holds less than 30. Security scores 25 during war or army unrest, 40 for relations below 35, and 100 otherwise.\n\n70 and up: a smile. 40–69: needs attention. Below 40: under strain."
+
+msgid "Детали страны"
+msgstr "Country details"
+
+msgid "Меню"
+msgstr "Menu"
+
+msgid "Обновления"
+msgstr "Updates"
+
+msgid "Рынок"
+msgstr "Market"
+
+msgid "Закрыть"
+msgstr "Close"
+
+msgid "Развитие регионов"
+msgstr "Regional projects"
+
+msgid "Бюджет и торговля"
+msgstr "Budget and trade"
+
+msgid "События"
+msgstr "Events"
+
+msgid "Соседи и безопасность"
+msgstr "Neighbours and security"
+
+msgid "Потребности, запасы и отчёты"
+msgstr "Needs, stocks and reports"
+
+msgid "Меню партии"
+msgstr "Game menu"
+
+msgid "Долгий горизонт · "
+msgstr "Long Horizon · "
+
+msgid "Автообновление игры"
+msgstr "Game updates"
+
+msgid "Сохранить партию"
+msgstr "Save game"
+
+msgid "Загрузить партию"
+msgstr "Load game"
+
+msgid "Итоги и будущее"
+msgstr "Results and outlook"
+
+msgid "Как играть"
+msgstr "How to play"
+
+msgid "На главный экран"
+msgstr "Title screen"
+
+msgid "Код нового мира"
+msgstr "New world code"
+
+msgid "Новый мир"
+msgstr "New world"
+
+msgid "Запасы"
+msgstr "Stocks"
+
+msgid "Журнал"
+msgstr "Journal"
+
+msgid "Отчёт"
+msgstr "Report"
+
+msgid "Склады после подготовленных решений. Энергия и услуги — последний квартал."
+msgstr "Stock levels include planned decisions. Power and services show the last quarter."
+
+msgid "Нет отчёта"
+msgstr "No report yet"
+
+msgid "Obtainium проверяет новые версии в фоне, даже когда игра закрыта."
+msgstr "Obtainium checks for updates even when the game is closed."
+
+msgid "Установите Obtainium на телефон и попробуйте ещё раз."
+msgstr "Install Obtainium on your phone and try again."
+
+msgid "Подключить в Obtainium"
+msgstr "Connect to Obtainium"
+
+msgid "Проверить обновление"
+msgstr "Check for updates"
+
+msgid "При первой настройке добавьте в Obtainium токен GitHub с правом Contents: Read-only для репозитория long-horizon. Затем подключите игру и подтвердите обновление в Android."
+msgstr "On first setup, add a GitHub token in Obtainium with read-only Contents access to long-horizon. Then connect the game and confirm the update in Android."
+
+msgid "Скачать Obtainium"
+msgstr "Get Obtainium"
+
+msgid "Открыть релизы игры"
+msgstr "Open game releases"
+
+msgid "Соседняя страна"
+msgstr "Neighbouring country"
+
+msgid "Идёт кампания"
+msgstr "Campaign underway"
+
+msgid "Торговый партнёр"
+msgstr "Trade partner"
+
+msgid "Мир · отношения требуют внимания"
+msgstr "Peace · strained relations"
+
+msgid "Мир · нейтральные отношения"
+msgstr "Peace · neutral relations"
+
+msgid "Еда от соседа"
+msgstr "Food from next door"
+
+msgid "В плане · первая поставка"
+msgstr "Planned · first delivery"
+
+msgid "До конца договора: %d кв."
+msgstr "Deal ends in %d qtrs."
+
+msgid "Три квартала предприятия покупают до 12 ед. еды по 2 монеты. При начале войны поставки прекратятся."
+msgstr "For three quarters, businesses buy up to 12 food at 2 coins each. War ends deliveries."
+
+msgid "Заменить решение на договор"
+msgstr "Switch to food deal"
+
+msgid "В план · договор о еде"
+msgstr "Plan food deal"
+
+msgid "Армия"
+msgstr "Army"
+
+msgid "Дисциплина"
+msgstr "Discipline"
+
+msgid "Отношения"
+msgstr "Relations"
+
+msgid "Боеспособность %d · военное содержание %d/кв."
+msgstr "Readiness %d · military upkeep %d/qtr."
+
+msgid "Кампания %d/4 · цель"
+msgstr "Campaign %d/4 · target"
+
+msgid "Мощности товаров −20% · импорт −50% · потери 3/кв."
+msgstr "Goods capacity −20% · imports −50% · losses 3/qtr."
+
+msgid "Риск налёта: нужна боеспособность от 18 или переговоры"
+msgstr "Raid risk: readiness of at least 18 or talks needed"
+
+msgid "Беспорядки армии: обучение или возвращение солдат к работе"
+msgstr "Army unrest: train or return soldiers to work"
+
+msgid "Набор"
+msgstr "Recruit"
+
+msgid "Обучение"
+msgstr "Train"
+
+msgid "Переговоры"
+msgstr "Talks"
+
+msgid "Кампания"
+msgstr "Campaign"
+
+msgid "Перемирие"
+msgstr "Ceasefire"
+
+msgid "К мирной жизни"
+msgstr "Return to work"
+
+msgid "%s\n%d денег"
+msgstr "%s\n%d coins"
+
+msgid "Подготовить решение"
+msgstr "Plan this action"
+
+msgid "Выбрано: "
+msgstr "Selected: "
+
+msgid "Баланс и правила угрозы"
+msgstr "Balance and threats"
+
+msgid "Сила, мир и экономика"
+msgstr "Strength, peace and the economy"
+
+msgid "Выберите одно решение безопасности за квартал. Стройки и бюджет можно менять одновременно.\n\nПереговоры: отношения +15. От 80 предприятия получают 5 за экспорт материала вместо 4.\n\nОборона: боеспособность = армия × дисциплина / 100. При отношениях ниже 35 и боеспособности ниже 18 раз в 4 квартала возможен налёт: состояние приграничного региона −6. В этой модели он происходит по этому правилу, без случайного броска. После кампании или прекращения огня действует пауза 8 кварталов.\n\nКампания: 4 квартала, прогресс каждого хода = (боеспособность −18)/2 +12, в пределах 3–30. От 55 при ненулевой армии — успех: 24 материала и 4 оборудования со склада. Каждый ход армия теряет 3, дисциплина −6. При поражении состояние региона −8.\n\nМирная армия теряет 1 дисциплины за квартал. Если обязательства не оплачены — ещё −8. При армии от 8 и дисциплине ниже 40 беспорядки снижают состояние региона на 3 каждый квартал. Возвращение солдат снижает армию на 12, дисциплина +10.\n\nАрмия требует денег даже после победы. Сосед пока моделируется этими правилами: тактики и присоединения территорий нет."
+msgstr "Choose one security action per quarter. You can also plan construction and change the budget.\n\nTalks improve relations by 15. At 80, businesses earn 5 per exported material instead of 4.\n\nReadiness = army × discipline / 100. If relations fall below 35 and readiness below 18, a raid can hit every 4 quarters, damaging the border region by 6. This follows a fixed rule. After a campaign or ceasefire, raids pause for 8 quarters.\n\nA campaign lasts 4 quarters. Each quarter, progress = (readiness −18)/2 +12, limited to 3–30. Reach 55 with soldiers left to gain 24 materials and 4 equipment. Each turn costs 3 soldiers and 6 discipline. Defeat damages the region by 8.\n\nIn peace the army loses 1 discipline per quarter, plus 8 if bills go unpaid. With at least 8 soldiers and discipline below 40, unrest damages the region by 3 each quarter. Returning soldiers to work cuts the army by 12 and restores 10 discipline.\n\nThe army still needs funding after victory. The neighbour follows these rules. The campaign has no tactical battles or annexation."
+
+msgid "%s · В план за %d"
+msgstr "%s · Plan for %d"
+
+msgid "Дороги улучшены · доступность %d/100"
+msgstr "Roads improved · access %d/100"
+
+msgid "Станция · дополнительно %d энергии за последний ход"
+msgstr "Plant · %d extra power last turn"
+
+msgid "%s · навыки %d/100"
+msgstr "%s · skills %d/100"
+
+msgid "Отправлено соседям: %d энергии"
+msgstr "Power sent to neighbours: %d"
+
+msgid "Из общей сети: %d энергии"
+msgstr "Power from the grid: %d"
+
+msgid "Практика в городе · до возвращения %d кв."
+msgstr "Studying in town · back in %d qtrs."
+
+msgid "Теплицы выпускников: %d"
+msgstr "Graduate greenhouses: %d"
+
+msgid "Проведён ремонт · состояние %d/100"
+msgstr "Repairs done · condition %d/100"
+
+msgid "Связи и объекты"
+msgstr "Links and facilities"
+
+msgid "Стройка идёт"
+msgstr "Under construction"
+
+msgid "Проект в плане"
+msgstr "Project planned"
+
+msgid "%s · осталось %d кв."
+msgstr "%s · %d qtrs. left"
+
+msgid "Проверить план"
+msgstr "Check plan"
+
+msgid "Доступность дорог  %d → %d"
+msgstr "Road access  %d → %d"
+
+msgid "Мощность станции  %d → %d"
+msgstr "Plant capacity  %d → %d"
+
+msgid "Навыки  %d → %d"
+msgstr "Skills  %d → %d"
+
+msgid "Состояние объектов  до %d/100"
+msgstr "Facility condition  up to %d/100"
+
+msgid "Сначала снабжает свой район. Избыток идёт соседям."
+msgstr "Serves its own region first. Spare power goes to neighbours."
+
+msgid "Теплица на полях → больше еды."
+msgstr "Greenhouse in the fields → more food."
+
+msgid "Поля → колледж → домой с проектом теплицы."
+msgstr "Fields → college → home to build a greenhouse."
+
+msgid "Готовит специалистов для услуг в порту."
+msgstr "Trains people for port services."
+
+msgid "Стройка · %d кв."
+msgstr "Build time · %d qtrs."
+
+msgid "%s\n\nСтройка: %d монет, %d материалов, %d оборудования.\nПосле открытия: %d монет за квартал."
+msgstr "%s\n\nConstruction: %d coins, %d materials, %d equipment.\nOnce open: %d coins per quarter."
+
+msgid "Смета и эффект"
+msgstr "Cost and effect"
+
+msgid "Выбрать бригаду на карте"
+msgstr "Pick a crew on the map"
+
+msgid "Все проекты"
+msgstr "All projects"
+
+msgid "Поставки еды через порт"
+msgstr "Food via the port"
+
+msgid "Открыть агрошколу"
+msgstr "Open farm school"
+
+msgid "Открыть городской колледж"
+msgstr "Open town college"
+
+msgid "%s · %d монет · %d кв."
+msgstr "%s · %d coins · %d qtrs."
+
+msgid "ИДЕЯ ДЛЯ РАЙОНА"
+msgstr "REGIONAL IDEA"
+
+msgid "Доступность дорог — %d из 100. Улучшение поможет доставлять больше товаров."
+msgstr "Road access is %d out of 100. Better roads will carry more goods."
+
+msgid "Стране не хватает электричества. Станция поднимет мощность, если будет топливо."
+msgstr "The island needs more electricity. A plant adds capacity if fuel is available."
+
+msgid "Колледж готовит специалистов для местных услуг."
+msgstr "The college trains people for local services."
+
+msgid "Состояние объектов — %d из 100. Ремонт вернёт часть утраченной мощности."
+msgstr "Facility condition is %d out of 100. Repairs restore lost capacity."
+
+msgid "Новая станция добавит резерв мощности. Для выработки понадобится топливо."
+msgstr "A new plant adds spare capacity. It needs fuel to generate power."
+
+msgid "%s · %d монет"
+msgstr "%s · %d coins"
+
+msgid "Сейчас можно пропустить стройку и накопить ресурсы."
+msgstr "You can skip building this turn and save resources."
+
+msgid "Все проекты района"
+msgstr "All regional projects"
+
+msgid "Дороги"
+msgstr "Roads"
+
+msgid "Колледж"
+msgstr "College"
+
+msgid "Ремонт"
+msgstr "Repairs"
+
+msgid "Больше энергии"
+msgstr "More power"
+
+msgid "Лучше доставка"
+msgstr "Better deliveries"
+
+msgid "Рост навыков"
+msgstr "Build skills"
+
+msgid "Меньше износа"
+msgstr "Less wear"
+
+msgid "Агрошкола"
+msgstr "Farm school"
+
+msgid "Морской колледж"
+msgstr "Maritime college"
+
+msgid "Теплица"
+msgstr "Greenhouse"
+
+msgid "Практика на полях"
+msgstr "Field placement"
+
+msgid "Услуги порта"
+msgstr "Port services"
+
+msgid "%s\n%s\n%d монет · %d кв."
+msgstr "%s\n%s\n%d coins · %d qtrs."
+
+msgid "Бюджет страны"
+msgstr "National budget"
+
+msgid "Налоги / выплаты"
+msgstr "Tax / payments"
+
+msgid "Торговля"
+msgstr "Trade"
+
+msgid "Налог с зарплат · сейчас %d%%"
+msgstr "Wage tax · now %d%%"
+
+msgid "Больше налог → больше казне, меньше жителям"
+msgstr "Higher tax → more for the treasury, less for families"
+
+msgid "Социальные выплаты · план на квартал"
+msgstr "Family payments · quarter plan"
+
+msgid "Из казны → жителям на покупки, каждый квартал"
+msgstr "From treasury to families for purchases each quarter"
+
+msgid "Только базовое топливо"
+msgstr "Basic fuel only"
+
+msgid "+ Импорт продовольствия"
+msgstr "+ Import food"
+
+msgid "+ Экспорт материалов"
+msgstr "+ Export materials"
+
+msgid "Режимы взаимоисключающие. Предприятия оплачивают импорт; выручка экспорта тоже поступает предприятиям."
+msgstr "Choose one trade policy. Businesses pay for imports and keep the export revenue."
+
+msgid "Откуда берётся топливо?"
+msgstr "Where does fuel come from?"
+
+msgid "Ожидаемые поставки\nТопливо: %d × 2 = %d денег предприятий.\nЕда: %d × 3 = %d денег предприятий."
+msgstr "Expected deliveries\nFuel: %d × 2 = %d business coins.\nFood: %d × 3 = %d business coins."
+
+msgid "\nЕда по договору: %d × 2 = %d денег предприятий."
+msgstr "\nFood deal: %d × 2 = %d business coins."
+
+msgid "\nЭкспорт: %d материалов × %d = %d выручки предприятий."
+msgstr "\nExports: %d materials × %d = %d business revenue."
+
+msgid "Прямой доход казны от экспорта: 0. В бюджет поступает отдельный сбор с прироста денег предприятий. Резерв материалов для обычного экспорта — 25."
+msgstr "Exports pay the treasury 0 directly. Businesses pay a separate levy on cash growth. Regular exports keep 25 materials in reserve."
+
+msgid "Продажи не ожидаются: после производства нет материалов сверх резерва."
+msgstr "No sale expected: production leaves no materials above the reserve."
+
+msgid "Долг сейчас %d · после решений %d / 300"
+msgstr "Debt now %d · after decisions %d / 300"
+
+msgid "Занять %d"
+msgstr "Borrow %d"
+
+msgid "Погасить %d"
+msgstr "Repay %d"
+
+msgid "Занятые деньги поступят в казну. Проценты — 5% уже в этом квартале."
+msgstr "Borrowed money goes to the treasury. Interest starts this quarter at 5%."
+
+msgid "Автозаём: "
+msgstr "Auto-borrow: "
+
+msgid "ВКЛ"
+msgstr "ON"
+
+msgid "ВЫКЛ"
+msgstr "OFF"
+
+msgid "Как работает долг?"
+msgstr "How does debt work?"
+
+msgid "Проценты округляются вверх. Основной долг погашаете сами.\n\nАвтозаём покрывает содержание и проценты до предела долга 300. Для стройки можно взять ручной заём. При неоплате обязательств объекты изнашиваются быстрее."
+msgstr "Interest rounds up. You choose when to repay the principal.\n\nAuto-borrowing covers upkeep and interest up to the debt limit of 300. You can borrow manually to build. Unpaid bills make facilities wear out faster."
+
+msgid "ПОСЛЕ ЗАВЕРШЕНИЯ КВАРТАЛА"
+msgstr "AFTER THIS QUARTER"
+
+msgid "Казна %d → %d"
+msgstr "Treasury %d → %d"
+
+msgid "Текущий бюджет: %+d за квартал"
+msgstr "Operating balance: %+d this quarter"
+
+msgid "Недофинансирование: выплаты %d из %d; обязательства не оплачены на %d."
+msgstr "Funding shortfall: paid %d of %d to families, %d in bills unpaid."
+
+msgid "\n\nПрогноз без новых случайных событий."
+msgstr "\n\nForecast excludes new random events."
+
+msgid "\n\nТекущий курс → ваш план\nКазна %d → %d\nДеньги жителей %d → %d\nБлагополучие %d → %d/100"
+msgstr "\n\nCurrent course → your plan\nTreasury %d → %d\nFamily funds %d → %d\nWell-being %d → %d/100"
+
+msgid "Сравнение с текущим курсом недоступно: без подготовленного финансирования нельзя оплатить выбранный ответ на событие. Прогноз пакета выше рассчитан."
+msgstr "The selected event response needs the planned funding. Only the forecast with your plan is available."
+
+msgid "Из чего сложился прогноз?"
+msgstr "What drives the forecast?"
+
+msgid "Расчёт бюджета"
+msgstr "Budget breakdown"
+
+msgid "Было в казне: %d\nНалог с зарплат: +%d\nСбор с прироста денег предприятий: +%d\nСодержание: −%d\nСоциальные выплаты: −%d (план %d)\nПроценты: −%d (начислено %d)\nСтройки, помощь рынку и события: −%d\nРучные займы: +%d\nАварийный заём: +%d\nПогашение основной суммы: −%d\nОсталось: %d · изменение %+d"
+msgstr "Opening treasury: %d\nWage tax: +%d\nLevy on business cash growth: +%d\nUpkeep: −%d\nFamily payments: −%d (planned %d)\nInterest: −%d (due %d)\nProjects, market aid and events: −%d\nManual loans: +%d\nEmergency loan: +%d\nPrincipal repaid: −%d\nClosing treasury: %d · change %+d"
+
+msgid "ФАКТ · последний квартал"
+msgstr "ACTUAL · last quarter"
+
+msgid "Военные обязательства в составе содержания: %d"
+msgstr "Military costs included in upkeep: %d"
+
+msgid "Фактический отчёт появится после хода."
+msgstr "End a turn to see the actual report."
+
+msgid "ПРОГНОЗ · выбранный пакет"
+msgstr "FORECAST · your plan"
+
+msgid "Все суммы — условные денежные единицы. Сбор предприятий равен 10% положительного изменения их денег за хозяйственную часть квартала; это упрощённая база, не бухгалтерская прибыль. Заём — финансирование, а не заработок."
+msgstr "Amounts are in game coins. The business levy takes 10% of any cash growth during economic activity this quarter. This uses cash growth as a simple tax base. Loans fund spending and add debt."
+
+msgid "Кто кому платил · факт"
+msgstr "Who paid whom · actual"
+
+msgid "Предприятия"
+msgstr "Businesses"
+
+msgid "Жители"
+msgstr "Residents"
+
+msgid "Внешний мир"
+msgstr "Outside world"
+
+msgid "Еда по договору с соседом"
+msgstr "Food deal with neighbour"
+
+msgid "Закупка еды для рынка"
+msgstr "Market food purchase"
+
+msgid "Разовая выплата семьям"
+msgstr "One-off family payment"
+
+msgid "Ручной заём"
+msgstr "Manual loan"
+
+msgid "Погашение"
+msgstr "Repayment"
+
+msgid "Аварийный заём"
+msgstr "Emergency loan"
+
+msgid "Импорт топлива"
+msgstr "Fuel imports"
+
+msgid "Импорт еды"
+msgstr "Food imports"
+
+msgid "Зарплаты"
+msgstr "Wages"
+
+msgid "Налог с зарплат"
+msgstr "Wage tax"
+
+msgid "Содержание"
+msgstr "Upkeep"
+
+msgid "Проценты"
+msgstr "Interest"
+
+msgid "Социальные выплаты"
+msgstr "Family payments"
+
+msgid "Покупка еды"
+msgstr "Food purchases"
+
+msgid "Покупка услуг"
+msgstr "Service purchases"
+
+msgid "Экспорт материалов"
+msgstr "Material exports"
+
+msgid "Сбор предприятий"
+msgstr "Business levy"
+
+msgid "Экспорт по событию"
+msgstr "Event exports"
+
+msgid "Стройка"
+msgstr "Construction"
+
+msgid "Ответ на событие"
+msgstr "Event response"
+
+msgid "ПРОГНОЗ · следующий квартал"
+msgstr "FORECAST · next quarter"
+
+msgid "Доступно %d; нужно %d; не хватает %d.\n\n"
+msgstr "Available %d, needed %d, short by %d.\n\n"
+
+msgid "Сначала станции питают свой район. Избыток делят соседи с дефицитом. Потери в линиях: %d.\n\n"
+msgstr "Plants power their own region first. Neighbours share any surplus. Grid losses: %d.\n\n"
+
+msgid "Энергия производится станциями каждый квартал и не хранится. Выпуск зависит от мощности, состояния станций, топлива и действующих событий. Нехватка энергии ограничивает выпуск еды, материалов и услуг. Большой запас топлива не заменяет исправные станции."
+msgstr "Plants generate power each quarter. Power cannot be stored. Output depends on capacity, plant condition, fuel and events. A power shortage limits food, materials and services. Even a full fuel store needs a working plant."
+
+msgid "На складе сейчас: %d ед.\nПосле подготовленных решений: %d ед.\n\n"
+msgstr "In storage now: %d units.\nAfter planned decisions: %d units.\n\n"
+
+msgid "Начало %d · решения %+d\nИзвне +%d · производство +%d\nРасход −%d · экспорт −%d\nКонец квартала: %d ед.\n\n"
+msgstr "Opening %d · decisions %+d\nFrom outside +%d · produced +%d\nUsed −%d · exported −%d\nClosing stock: %d units.\n\n"
+
+msgid "Источник — внешние поставщики; своей добычи пока нет. Во всех торговых режимах предприятия покупают до 18 ед. по 2. Объём ограничен их деньгами, событиями и войной. Платят предприятия, прямой расход казны — 0. Топливо расходуют электростанции."
+msgstr "Fuel comes from external suppliers. In every trade mode businesses buy up to 18 units at 2 coins each. Cash, events and war can limit supply. Businesses pay the bill. Power plants use the fuel."
+
+msgid "Производятся промышленностью. Нужны для оборудования и строек. Экспорт — до 20 по 4 (по 5 при отношениях от 80 в мирное время), с резервом 25. Выручка идёт предприятиям. Поступления извне также включают трофеи успешной кампании."
+msgstr "Industry makes materials for equipment and construction. Businesses export up to 20 at 4 coins each (5 in peace with relations of 80+) and keep 25 in reserve. Inflows can also include supplies gained in a campaign."
+
+msgid "Еду производят аграрные предприятия; возможен импорт. Жители покупают по 2 за единицу в пределах денег и предложения. Нехватка еды снижает благополучие."
+msgstr "Farms produce food and businesses can import more. Residents buy it at 2 coins per unit as cash and supply allow. Too little food reduces well-being."
+
+msgid "Из 2 материалов производится 1 оборудование, максимум 5 за квартал. Используются материалы, доступные после решений и до производства. Оборудование нужно для строек."
+msgstr "Two materials make one equipment, up to five per quarter. Production uses materials left after decisions and before new output. Construction needs equipment."
+
+msgid "Благополучие сейчас: %d / 100.\n\n"
+msgstr "Well-being now: %d / 100.\n\n"
+
+msgid "ПРОГНОЗ ПОКУПОК\n"
+msgstr "PURCHASE FORECAST\n"
+
+msgid "ПОСЛЕДНИЙ КВАРТАЛ\n"
+msgstr "LAST QUARTER\n"
+
+msgid "Еда %d из %d · услуги %d из %d.\n"
+msgstr "Food %d of %d · services %d of %d.\n"
+
+msgid "Еда: "
+msgstr "Food: "
+
+msgid ".\nУслуги: "
+msgstr ".\nServices: "
+
+msgid "Индекс постепенно следует за удовлетворением потребностей: еда — 65%, услуги — 35%. Покупки ограничены деньгами жителей и доступными товарами. Налог сокращает деньги, выплаты добавляют их. Если на доступные покупки ещё хватает, индекс не падает просто из-за высокой ставки.\n\nУслуги оказываются каждый квартал и не накапливаются на складе."
+msgstr "Well-being gradually follows needs met: food counts for 65% and services for 35%. Purchases depend on household cash and supply. Tax reduces spending money and payments add to it. If families can still afford what is available, a higher tax alone will not lower well-being.\n\nServices are provided each quarter and cannot be stored."
+
+msgid "Спокойный квартал"
+msgstr "A quiet quarter"
+
+msgid "Сейчас нет события, требующего ответа. Можно сосредоточиться на развитии и подготовке резервов."
+msgstr "No event needs a response. Work on development or build up reserves."
+
+msgid "\nРасход: %d"
+msgstr "\nCost: %d"
+
+msgid ". Можно изменить до завершения хода."
+msgstr ". You can change this until you end the turn."
+
+msgid "Кампания завершена. Посмотрите итоги или создайте новый мир."
+msgstr "Campaign complete. See the results or start a new world."
+
+msgid "Решение подготовлено. Можно добавить другие выборы или завершить квартал."
+msgstr "Decision planned. Add another choice or end the quarter."
+
+msgid "Квартал завершён. "
+msgstr "Quarter complete. "
+
+msgid "Партия сохранена."
+msgstr "Game saved."
+
+msgid "Партия и подготовленные решения сохранены."
+msgstr "Game and planned decisions saved."
+
+msgid "Партия восстановлена."
+msgstr "Game restored."
+
+msgid "Код мира должен быть целым числом."
+msgstr "World code must be a whole number."
+
+msgid " Новый мир не создан."
+msgstr " New world was not created."
+
+msgid "Создан мир № %s. Выберите первый приоритет."
+msgstr "World %s created. Pick your first priority."
+
+msgid "Дела острова · %d из 3"
+msgstr "Island goals · %d of 3"
+
+msgid "Мирные кварталы · %d из 3"
+msgstr "Peaceful quarters · %d of 3"
+
+msgid "Победа в квартале %d"
+msgstr "Victory in quarter %d"
+
+msgid "Два условных сценария, а не предсказание. Текущая партия и подготовленные решения не изменяются; очередь в расчёт не входит."
+msgstr "Explore two possible futures. Both start from your current game and exclude your pending decisions."
+
+msgid "Сейчас · прошло кварталов: %d из 20\nБлагополучие %d/100 · казна %d · долг %d"
+msgstr "Now · quarters played: %d of 20\nWell-being %d/100 · treasury %d · debt %d"
+
+msgid "С обслуживанием"
+msgstr "With maintenance"
+
+msgid "Без новых ремонтов"
+msgstr "No new repairs"
+
+msgid "Раз в квартал: один ремонт худшего свободного региона с состоянием ниже 70%, если хватает денег и ресурсов."
+msgstr "Each quarter, repair the free region in worst condition below 70%, if funds and materials allow."
+
+msgid "Начатые проекты завершаются. Новых строек и ремонтов нет: инфраструктура постепенно изнашивается."
+msgstr "Existing projects finish. With no new construction or repairs, infrastructure gradually wears out."
+
+msgid "ЧЕРЕЗ %d ЛЕТ"
+msgstr "IN %d YEARS"
+
+msgid "Состояние объектов"
+msgstr "Facility condition"
+
+msgid "Казна %d · долг %d"
+msgstr "Treasury %d · debt %d"
+
+msgid "Квалификация: %d / 100"
+msgstr "Skills: %d / 100"
+
+msgid "Ремонтов за 10 лет: %d · разовые затраты: %d\nКварталов с аварийным займом: %d"
+msgstr "Repairs over 10 years: %d · one-off costs: %d\nQuarters with emergency borrowing: %d"
+
+msgid "Почему результаты различаются? Износ уменьшает выпуск → доступных покупок становится меньше → благополучие снижается. Ремонты поддерживают выпуск, но требуют денег, материалов и постоянного содержания. Это простое правило, а не оптимальная стратегия: при нехватке средств оно тоже может не спасти страну."
+msgstr "Why do the results differ? Wear reduces output, leaving less to buy and lowering well-being. Repairs help maintain supply, but cost coins, materials and ongoing upkeep. This simple rule can still fall short when funds are tight."
+
+msgid "В обоих вариантах сохраняются налоги, торговля, выплаты и автозаём. Начатая кампания продолжается, новые решения безопасности не выбираются. Новых электростанций и колледжей, ручных займов и погашений нет; ответы на события — бесплатные. Ремонт: 35 денег, 5 материалов, 1 оборудование; содержание +1 за квартал после завершения. События следуют тому же коду мира."
+msgstr "Both scenarios keep taxes, trade, payments and auto-borrowing. An ongoing campaign continues. Neither starts new security actions, power plants, colleges, manual loans or repayments. Events take the free response. A repair costs 35 coins, 5 materials and 1 equipment, then adds 1 upkeep per quarter. Events use the same world code."
+
+msgid "Страна работает благодаря обмену"
+msgstr "How exchange powers your island"
+
+msgid "Цель — обеспечить еду и услуги, сохранив средства для будущего развития."
+msgstr "Supply food and services while keeping enough to invest in the future."
+
+msgid "Производят товары. Платят за топливо и зарплаты. Получают выручку от покупок и экспорта."
+msgstr "Produce goods, pay for fuel and wages, and earn money from purchases and exports."
+
+msgid "Получают зарплаты и выплаты. Покупают еду и услуги. Именно покупки влияют на благополучие."
+msgstr "Earn wages and payments, then buy food and services. What people can buy shapes well-being."
+
+msgid "Получает налоги. Платит за стройки, содержание, социальные выплаты и проценты."
+msgstr "Collects taxes and pays for construction, upkeep, family payments and interest."
+
+msgid "Сейчас: %d денег"
+msgstr "Cash now: %d"
+
+msgid "Один квартал: от производства к покупкам"
+msgstr "One quarter: from production to purchases"
+
+msgid "Суммы ниже — "
+msgstr "Figures below show the "
+
+msgid "прогноз выбранных решений."
+msgstr "forecast for your plan."
+
+msgid "факт последнего квартала."
+msgstr "results of last quarter."
+
+msgid "1 · Топливо → производство"
+msgstr "1 · Fuel → production"
+
+msgid "Предприятия покупают топливо у внешних поставщиков. Станции дают энергию, которая нужна для выпуска товаров. Запас топлива и мощность станций — разные ограничения."
+msgstr "Businesses buy fuel from outside suppliers. Plants turn it into power for production. Both fuel stocks and plant capacity can limit output."
+
+msgid "2 · Предприятия → жители"
+msgstr "2 · Businesses → residents"
+
+msgid "Выплаченные зарплаты: %d. Часть зарплаты затем уходит в казну как налог."
+msgstr "Wages paid: %d. A share goes to the treasury as wage tax."
+
+msgid "Предприятия платят зарплаты. Их размер зависит от выпуска и денег предприятий."
+msgstr "Businesses pay wages based on output and the cash they have."
+
+msgid "3 · Налоги → казна → расходы"
+msgstr "3 · Taxes → treasury → spending"
+
+msgid "Налоги +%d; содержание −%d; выплаты жителям −%d; проценты −%d. Стройки, события и займы проверяйте отдельно в бюджете."
+msgstr "Taxes +%d, upkeep −%d, family payments −%d, interest −%d. Check the budget for construction, events and loans."
+
+msgid "Государство оплачивает содержание, проценты, социальные выплаты и выбранные стройки."
+msgstr "The state pays for upkeep, interest, family payments and the projects you choose."
+
+msgid "4 · Жители → предприятия"
+msgstr "4 · Residents → businesses"
+
+msgid "Жители сначала покупают еду, затем услуги. Цена — 2 за единицу. Покупки ограничены и наличием товаров, и оставшимися деньгами."
+msgstr "People buy food first, then services. Both cost 2 coins per unit. Purchases depend on supply and the cash families have left."
+
+msgid "5 · Покупки → благополучие"
+msgstr "5 · Purchases → well-being"
+
+msgid "Потребности: еда — 65% индекса, услуги — 35%. Индекс меняется постепенно. Высокий налог не снижает его напрямую, пока денег на покупки хватает."
+msgstr "Food accounts for 65% and services for 35%. Well-being changes gradually. Families that can still afford their purchases keep their score even at higher tax."
+
+msgid "Экспорт и высокий налог не гарантируют рост казны"
+msgstr "Exports and high taxes can still leave a deficit"
+
+msgid "Экспортная выручка достаётся предприятиям. Казна получает только налоги и сборы. Если расходы выше сборов, деньги убывают даже при ставке 30%. Заём покрывает разрыв сейчас, но добавляет долг и проценты."
+msgstr "Businesses keep export earnings. The treasury receives taxes and levies. If costs exceed revenue, cash falls even at a 30% tax rate. Borrowing fills the gap now but adds debt and interest."
+
+msgid "Ваш ход: найдите ограничение → подготовьте решение → сравните прогноз → завершите квартал. До завершения выборы можно отменить. Проекты работают после постройки и требуют постоянного содержания."
+msgstr "Your turn: find a bottleneck, plan an action, compare the forecast, then end the quarter. You can cancel choices before then. Projects start working once built and need ongoing upkeep."
+
+msgid "Понятно, вернуться к игре"
+msgstr "Back to game"
+
+msgid " Закрытие отменено."
+msgstr " Close cancelled."
+
+msgid "Долгий\nгоризонт"
+msgstr "Long\nHorizon"
+
+msgid "Продолжить  ·  ход %d"
+msgstr "Continue  ·  turn %d"
+
+msgid "Открыть итоги партии"
+msgstr "View game results"
+
+msgid "Новая игра"
+msgstr "New game"
+
+msgid "Настройки"
+msgstr "Settings"
+
+msgid "Сохранение не удалось прочитать."
+msgstr "Could not read the saved game."
+
+msgid "Пропустить"
+msgstr "Skip"
+
+msgid "Начать новую игру?"
+msgstr "Start a new game?"
+
+msgid "Новая игра заменит текущее сохранение."
+msgstr "A new game will replace your current save."
+
+msgid "Начать заново"
+msgstr "Start over"
+
+msgid "Код нового острова"
+msgstr "New island code"
+
+msgid "Случайный"
+msgstr "Random"
+
+msgid "Цели в новой игре"
+msgstr "Goals in new game"
+
+msgid "При запуске"
+msgstr "On launch"
+
+msgid "Мультфильм · 7 секунд"
+msgstr "Short film · 7 seconds"
+
+msgid "Короткая заставка"
+msgstr "Quick intro"
+
+msgid "Сразу в меню"
+msgstr "Straight to menu"
+
+msgid "Заставка при запуске"
+msgstr "Startup intro"
+
+msgid "Сохранить"
+msgstr "Save"
+
+msgid "Назад"
+msgstr "Back"
+
+msgid "Введите число или оставьте поле пустым."
+msgstr "Enter a number or leave the field blank."
+
+msgid "Не удалось сохранить настройки."
+msgstr "Could not save settings."
+
+msgid "Открыть район: "
+msgstr "Open region: "
+
+msgid "Корабль соседа. Рассмотреть предложение"
+msgstr "Neighbour's ship. View offer"
+
+msgid "+ Рынок"
+msgstr "+ Market"
+
+msgid "Добавить дорогу от полей до рынка в план"
+msgstr "Plan a road from the fields to the market"
+
+msgid "Урожай созрел  ›"
+msgstr "Harvest ready  ›"
+
+msgid "Урожай созрел. Выбрать дорогу к рынку"
+msgstr "Harvest ready. Pick a road to market"
+
+msgid "Сравнение бригад"
+msgstr "Compare crews"
+
+msgid "На прилавке столько же еды"
+msgstr "Same food on the stall"
+
+msgid "На прилавке %+d еды"
+msgstr "Food on the stall: %+d"
+
+msgid "Семьи купят столько же"
+msgstr "Families buy the same amount"
+
+msgid "Семьи купят на %d больше"
+msgstr "Families buy %d more"
+
+msgid "Семьи купят на %d меньше"
+msgstr "Families buy %d less"
+
+msgid "Всем хватит и без спешки"
+msgstr "Everyone eats either way"
+
+msgid "Покупки те же · мало денег"
+msgstr "Same purchases · short of cash"
+
+msgid "Через ход при доплате %d монет"
+msgstr "Next turn · %d extra coins"
+
+msgid "%s. Выбрать решение на рынке"
+msgstr "%s. Choose a market action"
+
+msgid "Выбрать решение"
+msgstr "Choose an action"
+
+msgid "Мало еды"
+msgstr "Short of food"
+
+msgid "Еды хватило"
+msgstr "Enough food"
+
+msgid "купили меньше"
+msgstr "bought less"
+
+msgid "без эффекта"
+msgstr "no effect"
+
+msgid "купили больше"
+msgstr "bought more"
+
+msgid "В плане · "
+msgstr "Planned · "
+
+msgid "Поля"
+msgstr "Fields"
+
+msgid "Город"
+msgstr "Town"
+
+msgid "Порт"
+msgstr "Port"
+
+msgid " · Еда от соседа"
+msgstr " · Food delivery"
+
+msgid " · Нет поставки"
+msgstr " · No delivery"
+
+msgid "Жителям лучше"
+msgstr "Better off"
+
+msgid "Жителям хуже"
+msgstr "Worse off"
+
+msgid "Без перемен"
+msgstr "No change"
+
+msgid "Выплата"
+msgstr "Payment"
+
+msgid "Закупка"
+msgstr "Purchase"
+
+msgid "Налог"
+msgstr "Tax"
+
+msgid "Импорт"
+msgstr "Imports"
+
+msgid "Сосед просит зерно"
+msgstr "Neighbour needs grain"
+
+msgid "У соседей неурожай. За 8 еды предприятия получат 16 монет. Через два квартала после продажи сосед привезёт 3 станка. Если начнётся война, корабль дождётся мира."
+msgstr "Your neighbour had a poor harvest. Sell 8 food for 16 business coins. Two quarters later the neighbour will bring 3 machines. If war breaks out the ship waits for peace."
+
+msgid "Продать зерно"
+msgstr "Sell grain"
+
+msgid "Городской колледж"
+msgstr "Town college"
+
+msgid "Продовольствие"
+msgstr "Food"
+
+msgid "Топливо"
+msgstr "Fuel"
+
+msgid "Материалы"
+msgstr "Materials"
+
+msgid "Оборудование"
+msgstr "Equipment"
+
+msgid "Новая электростанция"
+msgstr "New power plant"
+
+msgid "Мощность вырастет на 24. Выпуск зависит от топлива и состояния объектов. Окна загорятся, когда станция впервые даст дополнительную энергию."
+msgstr "Adds 24 capacity. Output depends on fuel and facility condition. Windows light up when the plant first generates extra power."
+
+msgid "Обновление дорог"
+msgstr "Road upgrade"
+
+msgid "+15 п.п. доступности мощностей региона, до 100%. Улучшает доставку и выпуск."
+msgstr "Adds 15 points of road access, up to 100%. Improves deliveries and output."
+
+msgid "Технический колледж"
+msgstr "Technical college"
+
+msgid "+12 квалификации; +6 мощности услуг. Результат созревает спустя год."
+msgstr "Adds 12 skills and 6 service capacity after one year."
+
+msgid "Ремонт инфраструктуры"
+msgstr "Infrastructure repair"
+
+msgid "+20 состояния активов, до 100. Износ постепенно снижает доступный выпуск."
+msgstr "Restores 20 condition, up to 100. Wear gradually reduces output."
+
+msgid "Слишком много решений в одном квартале. Завершите ход или отмените выборы."
+msgstr "Too many decisions this quarter. End the turn or undo some choices."
+
+msgid "Сначала выбери ответ на событие"
+msgstr "Respond to the event first"
+
+msgid "Прогноз недоступен: "
+msgstr "Forecast unavailable: "
+
+msgid "Кампания завершена. Откройте итоги или начните новый мир."
+msgstr "Campaign complete. Open results or start a new world."
+
+msgid "Не удалось записать сохранение."
+msgstr "Could not write the save file."
+
+msgid "Проверка сохранения не пройдена."
+msgstr "Save verification failed."
+
+msgid "Не удалось создать резервную копию."
+msgstr "Could not make a backup."
+
+msgid "Не удалось завершить сохранение."
+msgstr "Could not finish saving."
+
+msgid "Нет корректного сохранения этой версии. Текущая партия сохранена в памяти."
+msgstr "No valid save for this version. Your game is still in memory."
+
+msgid "Не удалось сохранить копию старой версии. Загрузка отменена."
+msgstr "Could not back up the old save. Loading cancelled."
+
+msgid "Основной файл недоступен: загружена резервная копия."
+msgstr "Main save unavailable. Loaded the backup."
+
+msgid "Сохранение 0.1 обновлено: лимит выплат оставлен 35, аварийный заём включён. Выплаты теперь поступают до покупок. Старый отчёт скрыт; новая сверка появится после хода. Исходный файл сохранён отдельно."
+msgstr "Save upgraded from 0.1. Family payments retain their cap of 35 and emergency borrowing is on. Payments now arrive before purchases. A fresh report will appear next turn. The original save is kept separately."
+
+msgid "Семьи и без этой меры купили всю нужную еду. Больше им не требовалось."
+msgstr "Families already had all the food they needed, even without this action."
+
+msgid "Выплаты оказались меньше ожидаемых. Еда осталась на прилавке, а у семей не хватило денег на неё."
+msgstr "Payments were smaller than forecast. Food was left on the stall because families could not afford it."
+
+msgid "Еда осталась на прилавке. У семей не хватило денег, чтобы купить больше."
+msgstr "Food was left on the stall. Families ran out of spending money."
+
+msgid "Жители забрали всю еду с прилавка. Они могли купить ещё, но запас закончился."
+msgstr "Families bought everything on the stall. They could afford more, but supplies ran out."
+
+msgid "В прежнем прогнозе сохранилась только стрелка. Подробностей для сравнения нет."
+msgstr "The old forecast only kept the arrow. There are no details to compare."
+
+msgid "Поставки из-за границы прибавили рынку больше еды, чем ожидали."
+msgstr "Imports brought more extra food to the market than expected."
+
+msgid "Прибавка от поставок из-за границы оказалась меньше, чем ожидали."
+msgstr "Imports added less food than expected."
+
+msgid "После решения местные поля дали рынку больше еды, чем обещал прогноз."
+msgstr "Local farms added more food than forecast."
+
+msgid "Местные поля пополнили прилавки слабее, чем обещал прогноз."
+msgstr "Local farms added less food than forecast."
+
+msgid "По разовым поставкам на рынок пришло больше дополнительной еды, чем ожидали."
+msgstr "One-off deliveries brought more extra food than expected."
+
+msgid "Разовые поставки принесли меньше дополнительной еды, чем ожидали."
+msgstr "One-off deliveries brought less extra food than expected."
+
+msgid "Мера добавила больше еды на прилавках, чем ожидали. Это отразилось на покупках."
+msgstr "This action added more food to the stall than expected, changing purchases."
+
+msgid "Мера дала рынку меньше дополнительной еды, чем ожидали. Жители купили меньше ожидаемого."
+msgstr "This action brought less extra food than expected, so people bought less."
+
+msgid "Семьям пригодилось больше еды из поставки, чем ожидали."
+msgstr "Families used more of the delivery than expected."
+
+msgid "Часть прибавки осталась на прилавке. Семьям уже хватало еды."
+msgstr "Some extra food stayed on the stall. Families had enough already."
+
+msgid "На покупки у семей хватило денег. Они смогли взять больше еды благодаря мере, чем ожидали."
+msgstr "Families had cash to spend and bought more extra food than expected."
+
+msgid "На часть еды у семей не хватило денег. Поэтому мера помогла покупкам слабее, чем ожидали."
+msgstr "Families could not afford all the food. Purchases rose less than expected."
+
+msgid "Налоги принесли казне больше дополнительных денег, чем ожидали."
+msgstr "Tax brought more extra money to the treasury than expected."
+
+msgid "От меры в казну поступило меньше налогов, чем ожидали."
+msgstr "This action brought in less tax than expected."
+
+msgid "Недостающие деньги пришлось занять. Заём пополнил казну сильнее, чем ожидали."
+msgstr "The shortfall needed a loan. Borrowing added more cash than expected."
+
+msgid "Заём пополнил казну слабее, чем ожидали."
+msgstr "Borrowing added less to the treasury than expected."
+
+msgid "Дополнительные расходы на решения оказались меньше, чем ожидали."
+msgstr "The decisions cost less extra money than expected."
+
+msgid "На решения понадобилось больше дополнительных денег из казны, чем ожидали."
+msgstr "The decisions needed more extra treasury funds than expected."
+
+msgid "Выплаты жителям оставили в казне больше денег, чем предполагал прогноз."
+msgstr "Family payments left more in the treasury than forecast."
+
+msgid "На выплаты жителям ушло больше дополнительных денег, чем предполагал прогноз."
+msgstr "Family payments used more extra coins than forecast."
+
+msgid "Содержание страны обошлось казне дешевле относительно прогноза меры."
+msgstr "Upkeep cost less than the forecast for this action."
+
+msgid "Дополнительные расходы на содержание оказались выше, чем ожидали."
+msgstr "Extra upkeep cost more than expected."
+
+msgid "Проценты по долгу оставили в казне больше денег, чем ожидали."
+msgstr "Debt interest left more in the treasury than expected."
+
+msgid "На проценты по долгу ушло больше дополнительных денег, чем ожидали."
+msgstr "Interest took more extra coins than expected."
+
+msgid "Изменились сразу несколько условий. Выделить причину по сохранённым данным не удалось."
+msgstr "Several things changed at once. The saved figures cannot isolate a cause."
+
+msgid "Договор о поставках"
+msgstr "Supply deal"
+
+msgid "Сосед поставляет еду три квартала."
+msgstr "Your neighbour supplies food for three quarters."
+
+msgid "Каждый квартал предприятия могут купить до 12 ед. еды по 2 монеты. Поставки начинаются в ход подписания. Война прекращает договор."
+msgstr "Each quarter businesses can buy up to 12 food at 2 coins each. Deliveries start the turn you sign. War ends the deal."
+
+msgid "Набрать войска"
+msgstr "Recruit soldiers"
+
+msgid "Армия +12 · дисциплина −5"
+msgstr "Army +12 · discipline −5"
+
+msgid "Содержание армии: 1 за каждые 6 бойцов, округление вверх, каждый квартал. Максимум 60."
+msgstr "Army upkeep costs 1 per 6 soldiers each quarter, rounded up. The army can have at most 60 soldiers."
+
+msgid "Обучить армию"
+msgstr "Train soldiers"
+
+msgid "Дисциплина +20"
+msgstr "Discipline +20"
+
+msgid "Боеспособность = численность × дисциплина / 100. В мирное время дисциплина убывает на 1, на войне — на 6 за квартал."
+msgstr "Readiness = army size × discipline / 100. Discipline falls by 1 per quarter in peace and by 6 in war."
+
+msgid "Отношения +15"
+msgstr "Relations +15"
+
+msgid "При отношениях от 80 экспорт материалов идёт по 5 вместо 4. Доход получают предприятия. Во время войны сначала нужно прекратить огонь."
+msgstr "At relations of 80 or higher, materials sell for 5 instead of 4. Businesses keep the proceeds. During war, agree to a ceasefire first."
+
+msgid "Начать кампанию"
+msgstr "Start campaign"
+
+msgid "4 квартала · содержание +12/кв."
+msgstr "4 quarters · upkeep +12/qtr."
+
+msgid "Нужно от 24 бойцов. Во время войны: мощности еды, материалов и услуг −20%, импорт топлива и еды −50%. Успех при прогрессе от 55: спорный склад даёт 24 материала и 4 оборудования. Отношения падают на 35. Территории не присоединяются."
+msgstr "Requires 24 soldiers. In war, food, material and service capacity fall by 20%, and food and fuel imports by 50%. Reach 55 progress to gain 24 materials and 4 equipment from a disputed depot. Relations fall by 35. Borders stay the same."
+
+msgid "Прекратить огонь"
+msgstr "Ceasefire"
+
+msgid "Конец кампании · отношения +10"
+msgstr "Campaign ends · relations +10"
+
+msgid "Кампания заканчивается без награды. Военные расходы и ограничения торговли снимаются со следующего расчёта, армия остаётся на содержании."
+msgstr "Ends the campaign without a reward. War costs and trade restrictions lift next quarter. Army upkeep continues."
+
+msgid "Вернуть солдат к работе"
+msgstr "Return soldiers to work"
+
+msgid "Армия −12 · дисциплина +10"
+msgstr "Army −12 · discipline +10"
+
+msgid "Доступно в мирное время. Организованное возвращение сокращает содержание. Слишком слабая оборона при плохих отношениях оставляет границу уязвимой."
+msgstr "Available in peace. An orderly return reduces upkeep. Weak defences and poor relations leave the border exposed."
+
+msgid "Сосед настроен нейтрально. Можно торговать и договариваться."
+msgstr "Your neighbour is neutral. You can trade and hold talks."
+
+msgid "Неизвестное решение безопасности."
+msgstr "Unknown security action."
+
+msgid "Не хватает денег для этого решения."
+msgstr "Too little money for this action."
+
+msgid "Не хватает оборудования."
+msgstr "Not enough equipment."
+
+msgid "Армия уже близка к пределу 60."
+msgstr "The army is near its limit of 60."
+
+msgid "Нужна армия с дисциплиной ниже 100."
+msgstr "Requires an army with discipline below 100."
+
+msgid "Сначала прекратите огонь."
+msgstr "Agree to a ceasefire first."
+
+msgid "Отношения уже на максимуме."
+msgstr "Relations are already at maximum."
+
+msgid "Договор уже действует."
+msgstr "A deal is already active."
+
+msgid "Сначала проведите переговоры. Нужно 60 отношений."
+msgstr "Hold talks first. Relations must reach 60."
+
+msgid "Кампания уже идёт."
+msgstr "A campaign is already underway."
+
+msgid "До новой кампании: %d кв."
+msgstr "Next campaign in %d qtrs."
+
+msgid "Для кампании нужно не менее 24 бойцов."
+msgstr "A campaign needs at least 24 soldiers."
+
+msgid "Сейчас нет войны."
+msgstr "The countries are at peace."
+
+msgid "Возвращение солдат доступно в мирное время при наличии армии."
+msgstr "Soldiers can return to work when there is an army and the countries are at peace."
+
+msgid "Кампания %d/4 · прогресс %d/55 · потери 3 бойца"
+msgstr "Campaign %d/4 · progress %d/55 · 3 soldiers lost"
+
+msgid "Кампания успешна: склад +24 материала, +4 оборудования. Армия остаётся на содержании."
+msgstr "Campaign won: +24 materials and +4 equipment. The army still needs upkeep."
+
+msgid "Кампания не удалась. Награды нет; состояние приграничного региона −8."
+msgstr "Campaign lost. No reward. Border region condition −8."
+
+msgid "Низкая дисциплина: беспорядки армии. Состояние приграничного региона −3."
+msgstr "Low discipline caused army unrest. Border region condition −3."
+
+msgid "Пограничный налёт: слабая оборона и плохие отношения. Состояние региона −6."
+msgstr "Weak defences and poor relations led to a border raid. Region condition −6."
+
+msgid "Добро пожаловать. Найдите ограничение роста и выберите первый проект."
+msgstr "Welcome. Find what is holding the island back and pick your first project."
+
+msgid "Зелёная долина"
+msgstr "Green Valley"
+
+msgid "Земля и продовольствие"
+msgstr "Land and food"
+
+msgid "Речной узел"
+msgstr "River Junction"
+
+msgid "Промышленность и маршруты"
+msgstr "Industry and routes"
+
+msgid "Приморье"
+msgstr "Seabrook"
+
+msgid "Образование и торговля"
+msgstr "Education and trade"
+
+msgid "Выберите проект для развития региона."
+msgstr "Choose a regional project."
+
+msgid "Некорректный формат команды."
+msgstr "Invalid command format."
+
+msgid "Команда адресована другой стране."
+msgstr "This command belongs to another country."
+
+msgid "Команда относится к другому кварталу."
+msgstr "This command belongs to another quarter."
+
+msgid "Не хватает денег в казне."
+msgstr "Not enough coins in the treasury."
+
+msgid "Поставки недоступны."
+msgstr "Supplies unavailable."
+
+msgid "Некорректные параметры проекта."
+msgstr "Invalid project settings."
+
+msgid "Неизвестный проект или регион."
+msgstr "Unknown project or region."
+
+msgid "В регионе уже исполняется проект."
+msgstr "A project is already underway here."
+
+msgid "Вторую бригаду можно нанять для дороги от полей к рынку."
+msgstr "You can hire a second crew for the fields-to-market road."
+
+msgid "Этот показатель уже достиг максимума."
+msgstr "This indicator is already at maximum."
+
+msgid "Недостаточно денег в казне."
+msgstr "The treasury is short of coins."
+
+msgid "Не хватает ресурса: "
+msgstr "Missing resource: "
+
+msgid "Начат проект «%s»: %s. Расход %d."
+msgstr "Started “%s”: %s. Cost %d."
+
+msgid "Некорректная ставка налога."
+msgstr "Invalid tax rate."
+
+msgid "Налог должен быть 10, 20 или 30%."
+msgstr "Choose a tax rate of 10, 20 or 30%."
+
+msgid "Некорректная торговая политика."
+msgstr "Invalid trade policy."
+
+msgid "Неизвестная торговая политика."
+msgstr "Unknown trade policy."
+
+msgid "Выберите выплаты 0, 15 или 35 за квартал."
+msgstr "Choose family payments of 0, 15 or 35 per quarter."
+
+msgid "Некорректный режим аварийного займа."
+msgstr "Invalid emergency loan setting."
+
+msgid "Сумма должна быть целым числом от 1 до 300."
+msgstr "Enter a whole number from 1 to 300."
+
+msgid "Общий долг не может превышать 300."
+msgstr "Total debt cannot exceed 300."
+
+msgid "Погашение ограничено долгом и доступной казной."
+msgstr "Repayment cannot exceed the debt or available treasury funds."
+
+msgid "Некорректный ответ на событие."
+msgstr "Invalid event response."
+
+msgid "Это событие больше не ожидает решения."
+msgstr "This event no longer needs a response."
+
+msgid "Неизвестный ответ на событие."
+msgstr "Unknown event response."
+
+msgid "Для продажи нужны мир и 8 еды на складе."
+msgstr "Selling grain needs peace and 8 food in storage."
+
+msgid "Недостаточно средств для этого ответа."
+msgstr "Not enough money for this response."
+
+msgid "%s: %s (−%d из казны)."
+msgstr "%s: %s (−%d from the treasury)."
+
+msgid "Неизвестная команда."
+msgstr "Unknown command."
+
+msgid "Повторная или некорректная команда."
+msgstr "Duplicate or invalid command."
+
+msgid "Выберите одну меру для рынка."
+msgstr "Choose one market action."
+
+msgid "%s: начат проект «%s». Из казны — %d монет."
+msgstr "%s: work started on “%s”. Treasury cost: %d coins."
+
+msgid "Сначала выберите ответ на событие."
+msgstr "Choose an event response first."
+
+msgid "Корабль вернулся. В порту разгрузили 3 станка."
+msgstr "The ship returned and unloaded 3 machines at port."
+
+msgid "Сосед привёз еду. Предприятия купили %d ед. за %d монет."
+msgstr "Your neighbour delivered food. Businesses bought %d units for %d coins."
+
+msgid "Груз не пришёл. "
+msgstr "Cargo did not arrive. "
+
+msgid "Поставки перекрыты."
+msgstr "Deliveries blocked."
+
+msgid "Предприятиям не хватило денег на закупку."
+msgstr "Businesses could not afford the purchase."
+
+msgid " Договор завершён."
+msgstr " Deal ended."
+
+msgid "Поставки прекращены из-за войны."
+msgstr "War stopped deliveries."
+
+msgid "%s: в домах зажглись окна. Новая мощность дала ещё %d ед. энергии."
+msgstr "%s: windows lit up. The new capacity supplied %d extra power."
+
+msgid "%s: окна погасли. В этом квартале расширение станции не дало дополнительной энергии."
+msgstr "%s: windows went dark. The plant expansion supplied no extra power this quarter."
+
+msgid "Энергия: обеспечено %d%% потребности"
+msgstr "Power: %d%% of demand met"
+
+msgid "Доступность дорог %d%% · состояние %d%%"
+msgstr "Road access %d%% · condition %d%%"
+
+msgid "Для обязательных расходов взят заём %d; долг теперь %d."
+msgstr "Borrowed %d to cover bills. Debt is now %d."
+
+msgid "Не профинансировано обязательств: %d. Состояние активов снижается быстрее."
+msgstr "Unpaid bills: %d. Facilities wear out faster."
+
+msgid "Станция готова. Мощность"
+msgstr "Plant ready. Capacity"
+
+msgid "Дорога открыта. Доступность"
+msgstr "Road open. Access"
+
+msgid "Колледж открыт. Навыки"
+msgstr "College open. Skills"
+
+msgid "Ремонт завершён. Состояние"
+msgstr "Repairs done. Condition"
+
+msgid "Производство учтёт это на следующем ходу."
+msgstr "Production changes next turn."
+
+msgid "Доставка в этом квартале уже учла новую дорогу."
+msgstr "Deliveries already used the new road this quarter."
+
+msgid "Первый выпуск — со следующего хода, если хватит топлива."
+msgstr "First output comes next turn if fuel is available."
+
+msgid "Завершён проект «%s» в регионе %s. %s"
+msgstr "Completed “%s” in %s. %s"
+
+msgid "Выпускники вернулись на поля и открыли теплицу. Первый урожай — со следующего хода."
+msgstr "Graduates came back to the fields and opened a greenhouse. First harvest next turn."
+
+msgid "Ребята с полей уехали в городской колледж. Через два хода они откроют теплицу дома."
+msgstr "Students left the fields for town college. In two turns they will return to open a greenhouse."
+
+msgid "Энергии хватает: доступно %d, нужно %d."
+msgstr "Enough power: %d available, %d needed."
+
+msgid "Не хватает энергии: доступно %d, нужно %d. Нехватка ограничивает выпуск."
+msgstr "Power shortage: %d available, %d needed. Low power limits output."
+
+msgid "Жители приобрели: еда %d из %d, услуги %d из %d. Благополучие: %d → %d; оно зависит от покупок, а не напрямую от ставки налога."
+msgstr "Residents bought %d of %d food and %d of %d services. Well-being: %d → %d. Purchases determine well-being."
+
+msgid "Казна %d → %d (%+d). Налоги +%d, содержание −%d, выплаты жителям −%d, проценты −%d, решения −%d, займы +%d, погашение −%d."
+msgstr "Treasury %d → %d (%+d). Taxes +%d, upkeep −%d, family payments −%d, interest −%d, decisions −%d, loans +%d, repayments −%d."
+
+msgid "Выплаты жителям: план %d, выплачено %d. Не хватает %d; займами социальные выплаты автоматически не покрываются."
+msgstr "Family payments: %d planned, %d paid. Short by %d. Loans do not automatically cover these payments."
+
+msgid "Налог %d%%: из зарплат в казну поступило %d монет."
+msgstr "Tax at %d%% brought %d wage coins into the treasury."
+
+msgid "Предприятия купили %d топлива и %d еды, продали %d материалов. Выручка %d — у предприятий."
+msgstr "Businesses bought %d fuel and %d food, and sold %d materials. Businesses kept %d in revenue."
+
+msgid "Жителям перевели %d из запланированных %d монет на покупки."
+msgstr "Families received %d of the %d coins planned for purchases."
+
+msgid "Долг %d → %d. За квартал уплачено процентов: %d."
+msgstr "Debt %d → %d. Interest paid this quarter: %d."
+
+msgid "Аварийный заём %s. Автоматически занято: %d."
+msgstr "Emergency borrowing %s. Borrowed automatically: %d."
+
+msgid "включён"
+msgstr "enabled"
+
+msgid "выключен"
+msgstr "disabled"
+
+msgid "%s: строится %s. Осталось кварталов: %d."
+msgstr "%s: building %s. Quarters left: %d."
+
+msgid "Казна %d → %d. Налоги +%d, содержание −%d, выплаты −%d, проценты −%d"
+msgstr "Treasury %d → %d. Taxes +%d, upkeep −%d, payments −%d, interest −%d"
+
+msgid ", решения −%d"
+msgstr ", decisions −%d"
+
+msgid ", займы +%d"
+msgstr ", loans +%d"
+
+msgid ", погашение −%d"
+msgstr ", repaid −%d"
+
+msgid "Ярмарка ждёт мира"
+msgstr "The fair needs peace"
+
+msgid "Семьям не хватило еды"
+msgstr "Families ran short of food"
+
+msgid "Остались неоплаченные счета"
+msgstr "Some bills went unpaid"
+
+msgid "В этом квартале понадобился заём"
+msgstr "A loan was needed this quarter"
+
+msgid "Включено обслуживание: один доступный ремонт худшего свободного региона ниже 70% за квартал. "
+msgstr "With maintenance: each quarter, repair the worst available region below 70%, if affordable. "
+
+msgid "Без новых ремонтов. "
+msgstr "No new repairs. "
+
+msgid "Один условный сценарий: налоги, торговля, лимит выплат и режим аварийного кредита сохраняются. Начатые проекты завершаются. Начатая кампания продолжается по правилам; новые решения безопасности не выбираются. Кроме указанного обслуживания, новые проекты, ручные займы, погашения и платные ответы на события не выбираются. Это результат модели, а не предсказание."
+msgstr "This scenario keeps taxes, trade, payment caps and emergency borrowing as they are. Existing projects finish and an ongoing campaign continues. There are no new security actions. Apart from the maintenance shown, there are no new projects, manual loans, repayments or paid event responses. This is one possible outcome of the model."
+
+msgid "Сухой сезон"
+msgstr "Dry season"
+
+msgid "Осадков меньше обычного. В ближайшие два квартала сельское хозяйство выпустит меньше продовольствия. Можно профинансировать защиту посевов."
+msgstr "Less rain means less food from farms for two quarters. You can fund irrigation to protect crops."
+
+msgid "Поддержать орошение"
+msgstr "Fund irrigation"
+
+msgid "Использовать резервы"
+msgstr "Use reserves"
+
+msgid "Пиковая нагрузка"
+msgstr "Peak demand"
+
+msgid "Электросеть перегружена. В этом квартале часть мощности будет недоступна; аварийная бригада может восстановить снабжение."
+msgstr "The grid is overloaded. Some capacity is unavailable this quarter. A repair crew can restore supply."
+
+msgid "Оплатить аварийный ремонт"
+msgstr "Pay for emergency repairs"
+
+msgid "Пережить ограничение"
+msgstr "Accept the power limit"
+
+msgid "Задержки на границе"
+msgstr "Border delays"
+
+msgid "Топливные поставки временно сокращены. Дополнительные расходы позволят использовать обходной маршрут."
+msgstr "Fuel shipments are temporarily reduced. Pay extra to reroute deliveries."
+
+msgid "Оплатить обходной маршрут"
+msgstr "Pay to reroute"
+
+msgid "Использовать запас топлива"
+msgstr "Use fuel reserves"
+
+msgid "Программа обмена"
+msgstr "Exchange programme"
+
+msgid "Университеты соседней страны предлагают обучение преподавателей. Программа добавит три пункта квалификации каждому региону."
+msgstr "Universities next door offer to train teachers. Joining adds three skill points to every region."
+
+msgid "Присоединиться к программе"
+msgstr "Join the exchange"
+
+msgid "Сохранить средства"
+msgstr "Keep the funds"
+
+msgid "Новые покупатели"
+msgstr "New buyers"
+
+msgid "Северный союз готов принять дополнительную партию материалов. Торговая миссия откроет разовый заказ; для продажи нужны свободные материалы."
+msgstr "The Northern Union wants an extra shipment of materials. A trade mission opens a one-off order if you have materials to sell."
+
+msgid "Отправить торговую миссию"
+msgstr "Send a trade mission"
+
+msgid "Оставить текущие контракты"
+msgstr "Keep current contracts"
+
+msgid "Сезонная заболеваемость"
+msgstr "Seasonal illness"
+
+msgid "На два квартала снижается доступность работников сферы услуг. Поддержка местных служб поможет сохранить обычный выпуск."
+msgstr "Fewer service workers are available for two quarters. Support local clinics to maintain output."
+
+msgid "Поддержать медицинские службы"
+msgstr "Support local clinics"
+
+msgid "Принять временное снижение"
+msgstr "Accept lower output"
+
+msgid "Сеть ремонтных мастерских"
+msgstr "Repair workshops"
+
+msgid "Местные предприятия предлагают программу профилактики. Она восстановит восемь пунктов состояния инфраструктуры во всех регионах."
+msgstr "Businesses propose a maintenance programme. It restores eight condition points in every region."
+
+msgid "Софинансировать программу"
+msgstr "Help fund maintenance"
+
+msgid "Отложить программу"
+msgstr "Delay the programme"
+
+msgid "Размытые дороги"
+msgstr "Washed-out roads"
+
+msgid "Паводок затруднил перевозки. Выпуск материалов снизится на два квартала, если не организовать временные переправы."
+msgstr "Floodwater has slowed freight. Material output falls for two quarters unless you set up temporary crossings."
+
+msgid "Организовать переправы"
+msgstr "Set up crossings"
+
+msgid "Дождаться спада воды"
+msgstr "Wait for waters to fall"
+
+msgid "Партия оборудования"
+msgstr "Equipment shipment"
+
+msgid "Прибрежная лига предлагает пять единиц оборудования за 24 бюджетные единицы. Передача предприятиям позволит использовать его в будущих проектах."
+msgstr "The Coastal League offers five equipment for 24 treasury coins. Pass the equipment to businesses for future projects."
+
+msgid "Закупить оборудование"
+msgstr "Buy equipment"
+
+msgid "Отказаться от закупки"
+msgstr "Skip the purchase"
+
+msgid "Продовольственный резерв"
+msgstr "Food reserve"
+
+msgid "Сосед предлагает продать двадцать единиц продовольствия за 30 бюджетных единиц. Запас может пригодиться при неурожае."
+msgstr "Your neighbour offers 20 food for 30 treasury coins. Extra reserves may help if the harvest fails."
+
+msgid "Пополнить резерв"
+msgstr "Restock the reserve"
+
+msgid "Проверка топливных терминалов"
+msgstr "Fuel terminal inspection"
+
+msgid "Плановая проверка ограничит импорт топлива на один квартал. Можно временно перенаправить поставки."
+msgstr "A scheduled inspection cuts fuel imports for one quarter. You can reroute supplies temporarily."
+
+msgid "Перенаправить поставки"
+msgstr "Reroute deliveries"
+
+msgid "Обойтись запасами"
+msgstr "Use existing stocks"
+
+msgid "Стажировки на предприятиях"
+msgstr "Work placements"
+
+msgid "Производители предлагают совместные стажировки. Три пункта квалификации в каждом регионе помогут расширить доступность услуг."
+msgstr "Producers offer joint work placements. Three skill points in every region can expand access to services."
+
+msgid "Оплатить стажировки"
+msgstr "Fund placements"
+
+msgid "Вернуться к этому позже"
+msgstr "Revisit later"
+
+msgid "Язык"
+msgstr "Language"
+
+msgid "Сменить язык"
+msgstr "Change language"
+
+msgid "Старт острова"
+msgstr "Island setup"
+
+msgid "Электросеть"
+msgstr "Power grid"
+
+msgid "Другой остров"
+msgstr "Reroll island"
+
+msgid "Первый ход без новых решений"
+msgstr "First turn if you take no action"
+
+msgid "Настроить остров"
+msgstr "Customize"
+
+msgid "Играть"
+msgstr "Play"
+
+msgid "Снять очко · %s"
+msgstr "Remove a point · %s"
+
+msgid "Вложить очко · %s"
+msgstr "Add a point · %s"
+
+msgid "Остров № %d"
+msgstr "Island #%d"
+
+msgid "Урожай · %d еды"
+msgstr "Harvest · %d food"
+
+msgid "Выработка · %d"
+msgstr "Output · %d power"
+
+msgid "На старте · %d монет"
+msgstr "Start with %d coins"
+
+msgid "Вложено очков · %d из %d"
+msgstr "Points invested · %d of %d"
+
+msgid "К исходному острову · %s"
+msgstr "Change from starting island · %s"
+
+msgid "Все %d очков вложены · нажми «−»"
+msgstr "All %d spent · tap − to free a point"
+
+msgid "Свободные очки · %d из %d"
+msgstr "Points left · %d of %d"
+
+msgid "Вернуть исходные"
+msgstr "Reset to seed"
+
+msgid "Старт № %d · поля %d, энергия %d, казна %d"
+msgstr "Start #%d · fields %d, grid %d, treasury %d"
+
+msgid "Сначала жители"
+msgstr "Locals first"
+
+msgid "Бронь гостям"
+msgstr "Book for guests"
+
+msgid "Сначала откройте ярмарку."
+msgstr "Open the fair first."
+
+msgid "Выберите, кому оставить места."
+msgstr "Choose who gets the tickets."
+
+msgid "Ярмарка · %s"
+msgstr "Fair · %s"
+
+msgid "Паром на ярмарку"
+msgstr "Ferry to the fair"
+
+msgid "Пассажирский паром. Выбрать места на ярмарке"
+msgstr "Passenger ferry. Choose who gets fair tickets"
+
+msgid "Итог · жителям %d, гостям %d. От гостей +%d"
+msgstr "Last turn · %d locals, %d guests. Guest sales +%d"
+
+msgid "Паром остался в порту из-за войны."
+msgstr "The ferry stayed in port during the war."
+
+msgid "Ярмарка открыта"
+msgstr "The fair is open"
+
+msgid "На ход %d"
+msgstr "Turn %d"
+
+msgid "Жителям"
+msgstr "Locals"
+
+msgid "Гостям"
+msgstr "Guests"
+
+msgid "Жителям %d, гостям %d, от гостей предприятиям +%d"
+msgstr "%d local tickets, %d visitor tickets, +%d for businesses from guests"
+
+msgid "Гости"
+msgstr "Guests"
+
+msgid "Фирмам\nот гостей"
+msgstr "To firms\nfrom guests"
+
+msgid "Гости займут свободные места."
+msgstr "Guests can take the spare places."
+
+msgid "Для ярмарки нужны услуги."
+msgstr "The fair needs local services."
+
+msgid "Бронь гостям оставит меньше мест жителям."
+msgstr "Booking for guests leaves fewer places for locals."
+
+msgid "Ответьте на событие для прогноза рейса."
+msgstr "Respond to the event to see the forecast."
+
+msgid "Во время войны паром не ходит."
+msgstr "The ferry stays in port during a war."
+
+msgid "Морской колледж · %d монет"
+msgstr "Maritime college · %d coins"
+
+msgid "Билеты гостей ярмарки"
+msgstr "Fair tickets bought by visitors"
+
+msgid "Места на ярмарке используют услуги. Гостям досталось %d, предприятия получили %d монет.\n"
+msgstr "Fair tickets use local services. Visitors bought %d tickets and paid businesses %d coins.\n"
+
+msgid "Река мелеет"
+msgstr "River running low"
+
+msgid "Мигают окна"
+msgstr "Lights flickering"
+
+msgid "Пустить воду"
+msgstr "Irrigate the fields"
+
+msgid "Проверить сеть"
+msgstr "Inspect the grid"
+
+msgid "Оставить зерно"
+msgstr "Keep the grain"
+
+msgid "Переждать пик"
+msgstr "Ride out the peak"
+
+msgid "Продать соседу"
+msgstr "Sell to a neighbour"
+
+msgid "Вода вернулась"
+msgstr "Water returns"
+
+msgid "Сеть в норме"
+msgstr "Grid back to normal"
+
+msgid "Пришла засуха"
+msgstr "Drought arrives"
+
+msgid "Пик нагрузки"
+msgstr "Power surge"
+
+msgid "Полив сработал"
+msgstr "Irrigation worked"
+
+msgid "Сеть выдержала"
+msgstr "Grid held up"
+
+msgid "Урожай в засуху"
+msgstr "Dry-season harvest"
+
+msgid "Сеть под нагрузкой"
+msgstr "Grid under strain"
+
+msgid "Этот предвестник уже прошёл."
+msgstr "This warning has passed."
+
+msgid "Выберите меру для этого предвестника."
+msgstr "Choose a response to this warning."
+
+msgid "Через ход возможна засуха. Полив защитит урожай."
+msgstr "A drought may hit in one turn. Irrigation protects the crops."
+
+msgid "Через ход возможна перегрузка. Проверка защитит сеть."
+msgstr "Demand may spike in one turn. An inspection protects the grid."
+
+msgid " · −%d из казны"
+msgstr " · −%d treasury"
+
+msgid "%d зерна соседу · +%d фермам"
+msgstr "Sell %d grain · +%d for farms"
+
+msgid "Без полива урожай сократится на два хода."
+msgstr "Without irrigation, crops will suffer for two turns."
+
+msgid "Без ремонта часть сети отключится на ход."
+msgstr "Without repairs, some power will be lost for a turn."
+
+msgid "%d зерна у соседа. Фермы получили %d монет."
+msgstr "The neighbour bought %d grain. Farms earned %d coins."
+
+msgid "Подготовка стоила %d монет. Угроза миновала."
+msgstr "Preparation cost %d coins. The danger passed."
+
+msgid "Вода из канала доходит до полей."
+msgstr "The canal is bringing water to the fields."
+
+msgid "Бригада сохранила мощность сети."
+msgstr "The crew kept the grid at full capacity."
+
+msgid "Засуха уменьшает урожай. Семьи могут покупать запасы."
+msgstr "The drought cuts the harvest. Families can buy grain from stores."
+
+msgid "Часть мощности сети временно недоступна."
+msgstr "Part of the grid is temporarily offline."
+
+msgid "В этом сезоне засухи нет."
+msgstr "The dry spell passed this season."
+
+msgid "Перегрузки в этом сезоне нет."
+msgstr "Demand stayed within capacity this season."
+
+msgid "Поля дали %d еды."
+msgstr "The fields produced %d food."
+
+msgid "Доступно %d энергии. Районам нужно %d."
+msgstr "%d power available. Districts need %d."
+
+msgid "Семьи купили всю нужную еду."
+msgstr "Families bought all the food they needed."
+
+msgid "Семьям не хватило денег на еду."
+msgstr "Families could not afford all their food."
+
+msgid "На прилавке не хватило еды."
+msgstr "The market ran short of food."
+
+msgid "После хода увидите урожай."
+msgstr "Finish the turn to see the harvest."
+
+msgid "После хода увидите выработку."
+msgstr "Finish the turn to see the power supply."
+
+msgid "Продажа зерна соседу"
+msgstr "Grain sold to the neighbour"
+
+msgid "Подготовка полива"
+msgstr "Irrigation work"
+
+msgid "Проверка электросети"
+msgstr "Grid inspection"
+
+msgid "Перенести партию"
+msgstr "Transfer game"
+
+msgid "Конфиденциальность"
+msgstr "Privacy"
+
+msgid "Долгий горизонт работает без аккаунта. Остров, решения и настройки хранятся в памяти устройства. В игре нет рекламы, аналитики и покупок."
+msgstr "Long Horizon needs no account. Your island, choices and settings are stored on this device. The game has no ads, analytics or purchases."
+
+msgid "Код переноса содержит вашу партию. Игра записывает или читает его в буфере обмена только по нажатию. Очистить локальную копию можно в настройках Android, в разделе данных приложения."
+msgstr "The transfer code contains your game. The game reads or writes the clipboard only when you ask. To erase local data, open the app storage settings in Android."
+
+msgid "Скопируйте код в одной версии игры и откройте его в другой на этом устройстве."
+msgstr "Copy the code in one version of the game and open it in the other on this device."
+
+msgid "Скопировать мою партию"
+msgstr "Copy my game"
+
+msgid "Код скопирован."
+msgstr "Code copied."
+
+msgid "Загрузить эту партию"
+msgstr "Load this game"
+
+msgid "Прочитать код из буфера"
+msgstr "Read clipboard code"
+
+msgid "Остров %d · сыграно кварталов %d. Заменить текущую партию?"
+msgstr "Island %d · %d quarters played. Replace the current game?"
+
+msgid "В буфере нет корректного кода партии."
+msgstr "The clipboard does not contain a valid game code."
+
+msgid "По вопросам данных напишите разработчику по адресу поддержки в Google Play."
+msgstr "For questions about your data, contact the developer using the support email on Google Play."
+
+msgid "Лицензии"
+msgstr "Licenses"
+
+msgid "Посмотреть заставку"
+msgstr "Watch the intro"
+
+msgid "Следующий ход"
+msgstr "Next turn"
+
+msgid "Этот ход"
+msgstr "This turn"
+
+msgid "К первой ярмарке"
+msgstr "Our first fair"
+
+msgid "Свет"
+msgstr "Power"
+
+msgid "Соседи"
+msgstr "Neighbours"
+
+msgid "Доставка"
+msgstr "Delivery"
+
+msgid "Купят больше"
+msgstr "Will buy more"
+
+msgid "Купят меньше"
+msgstr "Will buy less"
+
+msgid "Повторить"
+msgstr "Replay"
+
+msgid "Через ход · одна бригада"
+msgstr "Next turn · one crew"
+
+msgid "Через ход · две бригады"
+msgstr "Next turn · two crews"
+
+msgid "Прогноз плана"
+msgstr "Your plan: forecast"
+
+msgid "После зимы запасы еды пусты."
+msgstr "Winter has emptied the food stores."
+
+msgid "Груз ждёт мира"
+msgstr "Cargo awaits peace"
+
+msgid "%s\n%d х."
+msgstr "%s\n%d qtr."
+
+msgid "%s. До завершения: %d ходов."
+msgstr "%s. Quarters until completion: %d."
+
+msgid "Затем нужен ход на выработку и топливо."
+msgstr "Generation needs fuel and starts the following turn."
+
+msgid "Выпускники"
+msgstr "Graduates"
+
+msgid "Станки"
+msgstr "Machinery"
+
+msgid "%s. На рынке %d еды. Семьи купили %d из %d."
+msgstr "%s. Market food: %d. Families bought %d of %d needed."
+
+msgid "Доходы должны покрывать счета и выплаты"
+msgstr "Income must cover bills and support"
+
+msgid "Три хода: еда, оплаченные счета и мир."
+msgstr "Three turns: food, paid bills and peace."
+
+msgid "Дальше — еда, оплаченные счета и мир."
+msgstr "Next: food, paid bills and peace."
+
+msgid "Учебный остров в новой игре"
+msgstr "Learning island in new games"
+
+msgid "Показывать доставку по шагам"
+msgstr "Show deliveries step by step"
+
+msgid "За ход: хуже"
+msgstr "This turn: worse"
+
+msgid "За ход: без перемен"
+msgstr "This turn: unchanged"
+
+msgid "За ход: лучше"
+msgstr "This turn: better"
+
+msgid "Изменить меру"
+msgstr "Change measure"
+
+msgid "Еда от соседей"
+msgstr "Food from neighbours"
+
+msgid "Начните с поставок в порт."
+msgstr "Start with supplies to the port."
+
+msgid "Дорога помогла"
+msgstr "The road helped"
+
+msgid "Купили больше"
+msgstr "Bought more"
+
+msgid "Купили меньше"
+msgstr "Bought less"
+
+msgid "Первый урожай"
+msgstr "First harvest"
+
+msgid "Свет и соседи"
+msgstr "Power and neighbours"
+
+msgid "Доходы и рост"
+msgstr "Income and growth"
+
+msgid "Своя стратегия"
+msgstr "Your own strategy"
+
+msgid "Доставьте урожай на рынок."
+msgstr "Bring the harvest to market."
+
+msgid "Дайте городу свет."
+msgstr "Bring power to the town."
+
+msgid "Соедините рынок, город и порт."
+msgstr "Connect the market, town and port."
+
+msgid "Готовьте ярмарку и выбирайте свой путь."
+msgstr "Prepare the fair and choose your own path."
+
+msgid "Дорога и первая поставка"
+msgstr "A road and the first delivery"
+
+msgid "Станции и договоры"
+msgstr "Power stations and supply deals"
+
+msgid "Бюджет, кредиты и колледжи"
+msgstr "Budget, loans and colleges"
+
+msgid "Дипломатия и безопасность"
+msgstr "Diplomacy and security"
+
+msgid "Открыто: "
+msgstr "Unlocked: "
+
+msgid "Путь острова"
+msgstr "The island journey"
+
+msgid "Путь острова · "
+msgstr "Island journey · "
+
+msgid "Откроется по мере развития острова."
+msgstr "Opens as your island develops."
+
+msgid "Все возможности открыты"
+msgstr "All tools are available"
+
+msgid "Открыть все возможности"
+msgstr "Open all tools"
+
+msgid "%s. На рынке %d еды. Семьи купят %d из %d."
+msgstr "%s. Market food: %d. Families will buy %d of %d needed."
+
+msgid "+20 состояния активов, до 100. Восстанавливает существующие объекты без новых постоянных расходов."
+msgstr "+20 asset condition, up to 100. Restores existing facilities without adding recurring costs."
+
+msgid "Дорога готова — можно заняться светом."
+msgstr "The road is ready. Now you can bring in power."
+
+msgid "Поставки начались — можно заняться светом."
+msgstr "Supplies have arrived. Now you can bring in power."
+
+msgid "В городе появился свет — можно развивать производство и обучение."
+msgstr "The town has power. Now you can develop production and education."
+
+msgid "Рынок, свет и соседи освоены — выбирайте свою стратегию."
+msgstr "Market, power and neighbours are connected. Choose your own strategy."
+
+msgid "Новые возможности открылись со временем. Предыдущие задачи можно завершить позже."
+msgstr "Time has opened new options. You can finish earlier goals later."
+
+msgid "Городская мастерская собирает до 5 единиц за квартал. На каждую нужны 2 материала из начального запаса и 2 энергии. При нехватке электричества выпуск сокращается. Оборудование нужно для строек."
+msgstr "The town workshop assembles up to 5 units per quarter. Each needs 2 opening-stock materials and 2 energy. Power shortages reduce output. Construction uses equipment."
+
+msgid "Поставки еды и топлива из-за границы временно сокращены вдвое. Дополнительные расходы позволят использовать обходной маршрут."
+msgstr "Cross-border food and fuel deliveries are temporarily halved. Paying for an alternative route can preserve supplies."
+
+msgid "Проверка портовых терминалов"
+msgstr "Port terminal inspection"
+
+msgid "Плановая проверка на один квартал сократит вдвое поставки еды и топлива из-за границы. Можно временно перенаправить поставки."
+msgstr "A scheduled inspection halves cross-border food and fuel deliveries for one quarter. You can temporarily reroute supplies."
+
+msgid "Использовать запасы"
+msgstr "Use reserves"
+
+msgid "Почему результаты различаются? Износ уменьшает выпуск → доступных покупок становится меньше → благополучие снижается. Ремонты поддерживают выпуск, но требуют разовых затрат денег, материалов и оборудования. Это простое правило, а не оптимальная стратегия: при нехватке средств оно тоже может не спасти страну."
+msgstr "Why do the results differ? Wear reduces output, leaving less to buy and lowering well-being. Repairs maintain supply but cost coins, materials and equipment once. This simple rule can still fall short when funds are tight."
+
+msgid "В обоих вариантах сохраняются налоги, торговля, выплаты и автозаём. Начатая кампания продолжается, новые решения безопасности не выбираются. Новых электростанций и колледжей, ручных займов и погашений нет; ответы на события — бесплатные. Ремонт: 35 денег, 5 материалов, 1 оборудование; постоянное содержание не растёт. События следуют тому же коду мира."
+msgstr "Both scenarios keep taxes, trade, payments and auto-borrowing. An ongoing campaign continues. Neither starts new security actions, power plants, colleges, manual loans or repayments. Events take the free response. A repair costs 35 coins, 5 materials and 1 equipment, with no added recurring upkeep. Events use the same world code."
+
+msgid "Городская мастерская собирает до 5 единиц за квартал. На каждую нужны 2 материала из начального запаса и 2 энергии, оставшиеся после основного производства. При нехватке электричества выпуск сокращается. Оборудование нужно для строек."
+msgstr "The town workshop assembles up to 5 units per quarter. Each needs 2 opening-stock materials and 2 energy left after essential production. Power shortages reduce output. Construction uses equipment."
+
+msgid "Энергия идёт местным производствам и соседним районам."
+msgstr "Power supplies local production and neighbouring districts."
+
+msgid " · %d монет"
+msgstr " · %d coins"
+
+msgid "Армия набрана"
+msgstr "Troops recruited"
+
+msgid "Армия несёт потери и требует содержания. Производство и импорт ограничены."
+msgstr "The army takes losses and needs upkeep. Production and imports are restricted."
+
+msgid "Армия обучена"
+msgstr "Troops trained"
+
+msgid "Армия стала меньше, её содержание снизилось. Состояние границы зависит и от отношений с соседом."
+msgstr "The army is smaller and costs less to maintain. Border safety also depends on relations with the neighbour."
+
+msgid "Беспорядки армии"
+msgstr "Army unrest"
+
+msgid "Болезнь временно ограничивает доступность услуг."
+msgstr "Illness temporarily limits service capacity."
+
+msgid "Болезнь ограничивала возможный выпуск услуг."
+msgstr "Illness limited potential service output."
+
+msgid "В этом квартале по границе проходило меньше еды и топлива."
+msgstr "Border capacity for food and fuel was reduced this quarter."
+
+msgid "Взят аварийный заём"
+msgstr "Emergency loan taken"
+
+msgid "Во время войны пассажирских рейсов нет."
+msgstr "Passenger ferries do not run during war."
+
+msgid "Военные ограничения сняты. Армия продолжает требовать содержания."
+msgstr "Wartime restrictions are lifted. The army still needs upkeep."
+
+msgid "Возвращено %d. На эту часть долга проценты больше не начисляются."
+msgstr "%d repaid. That part of the debt no longer accrues interest."
+
+msgid "Война требует содержания, сокращает производство и ограничивает поставки."
+msgstr "War costs money, reduces production and restricts deliveries."
+
+msgid "Восстановлены существующие объекты. Новых постоянных расходов нет."
+msgstr "Existing facilities were restored. There is no added recurring cost."
+
+msgid "Восстановлены существующие объекты. Это не новая постройка и не новая плата за содержание."
+msgstr "Existing facilities were restored. This adds neither a new building nor a new upkeep charge."
+
+msgid "Выплаты сокращены"
+msgstr "Payments reduced"
+
+msgid "Выпуск ограничен мощностью, состоянием станций, топливом и передачей по сети."
+msgstr "Output depends on plant capacity, condition, fuel and grid transfers."
+
+msgid "Выпускники дома"
+msgstr "Graduates are home"
+
+msgid "Гости на ярмарке"
+msgstr "Guests at the fair"
+
+msgid "Гости оплатили места. Каждое место использует одну единицу услуг."
+msgstr "Guests paid for places. Each place uses one unit of services."
+
+msgid "Граница задерживает груз"
+msgstr "Cargo delayed at the border"
+
+msgid "Груз по договору не пришёл"
+msgstr "Contract cargo did not arrive"
+
+msgid "Деньги и запасы на это предложение не потрачены."
+msgstr "No money or stocks were spent on this offer."
+
+msgid "Деньги — семьям"
+msgstr "Money for families"
+
+msgid "Для заказа нужны материалы сверх строительного резерва."
+msgstr "The order needs materials above the building reserve."
+
+msgid "До шести мест забронировано для гостей. Для жителей может остаться меньше услуг."
+msgstr "Up to six places are reserved for visitors. Fewer services may remain for residents."
+
+msgid "Договор завершён"
+msgstr "Contract ended"
+
+msgid "Договор подписан"
+msgstr "Contract signed"
+
+msgid "Договор прекращён войной."
+msgstr "War ended the contract."
+
+msgid "Долг погашен"
+msgstr "Debt repaid"
+
+msgid "Дорога открыта"
+msgstr "Road opened"
+
+msgid "Еда закуплена"
+msgstr "Food purchased"
+
+msgid "Еда поступает на общий рынок; семьи покупают её за свои деньги."
+msgstr "Food reaches the shared market. Families buy it with their own money."
+
+msgid "Еда прибыла"
+msgstr "Food arrived"
+
+msgid "Есть неоплаченные проценты. Сам по себе этот долг не портит уже обслуженные дороги."
+msgstr "Interest remains unpaid. This debt alone does not damage roads whose maintenance was paid."
+
+msgid "Жители покупают услуги первыми."
+msgstr "Residents buy services first."
+
+msgid "За %d материалов предприятия получили %d монет. Это не прямой доход казны."
+msgstr "For %d materials, businesses received %d coins. This is not direct treasury income."
+
+msgid "За местное обучение платим предприятиям острова."
+msgstr "Local training is paid to businesses on the island."
+
+msgid "За прошедший ход"
+msgstr "Last turn"
+
+msgid "Заказ на материалы"
+msgstr "Materials order"
+
+msgid "Запас еды от соседа"
+msgstr "Food reserve from a neighbour"
+
+msgid "Засуха на полях"
+msgstr "Drought in the fields"
+
+msgid "Затопленная переправа ограничивала выпуск материалов."
+msgstr "The flooded crossing limited material output."
+
+msgid "Защита оплачена"
+msgstr "Protection funded"
+
+msgid "Защита подготовлена заранее. Угроза может не наступить."
+msgstr "Protection was prepared in advance. The threat may not materialise."
+
+msgid "Заём покрывает нехватку на обязательные расходы в пределах общего лимита долга."
+msgstr "Credit covers shortfalls in mandatory bills within the total debt limit."
+
+msgid "Заём получен"
+msgstr "Loan received"
+
+msgid "Зерно отправляется сейчас, станки прибудут позднее. Война задерживает обратный рейс."
+msgstr "Grain leaves now. Equipment arrives later. War delays the return voyage."
+
+msgid "Зерно продано за деньги предприятий. Остальной запас сохранён."
+msgstr "Grain was sold for business income. The remaining stocks were kept."
+
+msgid "Из казны оплачено %d еды. Наличие еды ещё не означает, что все смогут её купить."
+msgstr "The treasury paid for %d food. Having food available does not mean everyone can afford it."
+
+msgid "Из казны семьям переведено %d монет на покупки."
+msgstr "The treasury transferred %d coins to families for purchases."
+
+msgid "Импорт еды и экспорт материалов работают независимо. Фактические грузы показаны отдельно."
+msgstr "Food imports and material exports work independently. Actual cargo is shown separately."
+
+msgid "Казна без изменений"
+msgstr "Treasury unchanged"
+
+msgid "Казна пополнена на %d. Это долг, а не заработанный доход."
+msgstr "%d added to the treasury. This is debt, not earned income."
+
+msgid "Казна пополнилась"
+msgstr "Treasury increased"
+
+msgid "Казна уменьшилась"
+msgstr "Treasury decreased"
+
+msgid "Кампания завершена"
+msgstr "Campaign ended"
+
+msgid "Кампания началась"
+msgstr "Campaign started"
+
+msgid "Кампания не удалась"
+msgstr "Campaign failed"
+
+msgid "Кампания продолжается"
+msgstr "Campaign continues"
+
+msgid "Квалификация уже на максимуме."
+msgstr "Skills are already at the maximum."
+
+msgid "Колледж открыт"
+msgstr "College opened"
+
+msgid "Кредитная линия изменена"
+msgstr "Credit line changed"
+
+msgid "Маршруты изменены"
+msgstr "Routes changed"
+
+msgid "Мастерская ждёт энергии"
+msgstr "Workshop needs power"
+
+msgid "Мастерская работает"
+msgstr "Workshop is working"
+
+msgid "Мастерские восстанавливают объекты во всех районах."
+msgstr "Workshops restore facilities in every district."
+
+msgid "Материалы и деньги выделены. Результат появится после завершения работ."
+msgstr "Materials and money were allocated. The result arrives when work is complete."
+
+msgid "Материалы отправлены"
+msgstr "Materials shipped"
+
+msgid "Меры рынка"
+msgstr "Market measures"
+
+msgid "Места распределены"
+msgstr "Places allocated"
+
+msgid "Миссия за 12 монет откроет продажу до 15 материалов по 4. Резерв 25 остаётся для строек; выручка поступает предприятиям."
+msgstr "A 12-coin mission sells up to 15 materials at 4 each. A reserve of 25 stays for construction. Businesses receive the proceeds."
+
+msgid "Можно включить оба. Покупки и выручка — у предприятий."
+msgstr "Both can be enabled. Businesses pay for imports and receive sales income."
+
+msgid "На карте: %s. Посмотреть причину и результат"
+msgstr "On the map: %s. View cause and result"
+
+msgid "На обслуживание не хватило денег. Объекты изнашиваются быстрее."
+msgstr "Maintenance was underfunded. Facilities wear out faster."
+
+msgid "На рынок поступило %d еды. Её покупают семьи, если хватает денег."
+msgstr "%d food arrived at the market. Families buy it if they can afford it."
+
+msgid "На склад поступило %d оборудования для будущих строек."
+msgstr "%d equipment arrived for future construction."
+
+msgid "Навыки повысились. Оплата — местным предприятиям."
+msgstr "Skills improved. Local businesses received payment."
+
+msgid "Навыки повысились. Оплата — преподавателям из соседней страны."
+msgstr "Skills improved. Teachers from the neighbouring country received payment."
+
+msgid "Награды нет. Пострадали приграничные объекты."
+msgstr "There is no reward. Border facilities were damaged."
+
+msgid "Нагрузка на сеть"
+msgstr "Grid under strain"
+
+msgid "Налог изменён"
+msgstr "Tax changed"
+
+msgid "Налоги, решения, содержание, выплаты и долг вместе определяют остаток казны."
+msgstr "Taxes, decisions, upkeep, support and debt together determine the treasury balance."
+
+msgid "Налёт на границе"
+msgstr "Border raid"
+
+msgid "Не всем хватило услуг"
+msgstr "Not enough services for everyone"
+
+msgid "Не профинансировано обязательств: %d."
+msgstr "Unpaid obligations: %d."
+
+msgid "Не хватило на содержание. Объекты изнашиваются быстрее."
+msgstr "Upkeep was underfunded. Facilities wear out faster."
+
+msgid "Некорректная мера для рынка."
+msgstr "Invalid market measure."
+
+msgid "Низкая дисциплина привела к повреждению объектов. Помогут обучение и возвращение солдат к работе."
+msgstr "Low discipline caused damage to facilities. Training and reintegration can help."
+
+msgid "Новая дорога уже участвовала в доставке этого квартала."
+msgstr "The new road already helped deliveries this quarter."
+
+msgid "Новая ставка действует на зарплаты этого квартала. Остаток денег остаётся семьям."
+msgstr "The new rate applies to this quarter's wages. Families keep the rest."
+
+msgid "Новая теплица даст первый урожай на следующем ходу."
+msgstr "The new greenhouse produces its first harvest next turn."
+
+msgid "Новые бойцы требуют содержания. Набор снижает общую дисциплину."
+msgstr "New troops need upkeep. Recruitment lowers overall discipline."
+
+msgid "Новые мощности работают со следующего хода. Городской колледж также принимает ребят с полей."
+msgstr "New capacity works from next turn. The town college also accepts students from the fields."
+
+msgid "Нужно решение"
+msgstr "Decision needed"
+
+msgid "Обмен преподавателями"
+msgstr "Teacher exchange"
+
+msgid "Обмен с соседом"
+msgstr "Exchange with a neighbour"
+
+msgid "Оборудование пополняет запас для будущих строек."
+msgstr "Equipment is added to the stock for future construction."
+
+msgid "Оборудование собрано из материалов с использованием свободной энергии."
+msgstr "Equipment was assembled from materials using spare power."
+
+msgid "Обучение повысило дисциплину. Обычное снижение дисциплины за квартал учитывается отдельно."
+msgstr "Training improved discipline. Normal quarterly discipline loss is applied separately."
+
+msgid "Обучение повышает квалификацию во всех районах."
+msgstr "Training improves skills in every district."
+
+msgid "Объекты уже полностью восстановлены."
+msgstr "Facilities are already fully restored."
+
+msgid "Обязательные расходы оплачены новым долгом. Это не доход страны."
+msgstr "Mandatory bills were paid with new debt. This is not national income."
+
+msgid "Огонь прекращён"
+msgstr "Ceasefire agreed"
+
+msgid "Ограничена вместимость поставок еды и топлива."
+msgstr "Food and fuel delivery capacity is restricted."
+
+msgid "Основные производства получили энергию первыми. На сборку оборудования её не хватило."
+msgstr "Essential production received power first. There was not enough left to assemble equipment."
+
+msgid "Ответ в плане"
+msgstr "Response in the plan"
+
+msgid "Отгружено %d материалов. Выручка поступила предприятиям."
+msgstr "%d materials shipped. Businesses received the proceeds."
+
+msgid "Отношения улучшились. При хороших отношениях предприятия выгоднее продают материалы."
+msgstr "Relations improved. Good relations give businesses a better material export price."
+
+msgid "Паводок мешает подвозу сырья. Выпуск материалов снизится на два квартала, если не организовать временные переправы."
+msgstr "Flooding delays raw materials. Material output falls for two quarters unless temporary crossings are built."
+
+msgid "Паром ждёт мира"
+msgstr "Ferry waiting for peace"
+
+msgid "Первый выпуск — на следующем ходу при наличии топлива."
+msgstr "First output is next turn, if fuel is available."
+
+msgid "Переговоры состоялись"
+msgstr "Talks completed"
+
+msgid "Переправа затоплена"
+msgstr "Crossing flooded"
+
+msgid "Переправа к мастерским"
+msgstr "Crossing to the workshops"
+
+msgid "План выплат изменён"
+msgstr "Support plan changed"
+
+msgid "Плохие отношения и слабая оборона привели к налёту. Пострадали приграничные объекты."
+msgstr "Poor relations and weak defence led to a raid. Border facilities were damaged."
+
+msgid "Погода снижала возможный урожай в этом квартале."
+msgstr "Weather reduced potential harvest this quarter."
+
+msgid "Подвоз сырья ограничивает выпуск материалов."
+msgstr "Raw material deliveries limit material output."
+
+msgid "Подготовка выбрана"
+msgstr "Preparation selected"
+
+msgid "Полив защищает урожай от этой засухи."
+msgstr "Irrigation protects the harvest from this drought."
+
+msgid "Получены материалы и оборудование со склада. Армия остаётся на содержании."
+msgstr "Materials and equipment were captured from the depot. The army still needs upkeep."
+
+msgid "После обязательных расходов на обещанные выплаты не хватило денег."
+msgstr "After mandatory bills, there was not enough left for the promised support."
+
+msgid "Последнее: "
+msgstr "Latest: "
+
+msgid "Последний срок поставки прошёл. Для новых рейсов можно заключить следующий договор."
+msgstr "The final delivery period has passed. You can sign another contract for new voyages."
+
+msgid "Поставки идут три квартала при наличии денег предприятий. Война прекращает договор."
+msgstr "Deliveries last three quarters if businesses have money. War ends the contract."
+
+msgid "Поставки ограничены"
+msgstr "Deliveries restricted"
+
+msgid "Предложение пропущено"
+msgstr "Offer declined"
+
+msgid "Предприятия оплатили %d еды. Она доступна семьям на рынке."
+msgstr "Businesses paid for %d food. Families can buy it at the market."
+
+msgid "Предприятия оплатили %d топлива для станций."
+msgstr "Businesses paid for %d fuel for power plants."
+
+msgid "Предприятиям не хватило денег или доступной вместимости поставки."
+msgstr "Businesses lacked money or available delivery capacity."
+
+msgid "Предыдущее изменение"
+msgstr "Previous change"
+
+msgid "Причина и результат"
+msgstr "Cause and effect"
+
+msgid "Проверка в порту"
+msgstr "Port inspection"
+
+msgid "Профилактика объектов"
+msgstr "Facility maintenance"
+
+msgid "Проценты не оплачены"
+msgstr "Interest unpaid"
+
+msgid "Работы начались"
+msgstr "Work started"
+
+msgid "Ребята едут учиться"
+msgstr "Students leave for college"
+
+msgid "Резерв для строек остаётся дома. Выручка — предприятиям."
+msgstr "The construction reserve stays at home. Businesses receive the proceeds."
+
+msgid "Ремонт выполнен"
+msgstr "Repairs completed"
+
+msgid "Ремонт снимает ограничение мощности от этого события."
+msgstr "Repairs remove the capacity restriction caused by this event."
+
+msgid "Решено обойтись запасами. Деньги на защиту не потрачены."
+msgstr "You chose to use reserves. No money was spent on protection."
+
+msgid "Семьи получат доступную сумму после обязательных расходов. Автозаём выплаты не покрывает."
+msgstr "Families receive what is available after mandatory bills. Automatic loans do not cover support."
+
+msgid "Сеть ограничена"
+msgstr "Grid restricted"
+
+msgid "Следующее изменение"
+msgstr "Next change"
+
+msgid "Следующее →"
+msgstr "Next →"
+
+msgid "Службам нужна помощь"
+msgstr "Services need help"
+
+msgid "Службы болеют"
+msgstr "Services hit by illness"
+
+msgid "Снять меры рынка"
+msgstr "Remove market measures"
+
+msgid "Содержание не оплачено"
+msgstr "Upkeep unpaid"
+
+msgid "Солдаты возвращаются"
+msgstr "Soldiers return to work"
+
+msgid "Сосед выполнил обещание после отправки зерна."
+msgstr "The neighbour fulfilled the promise made when grain was shipped."
+
+msgid "Стажировки на острове"
+msgstr "Training on the island"
+
+msgid "Станки для острова"
+msgstr "Equipment for the island"
+
+msgid "Станки прибыли"
+msgstr "Equipment arrived"
+
+msgid "Станция построена"
+msgstr "Power plant built"
+
+msgid "Сухо на полях"
+msgstr "Dry fields"
+
+msgid "Сырьё задержалось"
+msgstr "Raw materials delayed"
+
+msgid "Топливо прибыло"
+msgstr "Fuel arrived"
+
+msgid "Три квартала подряд: еды хватает, бюджет покрывает счета, страна живёт в мире."
+msgstr "Three quarters in a row: enough food, bills covered and the country at peace."
+
+msgid "Уже построенная площадка остаётся. Для открытия нужна новая серия устойчивых кварталов."
+msgstr "The built fairground remains. Opening requires a new run of sustainable quarters."
+
+msgid "Услуг мало."
+msgstr "Service supply is low."
+
+msgid "Услуги есть, но после покупки еды семьям не хватило денег."
+msgstr "Services are available, but families ran short of money after buying food."
+
+msgid "Часть мощности была недоступна в этом квартале."
+msgstr "Some capacity was unavailable this quarter."
+
+msgid "Через два хода группа вернётся и откроет теплицу на полях."
+msgstr "In two turns, the group returns and opens a greenhouse in the fields."
+
+msgid "Энергии не хватает"
+msgstr "Not enough power"
+
+msgid "импорт еды и экспорт материалов"
+msgstr "food imports and material exports"
+
+msgid "Можно сочетать разные решения: переговоры и договор, перемирие и возвращение солдат. Одно и то же действие выполняется один раз за квартал.\n\nПереговоры: отношения +15. От 80 предприятия получают 5 за экспорт материала вместо 4.\n\nОборона: боеспособность = армия × дисциплина / 100. При отношениях ниже 35 и боеспособности ниже 18 раз в 4 квартала возможен налёт: состояние приграничного региона −6. В этой модели он происходит по этому правилу, без случайного броска. После кампании или прекращения огня действует пауза 8 кварталов.\n\nКампания: 4 квартала, прогресс каждого хода = (боеспособность −18)/2 +12, в пределах 3–30. От 55 при ненулевой армии — успех: 24 материала и 4 оборудования со склада. Каждый ход армия теряет 3, дисциплина −6. При поражении состояние региона −8.\n\nМирная армия теряет 1 дисциплины за квартал. Если не оплачено содержание — ещё −8. При армии от 8 и дисциплине ниже 40 беспорядки снижают состояние региона на 3 каждый квартал. Возвращение солдат снижает армию на 12, дисциплина +10.\n\nАрмия требует денег даже после победы. Сосед пока моделируется этими правилами: тактики и присоединения территорий нет."
+msgstr "You can combine different actions: talks and a contract, or a ceasefire and reintegration. The same action can be performed once per quarter.\n\nTalks: relations +15. From 80, businesses receive 5 per exported material instead of 4.\n\nDefence: strength = army × discipline / 100. Relations below 35 and strength below 18 can trigger a border raid every 4 quarters: border condition −6. This model follows that rule without a random roll. A campaign or ceasefire starts an 8-quarter pause.\n\nCampaign: 4 quarters; progress per turn = (strength −18)/2 +12, capped at 3–30. At least 55 progress with surviving troops wins 24 materials and 4 equipment from a depot. Each turn loses 3 troops and 6 discipline. Defeat lowers border condition by 8.\n\nA peaceful army loses 1 discipline per quarter. Unpaid upkeep costs another 8. At least 8 troops with discipline below 40 cause unrest: condition −3 per quarter. Reintegration removes 12 troops and adds 10 discipline.\n\nAn army costs money even after victory. The neighbour follows these rules for now; tactical battles and territorial annexation are not simulated."
+
+msgid "Неоплаченные проценты перенесены на следующий квартал. Обслуженные дороги из-за этого не портятся."
+msgstr "Unpaid interest carries into the next quarter. Roads that received maintenance are not damaged by it."
+
+msgid "Займы сейчас %d · после решений %d / 300"
+msgstr "Loans now %d · after decisions %d / 300"
+
+msgid "Неоплаченные проценты: %d · переносятся на следующий ход"
+msgstr "Unpaid interest: %d · carried into next turn"
+
+msgid "Проценты округляются вверх. Основную сумму займа погашаете сами. Неоплаченные проценты переносятся на следующий квартал и оплачиваются после содержания. Штрафов и процентов на проценты нет.\n\nЛимит займов — 300; просроченные проценты учитываются отдельно и могут увеличить общий долг сверх этого лимита. Автозаём покрывает обязательные расходы. Если не оплачено содержание, объекты изнашиваются быстрее."
+msgstr "Interest is rounded up. You repay the loan principal yourself. Unpaid interest carries into the next quarter and is paid after upkeep. There are no late fees or interest on interest.\n\nLoans are capped at 300; unpaid interest is tracked separately and can increase total debt beyond that limit. Emergency credit covers mandatory bills. Unpaid upkeep causes faster wear."
+
+msgid "%s\nСлабое место: %s.\n\nУсловия жизни: %d/100\nСостояние объектов: %d/100\nКазна: %d · долг: %d\nОтношения с соседом: %d/100\nАрмия: %d · дисциплина: %d/100\n\nСмайлик — сигнал по самому слабому из четырёх направлений: жизнь, объекты, финансы, безопасность. Он не заменяет индекс благополучия.\n\nФинансы: 100 минус общий долг (включая просроченные проценты)/3; при казне меньше 30 оценка не выше 35. Безопасность: 25 во время войны или при беспорядках армии; 40 при отношениях ниже 35; иначе 100.\n\nОт 70 — улыбка; 40–69 — внимание; ниже 40 — тревога. Это подсказка модели, не оценка реальной страны."
+msgstr "%s\nWeak spot: %s.\n\nLiving conditions: %d/100\nFacility condition: %d/100\nTreasury: %d · debt: %d\nNeighbour relations: %d/100\nArmy: %d · discipline: %d/100\n\nThe face shows the weakest of four areas: living conditions, facilities, finances and security. Well-being has its own score.\n\nFinances start at 100 minus total debt (including unpaid interest)/3 and cannot exceed 35 if the treasury holds less than 30. Security scores 25 during war or army unrest, 40 for relations below 35, and 100 otherwise.\n\n70 and up: a smile. 40–69: needs attention. Below 40: under strain."
+
+msgid "Было в казне: %d\nНалог с зарплат: +%d\nСбор с прироста денег предприятий: +%d\nСодержание: −%d\nСоциальные выплаты: −%d (план %d)\nПроценты: −%d (к оплате %d, включая просрочку)\nСтройки, помощь рынку и события: −%d\nРучные займы: +%d\nАварийный заём: +%d\nПогашение основной суммы: −%d\nОсталось: %d · изменение %+d"
+msgstr "Opening treasury: %d\nWage tax: +%d\nLevy on business cash growth: +%d\nUpkeep: −%d\nFamily payments: −%d (planned %d)\nInterest: −%d (due %d, including arrears)\nProjects, market aid and events: −%d\nManual loans: +%d\nEmergency loan: +%d\nPrincipal repaid: −%d\nClosing treasury: %d · change %+d"
+
+msgid "Станки ждут мира"
+msgstr "Equipment awaits peace"
+
+msgid "Во время войны обратный рейс отложен. Груз прибудет после восстановления мира."
+msgstr "The return trip is delayed by war. The cargo will arrive when peace is restored."
+
+msgid "Прогноз всех выбранных мер рынка вместе"
+msgstr "Forecast for all selected market measures together"
+
+msgid "Полив защитил посевы от этой засухи."
+msgstr "Irrigation protected the crops from this drought."
+
+msgid "Аварийный ремонт снял ограничение мощности от этого события."
+msgstr "Emergency repairs removed the capacity limit caused by this event."
+
+msgid "Обходной маршрут сохранил обычную вместимость поставок еды и топлива."
+msgstr "The alternate route preserved normal food and fuel shipment capacity."
+
+msgid "Поддержка местных служб сняла ограничение выпуска от этой болезни."
+msgstr "Support for local services removed the production limit caused by this illness."
+
+msgid "Временная переправа сохранила подвоз сырья к мастерским."
+msgstr "The temporary crossing kept raw materials flowing to workshops."
+
+msgid "Можно готовить остров: стройки, выплаты и торговлю. Итог будет зависеть от настоящих поставок и покупок."
+msgstr "Prepare the island with buildings, support and trade. Actual deliveries and purchases will decide the outcome."
+
+msgid "Послушать остров"
+msgstr "Preview island sounds"
+
+msgid "Вибрация — на поддерживаемых телефонах. При сворачивании игры звук приостанавливается."
+msgstr "Haptics work on supported phones. Audio pauses when the game goes into the background."
+
+msgid "Колледж или новая мастерская"
+msgstr "A college or a new workshop"
+
+msgid "Недавние выполненные поставки удержали торгового соседа от налёта."
+msgstr "Recent fulfilled orders persuaded your trading neighbour to keep the peace."
+
+msgid "6 гостей · через 2 х. · бесплатно"
+msgstr "6 guests · in 2 turns · free"
+
+msgid "Соседи знают: нашему слову можно верить."
+msgstr "Our neighbours know we keep our word."
+
+msgid "В новой главе без ответа выбираются бесплатный малый праздник и пропуск новых обязательств. Один условный сценарий: налоги, торговля, лимит выплат и режим аварийного кредита сохраняются. Начатые проекты завершаются. Начатая кампания продолжается по правилам; новые решения безопасности не выбираются. Кроме указанного обслуживания, новые проекты, ручные займы, погашения и платные ответы на события не выбираются. Это результат модели, а не предсказание."
+msgstr "Unanswered chapter choices default to a free small celebration when time permits, and no new commitments. In this conditional scenario, taxes, trade, support limits and emergency credit stay unchanged. Existing projects finish. An active military campaign continues under its rules; no new security decisions are made. Apart from the stated maintenance, there are no new projects, manual loans, repayments or paid event responses. This is a model outcome, not a prediction."
+
+msgid "Выбери, чем будет славиться остров"
+msgstr "What will your island be known for?"
+
+msgid "Выкл."
+msgstr "Off"
+
+msgid "Обычно"
+msgstr "Normal"
+
+msgid "Лёгкая вибрация"
+msgstr "Gentle haptics"
+
+msgid "Звук"
+msgstr "Sound"
+
+msgid "Ребята готовы к практике"
+msgstr "Ready for hands-on practice"
+
+msgid "Звуки решений"
+msgstr "Action sounds"
+
+msgid "До конца главы не хватит ходов на этот план."
+msgstr "There are not enough turns left for this plan."
+
+msgid "Еда и услуги семьям · %d/3 х."
+msgstr "Food and services for families · %d/3 turns"
+
+msgid "Перед производством пополняем запас на два хода в пределах поставок и денег предприятий."
+msgstr "Before production, buy toward a two-turn stock target, within route and business cash limits."
+
+msgid "Урожай соседям"
+msgstr "Harvest for neighbours"
+
+msgid "Готовлю причал к новым рейсам."
+msgstr "Getting the dock ready for new voyages."
+
+msgid "12 гостей · через 3 х. · 12 монет"
+msgstr "12 guests · in 3 turns · 12 coins"
+
+msgid "Ребята открыли теплицу. Первый дополнительный урожай — со следующего хода."
+msgstr "The apprentices opened a greenhouse. Extra harvest can begin next turn."
+
+msgid "Торговый мир"
+msgstr "Peace through trade"
+
+msgid "Проверенный партнёр"
+msgstr "Trusted partner"
+
+msgid "Выполнить наш договор"
+msgstr "Finish our current order"
+
+msgid "Выберите решение для новой главы."
+msgstr "Choose a response for the new chapter."
+
+msgid "Запас на 2 хода"
+msgstr "2-turn stock target"
+
+msgid "Свой урожай кормит всех · %d/3 х."
+msgstr "Our harvest feeds everyone · %d/3 turns"
+
+msgid "Тихо"
+msgstr "Quiet"
+
+msgid "Большой праздник"
+msgstr "A grand celebration"
+
+msgid "Отправлено соседям · %d/24 еды"
+msgstr "Sent to neighbours · %d/24 food"
+
+msgid "Выпускники вернулись домой и открыли теплицу."
+msgstr "Graduates came home and opened a greenhouse."
+
+msgid "Лена · студентка"
+msgstr "Lena · student"
+
+msgid "Заказ соседа"
+msgstr "A neighbour's order"
+
+msgid "Заказы соседа"
+msgstr "Neighbour's orders"
+
+msgid "%s · ещё %d поставки"
+msgstr "%s · %d deliveries left"
+
+msgid "Остров достиг выбранной цели. Можно продолжить развитие до конца главы."
+msgstr "The island reached its goal. You can keep developing it until the chapter ends."
+
+msgid "Больше своего урожая"
+msgstr "More homegrown food"
+
+msgid "Гости и жители получили места на празднике."
+msgstr "Visitors and residents all got a place at the celebration."
+
+msgid "\nЭкспорт материалов: %d. Выручка предприятий: %d."
+msgstr "\nMaterials exported: %d. Business revenue: %d."
+
+msgid "Договоры откроются вместе с развитием острова."
+msgstr "Orders unlock as your island develops."
+
+msgid "Продолжай развивать выбранное направление"
+msgstr "Keep building toward your goal"
+
+msgid "Отправлять материалы"
+msgstr "Send materials"
+
+msgid "Урожай ждёт дорогу к рынку."
+msgstr "The harvest needs a road to market."
+
+msgid "%s · через %d х."
+msgstr "%s · in %d turns"
+
+msgid "Сначала заслужите доверие поставками."
+msgstr "Earn trust by fulfilling orders first."
+
+msgid "Будущее острова"
+msgstr "The island's future"
+
+msgid "Урожай покупают соседи. Часть еды всегда остаётся дома."
+msgstr "Neighbours buy our harvest. We always keep some food at home."
+
+msgid "Праздник у моря"
+msgstr "A seaside celebration"
+
+msgid "Сосед сохранил торговый мир: надёжные поставки важнее налёта."
+msgstr "Your neighbour kept the trading peace: reliable deliveries were worth more than a raid."
+
+msgid "Щедрый остров"
+msgstr "A generous island"
+
+msgid "Выбрать направление"
+msgstr "Choose this goal"
+
+msgid "Мира · фермер"
+msgstr "Mira · farmer"
+
+msgid "После выбора — не меньше 12 ходов. Праздник, заказ соседа и первое своё дело."
+msgstr "At least 12 turns after choosing. A celebration, a neighbour's order and a first venture."
+
+msgid "Больше гостей — больше выручки предприятиям. Если мест мало, кто-то останется без услуг."
+msgstr "More visitors bring businesses more revenue. Too few places mean someone misses out on services."
+
+msgid "Что построим дальше?"
+msgstr "What shall we build next?"
+
+msgid "Каждый ход"
+msgstr "Every turn"
+
+msgid "Во время войны поставка не состоялась. Доверие снизилось."
+msgstr "War stopped the delivery. Trust fell."
+
+msgid "Музыка острова"
+msgstr "Island music"
+
+msgid "Город мастеров"
+msgstr "A town of makers"
+
+msgid "План новой главы"
+msgstr "Chapter plan"
+
+msgid "Жители покупают первыми. Дома остаётся еды на ход, 25 материалов или 4 станка. Выполненные обещания открывают заказы и лучшую цену. Выручка — предприятиям."
+msgstr "Residents buy first. Keep one turn of food, 25 materials or 4 machines at home. Kept promises unlock orders and better prices. Revenue goes to businesses."
+
+msgid "Закупка топлива"
+msgstr "Fuel purchases"
+
+msgid "На полях появилась теплица: знаний хватило на новое дело."
+msgstr "A greenhouse appeared on the fields: new skills made a new venture possible."
+
+msgid "Закупка еды"
+msgstr "Food purchases"
+
+msgid "Для практики нужны материалы и оборудование."
+msgstr "The apprenticeship needs materials and equipment."
+
+msgid "Ещё ход на подготовку"
+msgstr "One more turn to prepare"
+
+msgid "%s · цель достигнута"
+msgstr "%s · goal reached"
+
+msgid "На ярмарку ходит паром. Места нужны и гостям, и жителям."
+msgstr "The ferry brings fairgoers. Visitors and residents both need places."
+
+msgid "Сначала завершите текущий договор."
+msgstr "Finish the current order first."
+
+msgid "Для нового договора нужен мир."
+msgstr "New orders need peace."
+
+msgid "Две поставки → доверие и выручка"
+msgstr "Two deliveries → trust and revenue"
+
+msgid "Для договора сначала улучшите отношения."
+msgstr "Improve relations before signing an order."
+
+msgid "Заказ пропущен. Обязательств перед соседом не было."
+msgstr "Order skipped. You made no promise to your neighbour."
+
+msgid "Уютный праздник"
+msgstr "A small celebration"
+
+msgid "Сосед помнит последние поставки"
+msgstr "Your neighbour remembers recent deliveries"
+
+msgid "Дорога готова. Урожай быстрее добирается до прилавка."
+msgstr "The road is ready. Harvests reach the market faster."
+
+msgid "Новая глава началась. Впереди праздник, договор и первое своё дело."
+msgstr "A new chapter begins: a celebration, an order and a first venture."
+
+msgid "12 гостей · через 2 х. · 12 монет"
+msgstr "12 guests · in 2 turns · 12 coins"
+
+msgid "Новая цель доступна после открытия ярмарки."
+msgstr "A new goal is available after the fair opens."
+
+msgid "Свой урожай кормит остров и соседей"
+msgstr "Grow food for your island and its neighbours"
+
+msgid "Для двух поставок осталось мало ходов."
+msgstr "Not enough turns remain for two deliveries."
+
+msgid "Каждый ход закупаем обычную партию в пределах поставок и денег предприятий."
+msgstr "Buy the usual shipment each turn, within route and business cash limits."
+
+msgid "Материалы для пристани"
+msgstr "Materials for the dock"
+
+msgid "Ещё одно место для сборки станков"
+msgstr "An extra machinery assembly slot"
+
+msgid "Остров справился. Можно продолжить до конца главы или посмотреть будущее."
+msgstr "Your island made it. Keep playing until the chapter ends, or explore its future."
+
+msgid "Эта ситуация больше не ждёт ответа."
+msgstr "This situation is no longer awaiting a response."
+
+msgid "Станки партнёрам"
+msgstr "Machinery for partners"
+
+msgid "Цель достигнута!"
+msgstr "Goal reached!"
+
+msgid "Первое своё дело открыто. Результат зависит от сырья и энергии."
+msgstr "The first venture is open. Output depends on materials and energy."
+
+msgid "Практика отложена. Учёбу и стройки можно продолжить обычными проектами."
+msgstr "Apprenticeship postponed. Regular projects can still support study and construction."
+
+msgid "Обещанные поставки выполнены. Сосед запомнил надёжность."
+msgstr "Promised deliveries fulfilled. Your neighbour remembers your reliability."
+
+msgid "Выберите правило закупки."
+msgstr "Choose a purchasing rule."
+
+msgid "В городском колледже началась учёба."
+msgstr "Classes have started at the town college."
+
+msgid "Праздник прошёл, но мест или покупок хватило не всем."
+msgstr "The celebration happened, but there were not enough places or purchases for everyone."
+
+msgid "Закупки по правилу"
+msgstr "Purchasing rule"
+
+msgid "Истории острова · %d/3"
+msgstr "Island stories · %d/3"
+
+msgid "30 монет · 6 материалов · 2 станка · 2 хода"
+msgstr "30 coins · 6 materials · 2 machines · 2 turns"
+
+msgid "Мастерская получила рабочее место. Со следующего хода можно собирать на один станок больше при наличии сырья и энергии."
+msgstr "The workshop gained an assembly slot. From next turn, it can make one extra machine if materials and energy are available."
+
+msgid "Хочу учиться дома, на нашем острове."
+msgstr "I want to study here, on our island."
+
+msgid "Отправлять урожай"
+msgstr "Send harvests"
+
+msgid "Лев · порт"
+msgstr "Lev · harbour"
+
+msgid "Доверие пошатнулось"
+msgstr "Trust has slipped"
+
+msgid "Груза не хватило"
+msgstr "Shipment fell short"
+
+msgid "Теплица дома"
+msgstr "A greenhouse at home"
+
+msgid "Две поставки. Жители и резерв имеют приоритет; неполную поставку сосед запомнит."
+msgstr "Two deliveries. Residents and reserves come first; your neighbour remembers short shipments."
+
+msgid "Новая глава"
+msgstr "A new chapter"
+
+msgid "Большой праздник отложен. Обычный паром продолжает ходить."
+msgstr "The big celebration is postponed. The regular ferry keeps running."
+
+msgid "Пока без обязательств"
+msgstr "No new commitments"
+
+msgid "Выберите предложение соседа."
+msgstr "Choose an offer from your neighbour."
+
+msgid "Гостям и жителям нужны свободные места"
+msgstr "Visitors and residents need places"
+
+msgid "Сосед получил всю поставку. Доверие выросло."
+msgstr "Your neighbour received the full shipment. Trust grew."
+
+msgid "Место в мастерской"
+msgstr "A workshop opportunity"
+
+msgid "Действующего договора пока нет."
+msgstr "There is no active order yet."
+
+msgid "Первое своё дело"
+msgstr "A first venture"
+
+msgid "Знакомимся с соседом"
+msgstr "Getting to know our neighbour"
+
+msgid "Обещание выполнено"
+msgstr "Promise kept"
+
+msgid "Первая обещанная поставка пришла вовремя."
+msgstr "The first promised shipment arrived on time."
+
+msgid "Договор выполнен не полностью. Следующие поставки помогут вернуть доверие."
+msgstr "The order was only partly fulfilled. Future deliveries can rebuild trust."
+
+msgid "Решение принято. Результат появится в отмеченный ход."
+msgstr "Plan chosen. The result will appear on the marked turn."
+
+msgid "%d за ход · по %d монеты"
+msgstr "%d per turn · %d coins each"
+
+msgid "Выберите вариант для этой ситуации."
+msgstr "Choose a response to this situation."
+
+msgid "Собрано станков · %d/20"
+msgstr "Machines assembled · %d/20"
+
+msgid "Жители острова"
+msgstr "Island residents"
+
+msgid "Учёба, мастерские и жизнь без перебоев"
+msgstr "Learning, workshops and a dependable daily life"
+
+msgid "Сначала жители и резерв. Если груза не хватит, сосед потеряет доверие."
+msgstr "Residents and reserves first. Short shipments cost your neighbour's trust."
+
+msgid "Жители и резерв получили приоритет. Обещание выполнено не полностью; доверие снизилось."
+msgstr "Residents and reserves came first. The promise was only partly kept; trust fell."
+
+msgid "Из-за войны гости не приехали."
+msgstr "War kept the visitors away."
+
+msgid "Запас проверяется до производства. Закупки ограничены маршрутом и деньгами предприятий. Еда закупается только при включённом импорте."
+msgstr "Stocks are checked before production. Routes and business cash limit purchases. Food is bought only when food imports are on."
+
+msgid "Без большого праздника"
+msgstr "Skip the big celebration"
+
+msgid "Все сыты, ≥80%% еды своей · %d/3 х."
+msgstr "All fed, ≥80%% homegrown · %d/3 turns"
+
+msgid "Мечта"
+msgstr "A dream"
+
+msgid "Домой"
+msgstr "Home"
+
+msgid "Практика"
+msgstr "Practice"
+
+msgid "Причал"
+msgstr "Dock"
+
+msgid "Ярмарка"
+msgstr "Fair"
+
+msgid "Заказ"
+msgstr "Order"
+
+msgid "Доверие"
+msgstr "Trust"
+
+msgid "Урожай"
+msgstr "Harvest"
+
+msgid "Сначала бронируем места гостям: до шести на обычный рейс, до двенадцати на большой праздник. Жителям может остаться меньше услуг."
+msgstr "Reserve places for guests first: up to six on a regular sailing, twelve for a grand celebration. Residents may get fewer services."
+
+msgid "Поставки по договорам · %d/24 еды"
+msgstr "Contract deliveries · %d/24 food"
+
+msgid "Для серии нужен мир."
+msgstr "The streak needs peace."
+
+msgid "Не все семьи купили еду."
+msgstr "Some families could not buy enough food."
+
+msgid "Налоги не покрыли счета и обещанные выплаты."
+msgstr "Taxes did not cover bills and promised support."
+
+msgid "Для серии нужно больше местного урожая."
+msgstr "The streak needs more homegrown food."
+
+msgid "Семьи купили мало услуг."
+msgstr "Families bought too few services."
+
+msgid "Не все семьи смогли купить еду. Праздник не стал общим."
+msgstr "Some families could not buy enough food. Not everyone could join the celebration."
+
+msgid "Не всем жителям достались услуги на празднике."
+msgstr "Some residents missed out on services at the celebration."
+
+msgid "Свободных мест не хватило всем приглашённым гостям."
+msgstr "There were not enough spare places for all invited guests."
+
+msgid "Праздник состоялся, но налоги не покрыли счета и обещанные выплаты."
+msgstr "The celebration went ahead, but taxes did not cover bills and promised support."
+
+msgid "А если иначе?"
+msgstr "What if?"
+
+msgid "Без ремонта"
+msgstr "No repairs"
+
+msgid "Без срока и штрафа. Решение за тобой."
+msgstr "No deadline or penalty. It is your choice."
+
+msgid "Благополучие %d · казна %d · долг %d"
+msgstr "Wellbeing %d · treasury %d · debt %d"
+
+msgid "Будущее"
+msgstr "Future"
+
+msgid "Было"
+msgstr "Before"
+
+msgid "Стало"
+msgstr "After"
+
+msgid "Вернуться на свой остров"
+msgstr "Back to my island"
+
+msgid "Война остановила рейс"
+msgstr "War stopped the voyage"
+
+msgid "Война остановила рейс. Обещанная поставка сорвана."
+msgstr "War stopped the voyage. The promised delivery was missed."
+
+msgid "Восстановить поля"
+msgstr "Restore the fields"
+
+msgid "Выбери свой способ"
+msgstr "Choose your approach"
+
+msgid "Выберите ответ жителю."
+msgstr "Choose a reply to the resident."
+
+msgid "Выберите соседа."
+msgstr "Choose a neighbour."
+
+msgid "Гости продолжают приезжать."
+msgstr "Guests keep coming."
+
+msgid "Гости, которым рады"
+msgstr "Welcome guests"
+
+msgid "Два мирных хода с полными корзинами"
+msgstr "Full baskets for two peaceful turns"
+
+msgid "Два пути острова"
+msgstr "Two island paths"
+
+msgid "Два рейса с гостями и местами для жителей"
+msgstr "Two guest trips with enough room for locals"
+
+msgid "Две полные поставки укрепят доверие. Затем поддерживай торговлю: скидка действует 3 хода."
+msgstr "Two full deliveries build trust. Keep trading: the discount lasts 3 turns."
+
+msgid "До трёх ходов в отдельной копии. Основной остров и его план сохраняются."
+msgstr "Up to three turns in a separate copy. Your main island and its plan stay saved."
+
+msgid "Еда на прилавке + деньги у семей → полные корзины"
+msgstr "Food at the stall + family income → full baskets"
+
+msgid "Если продолжить этот курс…"
+msgstr "If this course continues…"
+
+msgid "Жизнь налаживается"
+msgstr "Life is improving"
+
+msgid "Жители получают услуги, гости покупают оставшиеся места."
+msgstr "Locals receive services; guests buy the remaining places."
+
+msgid "Жителям хорошо"
+msgstr "Residents are doing well"
+
+msgid "Закупать еду"
+msgstr "Import food"
+
+msgid "История новой главы"
+msgstr "A chapter decision"
+
+msgid "История твоего острова"
+msgstr "Your island story"
+
+msgid "Исходный курс"
+msgstr "Original course"
+
+msgid "Исходный план"
+msgstr "Original plan"
+
+msgid "Какой ход сравниваем?"
+msgstr "Which turn are we comparing?"
+
+msgid "Колледж: +12 навыков. Полная поставка станков соседу: +2. Нужно +4, до предела 100."
+msgstr "College: +12 skills. A full machinery delivery: +2. Aim for +4, up to 100."
+
+msgid "Корзины для каждой семьи"
+msgstr "A basket for every family"
+
+msgid "Маячный берег"
+msgstr "Lighthouse Coast"
+
+msgid "Остров мастеров"
+msgstr "Craft Island"
+
+msgid "Мой вариант"
+msgstr "My alternative"
+
+msgid "Мой вариант относительно исходного курса"
+msgstr "My alternative compared with the original course"
+
+msgid "Мой остров"
+msgstr "My island"
+
+msgid "На свой остров"
+msgstr "Back home"
+
+msgid "Навыки помогают производству."
+msgstr "Skills support production."
+
+msgid "Налоги и покупки семей"
+msgstr "Taxes and family purchases"
+
+msgid "Не каждой семье хватает покупок на рынке."
+msgstr "Not every family can buy enough at the market."
+
+msgid "Недавние выполненные обещания снизили цену топлива для предприятий вдвое."
+msgstr "Recent fulfilled promises halved the fuel price for businesses."
+
+msgid "Новые навыки: колледж или обмен с соседом"
+msgstr "New skills: a college or an exchange"
+
+msgid "Общая погода, разные решения. Исходный курс повторяет выбранный ход; затем сохраняет правила и выбирает бесплатные ответы."
+msgstr "Same weather, different decisions. The original course repeats the chosen turn, then keeps its policies and uses free responses."
+
+msgid "Оплачен только доставленный груз. Доверие снизилось."
+msgstr "Only delivered cargo was paid for. Trust fell."
+
+msgid "Острову мастеров нужны станки."
+msgstr "Craft Island needs machinery."
+
+msgid "Открыть колледж"
+msgstr "Open a college"
+
+msgid "Отложить просьбу"
+msgstr "Set the request aside"
+
+msgid "Паром не привёз гостей."
+msgstr "The ferry brought no guests."
+
+msgid "Первые решения появятся здесь после хода."
+msgstr "Your first decisions will appear here after a turn."
+
+msgid "Первый снимок · ход %d"
+msgstr "First snapshot · turn %d"
+
+msgid "Первый ход впереди"
+msgstr "First turn still ahead"
+
+msgid "Позвать преподавателей"
+msgstr "Invite teachers"
+
+msgid "Пока новых просьб нет"
+msgstr "No new requests yet"
+
+msgid "Покупает станки. За полную поставку приезжают преподаватели."
+msgstr "Buys machinery. Each full delivery brings visiting teachers."
+
+msgid "Покупает урожай и материалы. Надёжным партнёрам — топливо дешевле."
+msgstr "Buys crops and materials. Reliable partners get cheaper fuel."
+
+msgid "Покупки семей"
+msgstr "Family purchases"
+
+msgid "Полная поставка укрепила доверие. Выручку получили предприятия."
+msgstr "A full delivery built trust. Businesses received the revenue."
+
+msgid "Полный груз → преподаватели → +2 навыка в городе. Первый эффект в выпуске — на следующий ход."
+msgstr "Full cargo → teachers → +2 town skills. Production benefits from next turn."
+
+msgid "Поможем"
+msgstr "Let's help"
+
+msgid "Помочь жителю"
+msgstr "Help a resident"
+
+msgid "Помочь семьям купить"
+msgstr "Help families buy food"
+
+msgid "Помощь рынку"
+msgstr "Market support"
+
+msgid "Попробовать иначе"
+msgstr "Try another way"
+
+msgid "Посмотреть план и стоимость"
+msgstr "View plan and cost"
+
+msgid "Почему такой результат?"
+msgstr "Why this outcome?"
+
+msgid "Приехали преподаватели"
+msgstr "Teachers arrived"
+
+msgid "Продолжаем"
+msgstr "Keep going"
+
+msgid "Продолжить эксперимент"
+msgstr "Continue experiment"
+
+msgid "Просьба жителя"
+msgstr "A resident's request"
+
+msgid "Просьба исполнена. Это результат работы острова."
+msgstr "Request fulfilled through the island's real progress."
+
+msgid "Пусть гости приезжают, а жителям хватает мест."
+msgstr "Let's welcome guests and keep enough places for locals."
+
+msgid "Развить услуги порта"
+msgstr "Expand port services"
+
+msgid "Решения, которые оставили след"
+msgstr "Decisions that left a mark"
+
+msgid "С ремонтом"
+msgstr "With repairs"
+
+msgid "Сейчас другие планы"
+msgstr "Other plans for now"
+
+msgid "Семьи покупают весь нужный урожай."
+msgstr "Families can buy all the food they need."
+
+msgid "Семьям трудно"
+msgstr "Families are struggling"
+
+msgid "Сначала места жителям"
+msgstr "Places for locals first"
+
+msgid "Сначала покупки жителей и резерв. Две поставки; оплачивается только доставленное. Выручка — предприятиям."
+msgstr "Local purchases and reserves come first. Two deliveries; only actual cargo is paid for. Revenue goes to businesses."
+
+msgid "Снимок острова"
+msgstr "Island snapshot"
+
+msgid "Сосед получил станки. Преподаватели передали навыки городу; выпуск учтёт их на следующем ходу."
+msgstr "The neighbour received machinery. Visiting teachers shared skills with the town; production uses them from next turn."
+
+msgid "Сравнить острова"
+msgstr "Compare islands"
+
+msgid "Топливо от партнёра"
+msgstr "Partner fuel"
+
+msgid "Топливо по 1 вместо 2: доверие от 65 и полная поставка за последние 3 хода."
+msgstr "Fuel at 1 instead of 2: trust of at least 65 and a full delivery within 3 turns."
+
+msgid "Торговые соседи"
+msgstr "Trading neighbours"
+
+msgid "Торговый курс"
+msgstr "Trade policy"
+
+msgid "Ты снова на своём острове. Его решения сохранены."
+msgstr "Back on your island. Its decisions are preserved."
+
+msgid "Условия будущего"
+msgstr "Future assumptions"
+
+msgid "Условный сценарий. Подготовленный план не включён."
+msgstr "A conditional scenario. Pending orders are excluded."
+
+msgid "Учиться на своём острове"
+msgstr "Learn on our island"
+
+msgid "Учёба ещё нужна острову."
+msgstr "The island still needs education."
+
+msgid "Ход %d · %s"
+msgstr "Turn %d · %s"
+
+msgid "Ход %d из %d"
+msgstr "Turn %d of %d"
+
+msgid "Хочу освоить новое дело здесь, дома."
+msgstr "I want to learn a new trade here at home."
+
+msgid "Хочу, чтобы семьи уходили с полными корзинами."
+msgstr "I want families to leave with full baskets."
+
+msgid "Цифры этого снимка"
+msgstr "Snapshot figures"
+
+msgid "Через 10 лет"
+msgstr "In 10 years"
+
+msgid "Через 5 лет"
+msgstr "In 5 years"
+
+msgid "Эксперимент · %d из %d ходов"
+msgstr "Experiment · %d of %d turns"
+
+msgid "Эксперимент · %d/%d"
+msgstr "Trial · %d/%d"
+
+msgid "Эксперимент завершён. Сравните острова."
+msgstr "Experiment complete. Compare the islands."
+
+msgid "Эксперимент: выбери другой путь. Основной остров сохранён."
+msgstr "Experiment: choose another path. Your main island is saved."
+
+msgid "Эта просьба уже не ждёт ответа."
+msgstr "This request no longer needs a reply."
+
+msgid "%d монет · %d х."
+msgstr "%d coins · %d turns"
+
+msgid "Стоимость списывается после хода."
+msgstr "Costs are paid when the turn runs."
+
+msgid "Ожидаемые поставки\nТопливо: %d × %d = %d денег предприятий.\nЕда: %d × 3 = %d денег предприятий."
+msgstr "Expected deliveries\nFuel: %d × %d = %d business coins.\nFood: %d × 3 = %d business coins."
+
+msgid "Топливо привозят соседи. Предприятия покупают до 18 ед. за ход по 2 монеты; надёжная торговля с Маячным берегом снижает цену до 1. Объём ограничен деньгами предприятий, правилом запаса, событиями и войной. Топливо расходуют станции."
+msgstr "Neighbours supply fuel. Businesses buy up to 18 units per turn at 2 coins; reliable trade with Lighthouse Coast lowers the price to 1. Business cash, the stock rule, events and war limit purchases. Power stations consume fuel."
+
+msgid "Просьба проверяет настоящие результаты острова; за обещание награды нет."
+msgstr "Requests track real island outcomes; making a promise gives no reward."
+
+msgid "Еды и денег хватает. Дай рынку поработать."
+msgstr "There is enough food and money. Give the market time."
+
+msgid "Проверить на следующем ходу"
+msgstr "Check next turn"
+
+msgid "Жизнь"
+msgstr "Wellbeing"
+
+msgid "Цель: %s"
+msgstr "Goal: %s"
+
+msgid "Учимся у преподавателей с соседнего острова."
+msgstr "We learn from teachers visiting from the neighbouring island."
+
+msgid "Обмен"
+msgstr "Exchange"
+
+msgid "Действия"
+msgstr "Actions"
+
+msgid "Дальше"
+msgstr "Next"
+
+msgid "Остров"
+msgstr "Island"
+
+msgid "Ещё"
+msgstr "More"
+
+msgid "Как играть · короткий курс"
+msgstr "How to play · quick tour"
+
+msgid "Экономика подробно"
+msgstr "Economy in detail"
+
+msgid "%d/8 · %s"
+msgstr "%d/8 · %s"
+
+msgid "Твоя цель"
+msgstr "Your goal"
+
+msgid "Три района"
+msgstr "Three districts"
+
+msgid "До решения"
+msgstr "Before choosing"
+
+msgid "План хода"
+msgstr "Your turn plan"
+
+msgid "Время идёт"
+msgstr "Time moves on"
+
+msgid "Что изменилось"
+msgstr "What changed"
+
+msgid "Два кошелька"
+msgstr "Two wallets"
+
+msgid "Твой следующий шаг"
+msgstr "Your next step"
+
+msgid "Сделай остров местом, где хорошо жить. Еда, свет и торговля ведут к первой ярмарке."
+msgstr "Make your island a good place to live. Food, light and trade lead to your first fair."
+
+msgid "Поля выращивают еду, город даёт свет, порт связывает с соседями. Нажми район — увидишь его возможности."
+msgstr "Fields grow food, the town supplies power, the port connects neighbours. Tap a district to see its options."
+
+msgid "Сравни бригады: цена и срок. Рынок покажет, получат ли семьи еду раньше. Пока это прогноз."
+msgstr "Compare crew costs and timing. The market previews whether families get food sooner. It is still a forecast."
+
+msgid "На рынке видно, хватит ли еды и денег семьям. Прогноз показывает ожидаемый результат твоего плана."
+msgstr "The market shows whether families have enough food and money. A forecast previews your plan."
+
+msgid "План пока пуст. Выбранные решения появятся здесь. Их можно отменить до конца хода."
+msgstr "Your plan is empty. Choices will appear here. You can undo them before ending the turn."
+
+msgid "Решения пока в плане. Проверь расходы и сроки. До конца хода выбор можно отменить."
+msgstr "Choices are still in your plan. Check costs and timing. You can undo them before ending the turn."
+
+msgid "«Следующий ход» исполняет весь план. Стройке нужно время. Можно попробовать сейчас или продолжить подсказки."
+msgstr "Next turn carries out your plan. Building takes time. Try it now, or continue the tour."
+
+msgid "Это результат прошедшего хода. Посмотри на груз, покупки и окна. Нажми изменившуюся отметку, чтобы узнать причину."
+msgstr "This is the last turn’s result. Look at deliveries, purchases and windows. Tap a changed marker to find out why."
+
+msgid "После хода карта покажет результат: груз приедет, покупки изменятся, дома получат свет. Прогноз ещё не итог."
+msgstr "After a turn, the map shows deliveries, purchases and power. A forecast is not yet a result."
+
+msgid "Казна оплачивает стройки и содержание. Семьи покупают еду на свои деньги: полный прилавок ещё не значит, что все сыты."
+msgstr "The treasury pays for building and upkeep. Families buy food with their own money: a full stall does not mean everyone is fed."
+
+msgid "Первая ярмарка уже открыта. Выбери новую цель главы или просьбу жителя. Курс можно повторить в меню «Страна»."
+msgstr "Your first fair is open. Choose a chapter goal or a resident’s wish. Replay this tour from Country."
+
+msgid "Соедини еду, свет и торговлю. Затем три хода подряд: мир, всем хватает еды, доходы покрывают счета. Откроется ярмарка!"
+msgstr "Connect food, light and trade. Then keep peace, feed everyone and cover the bills for three turns. The fair opens!"
+
+msgid "Электростанция в городе"
+msgstr "City power station"
+
+msgid "Договор о поставках еды"
+msgstr "Food supply deal"
+
+msgid "Цена и результат"
+msgstr "Cost and result"
+
+msgid "После следующего хода"
+msgstr "After the next turn"
+
+msgid "Выбери проект, затем нажми «Следующий ход»."
+msgstr "Choose a project, then tap “Next turn”."
+
+msgid "Добавлено в план. Нажми «Следующий ход», чтобы выполнить."
+msgstr "Added to the plan. Tap “Next turn” to carry it out."
+
+msgid "Нажми «Следующий ход», чтобы увидеть результат."
+msgstr "Tap “Next turn” to see the result."
+
+msgid "Запасы — с учётом плана. Энергия и услуги — за прошедший ход."
+msgstr "Stocks include your plan. Power and services are from the last turn."
+
+msgid "Станки из порта · ходов до прибытия: %d"
+msgstr "Machines from the port · turns until arrival: %d"
+
+msgid "Ребята учатся в городе · осталось ходов: %d"
+msgstr "Students are in town · turns left: %d"
+
+msgid "Осталось ходов: %d"
+msgstr "Turns left: %d"
+
+msgid "После хода увидишь, сколько энергии дала станция."
+msgstr "After the turn, see how much power the station made."
+
+msgid "Стрелки показывают, что изменилось благодаря твоему решению."
+msgstr "Arrows show what changed because of your decision."
+
+msgid "Что изменится после хода"
+msgstr "What should change after the turn"
+
+msgid "Изменить помощь рынку"
+msgstr "Change market help"
+
+msgid "Отменить помощь рынку"
+msgstr "Cancel market help"
+
+msgid "Закупать еду у соседей"
+msgstr "Buy food from neighbours"
+
+msgid "Дать семьям деньги"
+msgstr "Give families money"
+
+msgid "Один раз · платит казна"
+msgstr "Once · paid by the treasury"
+
+msgid "Каждый ход · платят предприятия"
+msgstr "Each turn · businesses pay"
+
+msgid "Больше денег остаётся семьям"
+msgstr "Families keep more of their pay"
+
+msgid "Покупать еду у соседей"
+msgstr "Buy food from neighbours"
+
+msgid "Продавать материалы соседям"
+msgstr "Sell materials to neighbours"
+
+msgid "Помощь семьям · монет за ход"
+msgstr "Family support · coins per turn"
+
+msgid "Казна даёт семьям деньги на еду и услуги. Если денег мало, выплатит меньше."
+msgstr "The treasury helps families buy food and services. It pays less if funds run short."
+
+msgid "Выше налог — больше денег в казне, меньше у семей."
+msgstr "Higher tax means more for the treasury and less for families."
+
+msgid "Можно покупать еду и продавать материалы одновременно. Деньги тратят и получают предприятия."
+msgstr "You can buy food and sell materials at the same time. Businesses pay and receive the money."
+
+msgid "Деньги за материалы получают предприятия. Казна получает с них налог. 25 материалов остаются для строек."
+msgstr "Businesses receive the money for materials. The treasury collects tax from them. 25 materials stay for building."
+
+msgid "Продавать пока нечего: все материалы нужны в запасе для строек."
+msgstr "Nothing to sell yet: all materials are needed for the building reserve."
+
+msgid "ПРОГНОЗ НА СЛЕДУЮЩИЙ ХОД"
+msgstr "NEXT TURN FORECAST"
+
+msgid "Доходы минус обычные расходы: %+d"
+msgstr "Income minus regular spending: %+d"
+
+msgid "На всё денег не хватит: семьям — %d из %d; неоплаченные счета — %d."
+msgstr "Not enough for everything: families get %d of %d; unpaid bills: %d."
+
+msgid "Без денег, добавленных в плане, ответ на событие оплатить нельзя. Выше показан результат со всем твоим планом."
+msgstr "The event response needs the funds in your plan. The forecast above includes your full plan."
+
+msgid "\n\nБез новых решений → с твоим планом\nКазна %d → %d\nДеньги семей %d → %d\nБлагополучие %d → %d/100"
+msgstr "\n\nWithout new choices → with your plan\nTreasury %d → %d\nFamily money %d → %d\nWellbeing %d → %d/100"
+
+msgid "Заём добавит денег в казну. Каждый ход плати 5% за пользование долгом, начиная с этого хода."
+msgstr "Borrowing adds money to the treasury. Pay 5% interest each turn, starting this turn."
+
+msgid "Заём — деньги сейчас, которые нужно вернуть. Нажми «Вернуть долг», чтобы отдать часть или всю сумму.\n\nКаждый ход казна платит 5% от займа. Доли монеты округляются вверх. Неоплаченные проценты ждут следующего хода; новых процентов на них нет.\n\nМожно занять до 300 монет. Неоплаченные проценты добавляются сверху.\n\nАвтозаём занимает недостающее на уход за постройками и проценты. На стройки и помощь семьям он денег не берёт."
+msgstr "A loan gives you money now that you must return. Tap “Repay” to return some or all of it.\n\nEach turn, pay 5% of the loan. Fractions round up. Unpaid interest waits until the next turn; it earns no extra interest.\n\nYou can borrow up to 300 coins. Unpaid interest is added on top.\n\nAuto-borrowing covers building upkeep and interest. It does not borrow for construction or family support."
+
+msgid "Вернуть долг · %d"
+msgstr "Repay · %d"
+
+msgid "Уход за постройками и армия"
+msgstr "Building upkeep and army"
+
+msgid "ИТОГ ПРОШЕДШЕГО ХОДА"
+msgstr "LAST TURN RESULT"
+
+msgid "ПРОГНОЗ СЛЕДУЮЩЕГО ХОДА"
+msgstr "NEXT TURN FORECAST"
+
+msgid "прошедший ход"
+msgstr "last turn"
+
+msgid "Всем хватает"
+msgstr "Enough for everyone"
+
+msgid "Не хватает и товаров, и денег у семей"
+msgstr "Not enough goods or family money"
+
+msgid "Товары есть, но семьи не могут их оплатить"
+msgstr "Goods are available, but families cannot afford them"
+
+msgid "Не хватает %d. После хода станет понятно почему."
+msgstr "Short by %d. The next turn will show why."
+
+msgid "Еды и услуг хватает"
+msgstr "Enough food and services"
+
+msgid "Почему не хватает еды?"
+msgstr "Why is food short?"
+
+msgid "Почему не хватает энергии?"
+msgstr "Why is power short?"
+
+msgid "Почему не хватает услуг?"
+msgstr "Why are services short?"
+
+msgid "Теперь нужны услуги"
+msgstr "Now families need services"
+
+msgid "Если больше ничего не менять…"
+msgstr "If you make no more changes…"
+
+msgid "Это пример будущего. Твоя партия не изменится."
+msgstr "This is one possible future. Your game stays unchanged."
+
+msgid "Ещё: благополучие, деньги и долг"
+msgstr "More: wellbeing, money and debt"
+
+msgid "Состояние острова"
+msgstr "Island status"
+
+msgid "Прежние решения"
+msgstr "Original choices"
+
+msgid "Что изменили мои новые решения"
+msgstr "What my new choices changed"
+
+msgid "Погода в обоих вариантах одинаковая. В прежнем варианте повторяется старый план, а дальше игра ничего нового не строит и не оплачивает помощь при событиях."
+msgstr "Both versions have the same weather. The original repeats your old plan, then adds no new buildings or paid event responses."
+
+msgid "Попробуй другие решения за три хода. Потом вернёшься на свой остров — вместе с прежним планом."
+msgstr "Try different choices for up to three turns. Then return to your island with its original plan."
+
+msgid "Станция сможет давать на 24 энергии больше за ход. Ей нужны топливо и уход. Окна загорятся после первой выработки, на ходу после постройки."
+msgstr "The station can make 24 more power per turn. It needs fuel and upkeep. Windows light up with its first output, on the turn after completion."
+
+msgid "Хорошие дороги помогают району производить и доставлять больше товаров. Качество дорог вырастет на 15 из 100."
+msgstr "Better roads help the district make and deliver more goods. Road quality rises by 15 out of 100."
+
+msgid "Учёба повышает навыки жителей на 12 и добавляет 6 мест для услуг. Строительство займёт 4 хода."
+msgstr "Education raises skills by 12 and adds capacity for 6 services. Construction takes 4 turns."
+
+msgid "Ремонт восстанавливает дороги и здания: +20 к состоянию, не выше 100. Ежегодных расходов не добавляет."
+msgstr "Repairs restore roads and buildings: +20 condition, up to 100. They add no recurring upkeep."
+
+msgid "Электростанция"
+msgstr "Power station"
+
+msgid "Качество дорог  %d → %d"
+msgstr "Road quality  %d → %d"
+
+msgid "Дороги и здания: состояние до %d/100"
+msgstr "Roads and buildings: condition up to %d/100"
+
+msgid "Ходов на стройку: %d"
+msgstr "Turns to build: %d"
+
+msgid "%s · ходов до готовности: %d"
+msgstr "%s · turns until ready: %d"
+
+msgid "%s · %d монет · ходов: %d"
+msgstr "%s · %d coins · turns: %d"
+
+msgid "%s\n%s\n%d монет · ходов: %d"
+msgstr "%s\n%s\n%d coins · turns: %d"
+
+msgid "%s\n\nНа стройку: %d монет, %d материалов, %d оборудования.\nПосле открытия: уход стоит %d монет за ход."
+msgstr "%s\n\nTo build: %d coins, %d materials, %d equipment.\nOnce open: upkeep costs %d coins per turn."
+
+msgid "Построй дорогу от полей к рынку."
+msgstr "Build a road from the fields to the market."
+
+msgid "Дорога готова. Построй электростанцию в городе."
+msgstr "The road is ready. Build a power station in town."
+
+msgid "Электростанция для города"
+msgstr "A power station for the town"
+
+msgid "Станция построена. На следующем ходу она даст энергию, если хватит топлива."
+msgstr "The station is built. Next turn it can make power if it has enough fuel."
+
+msgid "Поля выращивают еду. В городе строим электростанцию. Через порт торгуем с соседями. Нажми любой район."
+msgstr "Fields grow food. Build a power station in town. Trade with neighbours through the port. Tap a district."
+
+msgid "Выбери, кто построит дорогу: одна бригада или две. Две быстрее, но дороже. Корзины покажут ожидаемые покупки."
+msgstr "Choose one road crew or two. Two are faster but cost more. Baskets show expected purchases."
+
+msgid "Один ход — три месяца. «Следующий ход» запустит твой план. Стройка займёт несколько ходов."
+msgstr "One turn is three months. “Next turn” puts your plan into action. Building takes several turns."
+
+msgid "Построй дорогу, получи свет и еду от соседа. Затем три мирных хода: все купили еду, налогов хватило на счета и выплаты. Ярмарка открыта!"
+msgstr "Build a road, get power and food from a neighbour. Then keep peace for three turns: everyone buys food and taxes cover bills and support. The fair opens!"
+
+msgid "Твоя первая цель — открыть ярмарку. Для этого нужны сытые семьи, свет в домах и деньги на расходы страны."
+msgstr "Your first goal is to open the fair. Families need food, homes need power, and the country must pay its bills."
+
+msgid "Всё в порядке"
+msgstr "All is well"
+
+msgid "Дороги и здания"
+msgstr "Roads and buildings"
+
+msgid "Набрать солдат"
+msgstr "Recruit soldiers"
+
+msgid "Обучить солдат"
+msgstr "Train soldiers"
+
+msgid "Военный поход"
+msgstr "Military campaign"
+
+msgid "Добавить в план"
+msgstr "Add to plan"
+
+msgid "Пока отказаться"
+msgstr "Decline for now"
+
+msgid "Открыть теплицу"
+msgstr "Open a greenhouse"
+
+msgid "Расширить мастерскую"
+msgstr "Expand the workshop"
+
+msgid "Отремонтировать объекты на полях"
+msgstr "Repair buildings in the fields"
+
+msgid "Дать семьям деньги на еду"
+msgstr "Give families food money"
+
+msgid "Открыть морской колледж"
+msgstr "Open a maritime college"
+
+msgid "Два хода без войны: все семьи купили еду"
+msgstr "Two peaceful turns: every family bought enough food"
+
+msgid "Поднять навыки: построить колледж или позвать преподавателей"
+msgstr "Raise skills: build a college or invite teachers"
+
+msgid "«Запас на 2 хода» докупает только недостающее до производства. Платят предприятия. Для еды сначала включи покупки у соседей."
+msgstr "“Two-turn reserve” buys only what is missing before production. Businesses pay. For food, first enable purchases from neighbours."
+
+msgid "Автозаём изменён"
+msgstr "Auto-borrowing changed"
+
+msgid "Если денег не хватит на уход за постройками и проценты, игра возьмёт заём. Общий лимит займов — 300."
+msgstr "If funds run short for upkeep and interest, the game takes a loan. Total borrowing is capped at 300."
+
+msgid "У предприятий мало денег, либо поставки ограничили события и война."
+msgstr "Businesses lack money, or events and war have limited supplies."
+
+msgid "Проверь топливо и состояние станций. Если этого хватает, нужна более мощная станция."
+msgstr "Check fuel and station condition. If both are sufficient, you need more generating capacity."
+
+msgid "Площадка остаётся. Для открытия снова нужны три мирных хода с едой для всех и деньгами на счета."
+msgstr "The fairground stays. To open, rebuild a three-turn streak of peace, food for all and paid bills."
+
+msgid "Эти проценты нужно заплатить на следующем ходу. Новых процентов на них нет."
+msgstr "Pay this interest next turn. No extra interest is charged on it."
+
+msgid "На уход за постройками и армию ушло меньше денег, чем ожидали."
+msgstr "Building upkeep and the army cost less than expected."
+
+msgid "Из-за изменения выплат в казне осталось больше денег, чем ожидали."
+msgstr "Changes to family support left more money in the treasury than expected."
+
+msgid "Поля дали меньше дополнительной еды, чем ожидали."
+msgstr "The fields added less extra food than expected."
+
+msgid "Еда есть, но у семей мало денег. Они купили меньше, чем ожидали."
+msgstr "Food is available, but families lack money. They bought less than expected."
+
+msgid "Дополнительной еды пришло меньше, чем ожидали. Поэтому семьи купили меньше."
+msgstr "Less extra food arrived than expected, so families bought less."
+
+msgid "%s\nСлабое место: %s."
+msgstr "%s\nNeeds attention: %s."
+
+msgid "Без нового ремонта. "
+msgstr "No new repairs. "
+
+msgid "Ремонтируем, если хватает денег и материалов. "
+msgstr "Repair when money and materials allow. "
+
+msgid "Налоги, торговля и выплаты остаются прежними. Начатые стройки закончатся. Новых строек и платной помощи при событиях не будет. Это один возможный вариант будущего."
+msgstr "Taxes, trade and family support stay as they are. Work in progress finishes. There are no new buildings or paid event responses. This is one possible future."
+
+msgid "Благополучие меняется постепенно. Ниже показано, что происходит в конце прогноза, а не за все годы сразу."
+msgstr "Wellbeing changes gradually. These observations describe the end of the forecast, not every year along the way."
+
+msgid "Благополучие растёт, когда семьи покупают нужную еду и услуги. На покупки нужны и товары, и деньги. Изменение видно постепенно."
+msgstr "Wellbeing rises when families buy the food and services they need. Buying requires both goods and money. Change takes time."
+
+msgid "Было в казне: %d\nНалог с зарплат: +%d\nНалог с предприятий: +%d\nУход за постройками и армия: −%d\nПомощь семьям: −%d (выбрано %d)\nПроценты по долгу: −%d (нужно %d с учётом старых счетов)\nСтройки, помощь рынку и события: −%d\nЗаймы из плана: +%d\nАвтозаём: +%d\nВозврат долга: −%d\nОсталось: %d · изменение %+d"
+msgstr "Starting treasury: %d\nWage tax: +%d\nBusiness tax: +%d\nBuilding upkeep and army: −%d\nFamily support: −%d (chosen %d)\nLoan interest: −%d (%d due including old bills)\nBuilding, market help and events: −%d\nPlanned borrowing: +%d\nAuto-borrowing: +%d\nDebt repaid: −%d\nRemaining: %d · change %+d"
+
+msgid "В долг входят займы и неоплаченные проценты. Проверь, хватает ли налогов на расходы."
+msgstr "Debt includes loans and unpaid interest. Check whether taxes cover your spending."
+
+msgid "В новой главе игра выберет бесплатный праздник, если ещё есть время. Новые заказы соседа и проекты для выпускников она пропустит."
+msgstr "In a new chapter, the game chooses the free celebration if there is time. It skips new neighbour orders and graduate projects."
+
+msgid "Высокий налог оставляет семьям меньше денег. Но если денег всё ещё хватает на покупки, благополучие не падает только из-за налога."
+msgstr "Higher tax leaves families less money. But if they can still afford what they need, the tax alone does not lower wellbeing."
+
+msgid "Городская мастерская собирает станки из материалов. Ей нужна энергия, оставшаяся после других производств. Станки нужны для строек."
+msgstr "The town workshop builds machines from materials, using power left after other production. Machines are needed for building."
+
+msgid "Денег в казне стало меньше"
+msgstr "The treasury has less money"
+
+msgid "Долг вырос"
+msgstr "Debt has grown"
+
+msgid "Дороги и здания будут стареть. Нажми «С ремонтом», чтобы сравнить."
+msgstr "Roads and buildings will wear out. Tap “With repairs” to compare."
+
+msgid "Дороги и здания изнашиваются быстрее. Сначала проверь расходы казны."
+msgstr "Roads and buildings wear out faster. Start by checking treasury spending."
+
+msgid "Дороги и здания износились"
+msgstr "Roads and buildings wore out"
+
+msgid "Еда есть, но денег мало"
+msgstr "Food is there, but money is short"
+
+msgid "Еду выращивают на полях и покупают у соседей. На рынке семьи платят за неё своими деньгами. Полный прилавок ещё не значит, что все сыты."
+msgstr "Food grows in the fields and can be bought from neighbours. Families pay for it with their own money. A full stall does not mean everyone is fed."
+
+msgid "Еды на рынке мало"
+msgstr "The market needs more food"
+
+msgid "За прошедший ход:"
+msgstr "Last turn:"
+
+msgid "За это время казна потратила больше, чем получила. Экспорт оплачивают предприятиям, а казне достаются налоги."
+msgstr "Over this period, the treasury spent more than it received. Export earnings go to businesses; the treasury receives taxes."
+
+msgid "Заводы делают материалы. Они нужны для строек и сборки станков. Излишки можно продать соседям; деньги получат предприятия."
+msgstr "Factories make materials for buildings and machines. Surplus can be sold to neighbours; businesses receive the money."
+
+msgid "Игра не начнёт новые стройки и не оплатит помощь при событиях. Поэтому это пример, а не обещание."
+msgstr "The game adds no new buildings or paid event responses. This is an example, not a promise."
+
+msgid "Игра пропускает 5 или 10 лет, сохраняя твои нынешние правила. Твоя партия остаётся на месте."
+msgstr "The game runs 5 or 10 years ahead using your current policies. Your actual game stays where it is."
+
+msgid "Игра ремонтирует изношенные объекты, когда хватает денег и материалов."
+msgstr "The game repairs worn buildings when there is enough money and material."
+
+msgid "Как сохранить мир?"
+msgstr "How can I keep the peace?"
+
+msgid "Местных услуг не хватило всем семьям. Помогут обучение и исправные здания."
+msgstr "Local services could not meet every family’s needs. Education and buildings in good repair can help."
+
+msgid "На рынке хватило еды, а у семей — денег на неё."
+msgstr "The market had enough food, and families had the money to buy it."
+
+msgid "На уход за постройками не хватило денег"
+msgstr "Not enough money for upkeep"
+
+msgid "Назад к будущему"
+msgstr "Back to the future view"
+
+msgid "Налоги и торговля остаются"
+msgstr "Taxes and trade stay the same"
+
+msgid "Начатые стройки закончатся"
+msgstr "Building work in progress finishes"
+
+msgid "Не хватает еды и денег"
+msgstr "Both food and money are short"
+
+msgid "Новые займы вручную и возврат долга не выбираются. Если автозаём включён, он может оплатить уход за постройками и проценты — в пределах лимита долга."
+msgstr "There are no new manual loans or repayments. If enabled, auto-borrowing can cover upkeep and interest within the debt limit."
+
+msgid "Новых решений не будет"
+msgstr "No new decisions"
+
+msgid "Нужно и привезти больше еды, и помочь семьям с покупкой. Одной поставки мало."
+msgstr "Bring in more food and help families afford it. An extra delivery alone is not enough."
+
+msgid "Ожидаем после хода:"
+msgstr "Expected next turn:"
+
+msgid "Остальные правила прогноза"
+msgstr "Other forecast rules"
+
+msgid "Переговоры улучшают отношения и помогают торговле. Хорошо обученная армия защищает границу.\n\nВойна уменьшает производство и поставки. Армию нужно оплачивать и после войны.\n\nВ мирное время солдат можно вернуть к работе. Перед этим проверь, хватит ли защиты на границе."
+msgstr "Talks improve relations and trade. A well-trained army protects the border.\n\nWar reduces production and deliveries. The army still costs money after a war.\n\nIn peacetime, soldiers can return to work. First check whether the border will have enough protection."
+
+msgid "Показать расчёт"
+msgstr "Show the calculation"
+
+msgid "После покупки еды у семей мало денег на услуги."
+msgstr "After buying food, families have little money left for services."
+
+msgid "Поставки"
+msgstr "Deliveries"
+
+msgid "Постройки изнашиваются. Ремонт поможет им снова работать лучше."
+msgstr "Buildings wear out. Repairs help them work better again."
+
+msgid "Почему жизнь изменилась?"
+msgstr "Why did life change?"
+
+msgid "Предприятия покупают топливо у соседей через порт. Электростанции сжигают его, чтобы дать свет и запустить производство."
+msgstr "Businesses buy fuel from neighbours through the port. Power stations burn it to light homes and run production."
+
+msgid "Проверь бюджет: сколько приходит налогов и на что уходят деньги."
+msgstr "Check the budget: how much tax comes in, and where the money goes."
+
+msgid "Проверь отношения с соседом и дисциплину армии. Переговоры могут помочь сохранить мир."
+msgstr "Check relations with your neighbour and army discipline. Talks can help keep the peace."
+
+msgid "Проверь рынок: хватает ли еды и денег на покупки. Потом посмотри услуги."
+msgstr "Check the market for enough food and family money. Then check services."
+
+msgid "Проекты только из плана ещё не начаты. В это будущее они не попадут."
+msgstr "Projects only in your plan have not started yet. This future does not include them."
+
+msgid "Ремонт включён"
+msgstr "Repairs are on"
+
+msgid "Ремонт: не больше одного района за ход. Игра выбирает самый изношенный район без стройки, если его состояние ниже 70 и хватает денег, материалов и оборудования."
+msgstr "At most one district is repaired per turn. The game picks the most worn district without building work, below 70 condition, if money, materials and equipment allow."
+
+msgid "Ремонта не будет"
+msgstr "No new repairs"
+
+msgid "Семьи не смогли купить всё нужное. Проверь урожай и поставки от соседей."
+msgstr "Families could not buy all they needed. Check harvests and deliveries from neighbours."
+
+msgid "Семьи смогли купить всю еду"
+msgstr "Families bought all the food they needed"
+
+msgid "Семьи смогли оплатить и еду, и услуги. От этих покупок зависит благополучие."
+msgstr "Families could afford both food and services. These purchases determine wellbeing."
+
+msgid "Смайлик предупреждает о самом слабом месте страны. Благополучие отдельно показывает, хватает ли семьям еды и услуг."
+msgstr "The face warns about the country’s weakest area. Wellbeing separately shows whether families get enough food and services."
+
+msgid "Со временем они работают хуже. Сравни будущее с ремонтом и без него."
+msgstr "They work less well as they age. Compare the future with and without repairs."
+
+msgid "События продолжаются. Игра выбирает ответ без оплаты из казны."
+msgstr "Events continue. The game chooses the response that does not spend treasury money."
+
+msgid "Сохраняются покупки и продажи, выплаты семьям и настройка автоматического займа."
+msgstr "Buying, selling, family support and your auto-borrowing setting stay as they are."
+
+msgid "Станции превращают топливо в энергию. Сначала питают свой район, затем помогают соседним. Энергия нужна каждый ход: накопить её нельзя."
+msgstr "Stations turn fuel into power. They supply their own district first, then help others. Power is needed every turn and cannot be stored."
+
+msgid "Уже начатая война продолжается до её исхода. Новых военных решений и переговоров не будет."
+msgstr "A war already under way continues to its outcome. No new military decisions or talks are chosen."
+
+msgid "Услуг хватает всем"
+msgstr "Enough services for everyone"
+
+msgid "Услуги: "
+msgstr "Services: "
+
+msgid "Часть еды осталась на рынке. Выплаты семьям или меньший налог помогут её купить."
+msgstr "Some food stayed on the market. Family support or lower tax can help people afford it."
+
+msgid "Что учитывает прогноз?"
+msgstr "What does the forecast include?"
+
+msgid "Это один возможный вариант будущего. Ты ещё можешь его изменить."
+msgstr "This is one possible future. You can still change it."
+
+msgid "Благополучие, деньги и долг"
+msgstr "Wellbeing, money and debt"
+
+msgid "Дождей мало. Поля дадут на четверть меньше еды в течение двух ходов. Оплати полив, чтобы сохранить урожай."
+msgstr "There is little rain. Fields will make a quarter less food for two turns. Pay for watering to protect the harvest."
+
+msgid "Оплатить полив"
+msgstr "Pay for watering"
+
+msgid "Не тратить деньги"
+msgstr "Save the money"
+
+msgid "Сеть перегружена: на этом ходу будет на четверть меньше энергии. Ремонт сохранит обычную работу станций."
+msgstr "The grid is overloaded: a quarter less power this turn. Repairs keep stations working normally."
+
+msgid "Починить электросеть"
+msgstr "Repair the power grid"
+
+msgid "Обойтись меньшей энергией"
+msgstr "Manage with less power"
+
+msgid "Два хода поставки еды и топлива будут вдвое меньше. Оплати другой маршрут, чтобы грузы пришли полностью."
+msgstr "Food and fuel deliveries will be halved for two turns. Pay for another route to keep full deliveries."
+
+msgid "Оплатить другой маршрут"
+msgstr "Pay for another route"
+
+msgid "Преподаватели из соседней страны обучат жителей. Навыки во всех районах вырастут на 3."
+msgstr "Teachers from a neighbouring country will train residents. Skills rise by 3 in every district."
+
+msgid "Пригласить преподавателей"
+msgstr "Invite teachers"
+
+msgid "Отказаться от обмена"
+msgstr "Decline the exchange"
+
+msgid "Потрать 12 монет из казны на поиск покупателя. Предприятия продадут до 15 материалов по 4 монеты. 25 материалов останутся для строек."
+msgstr "Spend 12 treasury coins to find a buyer. Businesses sell up to 15 materials at 4 coins each. 25 materials stay for building."
+
+msgid "Найти покупателя"
+msgstr "Find a buyer"
+
+msgid "Отказаться от продажи"
+msgstr "Decline the sale"
+
+msgid "Работники болеют. Два хода будет на четверть меньше услуг. Помощь врачам сохранит обычную работу."
+msgstr "Workers are ill. Services fall by a quarter for two turns. Helping doctors keeps normal service running."
+
+msgid "Обойтись меньшими услугами"
+msgstr "Manage with fewer services"
+
+msgid "Мастерские починят дороги и здания во всех районах: их состояние вырастет на 8."
+msgstr "Workshops repair roads and buildings in every district, raising condition by 8."
+
+msgid "Отложить ремонт"
+msgstr "Postpone repairs"
+
+msgid "Вода мешает везти сырьё. Два хода заводы сделают на 30% меньше материалов. Временные мосты сохранят производство."
+msgstr "Floodwater blocks supplies. Factories make 30% fewer materials for two turns. Temporary bridges keep production going."
+
+msgid "Построить временные мосты"
+msgstr "Build temporary bridges"
+
+msgid "Купи у соседа 5 станков за 24 монеты из казны. Станки будут на складе для новых строек."
+msgstr "Buy 5 machines from a neighbour for 24 treasury coins. They go into storage for new buildings."
+
+msgid "Не покупать станки"
+msgstr "Do not buy machines"
+
+msgid "Купи у соседа 20 еды за 30 монет из казны. Еда появится на рынке; семьям нужны деньги, чтобы её купить."
+msgstr "Buy 20 food from a neighbour for 30 treasury coins. Food goes to the market; families need money to buy it."
+
+msgid "Купить еду для рынка"
+msgstr "Buy food for the market"
+
+msgid "Не покупать еду"
+msgstr "Do not buy food"
+
+msgid "На этом ходу поставки еды и топлива будут вдвое меньше. Оплати другой маршрут, чтобы грузы пришли полностью."
+msgstr "Food and fuel deliveries are halved this turn. Pay for another route to keep full deliveries."
+
+msgid "Оплати учёбу на предприятиях. Навыки во всех районах вырастут на 3 — это поможет оказывать больше услуг."
+msgstr "Pay for training at local businesses. Skills rise by 3 in every district, helping provide more services."
+
+msgid "Оплатить учёбу"
+msgstr "Pay for training"
+
+msgid "Отложить учёбу"
+msgstr "Postpone training"
+
+msgid "Не всем живётся хорошо"
+msgstr "Not everyone is doing well"
+
+msgid "Три хода без войны"
+msgstr "Three peaceful turns"
+
+msgid "Победа на ходу %d"
+msgstr "Victory on turn %d"
+
+msgid "Осталось поставок по договору: %d"
+msgstr "Deliveries left in the deal: %d"
+
+msgid "Помощь семьям: до %d монет за ход"
+msgstr "Family support: up to %d coins per turn"
+
+msgid "Три хода предприятия покупают у соседа до 12 еды по 2 монеты. Война остановит поставки."
+msgstr "For three turns, businesses buy up to 12 food from the neighbour at 2 coins each. War stops deliveries."
+
+msgid "Учёба в городе · ходов до возвращения: %d"
+msgstr "Studying in town · turns until return: %d"
+
+msgid "Спокойный ход"
+msgstr "A quiet turn"
+
+msgid "Один ход: от производства к покупкам"
+msgstr "One turn: from production to purchases"
+
+msgid "результат прошедшего хода."
+msgstr "the last turn’s result."
+
+msgid "Из-за войны: товаров −20%, поставок −50%. За ход теряем 3 бойца."
+msgstr "War: goods −20%, imports −50%. Three soldiers lost each turn."
+
+msgid "Сила армии: %d · расходы на неё: %d за ход"
+msgstr "Army strength: %d · cost per turn: %d"
+
+msgid "Из расходов на содержание армия стоит: %d"
+msgstr "Army share of upkeep costs: %d"
+
+msgid "Все суммы — игровые монеты. Налог предприятий: 10% денег, на которые вырос их кошелёк за производство и торговлю. Заём нужно вернуть."
+msgstr "All amounts are game coins. Business tax takes 10% of the money their wallet gained from production and trade. Loans must be repaid."
+
+msgid "Найди, чего не хватает → выбери помощь → посмотри прогноз → нажми «Следующий ход». До этого план можно изменить. Новые здания работают после постройки и требуют денег на уход."
+msgstr "Find what is missing → choose a response → check the forecast → tap “Next turn”. You can change the plan before then. Buildings work after completion and need money for upkeep."
+
+msgid "Посмотри, как изменился остров. Сравни его будущее с ремонтом и без него."
+msgstr "See how the island changed. Compare its future with and without repairs."
+
+msgid ". Выбери ответ — прогноз на ход обновится."
+msgstr ". Choose a response to update the turn forecast."
+
+msgid "После хода денег в казне станет на %d больше или меньше. В бюджете видно, куда они ушли."
+msgstr "After the turn, the treasury changes by %d. The budget shows where the money went."
+
+msgid "В план: дорога · %d монет"
+msgstr "Plan road · %d coins"
+
+msgid "Выбрать электростанцию"
+msgstr "Choose a power station"
+
+msgid "Ответить на событие"
+msgstr "Respond to the event"
+
+msgid "Проверить электросеть"
+msgstr "Check the power grid"
+
+msgid "Продать зерно соседу"
+msgstr "Sell grain to a neighbour"
+
+msgid "Обойтись без ремонта"
+msgstr "Manage without repairs"
+
+msgid "Начать военный поход"
+msgstr "Start a military campaign"
+
+msgid "Партия закончилась. Посмотри итоги или начни новый остров."
+msgstr "The game is over. View the results or start a new island."
+
+msgid "Ремонт восстанавливает дороги и здания: +20 к состоянию, не выше 100. Новых расходов на уход не добавляет."
+msgstr "Repairs restore roads and buildings: +20 condition, up to 100. They add no recurring upkeep."
+
+msgid "Нового ремонта не будет"
+msgstr "No new repairs"
+
+msgid "Благополучие меняется постепенно. Карточки описывают конец прогноза, а не все прошедшие годы."
+msgstr "Wellbeing changes gradually. These cards describe the end of the forecast, not every year along the way."
+
+msgid "Больше солдат — дороже армия. Каждые 6 бойцов стоят казне 1 монету за ход. Всего можно набрать 60."
+msgstr "More soldiers cost more. Every 6 soldiers cost 1 treasury coin per turn. You can recruit up to 60."
+
+msgid "Обученная армия лучше защищает границу. Без новых тренировок дисциплина падает каждый ход: на 1 в мире, на 6 на войне."
+msgstr "A trained army protects the border better. Without further training, discipline falls each turn: by 1 in peace or 6 in war."
+
+msgid "Война закончится без добычи. На следующем ходу торговля и производство вернутся к мирным правилам. Солдат всё ещё нужно оплачивать."
+msgstr "The war ends without loot. Next turn, trade and production return to peacetime rules. Soldiers still need to be paid."
+
+msgid "В мирное время часть солдат возвращается к работе. Армия станет дешевле, но слабее. Учти отношения с соседом."
+msgstr "In peacetime, some soldiers return to work. The army costs less but is weaker. Consider relations with your neighbour."
+
+msgid "Посмотрим на 5 или 10 лет вперёд. Твоя партия не изменится."
+msgstr "Look 5 or 10 years ahead. Your game stays unchanged."
+
+msgid "Твои правила действуют"
+msgstr "Your policies stay in place"
+
+msgid "Налоги, торговля и выплаты останутся прежними."
+msgstr "Taxes, trade and family support stay the same."
+
+msgid "Закончим начатое"
+msgstr "Finish work in progress"
+
+msgid "Стройки завершатся. Заказы только из плана не начнутся."
+msgstr "Building work finishes. Orders only in your plan do not start."
+
+msgid "Чиним постройки, если хватает денег и ресурсов."
+msgstr "Repair buildings when money and resources allow."
+
+msgid "Дороги и здания продолжают стареть."
+msgstr "Roads and buildings keep wearing out."
+
+msgid "Новых строек и платной помощи при событиях нет."
+msgstr "No new buildings or paid event responses."
+
+msgid "Ход %d/%d"
+msgstr "Turn %d/%d"
+
+msgid "Новые займы вручную и возврат долга не выбираются. Если автозаём включён, он может оплатить уход за постройками, армию и проценты — в пределах лимита долга."
+msgstr "There are no new manual loans or repayments. If enabled, auto-borrowing can cover upkeep, the army and interest within the debt limit."
+
+msgid "Заём — деньги сейчас, которые нужно вернуть. Нажми «Вернуть долг», чтобы отдать часть или всю сумму.\n\nКаждый ход казна платит 5% от займа. Доли монеты округляются вверх. Неоплаченные проценты ждут следующего хода; новых процентов на них нет.\n\nМожно занять до 300 монет. Неоплаченные проценты добавляются сверху.\n\nАвтозаём занимает недостающее на уход за постройками, армию и проценты. На стройки и помощь семьям он денег не берёт."
+msgstr "A loan gives you money now that you must return. Tap “Repay” to return some or all of it.\n\nEach turn, pay 5% of the loan. Fractions round up. Unpaid interest waits until the next turn; it earns no extra interest.\n\nYou can borrow up to 300 coins. Unpaid interest is added on top.\n\nAuto-borrowing covers building upkeep, the army and interest. It does not borrow for construction or family support."
+
+msgid "План следующего хода не учитываем."
+msgstr "Your next-turn plan is not included."
+
+msgid "Управлять"
+msgstr "Manage"
+
+msgid "Жизнь острова"
+msgstr "Island life"
+
+msgid "Цели острова"
+msgstr "Island goals"
+
+msgid "Как устроена экономика"
+msgstr "How the economy works"
+
+msgid "Меню игры"
+msgstr "Game menu"
+
+msgid "Подсказки на карте"
+msgstr "Map guidance"
+
+msgid "Свет в городе"
+msgstr "Light in the town"
+
+msgid "Цель достигнута"
+msgstr "Goal reached"
+
+msgid "Ярмарка открыта!"
+msgstr "The fair is open!"
+
+msgid "Выбери новую цель"
+msgstr "Choose a new goal"
+
+msgid "Открой ярмарку"
+msgstr "Open the fair"
+
+msgid "Ходов подряд: %d из 3"
+msgstr "Turns in a row: %d of 3"
+
+msgid "Готово: %d из 3"
+msgstr "Ready: %d of 3"
+
+msgid "В плане · ещё не выполнено"
+msgstr "Planned · not done yet"
+
+msgid "Строится · осталось ходов: %d"
+msgstr "Building · turns left: %d"
+
+msgid "Построена · ждём электричество"
+msgstr "Built · waiting for power"
+
+msgid "Договор есть · ждём еду"
+msgstr "Deal signed · waiting for food"
+
+msgid "Ещё не готово"
+msgstr "Not ready yet"
+
+msgid "Выбрать новую цель"
+msgstr "Choose a new goal"
+
+msgid "Сначала — дорога, свет и поставки еды."
+msgstr "First: a road, power and food deliveries."
+
+msgid "Посмотреть"
+msgstr "View"
+
+msgid "Затем — три благополучных хода подряд."
+msgstr "Then: three good turns in a row."
+
+msgid "Все купили еду. Налогов хватило на счета и помощь семьям. Страна живёт без войны."
+msgstr "Everyone bought food. Taxes covered the bills and family support. The country stayed at peace."
+
+msgid "Что улучшить сейчас?"
+msgstr "What needs help now?"
+
+msgid "Цели"
+msgstr "Goals"
+
+msgid "Партия"
+msgstr "Game"
+
+msgid "Готово"
+msgstr "Done"
+
+msgid "Строить и ремонтировать"
+msgstr "Build and repair"
+
+msgid "История и будущее"
+msgstr "History and future"
+
+msgid "Что откроется дальше"
+msgstr "What unlocks next"
+
+msgid "Запасы и отчёты"
+msgstr "Stocks and reports"
+
+msgid "В плане · отменить"
+msgstr "Planned · undo"
+
+msgid "Построить дорогу"
+msgstr "Build a road"
+
+msgid "Построить электростанцию"
+msgstr "Build a power station"
+
+msgid "Договориться о еде"
+msgstr "Arrange food deliveries"
+
+msgid "Если условие нарушено, отсчёт ходов начнётся заново."
+msgstr "If a condition fails, the turn count starts over."
+
+msgid "Глава завершена"
+msgstr "Chapter finished"
+
+msgid "Запуск станции"
+msgstr "Starting the power station"
+
+msgid "Станция уже построена"
+msgstr "The power station is built"
+
+msgid "По прогнозу, на следующем ходу в городе будет свет."
+msgstr "The forecast shows the city getting power next turn."
+
+msgid "Для работы станции нужны топливо и исправная сеть."
+msgstr "The station needs fuel and a working grid."
+
+msgid "Для запуска этой станции не нужно строить новую."
+msgstr "You do not need another station to start this one."
+
+msgid "Сначала ответить на событие"
+msgstr "Respond to the event first"
+
+msgid "Проверить электричество"
+msgstr "Check the power supply"
+
+msgid "Что удалось сделать"
+msgstr "What you achieved"
+
+msgid "Три дела готовы, но для ярмарки не хватило трёх благополучных ходов подряд."
+msgstr "All three jobs are done, but the fair needed three good turns in a row."
+
+msgid "Не все дела завершены. Посмотри, что ждёт остров."
+msgstr "Some jobs are unfinished. See what lies ahead for the island."
+
+msgid "Эксперимент не меняет твой основной остров."
+msgstr "This experiment does not change your main island."
+
+msgid "Вернуться на карту"
+msgstr "Back to the map"
+
+msgid "Посмотри итоги и то, что ждёт остров дальше."
+msgstr "See the results and what lies ahead for the island."
