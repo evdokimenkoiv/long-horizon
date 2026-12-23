@@ -5307,3 +5307,81 @@ msgstr "The streak will end"
 
 msgid "В плане отказ. Ещё можно передумать."
 msgstr "You're set to decline. You can still change your mind."
+
+msgid "Некорректный режим выплат."
+msgstr "Invalid payment setting."
+
+msgid "Поля и договор"
+msgstr "Farms and food pact"
+
+msgid "Торговый порт"
+msgstr "Trading port"
+
+msgid "Помощь семьям"
+msgstr "Family support"
+
+msgid "Еды хватит"
+msgstr "Enough food"
+
+msgid "Еды не хватит"
+msgstr "Food shortage"
+
+msgid "Мало денег у семей"
+msgstr "Families are short of cash"
+
+msgid "Прогноз на один ход"
+msgstr "Next turn forecast"
+
+msgid "Сейчас в плане"
+msgstr "Current plan"
+
+msgid "Нажми на путь, чтобы увидеть решения и цену."
+msgstr "Tap a path to see the actions and cost."
+
+msgid "Ярмарка откроется"
+msgstr "The fair will open"
+
+msgid "Зажжётся фонарь"
+msgstr "A lantern will light up"
+
+msgid "Для фонаря нужен мир"
+msgstr "You need peace to light a lantern"
+
+msgid "Не сходится бюджет"
+msgstr "Income falls short"
+
+msgid "Не все купят еду"
+msgstr "Some families will go without food"
+
+msgid "Уже в плане"
+msgstr "Already planned"
+
+msgid "Что изменится"
+msgstr "What will change"
+
+msgid "Сосед привозит еду три хода. Платят предприятия."
+msgstr "Three turns of food deliveries. Businesses pay."
+
+msgid "Ремонт на полях · %d монет"
+msgstr "Farm repairs · %d coins"
+
+msgid "Налоги, выплаты и торговля действуют до смены решения."
+msgstr "Taxes, payments and trade continue until you change them."
+
+msgid "План готов. Проверь его перед ходом."
+msgstr "Plan ready. Check it before ending the turn."
+
+msgid "Сравнить пути"
+msgstr "Compare paths"
+
+msgid "Пути к ярмарке"
+msgstr "Paths to the fair"
+
+msgid "Семьям остаток налога с зарплат после счетов, до 35 монет"
+msgstr "Give families leftover wage tax after bills, up to 35 coins"
+
+msgid "Семьям остаток налога с зарплат после счетов · %d из 35"
+msgstr "Leftover wage tax after bills for families · %d of 35"
+
+msgid "Выплаты %d"
+msgstr "Aid %d"

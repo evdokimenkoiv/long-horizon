@@ -97,6 +97,7 @@ static func render(host, parent: VBoxContainer) -> void:
 	parent.add_child(host.label("Затем зажги три фонаря за три удачных хода подряд.",16,host.INK,true))
 	parent.add_child(host.label("Все купили еду. Налогов хватило на счета и помощь семьям. Страна живёт без войны.",15,host.MUTED,true))
 	if p.phase == "stability":
+		parent.add_child(host.button("Сравнить пути",func(): host.open_utility("routes")))
 		parent.add_child(host.label(p.caption,17,host.GREEN,true))
 		parent.add_child(host.label(streak_hint(s),15,host.MUTED,true))
 		var issue = "Еда" if s.report.food_sold < s.report.food_need else ("Бюджет" if not Simulation.budget_ready(s.report) else ("Мир" if not s.report.get("peaceful_quarter",not s.security.war) else ""))

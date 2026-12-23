@@ -255,6 +255,7 @@ static func valid_state(s) -> bool:
 	if s.has("fair_seating") and (not s.has("prosperity_turn") or not Catalog.FAIR_SEATING.has(s.fair_seating)): return false
 	if s.tax not in [10, 20, 30] or s.get("trade") not in Catalog.TRADE_MODES:
 		return false
+	if not s.get("flexible_support",false) is bool or (s.get("flexible_support",false) and s.get("support_limit") != 35): return false
 	if not s.get("support_limit") is int or s.support_limit not in [0, 15, 35] or not s.get("auto_credit") is bool:
 		return false
 	for key in ["treasury", "firms", "households", "debt", "wellbeing", "trust"]:

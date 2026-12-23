@@ -198,7 +198,11 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 		"support":
 			if not c.get("value") is int or c.value not in [0, 15, 35]:
 				return "Выберите выплаты 0, 15 или 35 за квартал."
+			if not c.get("flexible",false) is bool or (c.get("flexible",false) and c.value != 35):
+				return "Некорректный режим выплат."
 			s.support_limit = c.value
+			if c.get("flexible",false): s.flexible_support = true
+			else: s.erase("flexible_support")
 		"auto_credit":
 			if not c.get("value") is bool:
 				return "Некорректный режим аварийного займа."
@@ -510,7 +514,11 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		s.log.append("Не профинансировано обязательств: %d." % unmet)
 		if unpaid_upkeep > 0: s.log.append("Не хватило на содержание. Объекты изнашиваются быстрее.")
 	# An explicit budget limit, paid BEFORE household purchases in rules v2.
-	var support = mini(int(s.support_limit), int(s.treasury))
+	var promised = int(s.support_limit)
+	# Profit tax arrives after shopping. Only collected wage tax can fund this option.
+	if s.get("flexible_support",false):
+		promised = clampi(income_tax - obligation,0,promised)
+	var support = mini(promised, int(s.treasury))
 	move_money(s, "treasury", "households", support, "social_support")
 	var food_need = population / 5
 	var food_available = int(s.stocks.food)
@@ -607,15 +615,15 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	s.log.append(("Энергии хватает: доступно %d, нужно %d." if available_power >= demand else "Не хватает энергии: доступно %d, нужно %d. Нехватка ограничивает выпуск.") % [available_power, demand])
 	s.log.append("Жители приобрели: еда %d из %d, услуги %d из %d. Благополучие: %d → %d; оно зависит от покупок, а не напрямую от ставки налога." % [food_sold, food_need, services_sold, service_need, source.wellbeing, s.wellbeing])
 	s.log.append("Казна %d → %d (%+d). Налоги +%d, содержание −%d, выплаты жителям −%d, проценты −%d, решения −%d, займы +%d, погашение −%d." % [before_money, s.treasury, s.treasury - before_money, income_tax + profit_tax, maintenance_paid, support, interest_paid, command_spending, borrowed + manual_borrowed, repaid])
-	if support < s.support_limit:
-		s.log.append("Выплаты жителям: план %d, выплачено %d. Не хватает %d; займами социальные выплаты автоматически не покрываются." % [s.support_limit, support, s.support_limit - support])
+	if support < promised:
+		s.log.append("Выплаты жителям: план %d, выплачено %d. Не хватает %d; займами социальные выплаты автоматически не покрываются." % [promised, support, promised - support])
 	news.append_array(decisions)
 	if pact_note: news.push_front(pact_note)
 	for c in commands:
 		match c.type:
 			"tax": news.append("Налог %d%%: из зарплат в казну поступило %d монет." % [s.tax,income_tax])
 			"trade": news.append("Предприятия купили %d топлива и %d еды, продали %d материалов. Выручка %d — у предприятий." % [imports.fuel,imports.food,exports.materials,material_revenue])
-			"support": news.append("Жителям перевели %d из запланированных %d монет на покупки." % [support,s.support_limit])
+			"support": news.append("Жителям перевели %d из запланированных %d монет на покупки." % [support,promised])
 			"borrow","repay": news.append("Долг %d → %d. За квартал уплачено процентов: %d." % [source.debt,s.debt,interest_paid])
 			"auto_credit": news.append("Аварийный заём %s. Автоматически занято: %d." % ["включён" if s.auto_credit else "выключен",borrowed])
 	if news.is_empty() and not s.projects.is_empty():
@@ -632,7 +640,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		"upkeep": maintenance_paid, "support": support, "interest": interest_paid, "borrowed": borrowed,
 		"balance": int(s.treasury) - before_money, "command_spending": command_spending,
 		"treasury_open": before_money, "treasury_close": int(s.treasury), "income_tax": income_tax, "business_levy": profit_tax,
-		"manual_borrowed": manual_borrowed, "repaid": repaid, "support_limit": s.support_limit, "unmet": unmet,
+		"manual_borrowed": manual_borrowed, "repaid": repaid, "support_limit": promised, "unmet": unmet,
 		"interest_due": interest, "interest_current":current_interest,"interest_arrears_open":arrears_open,
 		"upkeep_due":upkeep,"unpaid_upkeep":unpaid_upkeep,"unpaid_interest":s.interest_arrears,
 		"energy_available": available_power, "energy_need": demand, "grid_loss":grid_loss, "wages": wages,

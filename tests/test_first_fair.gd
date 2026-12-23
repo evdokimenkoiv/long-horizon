@@ -5,14 +5,14 @@ func snap(tag: String):
 	if is_instance_valid(game.future_overlay): scan(game.future_overlay)
 	if not captures: return
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png("res://.local/fair45-"+context+"-"+tag+".png")
+	root.get_texture().get_image().save_png("res://.local/fair47-"+context+"-"+tag+".png")
 
 func flow(dim: Vector2i, language: String):
 	root.size = dim
 	context = "%dx%d-%s" % [dim.x,dim.y,language]
 	game = preload("res://ui/main.tscn").instantiate()
 	game.set_script(AuditWindow)
-	var path = "res://.local/fair45-"+context+str(Time.get_ticks_usec())+".json"
+	var path = "res://.local/fair47-"+context+str(Time.get_ticks_usec())+".json"
 	game.session.save_path = path
 	var prefs = ConfigFile.new()
 	prefs.set_value("start","intro_mode",2)
@@ -72,6 +72,18 @@ func flow(dim: Vector2i, language: String):
 			expect(game.overlay_kind=="answer","Event did not open")
 			await tap("Answer_wait")
 			expect(g.state.turn==previous and not is_instance_valid(game.future_overlay),"Event spent a turn")
+		if g.state.turn == 5:
+			var before = g.serialized_game()
+			await tap("CompareRoutes")
+			await snap("routes")
+			await tap("Route_trade")
+			await android_back()
+			expect(g.serialized_game() == before and game.overlay_kind == "routes","Preview changed the island")
+			await tap("Route_families")
+			await snap("aid")
+			await tap("RouteConfirm")
+			expect(g.state.turn==5 and g.preview().get("flexible_support",false),"Route not queued")
+			expect(g.forecast().ok,"Route dropped the event response")
 		await tap("NextTurn")
 		if g.state.turn in [5,6,7]:
 			expect(game.world_map.fair_lamps == g.state.turn-5,"Wrong lamp count")
@@ -98,7 +110,15 @@ func run():
 	for lang in ["ru","en"]:
 		for dim in [Vector2i(374,873),Vector2i(320,568),Vector2i(740,824),Vector2i(568,320)]:
 			await flow(dim,lang)
-	root.get_node("GameAudio").queue_free()
+	var audio = root.get_node("GameAudio")
+	if DisplayServer.get_name() != "headless":
+		for player in audio.layers + [audio.effects]:
+			player.stream_paused = false
+			player.stop()
+		await frames()
+		var until = Time.get_ticks_msec()+300
+		while Time.get_ticks_msec()<until: await process_frame
+	audio.queue_free()
 	await frames()
 	print("FIRST_FAIR: ",clicks," taps, ",swipes," swipes, ",failures," failures")
 	quit(1 if failures else 0)

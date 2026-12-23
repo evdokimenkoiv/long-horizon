@@ -49,6 +49,7 @@ var report_more: Button
 var country_page = 0
 var menu_page = 0
 var play_course: Control
+var route_choice = ""
 var first_coach = false
 var island_setup: IslandSetup
 var setup_goals = true
@@ -1104,6 +1105,9 @@ func render_prosperity(parent: Node) -> void:
 		var b = button(("%s ✓" if item[1] else "%s !") % tr(item[0]),open_prosperity_action.bind(item[0]))
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		row.add_child(b)
+	var paths = button("Сравнить пути",func(): open_utility("routes"))
+	paths.name = "CompareRoutes"
+	parent.add_child(paths)
 	var line = IslandGoals.streak_hint(s)
 	parent.add_child(label(line,14,INK,true))
 
@@ -1337,7 +1341,7 @@ func plan_line(c: Dictionary) -> String:
 			if c.has("channel"):
 				return GameText.format("%s · %s",["Покупать еду у соседей" if c.channel == "food" else "Продавать материалы соседям","ВКЛ" if c.enabled else "ВЫКЛ"])
 			return tr("Торговля: ") + tr({"balanced":"базовое топливо","food":"импорт еды","exports":"экспорт материалов","both":"импорт еды и экспорт материалов"}[c.value])
-		"support": return tr("Помощь семьям: до %d монет за ход") % c.value
+		"support": return GameText.message("Семьям остаток налога с зарплат после счетов, до 35 монет") if c.get("flexible",false) else tr("Помощь семьям: до %d монет за ход") % c.value
 		"auto_credit": return tr("Аварийный заём: ") + tr("включить" if c.value else "выключить")
 		"borrow": return tr("Взять в долг: %d") % c.amount
 		"repay": return tr("Погасить долг: %d") % c.amount
@@ -1608,6 +1612,7 @@ func open_utility(kind: String, remember: bool = true) -> void:
 	frame.add_child(heading)
 	var titles = {"chapter":"Новая глава","people":"Жители острова","deals":"Заказы соседа","sound":"Звук","details":"Детали страны","plan":"План хода","menu":"Меню игры","country":"Страна","goals":"Цели острова","updates":"Обновления","privacy":"Конфиденциальность","transfer":"Перенести партию"}
 	titles.merge({"request":"Просьба жителя","replay":"А если иначе?","compare":"Два пути острова","future":"Мой остров","future_why":"Почему жизнь изменилась?","future_rules":"Что учитывает прогноз?"})
+	if kind in ["routes","route_detail"]: titles[kind] = "Пути к ярмарке"
 	if kind == "answer": titles.answer = "Событие"
 	if kind == "celebration": titles.celebration = "Ярмарка открыта!"
 	if kind == "licenses": titles.licenses = "Лицензии"
@@ -1641,6 +1646,13 @@ func open_utility(kind: String, remember: bool = true) -> void:
 	if kind == "future":
 		IslandAlbum.render(self,v)
 		frame.add_child(button("Вернуться в страну",close_future,true))
+		return
+	if kind in ["routes","route_detail"]:
+		if kind == "routes": route_choice = ""
+		var sheet_id = future_overlay.get_instance_id()
+		v.minimum_size_changed.connect(func(): resize_overlay.call_deferred(sheet_id))
+		preload("res://ui/fair_plans.gd").render(self,v)
+		resize_overlay.call_deferred(sheet_id)
 		return
 	if kind == "request":
 		var owner_id = future_overlay.get_instance_id()
@@ -1814,7 +1826,7 @@ func size_utility_card(card: Control, kind: String) -> void:
 	if kind in ["future_why","future_rules"]:
 		height = minf(650,size.y-24)
 	if kind == "deals": height = minf(610,size.y-24)
-	if kind == "request":
+	if kind in ["request","routes","route_detail"]:
 		var scroll = card.find_child("SheetScroll",true,false)
 		if scroll and scroll.get_child_count():
 			height = minf(size.y-24,card.get_combined_minimum_size().y + scroll.get_child(0).get_combined_minimum_size().y - scroll.get_combined_minimum_size().y)
@@ -2193,11 +2205,15 @@ func render_policy(outer_v: VBoxContainer, view: Dictionary) -> void:
 		v.add_child(support_row)
 		for amount in [0, 15, 35]:
 			var value = amount
-			var option = button(str(amount), func(): queue({"type": "support", "value": value}), view.support_limit == amount)
+			var option = button(str(amount), func(): queue({"type": "support", "value": value}), view.support_limit == amount and not view.get("flexible_support",false))
 			option.name = "support_"+str(amount)
 			option.custom_minimum_size.x = 48
 			option.size_flags_horizontal = SIZE_EXPAND_FILL
 			support_row.add_child(option)
+		var flexible = button("Семьям остаток налога с зарплат после счетов, до 35 монет",func(): queue(preload("res://core/fair_routes.gd").FLEX),view.get("flexible_support",false))
+		flexible.name = "FlexibleSupport"
+		flexible.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(flexible)
 		v.add_child(label("Казна даёт семьям деньги на еду и услуги. Если денег мало, выплатит меньше.",14,MUTED,true))
 	elif policy_page == 1:
 		for key in ["food","exports"]:
