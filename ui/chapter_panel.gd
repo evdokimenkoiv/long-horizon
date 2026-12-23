@@ -194,13 +194,15 @@ static func people(game, v: Node) -> void:
 		b.accessibility_name = GameText.message(IslandPeople.role(s,i))
 		b.name = "Person_"+str(i)
 		tabs.add_child(b)
+		if IslandPeople.achieved(s,i) > 0: preload("res://ui/family_dream.gd").pin_to(b,i)
 	var row = HBoxContainer.new()
 	v.add_child(row)
-	row.add_child(PeopleArt.picture(who,Vector2(76,98),true))
+	row.add_child(PeopleArt.picture(who,Vector2(50,50),true))
 	var copy = VBoxContainer.new()
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(copy)
 	copy.add_child(game.label(IslandPeople.role(game.session.state,who),18,game.INK,true))
+	preload("res://ui/family_dream.gd").card(game,v,who)
 	var phase = IslandPeople.family(s,who)
 	if phase >= 0:
 		var family = HBoxContainer.new()
@@ -211,7 +213,7 @@ static func people(game, v: Node) -> void:
 		portrait.custom_minimum_size = Vector2(62,60)
 		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		family.add_child(portrait)
-		family.add_child(game.label(IslandPeople.FAMILY[who][phase],16,game.INK,true))
+		family.add_child(game.label(IslandPeople.LATER[who] if phase == 2 and IslandPeople.achieved(s,who) > 0 else IslandPeople.FAMILY[who][phase],16,game.INK,true))
 	var turn = ResidentRequests.memory(s,who)
 	if turn >= 0:
 		var note = game.panel(v,Color("e2edde"))
@@ -221,7 +223,7 @@ static func people(game, v: Node) -> void:
 		var message = game.label(ResidentRequests.THANKS[who],16,game.INK,true)
 		message.name = "ResidentThanks"
 		note.add_child(message)
-	copy.add_child(game.label(IslandPeople.story(s,who),16,game.INK,true))
+	v.add_child(game.label(IslandPeople.story(s,who),16,game.INK,true))
 	var path = GridContainer.new()
 	path.columns = 4
 	v.add_child(path)

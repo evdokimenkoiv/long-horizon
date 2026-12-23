@@ -25,6 +25,8 @@ static func storyboard(session) -> Array:
 	var focus = {"trade":2,"craft":1,"science":1}.get(s.get("chapter",{}).get("goal",""),0)
 	for i in 3:
 		if ResidentRequests.memory(s,i) > ResidentRequests.memory(s,focus): focus = i
+	for i in 3:
+		if IslandPeople.achieved(s,i) > IslandPeople.achieved(s,focus): focus = i
 	var result = [shot(start,"Так всё начиналось",focus)]
 	var best = {}
 	var priority = 0
@@ -56,6 +58,9 @@ static func storyboard(session) -> Array:
 		if focus == 1 and s.regions[1].built.school > 0: title = "Тим хочет учиться там, где училась мама"
 		if focus == 2 and life.sailing: title = "Ян машет папе с берега"
 	var final = shot(s,title,focus)
+	if IslandPeople.achieved(s,focus) > 0 and not life.quiet:
+		final.icon = "dream"
+		final.title = IslandPeople.dream_line(s,focus)
 	if s.turn > start.turn: result.append(final)
 	else: result[0] = final
 	return result
@@ -166,11 +171,13 @@ func _draw():
 	draw_circle(center,37*z,Street.CREAM,true,-1,true)
 	draw_texture_rect(PeopleArt.texture(scene.who,true),Rect2(center-Vector2.ONE*31*z,Vector2.ONE*62*z),false)
 	var pictured = scene.icon
-	if index == scenes.size()-1 and scene.investment not in ["","pass"]: pictured = scene.investment
+	if pictured != "dream" and index == scenes.size()-1 and scene.investment not in ["","pass"]: pictured = scene.investment
 	if pictured != "" or scene.helped:
 		var badge = center+Vector2(29,-31-3*sin(t*4))*z
 		draw_circle(badge,19*z,Street.CREAM,true,-1,true)
-		if GameArt.SOURCES.has(pictured) or not pictured:
+		if pictured == "dream":
+			preload("res://ui/family_dream.gd").draw_gift(self,scene.who,badge,z)
+		elif GameArt.SOURCES.has(pictured) or not pictured:
 			var tex = GameArt.get_icon(pictured if pictured else "family")
 			var extent = tex.get_size()*(31*z/maxf(tex.get_width(),tex.get_height()))
 			draw_texture_rect(tex,Rect2(badge-extent/2,extent),false)
@@ -180,6 +187,8 @@ func _draw():
 		draw_set_transform(Vector2(size.x/2,horizon),0,Vector2.ONE*z)
 		Street.household(self,scene.family,scene.who,Vector2(-107,52),t)
 		draw_set_transform(Vector2.ZERO)
+	if pictured == "dream" and depth >= 120:
+		preload("res://ui/family_dream.gd").recap(self,scene.who,Vector2(size.x/2,size.y-38*z),z,t)
 	if not still and index > 0 and age < .24:
 		draw_rect(Rect2(Vector2.ZERO,size),Color(1,.96,.8,.62*(1-age/.24)))
 	for j in scenes.size():

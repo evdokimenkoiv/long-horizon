@@ -47,6 +47,9 @@ static func choose(s: Dictionary, old_lamps: int, old_guests: int) -> Dictionary
 		if item.id == "chapter:2" and item.tone > 0:
 			var choice = s.chapter.outcomes[2].choice
 			if SITES.has(choice): return beat(2 if choice == "bridges" else item.place,choice)
+	if s.has("turn"):
+		var dream = IslandPeople.news_dream(s)
+		if dream >= 0: return beat(dream,"dream")
 	if r.get("graduate_return",false): return beat(1,"food")
 	for item in cues:
 		if item.id.begins_with("completed:"): return beat(item.place,item.effect)
@@ -66,7 +69,7 @@ func start(result: Dictionary, reduced: bool):
 	hide()
 	set_process(false)
 	if moment.is_empty(): return
-	icon.visible = not SITES.has(moment.kind)
+	icon.visible = moment.kind != "dream" and not SITES.has(moment.kind)
 	icon.kind = moment.kind
 	icon.tint = Color("df9732") if moment.happy else Color("c96543")
 	icon.queue_redraw()
@@ -107,6 +110,8 @@ func _draw():
 	var pulse = 0.0 if still else sin(elapsed*TAU*1.6)
 	draw_style_box(frame,Rect2(Vector2.ZERO,size))
 	draw_texture_rect(PeopleArt.texture(moment.who,true),Rect2(5,5,38,38),false)
+	if moment.kind == "dream":
+		preload("res://ui/family_dream.gd").draw_gift(self,moment.who,Vector2(60,24),1.0+.06*pulse)
 	if SITES.has(moment.kind):
 		var center = Vector2(60,28 if moment.kind in ["greenhouse","lab"] else 24)
 		paint(self,moment.kind,center,1.0,true)

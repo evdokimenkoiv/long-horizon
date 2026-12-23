@@ -367,6 +367,8 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 		for who in 3:
 			if ResidentRequests.memory(state,who) == state.turn: thanked_by = who
 	news = IslandPeople.family_news(state) if resident_request.is_empty() and thanked_by < 0 else -1
+	if resident_request.is_empty() and thanked_by < 0 and IslandPeople.news_dream(state) >= 0:
+		news = IslandPeople.news_dream(state)
 	partner_routes = state.report.get("contracts",[])
 	show_partners = state.turn >= 4 and LearningPath.level(state) >= 2
 	regions = state.regions

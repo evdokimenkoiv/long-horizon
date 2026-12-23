@@ -687,6 +687,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	s.report.map_changes.append_array(IslandPeople.moments(source,s))
 	s.report.map_changes.append_array(NeighbourDeals.cues(s))
 	s.report.map_changes.append_array(ResidentRequests.after_turn(s))
+	IslandPeople.record_dreams(s)
 	if not hold_road and s.regions[0].built.roads > source.regions[0].built.roads:
 		# Keep the same paid builders and stocks; withhold only road completion.
 		var alternative = step(source,commands,false,true)

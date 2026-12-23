@@ -167,6 +167,7 @@ func test_chapters():
 	expect(late.state.turn == 21 and Simulation.turn_limit(late.state) == 32,"Finished legacy campaign could not continue")
 	var inherited = JSON.parse_string(late.serialized_game())
 	inherited.state.erase("chapter"); inherited.state.turn = 20; inherited.state.version = 7
+	inherited.state.erase("dreams") # The synthetic turn-20 save predates dream stamps.
 	inherited.erase("journal"); inherited.erase("alternative") # Rules 7 did not have snapshots.
 	inherited.state.report = {}; inherited.state.event = {}; inherited.state.erase("sign")
 	var migrated = GameSession.decode_save(JSON.stringify(inherited))

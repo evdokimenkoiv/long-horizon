@@ -77,3 +77,58 @@ static func role(s: Dictionary, who: int) -> String:
 		if progress[2]: return "Лев · капитан"
 		if progress[1]: return "Лев · паромщик"
 	return NAMES[who]
+
+# A family keeps the first result. Only the settled economy can award it.
+const DREAMS = ["pie","model","flags"]
+const WISH = ["Хочу испечь пирог для всего острова!","Хочу открыть кружок юных строителей!","Хочу встречать паром гирляндой флажков!"]
+const LATER = ["Ася испекла первый пирог вместе с мамой!","Тим и мама собрали первый мост из кубиков!","Ян встречает паром с папой. Флажки он сделал сам!"]
+const RESULT = ["По твоей дороге привезли урожай. Я испекла пирог!","Выпускники твоего колледжа открыли со мной кружок!","На твою ярмарку приплыл паром. Я украсил причал!"]
+const STEPS = [["Дорога","Все сыты","Пирог"],["Колледж","Диплом","Кружок"],["Ярмарка","Паром","Флажки"]]
+
+static func ready_for_dream(s: Dictionary, who: int) -> bool:
+	match who:
+		0: return s.regions[0].built.roads > 0
+		1: return s.regions[1].built.school > 0
+		_: return s.has("prosperity_turn")
+
+static func achieved(s: Dictionary, who: int) -> int:
+	return s.get("dreams",{}).get(DREAMS[who],-1)
+
+static func record_dreams(s: Dictionary) -> void:
+	if s.turn > IslandChapter.turn_limit(s) or not s.report.peaceful_quarter: return
+	var r = s.report
+	for who in 3:
+		if achieved(s,who) >= 0 or not ready_for_dream(s,who): continue
+		# Roads open before deliveries. A new fair only receives guests next turn.
+		match who:
+			0:
+				if s.regions[0].last_output.get("food",0) <= 0 or r.food_sold < r.food_need: continue
+			1:
+				if s.get("graduates",0) <= 0: continue
+			2:
+				if not r.get("ferry_open",false) or r.exports.services <= 0 or r.services_sold < r.service_need: continue
+		if not s.has("dreams"): s.dreams = {}
+		s.dreams[DREAMS[who]] = s.turn
+
+static func dream_line(s: Dictionary, who: int) -> String:
+	if achieved(s,who) < 0: return WISH[who]
+	return LATER[who] if family(s,who) == 2 else RESULT[who]
+
+static func news_dream(s: Dictionary) -> int:
+	for who in 3:
+		if achieved(s,who) == s.turn: return who
+	for who in 3:
+		if achieved(s,who) > 0 and s.turn == FAMILY_START[who]+11: return who
+	return -1
+
+static func valid_dreams(s: Dictionary) -> bool:
+	var stamps = s.get("dreams",{})
+	if not stamps is Dictionary: return false
+	for key in stamps:
+		var who = DREAMS.find(key)
+		if who < 0 or not stamps[key] is int or stamps[key] < 1 or stamps[key] > s.turn: return false
+		if not s.regions[0].has("built") or not s.regions[1].has("built") or not ready_for_dream(s,who): return false
+		if who == 0 and stamps[key] < s.get("island_results",{}).get("roads",0): return false
+		if who == 1 and s.get("graduates",0) < 1: return false
+		if who == 2 and stamps[key] <= s.prosperity_turn: return false
+	return true

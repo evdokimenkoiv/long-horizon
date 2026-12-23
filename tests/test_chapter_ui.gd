@@ -71,7 +71,7 @@ func flow(dim: Vector2i, language: String):
 	root.size = dim
 	game = preload("res://ui/main.tscn").instantiate()
 	game.set_script(MobileWindow)
-	var path = "res://.local/chapter-ui-"+context+".json"
+	var path = "res://.local/chapter-ui-"+context+("-native" if capture else "")+".json"
 	game.session.save_path = path
 	var prefs = ConfigFile.new()
 	prefs.set_value("start","intro_mode",2); prefs.set_value("start","language",language)
@@ -79,6 +79,19 @@ func flow(dim: Vector2i, language: String):
 	prefs.save(GameText.settings_path(path))
 	root.add_child(game)
 	await frames()
+	var fresh = GameSession.new(42)
+	fresh.full_controls = true
+	fresh.save_path = path
+	game.enter_game(fresh)
+	game.open_utility("people")
+	await tap("Person_1")
+	await snap("wish"); scan(game.future_overlay)
+	await tap("DreamAction")
+	expect(game.selected_project=="school" and game.selected_region==1 and fresh.queued.is_empty(),"College shortcut spent money or selected wrong district")
+	game.open_utility("people")
+	await tap("Person_0")
+	await tap("DreamAction")
+	expect(game.choosing_road and fresh.queued.is_empty(),"Road shortcut spent money or missed preview")
 	var s = preload("res://tests/test_new_chapter.gd").developed()
 	s.save_path = path
 	game.enter_game(s)
@@ -126,6 +139,12 @@ func flow(dim: Vector2i, language: String):
 	await tap("Person_1")
 	expect(game.selected_person == 1,"Resident portrait selected the wrong person")
 	await snap("people"); scan(game.future_overlay)
+	for person in [0,2]:
+		await tap("Person_"+str(person))
+		var stamp = IslandPeople.achieved(game.session.state,person)
+		expect(stamp > 0,"No dream for a qualified resident")
+		expect(game.find_child("DreamLine",true,false).text == GameText.message(IslandPeople.RESULT[person]),"Wrong dream")
+		await snap("dream"+str(person)); scan(game.future_overlay)
 	game.open_utility("deals")
 	await snap("deals"); scan(game.future_overlay)
 	game.close_future(); game.open_budget(1)
@@ -183,6 +202,19 @@ func flow(dim: Vector2i, language: String):
 		expect(game.overlay_kind == "future" and game.session.state == committed and game.session.queued == plan,"Film changed game")
 	if dim.x == 374:
 		game.close_future()
+		game.session.queued.clear()
+		game.current_tab = 0
+		game.narrow_page = 0
+		for t in range(game.session.state.turn,19): await settle()
+		expect(game.world_map.reaction.is_visible_in_tree() and game.world_map.reaction.moment.get("kind") == "dream" and game.world_map.reaction.moment.who==1,"Tim has no map reveal")
+		if capture: await frames(70)
+		await snap("tim-map")
+		game.selected_person = 1
+		game.open_utility("people")
+		await frames()
+		await snap("tim"); scan(game.future_overlay)
+		expect(game.find_child("DreamLine",true,false).text == GameText.message(IslandPeople.RESULT[1]),"Missing credit to player")
+		game.close_future()
 		var end_game = GameSession.new(42)
 		end_game.save_path = path
 		for i in Catalog.MAX_TURNS-1:
@@ -212,7 +244,67 @@ func flow(dim: Vector2i, language: String):
 	game.free(); await frames()
 	for suffix in ["",".bak",".settings.cfg"]: DirAccess.remove_absolute(path+suffix)
 
+func check_dreams():
+	var source = GameSession.new(42)
+	source.state.households = 1500
+	source.state.stocks.food = 180
+	source.state.regions[0].farm = 100
+	var original = source.state.duplicate(true)
+	expect(source.queue_command({"type":"project","region":0,"project":"roads"}).is_empty(),"Road rejected")
+	expect(source.forecast().ok and source.state == original and not source.preview().has("dreams"),"A plan earned a gift")
+	expect(source.advance().is_empty() and not source.state.has("dreams"),"Construction earned a gift before opening")
+	var before = source.state.duplicate(true)
+	var delay = Simulation.step(before,[],false,true)
+	expect(delay.ok and not delay.state.has("dreams"),"Without a road the gift should wait")
+	expect(source.advance().is_empty() and IslandPeople.achieved(source.state,0)==2,"Harvest missed opening turn")
+	expect(GameSession.valid_state(source.state),"Stamp invalidated save")
+	var fake = source.state.duplicate(true)
+	fake.dreams.pie = 1
+	expect(not GameSession.valid_state(fake),"Stamp before road")
+	fake.dreams = {"model":2}
+	expect(not GameSession.valid_state(fake),"No graduates")
+	fake.dreams = {"flags":2}
+	expect(not GameSession.valid_state(fake),"No fair")
+	var r = source.state.duplicate(true)
+	r.dreams = {}
+	r.report.food_sold = r.report.food_need-1
+	IslandPeople.record_dreams(r)
+	expect(r.dreams.is_empty(),"Food not bought")
+	r.report.food_sold += 1
+	r.report.peaceful_quarter = false
+	IslandPeople.record_dreams(r)
+	expect(r.dreams.is_empty(),"Party during war")
+	r.report.peaceful_quarter = true
+	r.regions[0].last_output.food = 0
+	IslandPeople.record_dreams(r)
+	expect(r.dreams.is_empty(),"Imported food without a harvest")
+	var grown = preload("res://tests/test_new_chapter.gd").developed()
+	for i in 3:
+		if not grown.state.event.is_empty(): grown.queue_command({"type":"event","id":grown.state.event.id,"choice":"wait"})
+		expect(grown.advance().is_empty(),"Dream turn failed")
+		expect(IslandPeople.achieved(grown.state,1)==(11 if i==2 else -1),"Club opened before graduates")
+		expect(IslandPeople.achieved(grown.state,2)==9,"Ferry date changed")
+	var loaded = GameSession.from_transfer(grown.transfer_code())
+	expect(loaded != null and loaded.state.dreams == grown.state.dreams,"Lost dreams on transfer")
+	var s = grown.state.duplicate(true)
+	s.dreams.erase("flags")
+	s.report.exports.services = 0
+	IslandPeople.record_dreams(s)
+	expect(IslandPeople.achieved(s,2)<0,"Decorated empty ferry")
+	s.report.exports.services = 2
+	s.report.services_sold = s.report.service_need-1
+	IslandPeople.record_dreams(s)
+	expect(IslandPeople.achieved(s,2)<0,"No room for locals")
+	s.report.services_sold += 1
+	IslandPeople.record_dreams(s)
+	expect(IslandPeople.achieved(s,2)==s.turn,"Missed recovery")
+	s.turn = 19
+	expect(IslandPeople.dream_line(s,1)==IslandPeople.LATER[1],"Tim missed his model")
+	s.dreams.erase("model")
+	expect(IslandPeople.dream_line(s,1)==IslandPeople.WISH[1],"Time alone created a model")
+
 func check_results():
+	check_dreams()
 	var state_test = GameSession.new().state
 	var Street = preload("res://ui/island_street.gd")
 	state_test.report = {"energy_ratio":100,"food_sold":60,"food_need":60,"services_sold":30,"service_need":30}

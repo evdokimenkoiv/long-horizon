@@ -5637,3 +5637,84 @@ msgstr "Yan waves to Dad from the shore"
 
 msgid "Семейные новости"
 msgstr "Family news"
+
+msgid "Хочу испечь пирог для всего острова!"
+msgstr "I want to bake a pie for everyone!"
+
+msgid "Хочу открыть кружок юных строителей!"
+msgstr "I want to start a young builders’ club!"
+
+msgid "Хочу встречать паром гирляндой флажков!"
+msgstr "I want to welcome the ferry with colourful flags!"
+
+msgid "Ася испекла первый пирог вместе с мамой!"
+msgstr "Asya baked her first pie with Mum!"
+
+msgid "Тим и мама собрали первый мост из кубиков!"
+msgstr "Tim and Mum built their first bridge from blocks!"
+
+msgid "Ян встречает паром с папой. Флажки он сделал сам!"
+msgstr "Yan welcomes the ferry with Dad. He made the flags himself!"
+
+msgid "По твоей дороге привезли урожай. Я испекла пирог!"
+msgstr "Your road brought the harvest. I baked a pie!"
+
+msgid "Выпускники твоего колледжа открыли со мной кружок!"
+msgstr "Graduates from your college helped me start the club!"
+
+msgid "На твою ярмарку приплыл паром. Я украсил причал!"
+msgstr "Guests came to your fair. I decorated the pier!"
+
+msgid "Все сыты"
+msgstr "All fed"
+
+msgid "Пирог"
+msgstr "Pie"
+
+msgid "Кружок"
+msgstr "Club"
+
+msgid "Паром"
+msgstr "Ferry"
+
+msgid "Флажки"
+msgstr "Flags"
+
+msgid "Мечта сбылась · ход %d"
+msgstr "Dream came true · turn %d"
+
+msgid "Моя мечта"
+msgstr "My dream"
+
+msgid "Попробуем в другой партии!"
+msgstr "Let’s try next game!"
+
+msgid "Как открыть ярмарку?"
+msgstr "How do I open the fair?"
+
+msgid "Сначала нужен мир."
+msgstr "We need peace first."
+
+msgid "Нужен урожай на полях."
+msgstr "We need a harvest."
+
+msgid "Помочь семьям купить еду"
+msgstr "Help families buy food"
+
+msgid "Ждём урожай по новой дороге."
+msgstr "Waiting for crops on the new road."
+
+msgid "Ждём возвращения выпускников."
+msgstr "Waiting for graduates to come home."
+
+msgid "Жителям не хватило услуг."
+msgstr "Not enough services for locals."
+
+msgid "Места на ярмарке"
+msgstr "Fair seats"
+
+msgid "Нужны гости и места для своих."
+msgstr "We need guests and room for locals."
+
+msgid "Диплом"
+msgstr "Degree"
