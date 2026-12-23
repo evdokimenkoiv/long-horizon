@@ -24,6 +24,7 @@ var outreach = {}
 var relief = {}
 var partner_routes: Array = []
 var partner_pins = [Button.new(),Button.new()]
+var neighbour_eta = [-1,-1]
 var partner_steps = [0,0]
 var partner_new = [false,false]
 var show_partners = false
@@ -262,7 +263,8 @@ func place_buttons() -> void:
 		pin.visible = show_partners and not road_preview
 		pin.size = Vector2(44,44)
 		pin.position = partner_center(map,i)-pin.size/2
-		pin.accessibility_name = tr(NeighbourDeals.NAMES[NeighbourDeals.PARTNERS[i]])
+		pin.accessibility_name = tr(NeighbourDeals.NAMES[NeighbourDeals.PARTNERS[i]])+" · "+GameText.message(preload("res://ui/neighbour_outlook.gd").status(neighbour_eta[i]))
+		pin.tooltip_text = pin.accessibility_name
 	place_ferry_button(map)
 	place_sign_button(map)
 	harvest_button.visible = show_harvest
@@ -395,6 +397,7 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 		news = IslandPeople.news_dream(state)
 	for i in 2:
 		var id = NeighbourDeals.PARTNERS[i]
+		neighbour_eta[i] = Simulation.Neighbours.outlook(state,id).eta if state.has("neighbours") else -1
 		partner_steps[i] = NeighbourDeals.progress(state,id)
 		partner_new[i] = NeighbourDeals.view(state,id).get("dream_turn",-1) == state.turn
 	outreach = Simulation.Outreach.recent(state)
@@ -761,6 +764,11 @@ func draw_partner_routes(map: Rect2) -> void:
 			var dot = target+Vector2(j*10-5,16)
 			draw_circle(dot,5,color,true,-1,true)
 			draw_circle(dot,3,GOLD if j < partner_steps[i] else PAPER,true,-1,true)
+		var eta = neighbour_eta[i]
+		var at = target+Vector2(14 if i==0 else -14,-13)
+		draw_circle(at,12,PAPER,true,-1,true)
+		draw_circle(at,10,Color("247457") if eta<0 else (Color("a33829") if eta==0 else Color("96500b")),true,-1,true)
+		draw_string(get_theme_default_font(),at+Vector2(-10,5),"✓" if eta<0 else ("!" if eta==0 else str(eta)),HORIZONTAL_ALIGNMENT_CENTER,20,14,Color.WHITE)
 		if outreach.get("id","")==id and outreach.units>0:
 			var start = map.position+map.size*Vector2(.37 if i == 0 else .63,.84)
 			var pos = start.lerp(target,smoothstep(0,1.8,ship_age))

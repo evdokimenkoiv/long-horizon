@@ -129,7 +129,7 @@ static func memory(game,banner,s,id,p):
 		if reason:
 			banner.add_child(game.label(reason,15,game.WARNING_INK,true))
 		else:
-			var promise = "При нехватке еды один раз пришлём продукты." if id=="harbor" else "Если семьям не хватит денег на еду, один раз оплатим покупки."
+			var promise = "Если останется запас, один раз поделимся едой." if id=="harbor" else "Если хватит денег, один раз оплатим еду вашим семьям."
 			banner.add_child(game.label(promise,15,game.INK,true))
 		return
 	var r = p.relief
@@ -178,6 +178,7 @@ static func neighbours(game, v: Node) -> void:
 		tabs.add_child(b)
 	var id: String = game.selected_partner
 	var p = NeighbourDeals.view(s,id)
+	preload("res://ui/neighbour_outlook.gd").render(game,v,s,id)
 	if Simulation.Outreach.request(game.session.state)==id or p.has("outreach"):
 		preload("res://ui/outreach_panel.gd").entry(game,v,id)
 	var banner = game.panel(v,Color("e3f0ed") if id == "harbor" else Color("ece8f5"))

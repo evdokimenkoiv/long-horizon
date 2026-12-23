@@ -1,6 +1,7 @@
 class_name Simulation
 extends RefCounted
 
+const Neighbours = preload("res://core/neighbour_economy.gd")
 const Outreach = preload("res://core/outreach.gd")
 const Solidarity = preload("res://core/solidarity.gd")
 const Community = preload("res://core/community.gd")
@@ -57,6 +58,7 @@ static func _starting_world(seed_value: int, points: Array) -> Dictionary:
 		r.last_output = {}
 		r.last_limit = "Выберите проект для развития региона."
 		s.regions.append(r)
+	s.neighbours = Neighbours.initial(seed_value)
 	s.history.append(metrics(s))
 	return s
 
@@ -560,6 +562,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		move_money(s,"external","firms",visitors*fare,"fair_visitors")
 	var contract_receipt = NeighbourDeals.settle(s,exports)
 	var academy_receipt = NeighbourDeals.settle(s,exports,"academy")
+	Neighbours.finish(s,shipment,relief,contract_receipt)
 	Outreach.remember(s,shipment,food_sold,food_need)
 	var material_price = (5 if s.security.relations >= 80 and not s.security.war else 4) + phase
 	if Catalog.trade_enabled(s.trade,"exports"):

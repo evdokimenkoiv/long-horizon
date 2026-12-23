@@ -14,18 +14,20 @@ static func entry(game,v,id = ""):
 	var g = game.session
 	var asking = Rules.request(g.state)
 	var record = NeighbourDeals.view(g.state,id).get("outreach",{}) if id else Rules.recent(g.state)
+	if asking and (not id or asking==id): record = {}
 	if not asking and record.is_empty(): return
 	var target = record.id if not record.is_empty() else asking
 	var title = GameText.message(NeighbourDeals.NAMES[target])
 	if record.is_empty():
-		title += GameText.message(" · Нужна еда!")
+		var eta = Simulation.Neighbours.outlook(g.state,target).eta if g.state.has("neighbours") else 0
+		title += " · "+GameText.message(preload("res://ui/neighbour_outlook.gd").status(eta))
 		if g.queued.any(func(c):return c.type=="outreach"):
 			title = GameText.message("Изменить решение")
 			if game.forecast_result.ok:
 				var r = Rules.recent(game.forecast_result.planned)
 				if not r.is_empty(): title = GameText.format("В плане %d · дома %d из %d",[r.units,r.food,r.need])
 	else:
-		title = GameText.format("Доставлено %d из 12 · доверие %d → %d",[record.units,record.before,record.after])
+		title = GameText.format("Доставлено %d из %d · доверие %d → %d",[record.units,record.get("missing",12),record.before,record.after])
 	var b = game.button(title+"  ›",func(): open(game,target))
 	b.name = "AidRequest" if record.is_empty() else "AidReceipt"
 	b.icon = GameArt.get_icon("family" if record.is_empty() else "port")
@@ -61,7 +63,7 @@ static func render(game,v,frame):
 	var g = game.session
 	var id = game.selected_partner
 	var p = NeighbourDeals.view(g.state,id)
-	var past = p.has("outreach")
+	var past = p.has("outreach") and Rules.request(g.state)!=id
 	v.add_child(game.label(NeighbourDeals.NAMES[id],19,game.INK,true))
 	var choice = p.outreach.choice if past else game.aid_choice
 	var r = p.get("outreach",{})
@@ -71,7 +73,9 @@ static func render(game,v,frame):
 	var purchase = ""
 	var cmd = Rules.order(id,choice)
 	if not past:
-		v.add_child(game.label("У нас неурожай. Не хватает 12 порций. Поделитесь?",16,game.INK,true))
+		var gap = Rules.gap(g.state,id)
+		preload("res://ui/neighbour_outlook.gd").render(game,v,g.state,id,true)
+		v.add_child(game.label(GameText.format("Отправить заранее %d порций?" if g.state.has("neighbours") and Simulation.Neighbours.outlook(g.state,id).eta>0 else "Не хватает порций: %d. Отправить сейчас?",[gap]),15,game.INK,true))
 		if g.preview().security.war:
 			v.add_child(game.label("Сначала нужен мир.",16,game.WARNING_INK,true))
 			return
@@ -89,7 +93,11 @@ static func render(game,v,frame):
 		v.add_child(grid)
 		for option in Rules.UNITS:
 			var key = option
-			var b = game.button(Rules.NAMES[key],func():
+			var caption = Rules.NAMES[key]
+			if key!="keep":
+				caption = GameText.format("Продать %d" if key=="sell" else "Подарить %d",[mini(gap,Rules.UNITS[key])])
+			if key=="half" and gap<=6: continue
+			var b = game.button(caption,func():
 				game.aid_choice = key
 				game.aid_purchase = false
 				game.open_utility("outreach",false),key==choice)
@@ -125,7 +133,13 @@ static func render(game,v,frame):
 	if r.is_empty(): return
 	var card = game.panel(v,Color("ffefd8") if r.food<r.need else Color("e1f3eb"))
 	meter(game,card,"family","Нашим семьям · %d из %d",r.food,r.need)
-	meter(game,card,"port","Соседям · %d из %d",r.units,12)
+	meter(game,card,"port","Соседям · %d из %d",r.units,r.get("missing",12))
+	if past and r.has("neighbour_fed"):
+		card.add_child(game.label(GameText.format("У соседа сыты %d из %d",[r.neighbour_fed,r.neighbour_need]),15,game.INK,true))
+	elif not past and r.get("lead",0)>0 and r.units>0:
+		var projected = Simulation.Neighbours.outlook(after,id).rows[r.lead-1]
+		var left = projected.need-projected.fed
+		card.add_child(game.label("Кризис удастся предотвратить" if left==0 else GameText.format("Ещё не хватает порций: %d",[left]),15,game.GREEN if left==0 else game.WARNING_INK,true))
 	var partner = NeighbourDeals.view(after,id)
 	var before = r.before if past else p.reputation
 	card.add_child(game.label(GameText.format("Доверие · %d → %d",[before,r.after ]),16,game.INK,true))
@@ -140,7 +154,7 @@ static func render(game,v,frame):
 	if risk: card.add_child(game.label(risk,15,game.WARNING_INK,true))
 	if choice=="sell":
 		card.add_child(game.label(GameText.format("Предприятиям · +%d монет",[2*r.units]),15,game.INK,true))
-	if r.units<Rules.UNITS[choice]: card.add_child(game.label("Часть груза осталась дома." if past else "Для всего груза не хватит еды или места на судне.",15,game.WARNING_INK,true))
+	if r.units<mini(r.get("missing",12),Rules.UNITS[choice]): card.add_child(game.label("Часть груза осталась дома." if past else "Груз ограничен запасом еды, местом на судне или деньгами покупателя.",15,game.WARNING_INK,true))
 	if purchase:
 		var toggle = game.button(purchase,func():
 			game.aid_purchase = not game.aid_purchase
@@ -152,7 +166,7 @@ static func render(game,v,frame):
 			v.add_child(game.label(GameText.format("В казне после хода · %d",[after.treasury]),15,game.INK,true))
 	var hint = Simulation.Solidarity.reason(after,id)
 	if not hint:
-		hint = "В кризис смогут прислать еду." if id=="harbor" else "В кризис смогут оплатить покупки."
+		hint = "Смогут помочь, если будет запас еды." if id=="harbor" else "Смогут помочь, если хватит денег."
 	elif not partner.has("dream_turn") and not Rules.helped(partner):
 		hint = "Для ответной помощи подари хотя бы 6 порций или исполни мечту."
 	elif partner.reputation<65 and not partner.has("relief") and after.security.relations>=45 and not after.security.war:

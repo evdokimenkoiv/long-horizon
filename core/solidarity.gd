@@ -23,11 +23,12 @@ static func settle(s: Dictionary, imports: Dictionary, need: int, shipment: Dict
 	if need-mini(original,int(s.households)/2) < CRISIS: return {}
 	var aid = {}
 	for id in NeighbourDeals.PARTNERS:
-		if reason(s,id) or id==Simulation.Outreach.partner(s.seed,s.turn): continue
+		if reason(s,id) or id==shipment.get("id",""): continue
 		var p = NeighbourDeals.view(s,id)
 		var amount = mini(LIMIT,stock-paid)
 		if id == "harbor":
 			amount = mini(need-original,LIMIT*mini(100,Simulation.factor(s,"imports"))/100)
+		amount = mini(amount,Simulation.Neighbours.capacity(s,id))
 		if amount <= 0: continue
 		if id == "harbor":
 			imports.food += amount
@@ -35,7 +36,7 @@ static func settle(s: Dictionary, imports: Dictionary, need: int, shipment: Dict
 		else:
 			Simulation.move_money(s,"external","households",amount*2,"academy_vouchers")
 		p.relief = {"turn":s.turn+1,"units":amount,"trust":p.reputation,"before":paid,"need":need}
-		if Simulation.Outreach.helped(p): p.relief.gift_turn = p.outreach.turn
+		if Simulation.Outreach.helped(p): p.relief.gift_turn = p.get("gift_turn",p.outreach.turn)
 		aid[id] = amount
 	for id in aid:
 		NeighbourDeals.view(s,id).relief.after = paid+aid.get("harbor",0)+aid.get("academy",0)
@@ -54,7 +55,7 @@ static func valid(s: Dictionary) -> bool:
 		var r = p.relief
 		if not r is Dictionary: return false
 		if r.has("gift_turn"):
-			if not Simulation.Outreach.helped(p) or r.gift_turn!=p.outreach.turn or not r.gift_turn is int: return false
+			if not Simulation.Outreach.helped(p) or r.gift_turn!=p.get("gift_turn",p.outreach.turn) or not r.gift_turn is int: return false
 		elif not p.has("dream_turn"): return false
 		if not r.get("turn") is int or r.turn <= r.get("gift_turn",p.get("dream_turn",0)) or r.turn > s.turn: return false
 		if not r.get("trust") is int or r.trust < 65 or r.trust > 100: return false

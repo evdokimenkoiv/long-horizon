@@ -257,7 +257,61 @@ func outreach():
 	bad.partner.outreach.units = 99
 	check(not GameSession.valid_state(bad),"Invalid receipt accepted")
 
+func independent_islands():
+	var model = Simulation.Neighbours
+	for choice in ["keep","half","gift","contract"]:
+		var g = opening(42,6)
+		if choice=="contract": g.state.stocks.food += 200
+		for i in 3:
+			quiet(g)
+			var before = g.state.duplicate(true)
+			var risk = model.outlook(g.state,"harbor")
+			check(g.state==before,"Forecast mutated reserves")
+			if not i or choice=="keep":
+				check(risk.eta==2-i and risk.gap==12,"Forecast countdown")
+			if i==0:
+				var c = {"type":"contract","partner":"harbor","value":"food"} if choice=="contract" else Simulation.Outreach.order("harbor",choice)
+				check(g.queue_command(c).is_empty(),"Early aid rejected")
+			check(g.advance().is_empty(),"Early aid turn failed")
+			if choice=="contract" and i<2: check(g.state.neighbours.harbor.received==12,"Missing trade cargo")
+			check(g.state.neighbours.harbor.fed>=risk.rows[0].fed,"Aid reduced food")
+			check(GameSession.from_transfer(g.transfer_code())!=null,"Invalid economy save")
+		var e = g.state.neighbours.harbor
+		print("EARLY ",choice," ",e.fed,"/",e.need)
+		check(e.fed=={"keep":12,"half":18,"gift":24,"contract":24}[choice],"Wrong early delivery")
+		check(e.farms==(2 if e.fed<24 else 0),"Wrong local investment")
+		g.state.neighbours.harbor.stock += 1
+		check(not GameSession.valid_state(g.state),"Invented stock accepted")
+	var old = opening(42,8)
+	old.state.erase("neighbours")
+	quiet(old)
+	check(old.queue_command(Simulation.Outreach.order("harbor","gift")).is_empty(),"Legacy request")
+	var migrated = GameSession.from_transfer(old.transfer_code())
+	check(migrated!=null and migrated.advance().is_empty() and migrated.state.has("neighbours"),"Legacy order lost")
+	var warnings = 0
+	var prevented = 0
+	for world in 50:
+		var s = GameSession.new(world,null,true).state
+		for t in 20:
+			s.turn = t
+			for id in model.IDS:
+				var e = s.neighbours[id]
+				var risk = model.outlook(s,id)
+				if risk.eta==2:
+					warnings += 1
+					var alt = model.tick(world,id,t,e,risk.gap)
+					for n in [1,2]: alt = model.tick(world,id,t+n,alt)
+					if alt.fed==alt.need: prevented += 1
+				var next = model.tick(world,id,t,e)
+				check(next==risk.rows[0],"Bad local forecast")
+				check(next.cash==e.cash+(3 if id=="harbor" else 5)+2*next.sold-3*next.bought-9*(next.farms-e.farms),"Budget mismatch")
+				s.neighbours[id] = next
+			check(model.valid(s),"Unbalanced island")
+	print("EARLY_WARNINGS ",warnings," avoided ",prevented)
+	check(warnings>0 and prevented==warnings,"No avoidable risk")
+
 func _initialize():
+	independent_islands()
 	outreach()
 	solidarity()
 	neighbours()

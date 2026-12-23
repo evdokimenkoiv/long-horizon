@@ -19,6 +19,7 @@ static func deliveries(s: Dictionary, partner: String) -> int:
 static func sponsor(s: Dictionary) -> String:
 	if count_done(s) != 1 or s.security.war or s.security.relations < 45: return ""
 	for partner in NeighbourDeals.PARTNERS:
+		if s.has("neighbours") and Simulation.Neighbours.view(s,partner).cash < SHARE: continue
 		if deliveries(s,partner) >= 2 and NeighbourDeals.view(s,partner).reputation >= 65: return partner
 	return ""
 
@@ -43,6 +44,7 @@ static func fund(s: Dictionary, key, quote) -> String:
 	if not s.has("community"): s.community = {}
 	s.community[key] = {"turn":s.turn+1,"partner":helper,"harbor":NeighbourDeals.view(s).met,"academy":NeighbourDeals.view(s,"academy").met}
 	Simulation.move_money(s,"treasury","firms",cost,"community:"+key)
+	if helper and s.has("neighbours"): s.neighbours[helper].cash -= SHARE
 	if helper: Simulation.move_money(s,"external","firms",SHARE,"partner:"+helper)
 	return ""
 

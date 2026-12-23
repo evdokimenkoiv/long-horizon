@@ -6040,3 +6040,72 @@ msgstr "Plan with purchase"
 
 msgid "Часть груза осталась дома."
 msgstr "Only part of the load went through."
+
+msgid "Еды хватает"
+msgstr "Enough food"
+
+msgid "Не хватает еды"
+msgstr "Food shortage"
+
+msgid "Через ход не хватит еды"
+msgstr "Food runs short next turn"
+
+msgid "Через два хода не хватит еды"
+msgstr "Shortage in two turns"
+
+msgid "−%d порц."
+msgstr "−%d meals"
+
+msgid "Запас %d · урожай %d · нужно %d"
+msgstr "Stored %d · harvest %d · need %d"
+
+msgid "В казне %d · купят еды %d"
+msgstr "Funds %d · buying %d meals"
+
+msgid "Прошлый ход · сыты %d из %d"
+msgstr "Last turn · fed %d of %d"
+
+msgid "Улучшили фермы · урожай +%d"
+msgstr "Better farms · harvest +%d"
+
+msgid "Прогноз без новых поставок с нашего острова."
+msgstr "Forecast without deliveries from us."
+
+msgid "Доставлено %d из %d · доверие %d → %d"
+msgstr "Delivered %d of %d · trust %d → %d"
+
+msgid "Не хватает порций: %d. Отправить сейчас?"
+msgstr "Short by %d meals. Send now?"
+
+msgid "Продать %d"
+msgstr "Sell %d"
+
+msgid "Подарить %d"
+msgstr "Give %d"
+
+msgid "У соседа сыты %d из %d"
+msgstr "Neighbours fed %d of %d"
+
+msgid "Кризис удастся предотвратить"
+msgstr "This prevents the shortage"
+
+msgid "Ещё не хватает порций: %d"
+msgstr "Still short by %d meals"
+
+msgid "Отправить заранее %d порций?"
+msgstr "Send %d meals ahead of time?"
+
+msgid "Если останется запас, один раз поделимся едой."
+msgstr "If we have food to spare, we can send some once."
+
+msgid "Если хватит денег, один раз оплатим еду вашим семьям."
+msgstr "If we can afford it, we can buy food for your families once."
+
+msgid "Смогут помочь, если будет запас еды."
+msgstr "They can help if they have food to spare."
+
+msgid "Смогут помочь, если хватит денег."
+msgstr "They can help if they have money to spare."
+
+msgid "Груз ограничен запасом еды, местом на судне или деньгами покупателя."
+msgstr "Food, cargo space or the buyer’s funds limit this shipment."
