@@ -347,6 +347,11 @@ static func valid_state(s) -> bool:
 			for key in ["food_available","food_sold","food_affordable","food_need"]:
 				if not road_effect.get(key) is int or road_effect[key] < 0 or road_effect[key] > 1000000: return false
 			if road_effect.food_sold > mini(road_effect.food_need,mini(road_effect.food_available,road_effect.food_affordable)): return false
+		if s.report.has("relation_changes"):
+			if not s.report.relation_changes is Dictionary: return false
+			for id in s.report.relation_changes:
+				var delta = s.report.relation_changes[id]
+				if id not in NeighbourDeals.PARTNERS or not delta is int or delta < -100 or delta > 100: return false
 		if s.report.has("partner_machine"):
 			if not s.report.partner_machine is bool or not s.report.partner_machine: return false
 			if s.report.get("workshop_capacity",0) not in [6,7] or s.report.produced.equipment!=s.report.workshop_capacity: return false

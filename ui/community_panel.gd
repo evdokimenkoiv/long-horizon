@@ -96,7 +96,7 @@ static func render(game, v):
 			var marks = ["–  –","✓  –","✓  ✓"][progress]
 			var line = GameText.message(NeighbourDeals.NAMES[id])+"   "+marks+"   "+GameText.format("Доверие %d",[p.reputation])
 			help.add_child(game.label(line,15,game.INK,true))
-	if view.security.relations < 45: help.add_child(game.label("Улучши отношения до 45 на переговорах.",15,game.WARNING_INK,true))
+			if Simulation.Security.relation(view,id)<45: help.add_child(game.label("Улучши отношения до 45 на переговорах.",15,game.WARNING_INK,true))
 	if s.turn+2 >= Simulation.turn_limit(view): help.add_child(game.label("До конца мало времени для нового договора и стройки.",15,game.WARNING_INK,true))
 	var deals = game.button("Заказы соседей",func(): game.open_utility("deals"))
 	deals.name = "DreamDeals"

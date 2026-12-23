@@ -230,6 +230,7 @@ static func neighbours(game, v: Node) -> void:
 static func trade(game,v,s,id,p):
 	var coast = id=="harbor"
 	var turns = NeighbourDeals.benefit_turns(s,id)
+	preload("res://ui/diplomacy.gd").entry(game,v,s,id)
 	var card = game.panel(v,Color("def2ec") if turns else Color("fff1d2"))
 	card.name = "TradeBenefit"
 	var cap = IslandChapter.workshop_capacity(s)
@@ -264,7 +265,7 @@ static func trade(game,v,s,id,p):
 			icon.scale = Vector2(.55,.55)
 	var hint = GameText.format("Полные рейсы %d/2 · доверие %d",[mini(2,p.met),p.reputation])
 	if s.security.war: hint = GameText.message("Сначала нужен мир.")
-	elif s.security.relations<45: hint = GameText.format("Начни переговоры · отношения %d/45",[s.security.relations])
+	elif Simulation.Security.relation(s,id)<45: hint = GameText.format("Начни переговоры · отношения %d/45",[Simulation.Security.relation(s,id)])
 	elif turns: hint = GameText.format("Ещё %d х. · доверие %d",[turns,p.reputation])
 	elif p.met>=2 and p.reputation<65: hint = GameText.format("Доверие %d/65 · нужен полный рейс",[p.reputation])
 	elif p.met>=2 and p.reputation>=65: hint = GameText.message("Обнови льготу полной поставкой")
@@ -291,6 +292,7 @@ static func trade(game,v,s,id,p):
 			offer.icon = GameArt.get_icon({"food":"roads","materials":"work","equipment":"repair"}[d.good])
 			offer.expand_icon = true
 			offer.add_theme_constant_override("icon_max_width",32)
+	v.add_child(game.label("Полный рейс · здесь +2, у второго соседа +1. Срыв · −4 и −2.",14,game.MUTED,true))
 	if not p.history.is_empty():
 		var row = HBoxContainer.new()
 		v.add_child(row)

@@ -17,8 +17,9 @@ static func deliveries(s: Dictionary, partner: String) -> int:
 	return NeighbourDeals.view(s,partner).met-first[partner]
 
 static func sponsor(s: Dictionary) -> String:
-	if count_done(s) != 1 or s.security.war or s.security.relations < 45: return ""
+	if count_done(s) != 1 or s.security.war: return ""
 	for partner in NeighbourDeals.PARTNERS:
+		if Simulation.Security.relation(s,partner)<45: continue
 		if s.has("neighbours") and Simulation.Neighbours.view(s,partner).cash < SHARE: continue
 		if deliveries(s,partner) >= 2 and NeighbourDeals.view(s,partner).reputation >= 65: return partner
 	return ""

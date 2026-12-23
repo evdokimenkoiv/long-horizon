@@ -50,7 +50,7 @@ func play(g, first, partner):
 	check(g.advance().is_empty(),"Delivery failed")
 	check(Rules.sponsor(g.state)==partner,"Missing co-funder")
 	var poor = g.state.duplicate(true)
-	poor.security.relations = 44
+	poor.security.erase("ties"); poor.security.relations = 44
 	check(Rules.price(poor)==45,"Hostility ignored")
 	poor.security.relations = 70
 	poor.security.war = true
@@ -168,7 +168,7 @@ func solidarity():
 		var other = before.duplicate(true)
 		match change:
 			"war": other.security.war = true
-			"relations": other.security.relations = 44
+			"relations": other.security.erase("ties"); other.security.relations = 44
 			"trust": other.partner.reputation = 64
 			"closure": other.shocks.append({"kind":"imports","factor":0,"remaining":1})
 		var aid = Simulation.Solidarity.settle(other,{"food":0},60)

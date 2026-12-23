@@ -230,12 +230,12 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 				move_money(s, "treasury", "external", c.amount, "repayment")
 		"security":
 			if c.get("action") == "campaign" and (Community.planned(s) or s.has("_outreach")): return "Сначала нужен мир."
-			var error = Security.validate(s,c.get("action"))
+			var error = Security.validate(s,c.get("action"),c.get("partner",""))
 			if not error.is_empty(): return error
 			var d = Security.ACTIONS[c.action]
 			move_money(s,"treasury","firms",d.cost,"security:"+c.action)
 			s.stocks.equipment -= d.equipment
-			Security.apply(s,c.action)
+			Security.apply(s,c.action,c.get("partner",""))
 		"event":
 			if not c.get("id") is String or not c.get("choice") is String:
 				return "Некорректный ответ на событие."
@@ -255,7 +255,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 					if s.security.war or s.stocks.food < Catalog.GRAIN_UNITS: return "Для продажи нужны мир и 8 еды на складе."
 					s.stocks.food -= Catalog.GRAIN_UNITS
 					move_money(s,"external","firms",Catalog.GRAIN_UNITS*2,"grain_sale")
-					s.security.relations = mini(100,s.security.relations+5)
+					Security.adjust(s,"",5,5)
 					s.ship_due = s.turn+3
 				if int(s.treasury) < int(e.cost):
 					return "Недостаточно средств для этого ответа."
@@ -378,7 +378,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		imports.food += pact_food
 		s.stocks.food += pact_food
 		if pact_food > 0:
-			s.security.relations = mini(100,s.security.relations+2)
+			Security.adjust(s,"",2,2)
 			pact_note = "Сосед привёз еду. Предприятия купили %d ед. за %d монет." % [pact_food,pact_food*2]
 		else:
 			pact_note = "Груз не пришёл. " + ("Поставки перекрыты." if capacity == 0 else "Предприятиям не хватило денег на закупку.")
@@ -673,6 +673,11 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	s.report.material_revenue = material_revenue
 	s.report.peaceful_quarter = peaceful_quarter
 	s.report.ferry_limit = ferry_limit
+	var shifts = {}
+	for id in NeighbourDeals.PARTNERS:
+		var change = Security.relation(s,id)-Security.relation(source,id)
+		if change: shifts[id] = change
+	if shifts: s.report.relation_changes = shifts
 	s.report.fuel_price = fuel_price
 	s.report.contracts = []
 	if not contract_receipt.is_empty(): s.report.contracts.append(contract_receipt)

@@ -24,6 +24,7 @@ var outreach = {}
 var relief = {}
 var partner_routes: Array = []
 var partner_pins = [Button.new(),Button.new()]
+var relation_changes = {}
 var trade_active = [false,false]
 var neighbour_eta = [-1,-1]
 var partner_steps = [0,0]
@@ -265,6 +266,8 @@ func place_buttons() -> void:
 		pin.size = Vector2(44,44)
 		pin.position = partner_center(map,i)-pin.size/2
 		pin.accessibility_name = tr(NeighbourDeals.NAMES[NeighbourDeals.PARTNERS[i]])+" · "+GameText.message(preload("res://ui/neighbour_outlook.gd").status(neighbour_eta[i]))
+		var delta = relation_changes.get(NeighbourDeals.PARTNERS[i],0)
+		if delta: pin.accessibility_name += " · "+GameText.message("Отношения")+" %+d" % delta
 		pin.tooltip_text = pin.accessibility_name
 	place_ferry_button(map)
 	place_sign_button(map)
@@ -402,6 +405,7 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 		neighbour_eta[i] = Simulation.Neighbours.outlook(state,id).eta if state.has("neighbours") else -1
 		partner_steps[i] = NeighbourDeals.progress(state,id)
 		partner_new[i] = NeighbourDeals.view(state,id).get("dream_turn",-1) == state.turn
+	relation_changes = state.report.get("relation_changes",{})
 	outreach = Simulation.Outreach.recent(state)
 	relief = state.report.get("relief",{})
 	partner_routes = state.report.get("contracts",[])
@@ -771,6 +775,16 @@ func draw_partner_routes(map: Rect2) -> void:
 		draw_circle(at,12,PAPER,true,-1,true)
 		draw_circle(at,10,Color("247457") if eta<0 else (Color("a33829") if eta==0 else Color("96500b")),true,-1,true)
 		draw_string(get_theme_default_font(),at+Vector2(-10,5),"✓" if eta<0 else ("!" if eta==0 else str(eta)),HORIZONTAL_ALIGNMENT_CENTER,20,14,Color.WHITE)
+		if relation_changes.has(id):
+			var change = relation_changes[id]
+			var tag = target+Vector2(4 if i==0 else -4,-36 if target.y>=46 else 31)
+			var shade = Color("17604c") if change>0 else Color("973926")
+			draw_line(tag-Vector2(15,0),tag+Vector2(15,0),shade,20,true)
+			for offset in [-15,15]: draw_circle(tag+Vector2(offset,0),10,shade,true,-1,true)
+			var heart = tag-Vector2(14,0)
+			for x in [-2.5,2.5]: draw_circle(heart+Vector2(x,-2),3.2,PAPER,true,-1,true)
+			draw_colored_polygon(PackedVector2Array([heart+Vector2(-5.4,-1),heart+Vector2(5.4,-1),heart+Vector2(0,5)]),PAPER)
+			draw_string(get_theme_default_font(),tag+Vector2(-10,5),"%+d" % change,HORIZONTAL_ALIGNMENT_CENTER,32,14,Color.WHITE)
 		if outreach.get("id","")==id and outreach.units>0:
 			var start = map.position+map.size*Vector2(.37 if i == 0 else .63,.84)
 			var pos = start.lerp(target,smoothstep(0,1.8,ship_age))

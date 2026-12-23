@@ -31,7 +31,55 @@ func reconcile(s: Dictionary) -> void:
 		expect(opening+r.imports[good]+r.produced[good]-r.used[good]-r.exports[good] == r.closing[good],"Security goods missing: "+good)
 	expect(Security.valid(s.security),"Security state invalid")
 
+func bilateral():
+	for target in NeighbourDeals.PARTNERS:
+		var other = "academy" if target=="harbor" else "harbor"
+		var game = GameSession.new(42)
+		game.state.security.relations = 40
+		var talk = {"type":"security","action":"talk","partner":target}
+		expect(game.queue_command({"type":"security","action":"talk","partner":other}).is_empty(),"First target")
+		expect(game.queue_command(talk).is_empty() and game.queued.size()==1,"Cannot change target")
+		expect(game.state.security.relations==40,"Forecast mutated old save")
+		var preview = game.preview()
+		expect(Security.relation(preview,target)==55 and Security.relation(preview,other)==43,"Direct response and observer")
+		expect(NeighbourDeals.validate(preview,NeighbourDeals.CARGO[target],target)=="","Trade still blocked")
+		expect(NeighbourDeals.validate(preview,NeighbourDeals.CARGO[other],other)!="","Other partner followed blindly")
+		var saved = GameSession.from_transfer(game.transfer_code())
+		expect(saved!=null and saved.queued==game.queued,"Lost queued target")
+		var forecast = saved.forecast()
+		expect(saved.advance()=="" and forecast.planned.security==saved.state.security,"Target preview mismatch")
+		expect(saved.state.report.relation_changes[target]==15 and saved.state.report.relation_changes[other]==3,"Map deltas")
+		expect(GameSession.from_transfer(saved.transfer_code()).state.security==saved.state.security,"Ties lost")
+		var invalid = saved.state.duplicate(true)
+		invalid.security.ties[target]=101
+		expect(not GameSession.valid_state(invalid),"Impossible relations")
+		expect(not game.queue_command({"type":"security","action":"talk","partner":"ghost"}).is_empty(),"Unknown partner")
+		var s = Simulation.create_world(42)
+		s.security.army = 36
+		var order = commands(s,"campaign")
+		order[0].partner = target
+		var war = Simulation.step(s,order,false).state
+		expect(Security.relation(war,target)==25 and Security.relation(war,other)==48 and war.security.opponent==target,"War effect")
+		var peace = advance(war,"ceasefire")
+		expect(Security.relation(peace,target)==35 and Security.relation(peace,other)==52 and not peace.security.has("opponent"),"Ceasefire effect")
+		var trade = Simulation.create_world(42)
+		var good = NeighbourDeals.CARGO[target]
+		NeighbourDeals.sign(trade,good,target)
+		trade.stocks[good] = 100
+		var ok = advance(trade)
+		expect(Security.relation(ok,target)==62 and Security.relation(ok,other)==61,"Delivery spillover")
+		var missed = trade.duplicate(true)
+		missed.stocks[good] = 0
+		for region in missed.regions: region.industry = 0
+		var late = advance(missed)
+		expect(Security.relation(late,target)==56 and Security.relation(late,other)==58,"Miss spillover")
+		var cap = Simulation.create_world(42)
+		cap.security.relations = 99
+		Security.react(cap,target,"gift")
+		expect(cap.security.ties=={"academy":100,"harbor":100},"Relation overflow")
+
 func run() -> void:
+	bilateral()
 	var source = Simulation.create_world(42)
 	test_food_pact(source)
 	test_island_challenge(source)

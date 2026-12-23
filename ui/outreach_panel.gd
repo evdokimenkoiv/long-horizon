@@ -69,6 +69,7 @@ static func render(game,v,frame):
 	var r = p.get("outreach",{})
 	var after = g.state
 	var home = {}
+	var baseline = {}
 	var risk = ""
 	var purchase = ""
 	var cmd = Rules.order(id,choice)
@@ -79,7 +80,7 @@ static func render(game,v,frame):
 		if g.preview().security.war:
 			v.add_child(game.label("Сначала нужен мир.",16,game.WARNING_INK,true))
 			return
-		var baseline = Simulation.step(g.state,g.proposed_plan(Rules.order(id,"keep")),false)
+		baseline = Simulation.step(g.state,g.proposed_plan(Rules.order(id,"keep")),false)
 		if not baseline.ok:
 			v.add_child(game.label(baseline.error,16,game.WARNING_INK,true))
 			if IslandChapter.needs_choice(g.preview()) or not g.state.event.is_empty():
@@ -143,6 +144,9 @@ static func render(game,v,frame):
 	var partner = NeighbourDeals.view(after,id)
 	var before = r.before if past else p.reputation
 	card.add_child(game.label(GameText.format("Доверие · %d → %d",[before,r.after ]),16,game.INK,true))
+	if not past and r.units>=6 and choice in ["half","gift"]:
+		card.add_child(game.label("Подарок укрепит отношения с обоими островами",14,game.GREEN,true))
+		preload("res://ui/diplomacy.gd").totals(game,card,baseline.state,after)
 	if not past and home.after!=before:
 		card.add_child(game.label(GameText.format("Без помощи после договоров · %d",[home.after]),14,game.MUTED,true))
 	var reserve = GameText.format("Запас дома · %d",[r.reserve]) if past else GameText.format("Запас дома · %d → %d",[home.reserve,r.reserve])
@@ -169,7 +173,7 @@ static func render(game,v,frame):
 		hint = "Смогут помочь, если будет запас еды." if id=="harbor" else "Смогут помочь, если хватит денег."
 	elif not partner.has("dream_turn") and not Rules.helped(partner):
 		hint = "Для ответной помощи подари хотя бы 6 порций или исполни мечту."
-	elif partner.reputation<65 and not partner.has("relief") and after.security.relations>=45 and not after.security.war:
+	elif partner.reputation<65 and not partner.has("relief") and Simulation.Security.relation(after,id)>=45 and not after.security.war:
 		hint = "Для ответной помощи нужно 65 доверия. Выполняй заказы."
 	v.add_child(game.label(hint,15,game.INK,true))
 	if not past:

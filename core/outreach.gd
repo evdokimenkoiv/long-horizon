@@ -70,6 +70,7 @@ static func remember(s: Dictionary,r: Dictionary,food: int,need: int):
 	r.reserve = s.stocks.food
 	if helped(p) and not p.has("gift_turn"): p.gift_turn = p.outreach.turn
 	p.outreach = r
+	if r.units>=6 and r.choice in ["half","gift"]: Simulation.Security.react(s,r.id,"gift")
 	if r.units>=6 and r.choice in ["half","gift"] and not p.has("gift_turn"): p.gift_turn = r.turn
 
 static func helped(p: Dictionary) -> bool:

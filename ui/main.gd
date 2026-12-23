@@ -80,6 +80,7 @@ var selected_project = ""
 var choosing_road = false
 var ferry_expanded = false
 var extra_road_crew = false
+var diplomatic_action = "talk"
 var selected_security = ""
 var lesson: Dictionary = {}
 var title_screen
@@ -1358,7 +1359,7 @@ func plan_line(c: Dictionary) -> String:
 		"auto_credit": return tr("Аварийный заём: ") + tr("включить" if c.value else "выключить")
 		"borrow": return tr("Взять в долг: %d") % c.amount
 		"repay": return tr("Погасить долг: %d") % c.amount
-		"security": return GameText.format("%s (−%d)", [Security.ACTIONS[c.action].name,Security.ACTIONS[c.action].cost])
+		"security": return GameText.format("%s (−%d)", [Security.ACTIONS[c.action].name,Security.ACTIONS[c.action].cost]) + (" · "+GameText.message(NeighbourDeals.NAMES[c.partner]) if c.get("partner","") else "")
 		"event": return GameText.format("%s: %s", [session.state.event.title,session.state.event.help if c.choice == "help" else session.state.event.wait])
 	return str(c.type)
 
@@ -1371,8 +1372,8 @@ func render_plan(v: VBoxContainer) -> void:
 			var order = session.queued[i]
 			v.add_child(label(GameText.format("%d.  %s", [i+1,plan_line(order)]),16,INK,true))
 			if order.type=="outreach": v.add_child(button("Изменить решение",func(): AidPanel.open(self)))
-			if order.type in ["project","community","outreach"] or order.get("action") == "food_pact":
-				v.add_child(button("Отменить решение" if order.type=="outreach" else "Снять стройку" if order.type in ["project","community"] else "Отменить договор в плане",func():
+			if order.type in ["project","community","outreach"] or order.get("action") in ["food_pact","talk","campaign","ceasefire"]:
+				v.add_child(button("Отменить решение" if order.type=="outreach" or order.get("action") in ["talk","campaign","ceasefire"] else "Снять стройку" if order.type in ["project","community"] else "Отменить договор в плане",func():
 					var rest = session.queued.duplicate()
 					rest.erase(order)
 					if order.type=="outreach":
@@ -1393,6 +1394,8 @@ func render_plan(v: VBoxContainer) -> void:
 			slip.add_child(label(GameText.format("%s в казне было бы %d. С вашим планом — %d.", [note,forecast_result.baseline.treasury,p.treasury]),15,INK,true))
 		for item in [["Казна",session.state.treasury,p.treasury],["Благополучие",session.state.wellbeing,p.wellbeing],["Долг",Simulation.total_debt(session.state),Simulation.total_debt(p)]]:
 			slip.add_child(label(GameText.format("%s: %d → %d", item),16,INK,true))
+		if p.security.get("ties",{})!=session.state.security.get("ties",{}):
+			preload("res://ui/diplomacy.gd").totals(self,slip,session.state,p)
 		slip.add_child(label("Прогноз без новых случайных событий.",13,MUTED,true))
 	else: v.add_child(label(forecast_result.error,15,ACCENT,true))
 	if not session.queued.is_empty():
@@ -1522,7 +1525,7 @@ func show_market_reason(key: String, effect: Dictionary) -> void:
 func show_mood() -> void:
 	var s = session.state
 	var mood = Mood.assess(s)
-	var details = GameText.format("%s\nСлабое место: %s.\n\nУсловия жизни: %d/100\nСостояние объектов: %d/100\nКазна: %d · долг: %d\nОтношения с соседом: %d/100\nАрмия: %d · дисциплина: %d/100\n\nСмайлик — сигнал по самому слабому из четырёх направлений: жизнь, объекты, финансы, безопасность. Он не заменяет индекс благополучия.\n\nФинансы: 100 минус общий долг (включая просроченные проценты)/3; при казне меньше 30 оценка не выше 35. Безопасность: 25 во время войны или при беспорядках армии; 40 при отношениях ниже 35; иначе 100.\n\nОт 70 — улыбка; 40–69 — внимание; ниже 40 — тревога. Это подсказка модели, не оценка реальной страны.", [mood.name,mood.reason,s.wellbeing,Simulation.average(s,"condition"),s.treasury,Simulation.total_debt(s),s.security.relations,s.security.army,s.security.discipline])
+	var details = GameText.format("%s\nСлабое место: %s.\n\nУсловия жизни: %d/100\nСостояние объектов: %d/100\nКазна: %d · долг: %d\nХудшие отношения: %d/100\nАрмия: %d · дисциплина: %d/100\n\nСмайлик — сигнал по самому слабому из четырёх направлений: жизнь, объекты, финансы, безопасность. Он не заменяет индекс благополучия.\n\nФинансы: 100 минус общий долг (включая просроченные проценты)/3; при казне меньше 30 оценка не выше 35. Безопасность: 25 во время войны или при беспорядках армии; 40 при отношениях ниже 35; иначе 100.\n\nОт 70 — улыбка; 40–69 — внимание; ниже 40 — тревога. Это подсказка модели, не оценка реальной страны.", [mood.name,mood.reason,s.wellbeing,Simulation.average(s,"condition"),s.treasury,Simulation.total_debt(s),s.security.relations,s.security.army,s.security.discipline])
 	var advice = {
 		"Условия жизни":"Проверь рынок: хватает ли еды и денег на покупки. Потом посмотри услуги.",
 		"Дороги и здания":"Постройки изнашиваются. Ремонт поможет им снова работать лучше.",
@@ -1630,6 +1633,7 @@ func open_utility(kind: String, remember: bool = true) -> void:
 	titles.merge({"request":"Просьба жителя","replay":"А если иначе?","compare":"Два пути острова","future":"Мой остров","future_why":"Почему жизнь изменилась?","future_rules":"Что учитывает прогноз?"})
 	if kind in ["routes","route_detail"]: titles[kind] = "Пути к ярмарке"
 	if kind == "answer": titles.answer = "Событие"
+	if kind == "diplomacy": titles.diplomacy = "Дипломатия"
 	if kind == "outreach": titles.outreach = "Помощь соседям"
 	if kind == "community": titles.community = "Две мечты"
 	if kind == "film": titles.film = "Фильм об острове"
@@ -1695,6 +1699,10 @@ func open_utility(kind: String, remember: bool = true) -> void:
 		v.minimum_size_changed.connect(func(): resize_overlay.call_deferred(chapter_id))
 		ChapterPanel.render(self,v)
 		resize_overlay.call_deferred(chapter_id)
+		return
+	if kind == "diplomacy":
+		preload("res://ui/diplomacy.gd").render(self,v,frame)
+		resize_overlay.call_deferred(future_overlay.get_instance_id())
 		return
 	if kind == "outreach":
 		var aid_id = future_overlay.get_instance_id()
@@ -1869,7 +1877,7 @@ func size_utility_card(card: Control, kind: String) -> void:
 		height = minf(650,size.y-24)
 	if kind == "community": height = minf(760,size.y-24)
 	if kind == "deals": height = minf(610,size.y-24)
-	if kind in ["request","routes","route_detail","chapter","community","outreach"]:
+	if kind in ["request","routes","route_detail","chapter","community","outreach","diplomacy"]:
 		var scroll = card.find_child("SheetScroll",true,false)
 		if scroll and scroll.get_child_count():
 			height = minf(size.y-24,card.get_combined_minimum_size().y + scroll.get_child(0).get_combined_minimum_size().y - scroll.get_combined_minimum_size().y)
@@ -2013,15 +2021,24 @@ func request_app_exit() -> void:
 func render_security(v: VBoxContainer, view: Dictionary) -> void:
 	if learning_available("school"): v.add_child(button("Заказы соседа",func(): open_utility("deals")))
 	var m = view.security
-	v.add_child(label("Соседняя страна",24,INK,true))
+	v.add_child(label("Соседние острова",24,INK,true))
+	for id in NeighbourDeals.PARTNERS:
+		var partner = id
+		var text = GameText.message(NeighbourDeals.NAMES[id])+" · "+str(Security.relation(view,id))+"  ›"
+		var b = button(text,func():
+			selected_partner = partner
+			preload("res://ui/diplomacy.gd").open(self))
+		b.name = "Diplomacy_"+id
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(b)
 	v.add_child(label("Идёт кампания" if m.war else ("Торговый партнёр" if m.relations >= 80 else "Мир · отношения требуют внимания" if m.relations < 35 else "Мир · нейтральные отношения"),16,ACCENT,true))
 	var offer = panel(v,Color("e0efdf"))
-	offer.add_child(label("Еда от соседа",18,INK,true))
+	offer.add_child(label("Общий договор о еде",18,INK,true))
 	var remaining = int(m.get("pact_turns",0))
 	if remaining > 0:
 		offer.add_child(label("В плане · первая поставка" if remaining == 3 else tr("Осталось поставок по договору: %d") % remaining,15,GREEN,true))
 	else:
-		offer.add_child(label("Три хода предприятия покупают у соседа до 12 еды по 2 монеты. Война остановит поставки.",15,INK,true))
+		offer.add_child(label("Оба острова должны согласиться. Нужно 60 отношений с каждым. Три хода покупаем до 12 порций по 2 монеты.",15,INK,true))
 		var error = session.plan_error(session.proposed_plan({"type":"security","action":"food_pact"}))
 		var sign_pact = button("В план · договор о еде",func(): queue({"type":"security","action":"food_pact"}))
 		sign_pact.disabled = not error.is_empty() or session.state.turn >= Simulation.turn_limit(session.preview())
@@ -2033,9 +2050,9 @@ func render_security(v: VBoxContainer, view: Dictionary) -> void:
 		learning_hint(v,"Дипломатия и безопасность")
 		return
 	var grid = GridContainer.new()
-	grid.columns = 3
+	grid.columns = 2
 	v.add_child(grid)
-	for item in [["Армия",m.army,60],["Дисциплина",m.discipline,100],["Отношения",m.relations,100]]:
+	for item in [["Армия",m.army,60],["Дисциплина",m.discipline,100]]:
 		var cell = VBoxContainer.new()
 		cell.size_flags_horizontal = SIZE_EXPAND_FILL
 		grid.add_child(cell)
@@ -2057,22 +2074,24 @@ func render_security(v: VBoxContainer, view: Dictionary) -> void:
 	v.add_child(cards)
 	for key in Security.ACTIONS:
 		if key == "food_pact": continue
+		if key=="ceasefire" and not session.state.security.war: continue
+		if key in ["talk","campaign"] and session.state.security.war: continue
 		var action_key = key
 		var d = Security.ACTIONS[key]
 		var short_name = {"recruit":"Набрать солдат","train":"Обучить солдат","talk":"Переговоры","campaign":"Военный поход","ceasefire":"Перемирие","reintegrate":"Вернуть солдат к работе"}[key]
-		var b = button(GameText.format("%s\n%d денег", [short_name,d.cost]),func(): selected_security = action_key; render(),selected_security == key)
+		var b = button(GameText.format("%s\n%d денег", [short_name,d.cost]),func():
+			if action_key in ["talk","campaign","ceasefire"]: preload("res://ui/diplomacy.gd").open(self,action_key)
+			else:
+				selected_security = action_key
+				render(),selected_security == key)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.add_theme_font_size_override("font_size",14)
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		cards.add_child(b)
-	if not selected_security.is_empty():
+	if not selected_security.is_empty() and selected_security not in ["talk","campaign","ceasefire"]:
 		var d = Security.ACTIONS[selected_security]
 		var info = panel(v,Color("fff0dc") if selected_security == "campaign" else Color("e4eff8"))
 		info.add_child(label(d.effect,18,INK,true))
-		if selected_security=="campaign":
-			for id in NeighbourDeals.PARTNERS:
-				if NeighbourDeals.benefit_turns(view,id):
-					ChapterPanel.fact(self,info,"fuel" if id=="harbor" else "equipment","Топливо подорожает вдвое" if id=="harbor" else "Цех потеряет помощь мастеров")
 		info.add_child(label(d.detail,15,MUTED,true))
 		var error = session.plan_error(session.proposed_plan({"type":"security","action":selected_security}))
 		var choice = button("Добавить в план",func(): queue({"type":"security","action":selected_security}),true)
@@ -2080,9 +2099,9 @@ func render_security(v: VBoxContainer, view: Dictionary) -> void:
 		info.add_child(choice)
 		if not error.is_empty(): info.add_child(label(error,14,ACCENT,true))
 	for c in session.queued:
-		if c.type == "security": v.add_child(label(tr("Выбрано: ") + tr(Security.ACTIONS[c.action].name),15,GREEN,true))
+		if c.type == "security": v.add_child(label(tr("Выбрано: ") + plan_line(c),15,GREEN,true))
 	if not session.state.report.is_empty(): v.add_child(label(tr("Последнее: ")+GameText.message(session.state.security.last),14,MUTED,true))
-	v.add_child(button("Как сохранить мир?",func(): show_text("Как сохранить мир?", "Переговоры улучшают отношения и помогают торговле. Хорошо обученная армия защищает границу.\n\nВойна уменьшает производство и поставки. Армию нужно оплачивать и после войны.\n\nВ мирное время солдат можно вернуть к работе. Перед этим проверь, хватит ли защиты на границе.", "Можно сочетать разные решения: переговоры и договор, перемирие и возвращение солдат. Одно и то же действие выполняется один раз за квартал.\n\nПереговоры: отношения +15. От 80 предприятия получают на монету больше за материал вне договора.\n\nОборона: боеспособность = армия × дисциплина / 100. При отношениях ниже 35 и боеспособности ниже 18 раз в 4 квартала возможен налёт: состояние приграничного региона −6. В этой модели он происходит по этому правилу, без случайного броска. После кампании или прекращения огня действует пауза 8 кварталов.\n\nКампания: 4 квартала, прогресс каждого хода = (боеспособность −18)/2 +12, в пределах 3–30. От 55 при ненулевой армии — успех: 24 материала и 4 оборудования со склада. Каждый ход армия теряет 3, дисциплина −6. При поражении состояние региона −8.\n\nМирная армия теряет 1 дисциплины за квартал. Если не оплачено содержание — ещё −8. При армии от 8 и дисциплине ниже 40 беспорядки снижают состояние региона на 3 каждый квартал. Возвращение солдат снижает армию на 12, дисциплина +10.\n\nАрмия требует денег даже после победы. Сосед пока моделируется этими правилами: тактики и присоединения территорий нет.")))
+	v.add_child(button("Как сохранить мир?",func(): show_text("Как сохранить мир?", "Переговоры улучшают отношения и помогают торговле. Хорошо обученная армия защищает границу.\n\nВойна уменьшает производство и поставки. Армию нужно оплачивать и после войны.\n\nВ мирное время солдат можно вернуть к работе. Перед этим проверь, хватит ли защиты на границе.", "Можно сочетать разные решения: переговоры и договор, перемирие и возвращение солдат. Одно и то же действие выполняется один раз за квартал.\n\nПереговоры дают +15 выбранному острову и +3 второму. При 80 с обоими предприятия получают на монету больше за материал вне договора.\n\nОборона: боеспособность = армия × дисциплина / 100. При отношениях ниже 35 и боеспособности ниже 18 раз в 4 квартала возможен налёт: состояние приграничного региона −6. В этой модели он происходит по этому правилу, без случайного броска. После кампании или прекращения огня действует пауза 8 кварталов.\n\nКампания: 4 квартала, прогресс каждого хода = (боеспособность −18)/2 +12, в пределах 3–30. От 55 при ненулевой армии — успех: 24 материала и 4 оборудования со склада. Каждый ход армия теряет 3, дисциплина −6. При поражении состояние региона −8.\n\nМирная армия теряет 1 дисциплины за квартал. Если не оплачено содержание — ещё −8. При армии от 8 и дисциплине ниже 40 беспорядки снижают состояние региона на 3 каждый квартал. Возвращение солдат снижает армию на 12, дисциплина +10.\n\nАрмия требует денег даже после победы. Сосед пока моделируется этими правилами: тактики и присоединения территорий нет.")))
 
 func build_caption() -> String:
 	return GameText.format("%s · В план за %d", [Catalog.DISTRICTS[selected_region],Catalog.PROJECTS[selected_project].cost])

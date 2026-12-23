@@ -32,7 +32,7 @@ static func validate(s: Dictionary, key, partner = "harbor") -> String:
 	if partner == "academy" and key != "equipment": return "Острову мастеров нужны станки."
 	if view(s,partner).has("active"): return "Сначала завершите текущий договор."
 	if s.security.war: return "Для нового договора нужен мир."
-	if s.security.relations < 45: return "Для договора сначала улучшите отношения."
+	if Simulation.Security.relation(s,partner) < 45: return "Для договора сначала улучшите отношения."
 	if s.turn+2 > IslandChapter.turn_limit(s): return "Для двух поставок осталось мало ходов."
 	if partner == "harbor" and view(s,partner).reputation < OFFERS[key].reputation: return "Сначала заслужите доверие поставками."
 	return ""
@@ -80,7 +80,7 @@ static func settle(s: Dictionary, exports: Dictionary, partner: String = "harbor
 	p.reputation = clampi(p.reputation+(8 if complete else -12),0,100)
 	p.met += 1 if complete else 0
 	p.missed += 0 if complete else 1
-	s.security.relations = clampi(s.security.relations+(2 if complete else -4),0,100)
+	Simulation.Security.react(s,partner,"delivery" if complete else "miss")
 	if complete:
 		p.last_delivery = s.turn+1
 		help_neighbour(s,partner,d.good)
@@ -98,7 +98,7 @@ static func settle(s: Dictionary, exports: Dictionary, partner: String = "harbor
 # Benefits are checked at production time, before this turn's deliveries.
 static func benefit_turns(s: Dictionary, id: String) -> int:
 	var p = view(s,id)
-	if s.security.war or s.security.relations < 45 or p.reputation < 65 or p.met < 2: return 0
+	if s.security.war or Simulation.Security.relation(s,id) < 45 or p.reputation < 65 or p.met < 2: return 0
 	return clampi(p.last_delivery+3-s.turn,0,3)
 
 static func fuel_price(s: Dictionary) -> int:
@@ -113,7 +113,7 @@ static func cues(s: Dictionary, before: Dictionary) -> Array:
 		var note = "Теперь топливо вдвое дешевле." if coast else "Теперь цех может собрать ещё один станок за ход."
 		if not active:
 			if s.security.war: note = "Война остановила торговлю."
-			elif s.security.relations<45: note = "Верни отношения до 45 на переговорах."
+			elif Simulation.Security.relation(s,id)<45: note = "Верни отношения до 45 на переговорах."
 			elif view(s,id).reputation<65: note = "Доверие упало ниже 65. Выполни заказ целиком."
 			else: note = "Прошло три хода. Отправь полный груз снова."
 		var title = NAMES[id] if active else ("Скидка закончилась" if coast else "Мастера уехали")
@@ -135,7 +135,7 @@ static func cues(s: Dictionary, before: Dictionary) -> Array:
 	return result
 
 static func peace_interest(s: Dictionary) -> bool:
-	var p = view(s)
+	var p = view(s,"academy" if Simulation.Security.relation(s,"academy")<Simulation.Security.relation(s,"harbor") else "harbor")
 	return p.reputation >= 65 and p.met >= 2 and p.last_delivery >= s.turn-1
 
 static func valid(p) -> bool:

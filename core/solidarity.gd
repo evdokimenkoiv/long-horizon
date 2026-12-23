@@ -10,7 +10,7 @@ static func reason(s: Dictionary, id: String) -> String:
 	if not p.has("dream_turn") and not Simulation.Outreach.helped(p): return "Сначала помоги соседу исполнить мечту."
 	if p.has("relief"): return "Сосед уже помог в этой партии."
 	if s.security.war: return "Сначала нужен мир."
-	if s.security.relations < 45: return "Улучши отношения до 45 на переговорах."
+	if Simulation.Security.relation(s,id) < 45: return "Улучши отношения до 45 на переговорах."
 	if p.reputation < 65: return "Верни доверие до 65 полными поставками."
 	return ""
 

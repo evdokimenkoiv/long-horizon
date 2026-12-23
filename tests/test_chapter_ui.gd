@@ -68,7 +68,7 @@ func settle():
 
 func scenario_for_trade(pair):
 	var copy = GameSession.from_transfer(pair.transfer_code())
-	copy.state.security.relations = 44
+	copy.state.security.erase("ties"); copy.state.security.relations = 44
 	return copy
 
 func flow(dim: Vector2i, language: String):
@@ -85,6 +85,26 @@ func flow(dim: Vector2i, language: String):
 	root.add_child(game)
 	await frames()
 	var sample = preload("res://tests/test_community.gd")
+	var demo = sample.opening(42,6)
+	sample.quiet(demo)
+	demo.state.security.relations = 40
+	demo.save_path = path
+	game.enter_game(demo)
+	await frames()
+	await tap("Visit_harbor")
+	await tap("Diplomacy")
+	await snap("talk"); scan(game.future_overlay)
+	await tap("Target_academy")
+	await tap("Target_campaign")
+	await snap("risk"); scan(game.future_overlay)
+	await tap("Target_talk")
+	expect(game.find_child("Reaction_academy",true,false).text=="40 → 55","Wrong negotiation target")
+	expect(game.find_child("Reaction_harbor",true,false).text=="40 → 43","Observer prediction")
+	await tap("DiplomacyConfirm")
+	expect(demo.state.security.relations==40,"Talk spent before settlement")
+	await settle()
+	expect(demo.state.security.ties=={"academy":55,"harbor":43},"Diplomacy preview mismatch")
+	await snap("reactions")
 	var early = sample.opening(42,6)
 	sample.quiet(early)
 	early.save_path = path

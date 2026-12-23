@@ -691,8 +691,8 @@ msgstr "Restock the stall"
 msgid "Почему такой смайлик?"
 msgstr "Why this face?"
 
-msgid "%s\nСлабое место: %s.\n\nУсловия жизни: %d/100\nСостояние объектов: %d/100\nКазна: %d · долг: %d\nОтношения с соседом: %d/100\nАрмия: %d · дисциплина: %d/100\n\nСмайлик — сигнал по самому слабому из четырёх направлений: жизнь, объекты, финансы, безопасность. Он не заменяет индекс благополучия.\n\nФинансы: 100 минус долг/3; при казне меньше 30 оценка не выше 35. Безопасность: 25 во время войны или при беспорядках армии; 40 при отношениях ниже 35; иначе 100.\n\nОт 70 — улыбка; 40–69 — внимание; ниже 40 — тревога. Это подсказка модели, не оценка реальной страны."
-msgstr "%s\nWeak spot: %s.\n\nLiving conditions: %d/100\nFacility condition: %d/100\nTreasury: %d · debt: %d\nNeighbour relations: %d/100\nArmy: %d · discipline: %d/100\n\nThe face shows the weakest of four areas: living conditions, facilities, finances and security. Well-being has its own score.\n\nFinances start at 100 minus debt/3 and cannot exceed 35 if the treasury holds less than 30. Security scores 25 during war or army unrest, 40 for relations below 35, and 100 otherwise.\n\n70 and up: a smile. 40–69: needs attention. Below 40: under strain."
+msgid "%s\nСлабое место: %s.\n\nУсловия жизни: %d/100\nСостояние объектов: %d/100\nКазна: %d · долг: %d\nХудшие отношения: %d/100\nАрмия: %d · дисциплина: %d/100\n\nСмайлик — сигнал по самому слабому из четырёх направлений: жизнь, объекты, финансы, безопасность. Он не заменяет индекс благополучия.\n\nФинансы: 100 минус долг/3; при казне меньше 30 оценка не выше 35. Безопасность: 25 во время войны или при беспорядках армии; 40 при отношениях ниже 35; иначе 100.\n\nОт 70 — улыбка; 40–69 — внимание; ниже 40 — тревога. Это подсказка модели, не оценка реальной страны."
+msgstr "%s\nWeak spot: %s.\n\nLiving conditions: %d/100\nFacility condition: %d/100\nTreasury: %d · debt: %d\nLowest relations: %d/100\nArmy: %d · discipline: %d/100\n\nThe face shows the weakest of four areas: living conditions, facilities, finances and security. Well-being has its own score.\n\nFinances start at 100 minus debt/3 and cannot exceed 35 if the treasury holds less than 30. Security scores 25 during war or army unrest, 40 for relations below 35, and 100 otherwise.\n\n70 and up: a smile. 40–69: needs attention. Below 40: under strain."
 
 msgid "Детали страны"
 msgstr "Country details"
@@ -880,7 +880,7 @@ msgstr "Balance and threats"
 msgid "Сила, мир и экономика"
 msgstr "Strength, peace and the economy"
 
-msgid "Выберите одно решение безопасности за квартал. Стройки и бюджет можно менять одновременно.\n\nПереговоры: отношения +15. От 80 предприятия получают на монету больше за материал вне договора.\n\nОборона: боеспособность = армия × дисциплина / 100. При отношениях ниже 35 и боеспособности ниже 18 раз в 4 квартала возможен налёт: состояние приграничного региона −6. В этой модели он происходит по этому правилу, без случайного броска. После кампании или прекращения огня действует пауза 8 кварталов.\n\nКампания: 4 квартала, прогресс каждого хода = (боеспособность −18)/2 +12, в пределах 3–30. От 55 при ненулевой армии — успех: 24 материала и 4 оборудования со склада. Каждый ход армия теряет 3, дисциплина −6. При поражении состояние региона −8.\n\nМирная армия теряет 1 дисциплины за квартал. Если обязательства не оплачены — ещё −8. При армии от 8 и дисциплине ниже 40 беспорядки снижают состояние региона на 3 каждый квартал. Возвращение солдат снижает армию на 12, дисциплина +10.\n\nАрмия требует денег даже после победы. Сосед пока моделируется этими правилами: тактики и присоединения территорий нет."
+msgid "Выберите одно решение безопасности за квартал. Стройки и бюджет можно менять одновременно.\n\nПереговоры дают +15 выбранному острову и +3 второму. При 80 с обоими предприятия получают на монету больше за материал вне договора.\n\nОборона: боеспособность = армия × дисциплина / 100. При отношениях ниже 35 и боеспособности ниже 18 раз в 4 квартала возможен налёт: состояние приграничного региона −6. В этой модели он происходит по этому правилу, без случайного броска. После кампании или прекращения огня действует пауза 8 кварталов.\n\nКампания: 4 квартала, прогресс каждого хода = (боеспособность −18)/2 +12, в пределах 3–30. От 55 при ненулевой армии — успех: 24 материала и 4 оборудования со склада. Каждый ход армия теряет 3, дисциплина −6. При поражении состояние региона −8.\n\nМирная армия теряет 1 дисциплины за квартал. Если обязательства не оплачены — ещё −8. При армии от 8 и дисциплине ниже 40 беспорядки снижают состояние региона на 3 каждый квартал. Возвращение солдат снижает армию на 12, дисциплина +10.\n\nАрмия требует денег даже после победы. Сосед пока моделируется этими правилами: тактики и присоединения территорий нет."
 msgstr "Choose one security action per quarter. You can also plan construction and change the budget.\n\nTalks improve relations by 15. At 80, businesses earn one extra coin per material sold outside contracts.\n\nReadiness = army × discipline / 100. If relations fall below 35 and readiness below 18, a raid can hit every 4 quarters, damaging the border region by 6. This follows a fixed rule. After a campaign or ceasefire, raids pause for 8 quarters.\n\nA campaign lasts 4 quarters. Each quarter, progress = (readiness −18)/2 +12, limited to 3–30. Reach 55 with soldiers left to gain 24 materials and 4 equipment. Each turn costs 3 soldiers and 6 discipline. Defeat damages the region by 8.\n\nIn peace the army loses 1 discipline per quarter, plus 8 if bills go unpaid. With at least 8 soldiers and discipline below 40, unrest damages the region by 3 each quarter. Returning soldiers to work cuts the army by 12 and restores 10 discipline.\n\nThe army still needs funding after victory. The neighbour follows these rules. The campaign has no tactical battles or annexation."
 
 msgid "%s · В план за %d"
@@ -1840,8 +1840,8 @@ msgstr "Start campaign"
 msgid "4 квартала · содержание +12/кв."
 msgstr "4 quarters · upkeep +12/qtr."
 
-msgid "Нужно от 24 бойцов. Во время войны: мощности еды, материалов и услуг −20%, импорт топлива и еды −50%. Успех при прогрессе от 55: спорный склад даёт 24 материала и 4 оборудования. Отношения падают на 35. Территории не присоединяются."
-msgstr "Requires 24 soldiers. In war, food, material and service capacity fall by 20%, and food and fuel imports by 50%. Reach 55 progress to gain 24 materials and 4 equipment from a disputed depot. Relations fall by 35. Borders stay the same."
+msgid "Нужно от 24 бойцов. Во время войны: мощности еды, материалов и услуг −20%, импорт топлива и еды −50%. Успех при прогрессе от 55: спорный склад даёт 24 материала и 4 оборудования. Отношения с целью −35, со вторым островом −12. Территории не присоединяются."
+msgstr "Requires 24 soldiers. In war, food, material and service capacity fall by 20%, and food and fuel imports by 50%. Reach 55 progress to gain 24 materials and 4 equipment from a disputed depot. Relations fall by 35 with the target and 12 with the other island. Borders stay the same."
 
 msgid "Прекратить огонь"
 msgstr "Ceasefire"
@@ -3331,8 +3331,8 @@ msgstr "Not enough power"
 msgid "импорт еды и экспорт материалов"
 msgstr "food imports and material exports"
 
-msgid "Можно сочетать разные решения: переговоры и договор, перемирие и возвращение солдат. Одно и то же действие выполняется один раз за квартал.\n\nПереговоры: отношения +15. От 80 предприятия получают на монету больше за материал вне договора.\n\nОборона: боеспособность = армия × дисциплина / 100. При отношениях ниже 35 и боеспособности ниже 18 раз в 4 квартала возможен налёт: состояние приграничного региона −6. В этой модели он происходит по этому правилу, без случайного броска. После кампании или прекращения огня действует пауза 8 кварталов.\n\nКампания: 4 квартала, прогресс каждого хода = (боеспособность −18)/2 +12, в пределах 3–30. От 55 при ненулевой армии — успех: 24 материала и 4 оборудования со склада. Каждый ход армия теряет 3, дисциплина −6. При поражении состояние региона −8.\n\nМирная армия теряет 1 дисциплины за квартал. Если не оплачено содержание — ещё −8. При армии от 8 и дисциплине ниже 40 беспорядки снижают состояние региона на 3 каждый квартал. Возвращение солдат снижает армию на 12, дисциплина +10.\n\nАрмия требует денег даже после победы. Сосед пока моделируется этими правилами: тактики и присоединения территорий нет."
-msgstr "You can combine different actions: talks and a contract, or a ceasefire and reintegration. The same action can be performed once per quarter.\n\nTalks: relations +15. At 80, businesses earn one extra coin per material sold outside contracts.\n\nDefence: strength = army × discipline / 100. Relations below 35 and strength below 18 can trigger a border raid every 4 quarters: border condition −6. This model follows that rule without a random roll. A campaign or ceasefire starts an 8-quarter pause.\n\nCampaign: 4 quarters; progress per turn = (strength −18)/2 +12, capped at 3–30. At least 55 progress with surviving troops wins 24 materials and 4 equipment from a depot. Each turn loses 3 troops and 6 discipline. Defeat lowers border condition by 8.\n\nA peaceful army loses 1 discipline per quarter. Unpaid upkeep costs another 8. At least 8 troops with discipline below 40 cause unrest: condition −3 per quarter. Reintegration removes 12 troops and adds 10 discipline.\n\nAn army costs money even after victory. The neighbour follows these rules for now; tactical battles and territorial annexation are not simulated."
+msgid "Можно сочетать разные решения: переговоры и договор, перемирие и возвращение солдат. Одно и то же действие выполняется один раз за квартал.\n\nПереговоры дают +15 выбранному острову и +3 второму. При 80 с обоими предприятия получают на монету больше за материал вне договора.\n\nОборона: боеспособность = армия × дисциплина / 100. При отношениях ниже 35 и боеспособности ниже 18 раз в 4 квартала возможен налёт: состояние приграничного региона −6. В этой модели он происходит по этому правилу, без случайного броска. После кампании или прекращения огня действует пауза 8 кварталов.\n\nКампания: 4 квартала, прогресс каждого хода = (боеспособность −18)/2 +12, в пределах 3–30. От 55 при ненулевой армии — успех: 24 материала и 4 оборудования со склада. Каждый ход армия теряет 3, дисциплина −6. При поражении состояние региона −8.\n\nМирная армия теряет 1 дисциплины за квартал. Если не оплачено содержание — ещё −8. При армии от 8 и дисциплине ниже 40 беспорядки снижают состояние региона на 3 каждый квартал. Возвращение солдат снижает армию на 12, дисциплина +10.\n\nАрмия требует денег даже после победы. Сосед пока моделируется этими правилами: тактики и присоединения территорий нет."
+msgstr "You can combine different actions: talks and a contract, or a ceasefire and reintegration. The same action can be performed once per quarter.\n\nTalks give +15 with the chosen island and +3 with the other. At 80 with both, businesses earn one extra coin per material sold outside contracts.\n\nDefence: strength = army × discipline / 100. Relations below 35 and strength below 18 can trigger a border raid every 4 quarters: border condition −6. This model follows that rule without a random roll. A campaign or ceasefire starts an 8-quarter pause.\n\nCampaign: 4 quarters; progress per turn = (strength −18)/2 +12, capped at 3–30. At least 55 progress with surviving troops wins 24 materials and 4 equipment from a depot. Each turn loses 3 troops and 6 discipline. Defeat lowers border condition by 8.\n\nA peaceful army loses 1 discipline per quarter. Unpaid upkeep costs another 8. At least 8 troops with discipline below 40 cause unrest: condition −3 per quarter. Reintegration removes 12 troops and adds 10 discipline.\n\nAn army costs money even after victory. The neighbour follows these rules for now; tactical battles and territorial annexation are not simulated."
 
 msgid "Неоплаченные проценты перенесены на следующий квартал. Обслуженные дороги из-за этого не портятся."
 msgstr "Unpaid interest carries into the next quarter. Roads that received maintenance are not damaged by it."
@@ -3346,8 +3346,8 @@ msgstr "Unpaid interest: %d · carried into next turn"
 msgid "Проценты округляются вверх. Основную сумму займа погашаете сами. Неоплаченные проценты переносятся на следующий квартал и оплачиваются после содержания. Штрафов и процентов на проценты нет.\n\nЛимит займов — 300; просроченные проценты учитываются отдельно и могут увеличить общий долг сверх этого лимита. Автозаём покрывает обязательные расходы. Если не оплачено содержание, объекты изнашиваются быстрее."
 msgstr "Interest is rounded up. You repay the loan principal yourself. Unpaid interest carries into the next quarter and is paid after upkeep. There are no late fees or interest on interest.\n\nLoans are capped at 300; unpaid interest is tracked separately and can increase total debt beyond that limit. Emergency credit covers mandatory bills. Unpaid upkeep causes faster wear."
 
-msgid "%s\nСлабое место: %s.\n\nУсловия жизни: %d/100\nСостояние объектов: %d/100\nКазна: %d · долг: %d\nОтношения с соседом: %d/100\nАрмия: %d · дисциплина: %d/100\n\nСмайлик — сигнал по самому слабому из четырёх направлений: жизнь, объекты, финансы, безопасность. Он не заменяет индекс благополучия.\n\nФинансы: 100 минус общий долг (включая просроченные проценты)/3; при казне меньше 30 оценка не выше 35. Безопасность: 25 во время войны или при беспорядках армии; 40 при отношениях ниже 35; иначе 100.\n\nОт 70 — улыбка; 40–69 — внимание; ниже 40 — тревога. Это подсказка модели, не оценка реальной страны."
-msgstr "%s\nWeak spot: %s.\n\nLiving conditions: %d/100\nFacility condition: %d/100\nTreasury: %d · debt: %d\nNeighbour relations: %d/100\nArmy: %d · discipline: %d/100\n\nThe face shows the weakest of four areas: living conditions, facilities, finances and security. Well-being has its own score.\n\nFinances start at 100 minus total debt (including unpaid interest)/3 and cannot exceed 35 if the treasury holds less than 30. Security scores 25 during war or army unrest, 40 for relations below 35, and 100 otherwise.\n\n70 and up: a smile. 40–69: needs attention. Below 40: under strain."
+msgid "%s\nСлабое место: %s.\n\nУсловия жизни: %d/100\nСостояние объектов: %d/100\nКазна: %d · долг: %d\nХудшие отношения: %d/100\nАрмия: %d · дисциплина: %d/100\n\nСмайлик — сигнал по самому слабому из четырёх направлений: жизнь, объекты, финансы, безопасность. Он не заменяет индекс благополучия.\n\nФинансы: 100 минус общий долг (включая просроченные проценты)/3; при казне меньше 30 оценка не выше 35. Безопасность: 25 во время войны или при беспорядках армии; 40 при отношениях ниже 35; иначе 100.\n\nОт 70 — улыбка; 40–69 — внимание; ниже 40 — тревога. Это подсказка модели, не оценка реальной страны."
+msgstr "%s\nWeak spot: %s.\n\nLiving conditions: %d/100\nFacility condition: %d/100\nTreasury: %d · debt: %d\nLowest relations: %d/100\nArmy: %d · discipline: %d/100\n\nThe face shows the weakest of four areas: living conditions, facilities, finances and security. Well-being has its own score.\n\nFinances start at 100 minus total debt (including unpaid interest)/3 and cannot exceed 35 if the treasury holds less than 30. Security scores 25 during war or army unrest, 40 for relations below 35, and 100 otherwise.\n\n70 and up: a smile. 40–69: needs attention. Below 40: under strain."
 
 msgid "Было в казне: %d\nНалог с зарплат: +%d\nСбор с прироста денег предприятий: +%d\nСодержание: −%d\nСоциальные выплаты: −%d (план %d)\nПроценты: −%d (к оплате %d, включая просрочку)\nСтройки, помощь рынку и события: −%d\nРучные займы: +%d\nАварийный заём: +%d\nПогашение основной суммы: −%d\nОсталось: %d · изменение %+d"
 msgstr "Opening treasury: %d\nWage tax: +%d\nLevy on business cash growth: +%d\nUpkeep: −%d\nFamily payments: −%d (planned %d)\nInterest: −%d (due %d, including arrears)\nProjects, market aid and events: −%d\nManual loans: +%d\nEmergency loan: +%d\nPrincipal repaid: −%d\nClosing treasury: %d · change %+d"
@@ -6199,3 +6199,51 @@ msgstr "Discount ended"
 
 msgid "Мастера уехали"
 msgstr "The workshop team left"
+
+msgid "Отношения %d · дипломатия"
+msgstr "Relations %d · diplomacy"
+
+msgid "Как отреагируют соседи"
+msgstr "How neighbours will react"
+
+msgid "Мирные переговоры успокаивают и второй остров."
+msgstr "Peace talks reassure the other island too."
+
+msgid "Второй остров боится нападения. На время войны обе торговые льготы пропадут."
+msgstr "The other island fears an attack. Both trade benefits stop during war."
+
+msgid "Соседи рады, что бои прекратятся."
+msgstr "Both islands welcome the ceasefire."
+
+msgid "Снова можно договариваться"
+msgstr "Trade can resume"
+
+msgid "Новые заказы закрыты"
+msgstr "No new orders"
+
+msgid "Итог со всеми решениями и рейсами"
+msgstr "Total including all plans and shipments"
+
+msgid "Заменит это действие в плане."
+msgstr "Replaces this action in the plan."
+
+msgid "Соседние острова"
+msgstr "Neighbour islands"
+
+msgid "Общий договор о еде"
+msgstr "Joint food pact"
+
+msgid "Дипломатия"
+msgstr "Diplomacy"
+
+msgid "Полный рейс · здесь +2, у второго соседа +1. Срыв · −4 и −2."
+msgstr "Full delivery · +2 here, +1 on the other island. Miss it · −4 and −2."
+
+msgid "Оба острова за договор о еде."
+msgstr "Both islands welcome a food pact."
+
+msgid "Подарок укрепит отношения с обоими островами"
+msgstr "The gift improves ties with both islands"
+
+msgid "Оба острова должны согласиться. Нужно 60 отношений с каждым. Три хода покупаем до 12 порций по 2 монеты."
+msgstr "Both islands must agree. Reach 60 with each. Buy up to 12 meals at 2 coins each for three turns."
