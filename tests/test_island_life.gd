@@ -97,6 +97,7 @@ func requests():
 	hungry.state.firms = 0; hungry.state.households = 0; hungry.state.treasury = 0; hungry.state.support_limit = 0
 	advance(hungry)
 	expect(hungry.state.requests.active.progress == 0,"Full stall mistaken for family purchases")
+	expect(ResidentRequests.reply(hungry.state,hungry.state.requests.active).contains("денег"),"Missed affordability")
 	var skipped = developed()
 	request(skipped,"market")
 	skipped.queue_command({"type":"resident_request","choice":"skip"})
@@ -110,6 +111,7 @@ func requests():
 	advance(student); advance(student)
 	expect(student.state.requests.done.any(func(d): return d.id == "study"),"Teaching exchange did not fulfil study ambition")
 	expect(IslandPeople.stage(student.state,1) == 1 and IslandPeople.story(student.state,1).contains("преподавателей"),"Resident claims a college exists after visiting teachers")
+	expect(ResidentRequests.memory(student.state,1)==student.state.turn,"No memory of studies")
 	var cap = developed()
 	cap.state.regions[1].education = 99
 	request(cap,"study",true)
@@ -120,6 +122,7 @@ func requests():
 	request(host,"welcome",true)
 	advance(host); advance(host)
 	expect(host.state.requests.done.any(func(d): return d.id == "welcome"),"Welcoming real guests did not fulfil request")
+	expect(ResidentRequests.memory(host.state,2)==host.state.turn,"No ferry memory")
 	var crowded = developed()
 	request(crowded,"welcome",true,1)
 	for r in crowded.state.regions: r.service = 1

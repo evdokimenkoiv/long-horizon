@@ -12,6 +12,7 @@ signal resident_pressed(index: int)
 var resident_button = Button.new()
 var read_only = false
 var resident_request: Dictionary = {}
+var thanked_by = -1
 var partner_routes: Array = []
 var show_partners = false
 var request_mark = Label.new()
@@ -172,7 +173,7 @@ func _ready() -> void:
 	resident_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	resident_button.custom_minimum_size = Vector2(48,48)
 	resident_button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	resident_button.pressed.connect(func(): resident_pressed.emit(ResidentRequests.IDS.find(resident_request.id) if not resident_request.is_empty() else selected))
+	resident_button.pressed.connect(func(): resident_pressed.emit(portrait_owner()))
 	add_child(resident_button)
 	request_mark.text = "!"
 	request_mark.position = Vector2(33,0)
@@ -253,11 +254,13 @@ func place_buttons() -> void:
 	for pin in map_buttons+[market_button,scene_button,ship_button,ferry_button,harvest_button,sign_button]:
 		if pin.visible: blocked.append(pin.get_rect())
 	resident_button.visible = not road_preview and not story_busy and not is_instance_valid(reason_card)
-	var resident = ResidentRequests.IDS.find(resident_request.id) if not resident_request.is_empty() else selected
+	var resident = portrait_owner()
 	resident_button.icon = PeopleArt.texture(resident,true)
 	resident_button.accessibility_name = GameText.message(ResidentRequests.TITLES[resident] if not resident_request.is_empty() else IslandPeople.NAMES[resident])
+	if thanked_by >= 0: resident_button.accessibility_name += " · " + tr("Спасибо за помощь!")
 	resident_button.tooltip_text = resident_button.accessibility_name
-	request_mark.visible = not resident_request.is_empty()
+	request_mark.visible = not resident_request.is_empty() or thanked_by >= 0
+	request_mark.text = "✓" if thanked_by >= 0 else ("…" if resident_request.get("accepted",false) else "!")
 	resident_button.size = Vector2(48,48)
 	if resident_button.visible:
 		resident_button.hide()
@@ -318,8 +321,16 @@ func place_market_button() -> void:
 func market_can_act() -> bool:
 	return not market.is_empty() and market.food != "Еды хватило" and market_turn < Catalog.MAX_TURNS
 
+func portrait_owner() -> int:
+	if not resident_request.is_empty(): return ResidentRequests.IDS.find(resident_request.id)
+	return thanked_by if thanked_by >= 0 else selected
+
 func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 	resident_request = ResidentRequests.active(state)
+	thanked_by = -1
+	if resident_request.is_empty():
+		for who in 3:
+			if ResidentRequests.memory(state,who) == state.turn: thanked_by = who
 	partner_routes = state.report.get("contracts",[])
 	show_partners = state.turn >= 4 and LearningPath.level(state) >= 2
 	regions = state.regions

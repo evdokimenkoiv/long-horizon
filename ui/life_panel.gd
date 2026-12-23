@@ -5,6 +5,10 @@ static func measure(game, v: Node, title: String, cmd: Dictionary, name: String)
 	if cmd.type == "project":
 		var terms = Catalog.project_terms(cmd)
 		title = GameText.message(title)+"\n"+GameText.format("%d монет · %d х.",[terms.cost,terms.turns])
+	elif cmd.type == "market_order":
+		var factor = Simulation.imports_for_plan(game.session.state,game.session.proposed_plan(cmd))
+		var price = 3 * (Catalog.MARKET_ORDER_UNITS * factor / 100)
+		title = GameText.message(title)+"\n"+GameText.format("%d монет",[price])
 	elif cmd.type == "market_payout":
 		title = GameText.message(title)+"\n"+GameText.format("%d монет · %d х.",[Catalog.MARKET_PAYOUT,1])
 	ChapterPanel.choose(game,v,title,cmd,name)
@@ -13,6 +17,13 @@ static func request(game, v: Node) -> void:
 	var s: Dictionary = game.session.preview()
 	var a = ResidentRequests.active(s)
 	if a.is_empty():
+		if game.session.queued.any(func(c): return c.type == "resident_request" and c.choice == "skip"):
+			v.add_child(game.label("В плане отказ. Ещё можно передумать.",18,game.INK,true))
+			var accept = game.button("Поможем",func():
+				game.close_future(); game.queue({"type":"resident_request","choice":"accept"}); game.open_utility("request"),true)
+			accept.name = "RequestAccept"
+			v.add_child(accept)
+			return
 		v.add_child(game.label("Пока новых просьб нет",20,game.INK,true))
 		for done in ResidentRequests.view(s).done:
 			ChapterPanel.fact(game,v,ResidentRequests.ICONS[ResidentRequests.IDS.find(done.id)],ResidentRequests.TITLES[ResidentRequests.IDS.find(done.id)],true)
@@ -25,16 +36,21 @@ static func request(game, v: Node) -> void:
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(copy)
 	copy.add_child(game.label(IslandPeople.NAMES[who],18,game.INK,true))
-	copy.add_child(game.label(ResidentRequests.WISHES[who],18,game.INK,true))
-	var target = ["Два хода без войны: все семьи купили еду", "Поднять навыки: построить колледж или позвать преподавателей", "Два рейса с гостями и местами для жителей"][who]
+	var spoken = ResidentRequests.WISHES[who]
+	if ResidentRequests.active(game.session.state).get("accepted",false) and not game.session.state.report.is_empty():
+		spoken = ResidentRequests.reply(game.session.state,a)
+	var line = game.label(spoken,16,game.INK,true)
+	line.name = "ResidentReply"
+	copy.add_child(line)
+	var target = ["Два мирных хода подряд всем хватает еды", "Поднять навыки: построить колледж или позвать преподавателей", "Два мирных хода подряд есть места для своих и гостей"][who]
 	ChapterPanel.fact(game,v,ResidentRequests.ICONS[who],target)
 	if not a.accepted:
 		var yes = game.button("Поможем",func():
 			game.close_future(); game.queue({"type":"resident_request","choice":"accept"}); game.open_utility("request"),true)
 		yes.name = "RequestAccept"
 		v.add_child(yes)
-		ChapterPanel.choose(game,v,"Сейчас другие планы",{"type":"resident_request","choice":"skip"},"RequestSkip")
-		v.add_child(game.label("Без срока и штрафа. Решение за тобой.",14,game.MUTED,true))
+		ChapterPanel.choose(game,v,"Отказаться от просьбы",{"type":"resident_request","choice":"skip"},"RequestSkip")
+		v.add_child(game.label("Без штрафа. После отказа просьба не повторится.",14,game.MUTED,true))
 		return
 	var progress = HBoxContainer.new()
 	v.add_child(progress)
@@ -42,28 +58,53 @@ static func request(game, v: Node) -> void:
 		var picture = ChapterPanel.icon(ResidentRequests.ICONS[who],40)
 		picture.modulate = Color.WHITE if i < a.progress else Color(1,1,1,.3)
 		progress.add_child(picture)
-	progress.add_child(game.label("Продолжаем" if a.progress > 0 else "Выбери свой способ",16,game.INK,true))
+	var forecast: Dictionary = game.forecast_result
+	var ready = forecast.ok and ResidentRequests.memory(forecast.planned,who) == forecast.planned.turn
+	var gains = forecast.ok and ResidentRequests.active(forecast.planned).get("progress",0) > a.progress
+	var hint = "Ещё один шаг" if a.progress > 0 else "Выбери свой способ"
+	if ready: hint = "По плану закончим за ход"
+	elif gains: hint = "По плану сделаем первый шаг"
+	elif forecast.ok and a.progress > 0 and who != 1: hint = "Серия прервётся"
+	progress.add_child(game.label(hint,16,game.GREEN if ready or gains else game.INK,true))
+	if not forecast.ok:
+		var action = game.button(game.turn_caption(),func(): game.close_future(); game.turn_action(),true)
+		action.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(action)
+		return
+	if who != 1 and not forecast.planned.report.peaceful_quarter:
+		v.add_child(game.label("Пока идёт война, придётся подождать мира.",16,game.INK,true))
+		v.add_child(game.button("Соседи и безопасность",func(): game.close_future(); game.current_tab = 3; game.narrow_page = 4; game.render()))
+		return
+	if ready or gains:
+		var wait = game.button("Выполнить план" if not game.session.queued.is_empty() else "Следующий ход",func(): game.close_future(); game.turn_action(),true)
+		wait.name = "RequestWait"
+		wait.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(wait)
+		return
 	match who:
 		0:
-			var forecast = game.session.forecast()
-			if forecast.ok and forecast.planned.report.food_sold == forecast.planned.report.food_need:
-				v.add_child(game.label("Еды и денег хватает. Дай рынку поработать.",16,game.GREEN,true))
-				var wait = game.button("Проверить на следующем ходу",func(): game.close_future(); game.turn_action(),true)
-				wait.name = "RequestWait"; wait.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(wait)
-				return
-			var road = s.regions[0].built.roads == 0
-			if road or s.regions[0].condition < 100:
-				measure(game,v,"Дорога к рынку" if road else "Отремонтировать объекты на полях",Catalog.market_road_order(false) if road else {"type":"project","project":"repair","region":0},"RequestBuild")
-			ChapterPanel.choose(game,v,"Закупать еду",{"type":"trade","channel":"food","enabled":true},"RequestFood")
-			measure(game,v,"Дать семьям деньги на еду",{"type":"market_payout"},"RequestCash")
-			v.add_child(game.label("Еда на прилавке + деньги у семей → полные корзины",14,game.MUTED,true))
+			var r = forecast.planned.report
+			if r.food_affordable < r.food_need:
+				measure(game,v,"Дать семьям деньги на еду",{"type":"market_payout"},"RequestCash")
+				v.add_child(game.button("Бюджет и торговля",func(): game.close_future(); game.open_budget(0)))
+			if r.food_available < r.food_need:
+				var road = s.regions[0].built.roads == 0
+				if road or s.regions[0].condition < 100:
+					measure(game,v,"Дорога к рынку" if road else "Отремонтировать объекты на полях",Catalog.market_road_order(false) if road else {"type":"project","project":"repair","region":0},"RequestBuild")
+				if not Catalog.trade_enabled(s.trade,"food"):
+					ChapterPanel.choose(game,v,"Закупать еду",{"type":"trade","channel":"food","enabled":true},"RequestFood")
+				else:
+					measure(game,v,"Закупить еду",{"type":"market_order"},"RequestOrder")
 		1:
 			measure(game,v,"Открыть колледж",{"type":"project","project":"school","region":1},"RequestSchool")
 			var b = game.button("Позвать преподавателей",func(): game.selected_partner = "academy"; game.open_utility("deals"))
 			b.name = "RequestTeachers"; v.add_child(b)
 			v.add_child(game.label("Колледж: +12 навыков. Полная поставка станков соседу: +2. Нужно +4, до предела 100.",14,game.MUTED,true))
 		2:
-			ChapterPanel.choose(game,v,"Сначала места жителям",{"type":"fair_seating","value":"residents"},"RequestSeats")
+			if forecast.planned.report.service_affordable < forecast.planned.report.service_need:
+				v.add_child(game.button("Бюджет и торговля",func(): game.close_future(); game.open_budget(0)))
+			if s.get("fair_seating","residents") != "residents":
+				ChapterPanel.choose(game,v,"Сначала места жителям",{"type":"fair_seating","value":"residents"},"RequestSeats")
 			measure(game,v,"Открыть морской колледж",{"type":"project","project":"school","region":2},"RequestServices")
 			v.add_child(game.label("Жители получают услуги, гости покупают оставшиеся места.",14,game.MUTED,true))
 	# Every suggested measure remains an ordinary order with visible real costs.

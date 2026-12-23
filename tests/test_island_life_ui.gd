@@ -17,7 +17,7 @@ func snap(tag: String):
 	if not capture: return
 	await frames(6)
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png("res://.local/v40-"+context+"-"+tag+".png")
+	root.get_texture().get_image().save_png("res://.local/v46-"+context+"-"+tag+".png")
 
 func life_flow(dim: Vector2i, language: String):
 	context = "%dx%d-%s" % [dim.x,dim.y,language]
@@ -43,14 +43,51 @@ func life_flow(dim: Vector2i, language: String):
 	await tap("ResidentPortrait")
 	expect(game.overlay_kind == "request","Portrait did not open resident request")
 	await snap("request"); scan(game.future_overlay)
+	var real_forecast = game.forecast_result
+	for lacks_money in [true,false]:
+		game.forecast_result = real_forecast.duplicate(true)
+		var report = game.forecast_result.planned.report
+		report.food_affordable = 0 if lacks_money else report.food_need
+		report.food_available = report.food_need if lacks_money else 0
+		game.forecast_result.planned.requests = {"done":[]}
+		game.session.queue_command({"type":"resident_request","choice":"accept"})
+		game.open_utility("request")
+		await frames()
+		expect((game.find_child("RequestCash",true,false)!=null)==lacks_money,"Cash suggested for an empty stall")
+		var delivery = game.find_child("RequestFood",true,false)!=null or game.find_child("RequestOrder",true,false)!=null
+		expect(delivery!=lacks_money,"More food suggested for an empty wallet")
+		scan(game.future_overlay)
+		game.close_future()
+		game.session.queued.clear()
+	game.forecast_result = real_forecast
+	game.open_utility("request")
+	await frames()
+	await tap("RequestSkip")
+	await tap("ResidentPortrait")
 	await tap("RequestAccept")
+	expect(game.session.queued.filter(func(c): return c.type=="resident_request").size()==1,"Reconsidering duplicated response")
 	expect(game.session.preview().requests.active.accepted and not game.session.state.requests.active.accepted,"Request acceptance not queued")
 	await snap("measures"); scan(game.future_overlay)
 	await tap("RequestWait")
 	expect(game.session.state.requests.active.progress == 1,"Sufficient food still demanded unnecessary spending")
-	await settle()
+	game.open_utility("request")
+	await frames()
+	expect(game.find_child("ResidentReply",true,false).text == GameText.message(ResidentRequests.reply(game.session.state,game.session.state.requests.active)),"Resident missed first basket")
+	await snap("halfway")
+	await tap("RequestWait")
 	expect(game.session.state.requests.done.size() == 1,"Request did not resolve through purchases")
 	await snap("result")
+	for i in 1000:
+		if not game.world_map.story_busy: break
+		await process_frame
+	expect(game.world_map.request_mark.text == "✓" and game.world_map.portrait_owner()==0,"No thanks on map")
+	await tap("ResidentPortrait")
+	expect(game.overlay_kind=="people" and game.selected_person==0,"Wrong resident thanked player")
+	expect(game.find_child("ResidentThanks",true,false).text == GameText.message(ResidentRequests.THANKS[0]),"Missing thanks")
+	await snap("thanks"); scan(game.future_overlay)
+	await tap("Person_1")
+	expect(game.find_child("ResidentThanks",true,false)==null,"Another resident claimed the memory")
+	game.close_future()
 	game.open_utility("deals")
 	await tap("Partner_academy")
 	await snap("academy"); scan(game.future_overlay)
@@ -127,7 +164,16 @@ func run():
 	var profiles = [Vector2i(896,414),Vector2i(1280,800)] if "--life-landscape" in OS.get_cmdline_user_args() else PROFILES
 	for language in ["ru","en"]:
 		for dim in profiles: await life_flow(dim,language)
-	root.get_node("GameAudio").queue_free()
+	var audio = root.get_node("GameAudio")
+	if DisplayServer.get_name() != "headless":
+		# Allow the audio mixer to release looped streams even with accelerated frames.
+		for player in audio.layers:
+			player.stream_paused = false
+			player.stop()
+		await frames()
+		var until = Time.get_ticks_msec()+300
+		while Time.get_ticks_msec()<until: await process_frame
+	audio.queue_free()
 	await frames(8)
 	print("ISLAND_LIFE_UI_TESTS: ",profiles.size()*2," profiles, ",clicks," clicks, ",failures," failures")
 	quit(1 if failures else 0)

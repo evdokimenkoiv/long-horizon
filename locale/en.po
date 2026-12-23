@@ -5232,3 +5232,78 @@ msgstr "Road ready. Check why there is no harvest."
 
 msgid "Затем зажги три фонаря за три удачных хода подряд."
 msgstr "Then light three lanterns with three good turns in a row."
+
+msgid "Два раза подряд все ушли с полными корзинами. Теперь я знаю, ради кого встаю на рассвете!"
+msgstr "Full baskets twice in a row! Now I know who I get up at dawn for!"
+
+msgid "Я освоила новое дело и осталась дома. Теперь могу учить других!"
+msgstr "I learned a new skill right here at home. Now I can teach others!"
+
+msgid "Снова полный причал гостей. А для наших тоже нашлись места!"
+msgstr "Visitors filled the pier again. And there was room for locals too!"
+
+msgid "Половину уже умею! Ещё немного практики."
+msgstr "Halfway there! Just a little more practice."
+
+msgid "Мне нужны уроки. Позовём преподавателей или откроем колледж?"
+msgstr "I need lessons. Invite teachers or open a college?"
+
+msgid "Пока идёт война, придётся подождать мира."
+msgstr "We'll have to wait for peace."
+
+msgid "Сегодня все с корзинами! Повторим ещё раз?"
+msgstr "Full baskets today! Can we do it again?"
+
+msgid "Не всем хватило еды и денег. Проверь рынок."
+msgstr "We're short of both food and money. Check the market."
+
+msgid "Еду раскупили. В следующий раз нужно привезти больше."
+msgstr "We sold out. Let's bring more food next time."
+
+msgid "Еда осталась на прилавке. Не всем хватило денег."
+msgstr "Food was left on the stall. Some families couldn't afford it."
+
+msgid "Всем хватило мест! Встретим ещё один паром?"
+msgstr "Room for everyone! Ready for another ferry?"
+
+msgid "У наших не хватило денег на услуги."
+msgstr "Locals couldn't afford all the services they needed."
+
+msgid "Не хватило мест для своих. Оставим им места первыми?"
+msgstr "Some locals missed out. Give them first pick?"
+
+msgid "Нашим мест хватило. Теперь нужны места для гостей."
+msgstr "Locals got seats. Now we need room for visitors."
+
+msgid "Спасибо за помощь!"
+msgstr "Thanks for helping!"
+
+msgid "✓ Ход %d"
+msgstr "✓ Turn %d"
+
+msgid "Два мирных хода подряд всем хватает еды"
+msgstr "Enough food for everyone for two peaceful turns in a row"
+
+msgid "Два мирных хода подряд есть места для своих и гостей"
+msgstr "Room for locals and visitors for two peaceful turns in a row"
+
+msgid "Отказаться от просьбы"
+msgstr "Decline request"
+
+msgid "Без штрафа. После отказа просьба не повторится."
+msgstr "No penalty. If you decline, they won't ask again."
+
+msgid "Ещё один шаг"
+msgstr "One more step"
+
+msgid "По плану закончим за ход"
+msgstr "On track to finish this turn"
+
+msgid "По плану сделаем первый шаг"
+msgstr "On track for the first step"
+
+msgid "Серия прервётся"
+msgstr "The streak will end"
+
+msgid "В плане отказ. Ещё можно передумать."
+msgstr "You're set to decline. You can still change your mind."

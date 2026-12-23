@@ -1322,7 +1322,7 @@ func turn_action() -> void:
 
 func plan_line(c: Dictionary) -> String:
 	match c.type:
-		"resident_request": return GameText.message("Помочь жителю" if c.choice == "accept" else "Отложить просьбу")
+		"resident_request": return GameText.message("Помочь жителю" if c.choice == "accept" else "Отказаться от просьбы")
 		"island_goal": return GameText.message(IslandChapter.GOALS[c.value])
 		"chapter_choice": return GameText.message(ChapterPanel.CHOICE_NAMES[c.choice])
 		"contract": return GameText.format("%s · %s",[NeighbourDeals.NAMES[c.get("partner","harbor")],NeighbourDeals.OFFERS[c.value].name])
@@ -1643,7 +1643,10 @@ func open_utility(kind: String, remember: bool = true) -> void:
 		frame.add_child(button("Вернуться в страну",close_future,true))
 		return
 	if kind == "request":
+		var owner_id = future_overlay.get_instance_id()
+		v.minimum_size_changed.connect(func(): resize_overlay.call_deferred(owner_id))
 		LifePanel.request(self,v)
+		resize_overlay.call_deferred(owner_id)
 		return
 	if kind == "replay":
 		IslandAlbum.moments(self,v)
@@ -1812,9 +1815,9 @@ func size_utility_card(card: Control, kind: String) -> void:
 		height = minf(650,size.y-24)
 	if kind == "deals": height = minf(610,size.y-24)
 	if kind == "request":
-		var request = ResidentRequests.active(session.preview())
-		var ready = request.get("id") == "market" and forecast_result.get("ok",false) and forecast_result.planned.report.food_sold == forecast_result.planned.report.food_need
-		height = minf(620 if request.get("accepted",false) and not ready else 430,size.y-24)
+		var scroll = card.find_child("SheetScroll",true,false)
+		if scroll and scroll.get_child_count():
+			height = minf(size.y-24,card.get_combined_minimum_size().y + scroll.get_child(0).get_combined_minimum_size().y - scroll.get_combined_minimum_size().y)
 	if kind == "market": height = minf(412,size.y-24)
 	if kind == "changes": height = minf(355,size.y-24)
 	if kind == "sign":

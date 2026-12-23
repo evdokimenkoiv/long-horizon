@@ -8,6 +8,33 @@ const TITLES = ["Корзины для каждой семьи", "Учиться
 const WISHES = ["Хочу, чтобы семьи уходили с полными корзинами.", "Хочу освоить новое дело здесь, дома.", "Пусть гости приезжают, а жителям хватает мест."]
 const ICONS = ["food", "school", "port"]
 
+const THANKS = [
+	"Два раза подряд все ушли с полными корзинами. Теперь я знаю, ради кого встаю на рассвете!",
+	"Я освоила новое дело и осталась дома. Теперь могу учить других!",
+	"Снова полный причал гостей. А для наших тоже нашлись места!",
+]
+
+static func memory(s: Dictionary, who: int) -> int:
+	for done in view(s).done:
+		if done.id == IDS[who]: return done.turn
+	return -1
+
+static func reply(s: Dictionary, a: Dictionary) -> String:
+	var r = s.report
+	if a.id == "study":
+		if a.progress > 0: return "Половину уже умею! Ещё немного практики."
+		return "Мне нужны уроки. Позовём преподавателей или откроем колледж?"
+	if not r.get("peaceful_quarter",true): return "Пока идёт война, придётся подождать мира."
+	if a.id == "market":
+		if a.progress > 0: return "Сегодня все с корзинами! Повторим ещё раз?"
+		if r.food_available < r.food_need and r.food_affordable < r.food_need: return "Не всем хватило еды и денег. Проверь рынок."
+		if r.food_available < r.food_need: return "Еду раскупили. В следующий раз нужно привезти больше."
+		return "Еда осталась на прилавке. Не всем хватило денег."
+	if a.progress > 0: return "Всем хватило мест! Встретим ещё один паром?"
+	if r.service_affordable < r.service_need: return "У наших не хватило денег на услуги."
+	if r.service_available < r.service_need: return "Не хватило мест для своих. Оставим им места первыми?"
+	return "Нашим мест хватило. Теперь нужны места для гостей."
+
 static func view(s: Dictionary) -> Dictionary:
 	return s.get("requests", {"next":0,"done":[],"skipped":[],"last_turn":-10})
 
@@ -43,7 +70,7 @@ static func after_turn(s: Dictionary) -> Array:
 			q.done.append({"id":a.id,"turn":s.turn})
 			q.last_turn = s.turn
 			q.erase("active")
-			cues.append(MapChanges.cue("request:"+a.id,who,"family",ICONS[who],TITLES[who],"Просьба исполнена. Это результат работы острова.",1))
+			cues.append(MapChanges.cue("request:"+a.id,who,"family",ICONS[who],TITLES[who],THANKS[who],1))
 	# Give tutorial unlocks, events and chapter choices their own moment.
 	if not q.has("active") and q.next < 3 and s.turn >= 4 and s.turn < Simulation.turn_limit(s)-1 and s.turn >= q.last_turn+2:
 		if LearningPath.level(s) < 2 or s.report.has("learning_unlocked") or not s.event.is_empty() or IslandChapter.needs_choice(s): return cues

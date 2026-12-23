@@ -151,10 +151,23 @@ static func people(game, v: Node) -> void:
 		b.accessibility_name = GameText.message(IslandPeople.NAMES[i])
 		b.name = "Person_"+str(i)
 		tabs.add_child(b)
-	v.add_child(PeopleArt.picture(who,Vector2(100,140)))
-	v.add_child(game.label(IslandPeople.NAMES[who],22,game.INK,true))
-	var current = IslandPeople.stage(s,who)
-	v.add_child(game.label(IslandPeople.story(s,who),18,game.INK,true))
+	var row = HBoxContainer.new()
+	v.add_child(row)
+	row.add_child(PeopleArt.picture(who,Vector2(76,98),true))
+	var copy = VBoxContainer.new()
+	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(copy)
+	copy.add_child(game.label(IslandPeople.NAMES[who],18,game.INK,true))
+	var turn = ResidentRequests.memory(s,who)
+	if turn >= 0:
+		var note = game.panel(v,Color("e2edde"))
+		var stamp = game.label(GameText.format("✓ Ход %d",[turn]),14,game.GREEN,true)
+		stamp.name = "MemoryTurn"
+		note.add_child(stamp)
+		var message = game.label(ResidentRequests.THANKS[who],16,game.INK,true)
+		message.name = "ResidentThanks"
+		note.add_child(message)
+	copy.add_child(game.label(IslandPeople.story(s,who),16,game.INK,true))
 	var path = GridContainer.new()
 	path.columns = 4
 	v.add_child(path)
