@@ -634,6 +634,9 @@ func render() -> void:
 	world_map.set_regions(s,selected_region,session.queued)
 	map_parent.add_child(world_map)
 	if split_map: map_parent.move_child(world_map,0)
+	if not choosing_road:
+		for id in s.report.get("relief",{}):
+			LifePanel.relief_button(self,map_box,id)
 	if not is_instance_valid(food_scene):
 		food_scene = FoodScene.new()
 		food_scene.help_requested.connect(func(): open_utility("market"))
@@ -2255,9 +2258,11 @@ func render_policy(outer_v: VBoxContainer, view: Dictionary) -> void:
 			var r = forecast_result.planned.report
 			var price = int(r.get("material_price",4))
 			var pact_units = int(r.get("pact_food",0))
-			var ordinary_food = r.imports.food - pact_units
+			var parcels = r.get("relief",{}).get("harbor",0)
+			var ordinary_food = r.imports.food - pact_units - parcels
 			var fuel_price = int(r.get("fuel_price",2))
 			var supply = tr("Ожидаемые поставки\nТопливо: %d × %d = %d денег предприятий.\nЕда: %d × 3 = %d денег предприятий.") % [r.imports.fuel,fuel_price,r.imports.fuel*fuel_price,ordinary_food,ordinary_food*3]
+			if parcels: supply += "\n"+GameText.format("Бесплатных порций · %d",[parcels])
 			if pact_units: supply += tr("\nЕда по договору: %d × 2 = %d денег предприятий.") % [pact_units,pact_units*2]
 			v.add_child(label(supply + tr("\nЭкспорт материалов: %d. Выручка предприятий: %d.") % [r.exports.materials,r.get("material_revenue",r.exports.materials*price)],15,INK,true))
 			v.add_child(label("Деньги за материалы получают предприятия. Казна получает с них налог. 25 материалов остаются для строек.", 14, MUTED, true))
@@ -2339,6 +2344,7 @@ func render_budget_report(v: VBoxContainer) -> void:
 		v.add_child(label("Кто кому платил · факт", 16, ACCENT))
 		var names = {"treasury": "Казна", "firms": "Предприятия", "households": "Жители", "external": "Внешний мир"}
 		var reasons = {"pact_food":"Еда по договору с соседом","market_order":"Закупка еды для рынка","market_payout":"Разовая выплата семьям","loan":"Ручной заём", "repayment":"Погашение", "emergency_loan":"Аварийный заём", "fuel_import":"Импорт топлива", "food_import":"Покупать еду у соседей", "wages":"Зарплаты", "income_tax":"Налог с зарплат", "upkeep":"Уход за постройками и армия", "interest":"Проценты", "social_support":"Социальные выплаты", "food_purchase":"Покупка еды", "service_purchase":"Покупка услуг", "material_export":"Продавать материалы соседям", "business_levy":"Сбор предприятий", "event_export":"Экспорт по событию"}
+		reasons.academy_vouchers = "Покупки за счёт мастерской"
 		reasons.fair_visitors = "Билеты гостей ярмарки"
 		reasons.grain_sale = "Продажа зерна соседу"
 		reasons["prepare:harvest"] = "Подготовка полива"

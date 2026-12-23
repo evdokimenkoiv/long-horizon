@@ -5869,3 +5869,51 @@ msgstr "Two full loads of machines"
 
 msgid "Осталось рейсов: %d"
 msgstr "Trips left: %d"
+
+msgid "Вы помогли построить пристань. С неё мы отправили еду вашим семьям!"
+msgstr "You helped us build the pier. Now we have shipped food to you from it!"
+
+msgid "На ваших станках мы заработали деньги и купили еду вашим семьям!"
+msgstr "You sent machines to our workshop. Our earnings paid for your families’ groceries!"
+
+msgid "Помогли с пристанью → получили еду"
+msgstr "You built our pier. We sent food!"
+
+msgid "Дали станки → соседи купили нам еду"
+msgstr "You sent machines. We paid for food!"
+
+msgid "Сначала помоги соседу исполнить мечту."
+msgstr "Help this neighbour fulfil their dream first."
+
+msgid "Сосед уже помог в этой партии."
+msgstr "This neighbour already helped in this game."
+
+msgid "Верни доверие до 65 полными поставками."
+msgstr "Deliver full loads to restore trust to 65."
+
+msgid "Бесплатных порций · %d"
+msgstr "Food donated to families: %d"
+
+msgid "Покупки за счёт мастерской"
+msgstr "Groceries paid for by the workshop"
+
+msgid "Порций за счёт мастерской · %d"
+msgstr "Food paid for by the workshop: %d"
+
+msgid "При нехватке еды один раз пришлём продукты."
+msgstr "In a shortage we can send food once."
+
+msgid "Если семьям не хватит денег на еду, один раз оплатим покупки."
+msgstr "If families cannot afford food, we can cover groceries once."
+
+msgid "Ход %d"
+msgstr "Turn %d"
+
+msgid "Без помощи %d → с помощью %d из %d"
+msgstr "Without help %d → with help %d of %d"
+
+msgid "Доверие в тот ход · %d из 100"
+msgstr "Trust that turn: %d out of 100"
+
+msgid "Помогли оба соседа"
+msgstr "Both neighbours helped"

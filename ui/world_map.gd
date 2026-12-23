@@ -20,6 +20,7 @@ var read_only = false
 var resident_request: Dictionary = {}
 var thanked_by = -1
 var news = -1
+var relief = {}
 var partner_routes: Array = []
 var partner_pins = [Button.new(),Button.new()]
 var partner_steps = [0,0]
@@ -395,11 +396,13 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 		var id = NeighbourDeals.PARTNERS[i]
 		partner_steps[i] = NeighbourDeals.progress(state,id)
 		partner_new[i] = NeighbourDeals.view(state,id).get("dream_turn",-1) == state.turn
+	relief = state.report.get("relief",{})
 	partner_routes = state.report.get("contracts",[])
 	show_partners = state.turn >= 4 and LearningPath.level(state) >= 2
 	regions = state.regions
 	changes.update(state,pending)
 	for good in incoming: incoming[good] = int(state.report.get("imports",{}).get(good,0))
+	incoming.food -= relief.get("harbor",0)
 	# Military warehouse gains also enter imports, but do not arrive by trade ship.
 	incoming.equipment = 3 if state.report.get("ship_return",false) else 0
 	outgoing = int(state.report.get("exports",{}).get("materials",0))
@@ -483,7 +486,7 @@ static func market_result(state: Dictionary) -> Dictionary:
 	return result
 
 func moving() -> bool:
-	return returning or new_lamp or partner_routes.any(func(r): return r.units > 0) or incoming.values().any(func(n): return n > 0) or outgoing > 0 or outgoing_food > 0 or outgoing_equipment > 0 or ship_return or ferry_guests > 0
+	return not relief.is_empty() or returning or new_lamp or partner_routes.any(func(r): return r.units > 0) or incoming.values().any(func(n): return n > 0) or outgoing > 0 or outgoing_food > 0 or outgoing_equipment > 0 or ship_return or ferry_guests > 0
 
 func _process(delta: float) -> void:
 	if not is_visible_in_tree(): return
@@ -756,6 +759,12 @@ func draw_partner_routes(map: Rect2) -> void:
 			var dot = target+Vector2(j*10-5,16)
 			draw_circle(dot,5,color,true,-1,true)
 			draw_circle(dot,3,GOLD if j < partner_steps[i] else PAPER,true,-1,true)
+		if relief.has(id):
+			var dest = map.position+map.size*Vector2(.37 if i == 0 else .63,.84)
+			var pos = target.lerp(dest,smoothstep(0,1.8,ship_age))
+			draw_dashed_line(target,dest,Color("ffed97"),3,5,true,true)
+			draw_texture_rect(GRAIN_BOAT,Rect2(pos-Vector2(21,12),Vector2(42,28)),false)
+			preload("res://ui/neighbour_scene.gd").gift(self,pos-Vector2(0,13),i==0)
 		if partner_new[i]:
 			var end = map.position+map.size*(Vector2(.55,.88) if i == 0 else Vector2(.24,.42))
 			var gift = target.lerp(end,smoothstep(1,2,ship_age))

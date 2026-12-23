@@ -122,7 +122,8 @@ static func build(before: Dictionary, s: Dictionary, decisions: Array, shocks: A
 		result.append(cue("shock:"+shock.kind,d[0],d[1],d[2],d[3],d[4],-1,"alert"))
 	for event in security_events: result.append(event)
 	var r: Dictionary = s.report
-	if r.imports.food > 0: result.append(cue("flow:food",2,"port","food","Еда прибыла","Предприятия оплатили %d еды. Она доступна семьям на рынке." % r.imports.food,1,"in"))
+	var bought = r.imports.food-r.get("relief",{}).get("harbor",0)
+	if bought > 0: result.append(cue("flow:food",2,"port","food","Еда прибыла","Предприятия оплатили %d еды. Она доступна семьям на рынке." % bought,1,"in"))
 	if r.imports.fuel > 0: result.append(cue("flow:fuel",2,"port","fuel","Топливо прибыло","Предприятия оплатили %d топлива для станций." % r.imports.fuel,0,"in"))
 	if r.exports.materials > 0: result.append(cue("flow:materials",2,"materials","money","Материалы отправлены","За %d материалов предприятия получили %d монет. Это не прямой доход казны." % [r.exports.materials,r.get("material_revenue",r.exports.materials*r.material_price)],1,"out"))
 	if r.has("contract") and not r.has("contracts"):

@@ -1,6 +1,7 @@
 class_name Simulation
 extends RefCounted
 
+const Solidarity = preload("res://core/solidarity.gd")
 const Community = preload("res://core/community.gd")
 
 const Security = preload("res://core/security.gd")
@@ -526,10 +527,13 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	var support = mini(promised, int(s.treasury))
 	move_money(s, "treasury", "households", support, "social_support")
 	var food_need = population / 5
+	var relief = Solidarity.settle(s,imports,food_need)
+	var parcels = relief.get("harbor",0)
 	var food_available = int(s.stocks.food)
-	var food_affordable = int(s.households) / 2
-	var food_sold = mini(food_need, mini(int(s.stocks.food), int(s.households) / 2))
-	move_money(s, "households", "firms", food_sold * 2, "food_purchase")
+	# The market tracks food reaching families, including free parcels.
+	var food_affordable = int(s.households) / 2 + parcels
+	var food_sold = mini(food_need, mini(food_available,food_affordable))
+	move_money(s, "households", "firms", (food_sold-parcels) * 2, "food_purchase")
 	s.stocks.food -= food_sold
 	used.food += food_sold
 	var service_need = population / 10
@@ -630,7 +634,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	for c in commands:
 		match c.type:
 			"tax": news.append("Налог %d%%: из зарплат в казну поступило %d монет." % [s.tax,income_tax])
-			"trade": news.append("Предприятия купили %d топлива и %d еды, продали %d материалов. Выручка %d — у предприятий." % [imports.fuel,imports.food,exports.materials,material_revenue])
+			"trade": news.append("Предприятия купили %d топлива и %d еды, продали %d материалов. Выручка %d — у предприятий." % [imports.fuel,imports.food-parcels,exports.materials,material_revenue])
 			"support": news.append("Жителям перевели %d из запланированных %d монет на покупки." % [support,promised])
 			"borrow","repay": news.append("Долг %d → %d. За квартал уплачено процентов: %d." % [source.debt,s.debt,interest_paid])
 			"auto_credit": news.append("Аварийный заём %s. Автоматически занято: %d." % ["включён" if s.auto_credit else "выключен",borrowed])
@@ -655,6 +659,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		"food_available": food_available, "food_affordable": food_affordable,
 		"service_available": service_available, "service_affordable": service_affordable,
 		"material_price":material_price, "security_upkeep":security_upkeep, "ledger": s._ledger.duplicate(true),"news":news}
+	if not relief.is_empty(): s.report.relief = relief
 	s.report.material_revenue = material_revenue
 	s.report.peaceful_quarter = peaceful_quarter
 	s.report.ferry_limit = ferry_limit
@@ -691,6 +696,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	s.report.map_changes.append_array(IslandChapter.after_turn(s))
 	s.report.map_changes.append_array(IslandPeople.moments(source,s))
 	s.report.map_changes.append_array(NeighbourDeals.cues(s))
+	s.report.map_changes.append_array(Solidarity.cues(s))
 	s.report.map_changes.append_array(ResidentRequests.after_turn(s))
 	IslandPeople.record_dreams(s)
 	if not hold_road and s.regions[0].built.roads > source.regions[0].built.roads:

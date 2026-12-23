@@ -123,6 +123,34 @@ func flow(dim: Vector2i, language: String):
 	expect(game.find_child("NeighbourScene",true,false).loads==2,"Missing workshop")
 	await snap("workshop2"); scan(game.future_overlay)
 	game.close_future()
+	var scenario = preload("res://tests/test_community.gd")
+	var crisis = scenario.friends(42)
+	crisis.save_path = path
+	game.enter_game(crisis)
+	await frames()
+	scenario.shortage(crisis)
+	await settle()
+	await snap("aid"); scan(game.world_map)
+	for id in NeighbourDeals.PARTNERS:
+		await tap("Relief_"+id)
+		expect(game.selected_partner==id and game.find_child("ReliefThanks",true,false)!=null,"Missing explanation for "+id)
+		await snap("aid-"+id)
+		scan(game.future_overlay)
+		game.close_future()
+	if dim.x==374:
+		for id in NeighbourDeals.PARTNERS:
+			var real = scenario.friends(4 if id=="harbor" else 1)
+			real.save_path = path
+			game.enter_game(real)
+			await frames()
+			while real.state.turn < (15 if id=="harbor" else 17): await settle()
+			await frames(108)
+			await snap("real-"+id)
+			await tap("Relief_"+id)
+			await frames(100)
+			await snap("thanks-"+id)
+			scan(game.future_overlay)
+			game.close_future()
 	var fresh = GameSession.new(42)
 	fresh.full_controls = true
 	fresh.save_path = path

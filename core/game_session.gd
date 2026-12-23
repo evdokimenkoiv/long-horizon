@@ -298,6 +298,7 @@ static func valid_state(s) -> bool:
 		if sign.due not in [s.turn,s.turn+1] or not EventSigns.valid_record(sign,sign.due == s.turn): return false
 		if sign.due > s.turn and (sign.choice != "" or not s.event.is_empty()): return false
 		if sign.due == s.turn and sign.hit and (sign.choice == "") != (s.event.get("id") == sign.id): return false
+	if not Simulation.Solidarity.valid(s): return false
 	if s.report.has("sign_result"):
 		var done = s.report.sign_result
 		if not EventSigns.valid_record(done,true) or done.get("due") != s.turn-1 or (done.hit and done.choice == ""): return false

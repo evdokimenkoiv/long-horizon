@@ -36,6 +36,7 @@ static func beat(who: int, kind: String, happy = true) -> Dictionary:
 static func choose(s: Dictionary, old_lamps: int, old_guests: int) -> Dictionary:
 	var r = s.report
 	var cues = r.get("map_changes",[])
+	if r.has("relief"): return beat(0,"food")
 	for item in cues:
 		if item.id.begins_with("request:"): return beat(item.place,item.effect)
 	for item in cues:

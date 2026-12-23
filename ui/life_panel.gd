@@ -110,6 +110,61 @@ static func request(game, v: Node) -> void:
 	# Every suggested measure remains an ordinary order with visible real costs.
 	v.add_child(game.button("Посмотреть план и стоимость",func(): game.open_utility("plan")))
 
+static func relief_button(game, parent, id: String):
+	var b = game.button(GameText.message(Simulation.Solidarity.TITLE[id])+"  ›",func():
+		game.selected_partner = id
+		game.open_utility("deals"))
+	b.name = "Relief_"+id
+	b.icon = GameArt.get_icon("port" if id == "harbor" else "repair")
+	b.expand_icon = true
+	b.add_theme_constant_override("icon_max_width",36)
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.add_theme_stylebox_override("normal",game.ticket(Color("d4f4db")))
+	parent.add_child(b)
+
+static func memory(game,banner,s,id,p):
+	var rules = Simulation.Solidarity
+	if not p.has("relief"):
+		var reason = rules.reason(s,id)
+		if reason:
+			banner.add_child(game.label(reason,15,game.WARNING_INK,true))
+		else:
+			var promise = "При нехватке еды один раз пришлём продукты." if id=="harbor" else "Если семьям не хватит денег на еду, один раз оплатим покупки."
+			banner.add_child(game.label(promise,15,game.INK,true))
+		return
+	var r = p.relief
+	var past = HBoxContainer.new()
+	past.alignment = BoxContainer.ALIGNMENT_CENTER
+	banner.add_child(past)
+	past.add_child(ChapterPanel.icon("port" if id=="harbor" else "repair",34))
+	past.add_child(game.label(GameText.format("Ход %d",[p.dream_turn]),14,game.INK))
+	past.add_child(game.label(" → ",18,game.GREEN))
+	past.add_child(ChapterPanel.icon("food" if id=="harbor" else "money",34))
+	past.add_child(game.label(GameText.format("Ход %d",[r.turn]),14,game.INK))
+	var note = game.label(rules.THANKS[id],16,game.INK,true)
+	note.name = "ReliefThanks"
+	banner.add_child(note)
+	var effect = GameText.format("Бесплатных порций · %d",[r.units]) if id=="harbor" else GameText.format("Порций за счёт мастерской · %d",[r.units])
+	banner.add_child(game.label(effect,15,game.GREEN,true))
+	if r.after-r.before > r.units:
+		banner.add_child(game.label("Помогли оба соседа",14,game.INK,true))
+	var caption = GameText.format("Без помощи %d → с помощью %d из %d",[r.before,r.after,r.need])
+	banner.add_child(game.label(caption,14,game.INK,true))
+	var bar = HBoxContainer.new()
+	bar.add_theme_constant_override("separation",1)
+	banner.add_child(bar)
+	var counts = [r.before,r.after-r.before,r.need-r.after]
+	for i in 3:
+		if counts[i] == 0: continue
+		var segment = ColorRect.new()
+		segment.color = [Color("478b88"),Color("e9ab29"),Color("cbced0")][i]
+		segment.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		segment.size_flags_stretch_ratio = counts[i]
+		segment.custom_minimum_size.y = 8
+		segment.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.add_child(segment)
+	banner.add_child(game.label(GameText.format("Доверие в тот ход · %d из 100",[r.trust]),14,game.MUTED,true))
+
 static func neighbours(game, v: Node) -> void:
 	var s: Dictionary = game.session.preview()
 	var tabs = HBoxContainer.new()
@@ -131,6 +186,7 @@ static func neighbours(game, v: Node) -> void:
 	var scene = preload("res://ui/neighbour_scene.gd").new()
 	scene.name = "NeighbourScene"
 	scene.visitors = s.report.get("exports",{}).get("services",0) > 0
+	scene.rescue = p.has("relief")
 	scene.setup(id,loads,game.map_motion)
 	banner.add_child(scene)
 	var names = HBoxContainer.new()
@@ -140,8 +196,12 @@ static func neighbours(game, v: Node) -> void:
 	names.add_child(home)
 	names.add_child(game.label("У соседей",14,game.INK))
 	if done:
-		banner.add_child(game.label(NeighbourDeals.RESULT[id],16,game.GREEN,true))
-		banner.add_child(game.label(GameText.format("✓ Ход %d",[p.dream_turn]),14,game.GREEN))
+		if not p.has("relief"):
+			banner.add_child(game.label(NeighbourDeals.RESULT[id],16,game.GREEN,true))
+			banner.add_child(game.label(GameText.format("✓ Ход %d",[p.dream_turn]),14,game.GREEN))
+		memory(game,banner,s,id,p)
+		if p.has("relief"):
+			banner.add_child(game.label(NeighbourDeals.RESULT[id],14,game.MUTED,true))
 	else:
 		var wish = "Помоги построить пристань! Семьи смогут приплыть к вам в порт." if id == "harbor" else "Пришли станки! Ученики соберут сеялку для ваших полей."
 		banner.add_child(game.label(wish,16,game.INK,true))

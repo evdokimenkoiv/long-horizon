@@ -128,7 +128,79 @@ func neighbours():
 	NeighbourDeals.settle(s,{"materials":0})
 	check(NeighbourDeals.progress(s,"harbor")==0,"War advanced a dream")
 
+static func friends(i: int):
+	var g = opening(i)
+	quiet(g)
+	for id in NeighbourDeals.PARTNERS:
+		if g.queue_command({"type":"contract","partner":id,"value":NeighbourDeals.CARGO[id]}): return null
+	for j in 2:
+		if j: quiet(g)
+		if g.advance(): return null
+	return g
+
+static func shortage(g):
+	g.state.households = 0
+	g.state.support_limit = 0
+	g.state.tax = 30
+	g.state.firms = 0
+	g.state.trade = "balanced"
+	g.state.flexible_support = false
+	for r in g.state.regions: r.farm = 0
+	g.state.stocks.food = 28
+	quiet(g)
+
+func solidarity():
+	var g = friends(42)
+	quiet(g)
+	check(not g.forecast().planned.report.has("relief"),"Aid during normal supply")
+	g.queued.clear()
+	shortage(g)
+	var before = g.state.duplicate(true)
+	var forecast = g.forecast()
+	check(g.state==before and forecast.ok,"Preview consumed relief")
+	var control = before.duplicate(true)
+	for id in NeighbourDeals.PARTNERS:
+		NeighbourDeals.view(control,id).erase("dream_turn")
+		NeighbourDeals.view(control,id).erase("dream_loads")
+	var alone = Simulation.step(control,g.queued,false).state.report
+	check(not alone.has("relief"),"Reputation alone earned help")
+	for change in ["war","relations","trust","closure"]:
+		var other = before.duplicate(true)
+		match change:
+			"war": other.security.war = true
+			"relations": other.security.relations = 44
+			"trust": other.partner.reputation = 64
+			"closure": other.shocks.append({"kind":"imports","factor":0,"remaining":1})
+		var aid = Simulation.Solidarity.settle(other,{"food":0},60)
+		check(not aid.has("harbor"),"Pier sent aid during "+change)
+		check(aid.has("academy") == (change in ["trust","closure"]),"Partner eligibility mixed up")
+	check(g.advance().is_empty(),"Could not settle aid")
+	var r = g.state.report
+	var aid = r.get("relief",{})
+	print("RELIEF: ",aid," baskets ",alone.food_sold," -> ",r.food_sold," / ",r.food_need)
+	check(aid=={"harbor":12,"academy":12},"Expected both aid routes")
+	check(r==forecast.planned.report and r.food_sold==alone.food_sold+24,"Wrong forecast or duplicated aid")
+	check(r.imports.food==alone.imports.food+12 and r.closing.food==alone.closing.food-12,"Incorrect stocks")
+	check(r.ledger.any(func(e):return e.reason=="academy_vouchers" and e.amount==24 and e.from=="external"),"Voucher not funded")
+	check(r.ledger.filter(func(e):return e.reason=="food_purchase")[0].amount==2*(r.food_sold-12),"Gift billed to residents")
+	balance(g,before)
+	var saved = GameSession.from_transfer(g.transfer_code())
+	check(saved != null and saved.state.partner.relief==g.state.partner.relief,"Missing relief memory")
+	var bad = g.state.duplicate(true)
+	bad.partner.relief.turn = bad.partner.dream_turn
+	check(not GameSession.valid_state(bad),"Relief before promise")
+	shortage(saved)
+	check(saved.advance().is_empty() and not saved.state.report.has("relief"),"Relief repeated")
+	for scenario in ["cash","food","small"]:
+		var world = before.duplicate(true)
+		if scenario=="cash": world.stocks.food = 60
+		else: world.households = 200
+		if scenario=="small": world.stocks.food = 55
+		var sent = Simulation.Solidarity.settle(world,{"food":0},60)
+		check(sent == {"cash":{"academy":12},"food":{"harbor":12},"small":{}}[scenario],"Wrong aid type "+scenario)
+
 func _initialize():
+	solidarity()
 	neighbours()
 	for partner in NeighbourDeals.PARTNERS:
 		for first in Rules.IDS:

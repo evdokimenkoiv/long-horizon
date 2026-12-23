@@ -5,6 +5,7 @@ var harbor: bool
 var loads: int
 var age = 0.0
 var visitors = false
+var rescue = false
 
 func setup(id: String, count: int, motion: bool):
 	harbor = id == "harbor"
@@ -95,4 +96,16 @@ func _draw():
 		draw_line(mid+Vector2(5*direction,7*k),mid+Vector2(12*direction,0),Color("185960"),3,true)
 	var boat = a.lerp(b,smoothstep(0,2,age))
 	picture("port",boat,39)
-	if loads == 2 and harbor and visitors: picture("family",boat-Vector2(0,14),20)
+	if rescue:
+		gift(self,boat-Vector2(0,15),harbor)
+	elif loads == 2 and harbor and visitors: picture("family",boat-Vector2(0,14),20)
+
+static func gift(canvas: CanvasItem, at: Vector2, food: bool):
+	canvas.draw_circle(at,13,Color("20605b"),true,-1,true)
+	canvas.draw_circle(at,11,Color("fff2cc"),true,-1,true)
+	if food:
+		canvas.draw_texture_rect(preload("res://art/map/harvest.svg"),Rect2(at-Vector2(9,8),Vector2(18,16)),false)
+	else:
+		canvas.draw_circle(at,8,Color("cd7d26"),true,-1,true)
+		canvas.draw_circle(at-Vector2(0,1),7,Color("ffcd42"),true,-1,true)
+		canvas.draw_line(at-Vector2(0,5),at+Vector2(0,3),Color("ab5f26"),2,true)
