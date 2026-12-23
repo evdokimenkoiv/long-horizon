@@ -90,12 +90,20 @@ func flow(dim: Vector2i, language: String):
 	await tap("DreamPair")
 	await tap("DreamDeals")
 	await tap("Partner_harbor")
+	await snap("pier0"); scan(game.future_overlay)
 	await tap("Contract_materials")
 	await settle()
 	await tap("DreamPair")
 	await snap("half"); scan(game.future_overlay)
 	game.close_future()
+	await tap("Visit_harbor")
+	await snap("pier1"); scan(game.future_overlay)
+	game.close_future()
 	await settle()
+	await tap("Visit_harbor")
+	expect(game.selected_partner=="harbor" and game.find_child("NeighbourScene",true,false).loads==2,"Pier not completed")
+	await snap("pier2"); scan(game.future_overlay)
+	game.close_future()
 	await tap("DreamPair")
 	await snap("sponsor"); scan(game.future_overlay)
 	await tap("Fund_classes")
@@ -107,6 +115,14 @@ func flow(dim: Vector2i, language: String):
 		await frames(65)
 		await snap("bothmap")
 	expect(pair.state.treasury==7 and Simulation.Community.count_done(pair.state)==2,"Missing co-funded project")
+	await tap("Visit_academy")
+	expect(game.selected_partner=="academy","Wrong neighbour")
+	await tap("Contract_equipment")
+	await settle(); await settle()
+	await tap("Visit_academy")
+	expect(game.find_child("NeighbourScene",true,false).loads==2,"Missing workshop")
+	await snap("workshop2"); scan(game.future_overlay)
+	game.close_future()
 	var fresh = GameSession.new(42)
 	fresh.full_controls = true
 	fresh.save_path = path
@@ -154,7 +170,7 @@ func flow(dim: Vector2i, language: String):
 	var age = view.reaction.elapsed
 	view.set_regions(game.session.state,1,[])
 	expect(view.reaction.elapsed == age,"Selection restarted reaction")
-	for pin in view.map_buttons+[view.market_button,view.ship_button,view.ferry_button,view.resident_button,view.sign_button]:
+	for pin in view.map_buttons+view.partner_pins+[view.market_button,view.ship_button,view.ferry_button,view.resident_button,view.sign_button]:
 		if pin.visible: expect(not pin.get_rect().intersects(view.reaction.get_rect()),"Reaction over button")
 	if capture:
 		await frames(65)

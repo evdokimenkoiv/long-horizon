@@ -208,6 +208,8 @@ static func valid_state(s) -> bool:
 	if s.has("chapter") and not IslandChapter.valid(s.chapter): return false
 	if s.has("partner") and not NeighbourDeals.valid(s.partner): return false
 	if s.has("academy") and not NeighbourDeals.valid(s.academy): return false
+	for partner in NeighbourDeals.PARTNERS:
+		if not NeighbourDeals.valid_dream(s,partner): return false
 	if s.has("requests") and not ResidentRequests.valid(s.requests,s.get("turn",-1)): return false
 	if s.has("experiment_weather") and (not s.experiment_weather is int or s.experiment_weather < 1 or s.experiment_weather >= 2147483647): return false
 	if s.has("trade_rules") and not TradePolicy.valid(s.trade_rules): return false

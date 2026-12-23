@@ -3,6 +3,7 @@ extends Control
 signal region_selected(index: int)
 signal market_pressed
 signal ship_pressed
+signal neighbour_pressed(id: String)
 signal ferry_pressed
 signal road_confirmed
 signal harvest_pressed
@@ -20,6 +21,9 @@ var resident_request: Dictionary = {}
 var thanked_by = -1
 var news = -1
 var partner_routes: Array = []
+var partner_pins = [Button.new(),Button.new()]
+var partner_steps = [0,0]
+var partner_new = [false,false]
 var show_partners = false
 var request_mark = Label.new()
 var outgoing_equipment = 0
@@ -141,7 +145,12 @@ func _ready() -> void:
 	for state in ["normal","hover","pressed","hover_pressed"]: market_button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
 	market_button.pressed.connect(func(): market_pressed.emit())
 	add_child(market_button)
-	for target in [scene_button,ship_button,ferry_button]:
+	for i in 2:
+		var id = NeighbourDeals.PARTNERS[i]
+		var pin = partner_pins[i]
+		pin.name = "Visit_"+id
+		pin.pressed.connect(func(): neighbour_pressed.emit(id))
+	for target in [scene_button,ship_button,ferry_button]+partner_pins:
 		target.flat = true
 		target.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 		for state in ["normal","hover","pressed","hover_pressed"]: target.add_theme_stylebox_override(state,StyleBoxEmpty.new())
@@ -246,6 +255,12 @@ func place_buttons() -> void:
 	ship_button.accessibility_name = tr("Корабль соседа. Рассмотреть предложение" if ship_offer else "Торговые соседи")
 	ship_button.position = ship_berth(map)-Vector2(23,26)
 	ship_button.size = Vector2(46,46)
+	for i in 2:
+		var pin = partner_pins[i]
+		pin.visible = show_partners and not road_preview
+		pin.size = Vector2(44,44)
+		pin.position = partner_center(map,i)-pin.size/2
+		pin.accessibility_name = tr(NeighbourDeals.NAMES[NeighbourDeals.PARTNERS[i]])
 	place_ferry_button(map)
 	place_sign_button(map)
 	harvest_button.visible = show_harvest
@@ -268,7 +283,7 @@ func place_buttons() -> void:
 	place_reason()
 	changes.visible = not road_preview and not story_busy and not is_instance_valid(reason_card)
 	var blocked = []
-	for pin in map_buttons+[market_button,scene_button,ship_button,ferry_button,harvest_button,sign_button]:
+	for pin in map_buttons+partner_pins+[market_button,scene_button,ship_button,ferry_button,harvest_button,sign_button]:
 		if pin.visible: blocked.append(pin.get_rect())
 	resident_button.visible = not road_preview and not story_busy and not is_instance_valid(reason_card)
 	var resident = portrait_owner()
@@ -283,7 +298,12 @@ func place_buttons() -> void:
 	resident_button.size = Vector2(48,48)
 	if resident_button.visible:
 		resident_button.hide()
-		for spot in [Vector2(6,6),Vector2(size.x-54,size.y-54),Vector2(size.x-54,6),Vector2(6,size.y-54)]:
+		var spots = [Vector2(6,6),Vector2(size.x-54,size.y-54),Vector2(size.x-54,6),Vector2(6,size.y-54)]
+		# On compact maps the neighbour controls may occupy both top corners.
+		for x in range(52,int(size.x)-51,8):
+			spots.append(Vector2(x,5))
+			spots.append(Vector2(x,size.y-53))
+		for spot in spots:
 			var rect = Rect2(spot,Vector2(48,48))
 			if blocked.any(func(other): return rect.grow(3).intersects(other)): continue
 			resident_button.position = spot
@@ -297,7 +317,7 @@ func place_buttons() -> void:
 	if fair_open: blocked.append(Rect2(map.position+map.size*Vector2(.86,.80)-ferry_button.size/2,ferry_button.size).merge(ferry_button.get_rect()))
 	reaction.place(map,blocked,not read_only and not road_preview and not is_instance_valid(reason_card))
 	if read_only:
-		for pin in map_buttons+[market_button,scene_button,ship_button,ferry_button,harvest_button,sign_button,resident_button,route_target]:
+		for pin in map_buttons+partner_pins+[market_button,scene_button,ship_button,ferry_button,harvest_button,sign_button,resident_button,route_target]:
 			pin.hide(); pin.focus_mode = Control.FOCUS_NONE
 		changes.hide()
 	queue_redraw()
@@ -371,6 +391,10 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 	news = IslandPeople.family_news(state) if resident_request.is_empty() and thanked_by < 0 else -1
 	if resident_request.is_empty() and thanked_by < 0 and IslandPeople.news_dream(state) >= 0:
 		news = IslandPeople.news_dream(state)
+	for i in 2:
+		var id = NeighbourDeals.PARTNERS[i]
+		partner_steps[i] = NeighbourDeals.progress(state,id)
+		partner_new[i] = NeighbourDeals.view(state,id).get("dream_turn",-1) == state.turn
 	partner_routes = state.report.get("contracts",[])
 	show_partners = state.turn >= 4 and LearningPath.level(state) >= 2
 	regions = state.regions
@@ -653,7 +677,7 @@ func place_sign_button(map: Rect2) -> void:
 	var bounds = (size-extent-Vector2(3,3)).max(Vector2(3,3))
 	var blocked = [] if market.is_empty() else [market_bubble(map)]
 	for pin in map_buttons: blocked.append(pin.get_rect())
-	for pin in [ship_button,ferry_button,scene_button]:
+	for pin in partner_pins+[ship_button,ferry_button,scene_button]:
 		if pin.visible: blocked.append(pin.get_rect())
 	var target = sign_site(map)
 	var positions = [Vector2(target.x-extent.x-18,target.y-extent.y-10),
@@ -711,27 +735,43 @@ func draw_sign(map: Rect2) -> void:
 	else:
 		draw_polyline(PackedVector2Array([site+Vector2(2,-6),site+Vector2(-3,0),site+Vector2(3,0),site+Vector2(-2,6)]),PAPER,2.5,true)
 
+func partner_center(map: Rect2, i: int) -> Vector2:
+	var pos = map.position+map.size*Vector2(.035 if i == 0 else .965,.26)
+	if map.position.x >= 60:
+		pos = Vector2(32 if i == 0 else size.x-32,size.y*.45)
+	return pos.clamp(Vector2(22,22),size-Vector2(22,22))
+
 func draw_partner_routes(map: Rect2) -> void:
 	var harbor = map.position+map.size*Vector2(.55,.94)
 	for i in 2:
-		var target = (map.position+map.size*Vector2(.035 if i == 0 else .965,.26)).clamp(Vector2(20,20),size-Vector2(20,20))
-		var id = "harbor" if i == 0 else "academy"
+		var target = partner_center(map,i)
+		var id = NeighbourDeals.PARTNERS[i]
 		var color = Color("26766c") if i == 0 else Color("736096")
-		draw_circle(target+Vector2(0,4),18,Color("599a94"),true,-1,true)
-		draw_circle(target,18,PAPER,true,-1,true)
-		if i == 0:
-			draw_rect(Rect2(target-Vector2(7,10),Vector2(14,20)),color)
-			for y in [-5,5]: draw_line(target+Vector2(-8,y),target+Vector2(8,y),PAPER,2,true)
-		else: draw_texture_rect(GameArt.get_icon("school"),Rect2(target-Vector2(12,12),Vector2(24,24)),false)
+		draw_circle(target+Vector2(0,3),19,color,true,-1,true)
+		draw_circle(target,19,PAPER,true,-1,true)
+		var finished = partner_steps[i] == 2
+		var art = ("port" if i == 0 else "repair") if finished else ("market" if i == 0 else "school")
+		draw_texture_rect(GameArt.get_icon(art),Rect2(target-Vector2(13,13),Vector2(26,26)),false)
+		for j in 2:
+			var dot = target+Vector2(j*10-5,16)
+			draw_circle(dot,5,color,true,-1,true)
+			draw_circle(dot,3,GOLD if j < partner_steps[i] else PAPER,true,-1,true)
+		if partner_new[i]:
+			var end = map.position+map.size*(Vector2(.55,.88) if i == 0 else Vector2(.24,.42))
+			var gift = target.lerp(end,smoothstep(1,2,ship_age))
+			if ship_age >= 1:
+				draw_circle(gift,14,PAPER,true,-1,true)
+				if i == 0: draw_texture_rect(GameArt.get_icon("family" if ferry_guests > 0 else "market"),Rect2(gift-Vector2(12,12),Vector2(24,24)),false)
+				else: preload("res://ui/neighbour_scene.gd").seeder(self,gift,.52)
 		var receipt = {}
 		for item in partner_routes:
 			if item.get("partner","harbor") == id: receipt = item
 		if receipt.is_empty(): continue
-		var bend = map.position+map.size*Vector2(.035 if i == 0 else .965,.94)
+		var bend = Vector2(target.x,harbor.y)
 		var path = PackedVector2Array([harbor,bend,target])
 		for n in 2: draw_dashed_line(path[n],path[n+1],color,2,5,true,true)
 		if receipt.units > 0:
-			var t = smoothstep(0,2,ship_age)*2.0
+			var t = smoothstep(0,1 if partner_new[i] else 2,ship_age)*2.0
 			var leg = mini(int(t),1)
 			var pos = path[leg].lerp(path[leg+1],t-leg)
 			draw_circle(pos,9,PAPER,true,-1,true)

@@ -76,7 +76,60 @@ func play(g, first, partner):
 		check(g.advance().is_empty(),"Cannot finish campaign")
 	check(Rules.count_done(g.state)==2 and Simulation.total_debt(g.state)==0,"Projects lost or debt incurred")
 
+func neighbours():
+	var g = opening(42)
+	var service = g.state.regions[2].service
+	var farm = g.state.regions[0].farm
+	for cycle in 2:
+		quiet(g)
+		for id in NeighbourDeals.PARTNERS:
+			check(g.queue_command({"type":"contract","partner":id,"value":NeighbourDeals.CARGO[id]}).is_empty(),"Contract refused")
+			check(NeighbourDeals.progress(g.preview(),id)==2*cycle,"Plan built a dream")
+		for shipment in 2:
+			if shipment: quiet(g)
+			var forecast = g.forecast()
+			check(g.advance().is_empty() and forecast.planned.report==g.state.report,"Neighbour forecast")
+			check(GameSession.valid_state(g.state),"Invalid island progress")
+			for id in NeighbourDeals.PARTNERS:
+				check(NeighbourDeals.progress(g.state,id)==mini(2,cycle*2+shipment+1),"Incorrect loads")
+				var stories = g.state.report.map_changes.filter(func(item):return item.id=="neighbour:"+id)
+				check(stories.size()==int(cycle==0 and shipment==1),"False or repeated celebration")
+			var earned = cycle>0 or shipment==1
+			check(g.state.regions[2].service==service+4*int(earned) and g.state.regions[0].farm==farm+5*int(earned),"Missing or duplicate benefit")
+			var loaded = GameSession.from_transfer(g.transfer_code())
+			check(loaded!=null and loaded.state.partner==g.state.partner and loaded.state.academy==g.state.academy,"Lost progress")
+	# Isolate capacity from the normal contract payments and teaching effect.
+	quiet(g)
+	var control = g.state.duplicate(true)
+	control.regions[2].service -= 4
+	control.regions[0].farm -= 5
+	var actual = Simulation.step(g.state,g.queued,false).state.report.produced
+	var baseline = Simulation.step(control,g.queued,false).state.report.produced
+	print("ISLAND_OUTPUT: ",baseline," -> ",actual)
+	check(actual.food>baseline.food and actual.services>baseline.services,"Reward did not reach production")
+	var bad = g.state.duplicate(true)
+	bad.partner.dream_turn = g.state.turn+1
+	check(not GameSession.valid_state(bad),"Future dream accepted")
+	bad = g.state.duplicate(true)
+	bad.academy.dream_loads = 3
+	check(not GameSession.valid_state(bad),"Invalid progress accepted")
+	var s = opening(42).state
+	for i in 2:
+		NeighbourDeals.sign(s,"food")
+		s.stocks.food = 500
+		NeighbourDeals.settle(s,{"food":0})
+	check(NeighbourDeals.progress(s,"harbor")==0,"Wrong cargo counted")
+	NeighbourDeals.sign(s,"materials")
+	s.stocks.materials = Catalog.MATERIAL_RESERVE+3
+	var receipt = NeighbourDeals.settle(s,{"materials":0})
+	check(receipt.units==3 and NeighbourDeals.progress(s,"harbor")==0,"Short delivery counted")
+	s.stocks.materials = 200
+	s.security.war = true
+	NeighbourDeals.settle(s,{"materials":0})
+	check(NeighbourDeals.progress(s,"harbor")==0,"War advanced a dream")
+
 func _initialize():
+	neighbours()
 	for partner in NeighbourDeals.PARTNERS:
 		for first in Rules.IDS:
 			play(opening(42),first,partner)

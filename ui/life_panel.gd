@@ -124,26 +124,46 @@ static func neighbours(game, v: Node) -> void:
 	var id: String = game.selected_partner
 	var p = NeighbourDeals.view(s,id)
 	var banner = game.panel(v,Color("e3f0ed") if id == "harbor" else Color("ece8f5"))
-	var route = HBoxContainer.new()
-	banner.add_child(route)
-	route.add_child(ChapterPanel.icon("food" if id == "harbor" else "equipment",44))
-	route.add_child(game.label("⇄",28,game.INK))
-	route.add_child(ChapterPanel.icon("fuel" if id == "harbor" else "school",44))
-	banner.add_child(game.label(NeighbourDeals.INTERESTS[id],18,game.INK,true))
-	ChapterPanel.fact(game,banner,"flag","Проверенный партнёр" if p.reputation >= 65 else ("Доверие пошатнулось" if p.reputation < 45 else "Знакомимся с соседом"),p.reputation >= 65)
-	if id == "harbor":
-		banner.add_child(game.label("Топливо по 1 вместо 2: доверие от 65 и полная поставка за последние 3 хода." if NeighbourDeals.fuel_price(s) == 1 else "Две полные поставки укрепят доверие. Затем поддерживай торговлю: скидка действует 3 хода.",14,game.MUTED,true))
+	var loads = NeighbourDeals.progress(s,id)
+	var done = loads == 2
+	var title = GameText.message(NeighbourDeals.DREAM[id])
+	banner.add_child(game.label(("✓ " if done else "")+title,18,game.GREEN if done else game.INK,true))
+	var scene = preload("res://ui/neighbour_scene.gd").new()
+	scene.name = "NeighbourScene"
+	scene.visitors = s.report.get("exports",{}).get("services",0) > 0
+	scene.setup(id,loads,game.map_motion)
+	banner.add_child(scene)
+	var names = HBoxContainer.new()
+	banner.add_child(names)
+	var home = game.label("У нас",14,game.INK)
+	home.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.add_child(home)
+	names.add_child(game.label("У соседей",14,game.INK))
+	if done:
+		banner.add_child(game.label(NeighbourDeals.RESULT[id],16,game.GREEN,true))
+		banner.add_child(game.label(GameText.format("✓ Ход %d",[p.dream_turn]),14,game.GREEN))
 	else:
-		banner.add_child(game.label("Полный груз → преподаватели → +2 навыка в городе. Первый эффект в выпуске — на следующий ход.",14,game.MUTED,true))
+		var wish = "Помоги построить пристань! Семьи смогут приплыть к вам в порт." if id == "harbor" else "Пришли станки! Ученики соберут сеялку для ваших полей."
+		banner.add_child(game.label(wish,16,game.INK,true))
+		ChapterPanel.fact(game,banner,NeighbourDeals.CARGO[id],("✓  ○  " if loads else "○  ○  ")+GameText.message("Две полные поставки материалов" if id == "harbor" else "Две полные поставки станков"))
+		if not p.history.is_empty() and not p.history.back().ok and p.history.back().id == NeighbourDeals.CARGO[id]:
+			banner.add_child(game.label("Война остановила рейс" if p.history.back().war else "Груза не хватило",15,game.WARNING_INK,true))
 	if p.has("active"):
 		var d: Dictionary = p.active
-		ChapterPanel.fact(game,v,d.good,GameText.format("%s · ещё %d поставки",[d.name,d.left]))
+		ChapterPanel.fact(game,v,d.good,GameText.message(d.name)+" · "+GameText.format("Осталось рейсов: %d",[d.left]))
 		v.add_child(game.label(GameText.format("%d за ход · по %d монеты",[d.units,d.price]),16,game.INK,true))
 	else:
-		for key in NeighbourDeals.offers(id):
+		var choices = NeighbourDeals.offers(id)
+		if not done and id == "harbor": choices.reverse()
+		for key in choices:
 			var d = NeighbourDeals.terms(s,key,id)
 			ChapterPanel.fact(game,v,d.good,d.name)
 			ChapterPanel.choose(game,v,GameText.format("%d за ход · по %d монеты",[d.units,d.price]),{"type":"contract","value":key,"partner":id},"Contract_"+key)
+	ChapterPanel.fact(game,v,"flag",GameText.format("Доверие %d",[p.reputation]),p.reputation >= 65)
+	if id == "harbor":
+		v.add_child(game.label("Топливо по 1 вместо 2: доверие от 65 и полная поставка за последние 3 хода." if NeighbourDeals.fuel_price(s) == 1 else "Две полные поставки укрепят доверие. Затем поддерживай торговлю: скидка действует 3 хода.",14,game.MUTED,true))
+	else:
+		v.add_child(game.label("Полный груз → преподаватели → +2 навыка в городе. Первый эффект в выпуске — на следующий ход.",14,game.MUTED,true))
 	if not p.history.is_empty():
 		var row = HBoxContainer.new()
 		v.add_child(row)

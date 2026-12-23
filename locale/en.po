@@ -5836,3 +5836,36 @@ msgstr "After payment you’ll have %d coins."
 
 msgid "В казне меньше 30 монет. Пополни запас."
 msgstr "Under 30 coins left. Rebuild your reserves."
+
+msgid "Пристань для семей"
+msgstr "A family pier"
+
+msgid "Мастерская для учеников"
+msgstr "Apprentice workshop"
+
+msgid "Семьи с берега могут к нам приплыть. Наш порт может оказать на 4 услуги больше."
+msgstr "Families can sail here. Our port can provide 4 more services."
+
+msgid "Ученики собрали для нас сеялку. Теперь мы можем собрать на 5 еды больше."
+msgstr "The apprentices built us a seed drill. We can now grow 5 more food."
+
+msgid "У нас"
+msgstr "Home"
+
+msgid "У соседей"
+msgstr "Next island"
+
+msgid "Помоги построить пристань! Семьи смогут приплыть к вам в порт."
+msgstr "Help us build a pier so our families can visit your port!"
+
+msgid "Пришли станки! Ученики соберут сеялку для ваших полей."
+msgstr "Send machines! Our apprentices will build a seed drill for your fields."
+
+msgid "Две полные поставки материалов"
+msgstr "Two full loads of materials"
+
+msgid "Две полные поставки станков"
+msgstr "Two full loads of machines"
+
+msgid "Осталось рейсов: %d"
+msgstr "Trips left: %d"

@@ -608,6 +608,9 @@ func render() -> void:
 		world_map = MapView.new()
 		world_map.region_selected.connect(select_region)
 		world_map.market_pressed.connect(func(): open_utility("market"))
+		world_map.neighbour_pressed.connect(func(id):
+			selected_partner = id
+			open_utility("deals"))
 		world_map.ship_pressed.connect(func():
 			if session.state.event.get("id") != "grain_ship": open_utility("deals"); return
 			choosing_road = false; current_tab = 2; narrow_page = 3; render())

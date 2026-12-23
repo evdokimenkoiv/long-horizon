@@ -7,6 +7,9 @@ const OFFERS = {
 	"equipment":{"name":"Станки партнёрам","good":"equipment","units":3,"price":9,"reputation":65}}
 const PARTNERS = ["harbor","academy"]
 const NAMES = {"harbor":"Маячный берег","academy":"Остров мастеров"}
+const CARGO = {"harbor":"materials","academy":"equipment"}
+const DREAM = {"harbor":"Пристань для семей","academy":"Мастерская для учеников"}
+const RESULT = {"harbor":"Семьи с берега могут к нам приплыть. Наш порт может оказать на 4 услуги больше.","academy":"Ученики собрали для нас сеялку. Теперь мы можем собрать на 5 еды больше."}
 const INTERESTS = {"harbor":"Покупает урожай и материалы. Надёжным партнёрам — топливо дешевле.","academy":"Покупает станки. За полную поставку приезжают преподаватели."}
 
 static func offers(partner: String) -> Array:
@@ -41,6 +44,27 @@ static func sign(s: Dictionary, key: String, partner: String = "harbor") -> void
 	deal.id = key; deal.left = 2; deal.signed = s.turn
 	s[field].active = deal
 
+# Older saves start with no credit. Never guess from a truncated delivery history.
+static func progress(s: Dictionary, partner: String) -> int:
+	return view(s,partner).get("dream_loads",0)
+
+static func help_neighbour(s: Dictionary, partner: String, good: String) -> void:
+	var p = view(s,partner)
+	if good != CARGO[partner] or progress(s,partner) == 2: return
+	p.dream_loads = progress(s,partner)+1
+	if p.dream_loads < 2: return
+	p.dream_turn = s.turn+1
+	# Production is already settled. Capacity is available from the next turn.
+	if partner == "harbor": s.regions[2].service += 4
+	else: s.regions[0].farm += 5
+
+static func valid_dream(s: Dictionary, partner: String) -> bool:
+	var p = view(s,partner)
+	var loads = p.get("dream_loads",0)
+	if not loads is int or loads < 0 or loads > 2 or loads > p.met: return false
+	if loads < 2: return not p.has("dream_turn")
+	return s.get("turn") is int and p.get("dream_turn") is int and p.dream_turn >= 2 and p.dream_turn <= s.turn and p.dream_turn <= p.last_delivery
+
 static func settle(s: Dictionary, exports: Dictionary, partner: String = "harbor") -> Dictionary:
 	var p = view(s,partner)
 	if not p.has("active"): return {}
@@ -57,7 +81,9 @@ static func settle(s: Dictionary, exports: Dictionary, partner: String = "harbor
 	p.met += 1 if complete else 0
 	p.missed += 0 if complete else 1
 	s.security.relations = clampi(s.security.relations+(2 if complete else -4),0,100)
-	if complete: p.last_delivery = s.turn+1
+	if complete:
+		p.last_delivery = s.turn+1
+		help_neighbour(s,partner,d.good)
 	var receipt = {"id":d.id,"good":d.good,"units":sold,"promised":d.units,"price":d.price,"turn":s.turn+1,"ok":complete,"war":s.security.war}
 	if partner == "academy":
 		receipt.partner = partner
@@ -80,6 +106,9 @@ static func cues(s: Dictionary) -> Array:
 		var detail = "Полная поставка укрепила доверие. Выручку получили предприятия." if receipt.ok else "Оплачен только доставленный груз. Доверие снизилось."
 		if receipt.war: detail = "Война остановила рейс. Обещанная поставка сорвана."
 		result.append(MapChanges.cue("partner:"+partner,2,receipt.good,"port",NAMES[partner],detail,1 if receipt.ok else -1))
+		if view(s,partner).get("dream_turn",-1) == s.turn:
+			var port = partner == "harbor"
+			result.append(MapChanges.cue("neighbour:"+partner,2 if port else 0,receipt.good,"family" if port else "food",DREAM[partner],RESULT[partner],1))
 		if receipt.get("teaching",0) > 0:
 			result.append(MapChanges.cue("teachers",1,"port","school","Приехали преподаватели","Сосед получил станки. Преподаватели передали навыки городу; выпуск учтёт их на следующем ходу.",1))
 	if s.report.get("fuel_price",2) == 1 and s.report.imports.fuel > 0:
