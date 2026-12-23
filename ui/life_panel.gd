@@ -35,7 +35,7 @@ static func request(game, v: Node) -> void:
 	var copy = VBoxContainer.new()
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(copy)
-	copy.add_child(game.label(IslandPeople.NAMES[who],18,game.INK,true))
+	copy.add_child(game.label(IslandPeople.role(game.session.state,who),18,game.INK,true))
 	var spoken = ResidentRequests.WISHES[who]
 	if ResidentRequests.active(game.session.state).get("accepted",false) and not game.session.state.report.is_empty():
 		spoken = ResidentRequests.reply(game.session.state,a)

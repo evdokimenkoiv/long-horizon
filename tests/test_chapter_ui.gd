@@ -157,10 +157,89 @@ func flow(dim: Vector2i, language: String):
 	expect(game.overlay_kind == "chapter" and game.session.queued == plan and game.session.state == committed,"Fold resize lost a chapter or changed the plan")
 	expect(audio.cues_played == count,"Folding replayed action sounds")
 	await snap("fold"); scan(game.future_overlay)
+	game.close_future()
+	root.size = dim
+	await frames(8)
+	game.album_page = 1
+	game.show_epilogue()
+	await frames()
+	await tap("WatchFilm")
+	var film = game.find_child("IslandFilm",true,false)
+	if expect(is_instance_valid(film),"Film did not open"):
+		scan(game.future_overlay)
+		expect(film.scenes[0].turn == game.session.journal.start.turn and film.scenes.back().turn == committed.turn,"Film changed timeline")
+		await snap("opening")
+		await tap("FilmNext")
+		var scene_index = film.index
+		root.size = Vector2i(740,824) if dim.x < 600 else Vector2i(374,873)
+		await frames(8)
+		expect(film.index == scene_index,"Resize restarted movie")
+		root.size = dim
+		await frames(8)
+		if film.index < film.scenes.size()-1: await tap("FilmNext")
+		if capture: await frames(115)
+		await snap("ending"); scan(game.future_overlay)
+		await tap("FilmAlbum")
+		expect(game.overlay_kind == "future" and game.session.state == committed and game.session.queued == plan,"Film changed game")
+	if dim.x == 374:
+		game.close_future()
+		var end_game = GameSession.new(42)
+		end_game.save_path = path
+		for i in Catalog.MAX_TURNS-1:
+			if not end_game.state.event.is_empty():
+				end_game.queue_command({"type":"event","id":end_game.state.event.id,"choice":"wait"})
+			if not expect(end_game.advance().is_empty(),"Cannot reach final turn"): break
+		game.enter_game(end_game)
+		game.map_motion = language != "en"
+		if not end_game.state.event.is_empty():
+			end_game.queue_command({"type":"event","id":end_game.state.event.id,"choice":"wait"})
+		game.next_turn()
+		await frames()
+		var ending = game.find_child("IslandFilm",true,false)
+		if expect(is_instance_valid(ending),"Missing automatic finale"):
+			expect(ending.is_processing() == game.map_motion,"Reduced motion ignored")
+			var timeline = ending.scenes.duplicate(true)
+			if game.map_motion:
+				for i in timeline.size(): ending._process(3.0)
+				expect(ending.index == timeline.size()-1 and not ending.is_processing(),"Film failed to finish")
+			else:
+				await frames()
+				expect(ending.index == 0,"Reduced motion changed scene")
+			await snap("final"); scan(game.future_overlay)
+			var loaded = GameSession.new()
+			loaded.save_path = path
+			expect(loaded.load_game().is_empty() and preload("res://ui/island_finale.gd").storyboard(loaded) == timeline,"Film changed after loading")
 	game.free(); await frames()
 	for suffix in ["",".bak",".settings.cfg"]: DirAccess.remove_absolute(path+suffix)
 
 func check_results():
+	var state_test = GameSession.new().state
+	var Street = preload("res://ui/island_street.gd")
+	state_test.report = {"energy_ratio":100,"food_sold":60,"food_need":60,"services_sold":30,"service_need":30}
+	state_test.wellbeing = 90
+	state_test.regions[0].built.roads = 1
+	var before = Street.view(state_test)
+	expect(before.lively and before.music and not before.sailing,"Wrong street activity before fair")
+	state_test.prosperity_turn = 8
+	expect(Street.view(state_test).sailing,"Missing boat")
+	state_test.security.war = true
+	var war = Street.view(state_test)
+	expect(war.quiet and not war.sailing and not war.music,"Festivities during war")
+	state_test.security.war = false
+	state_test.report.energy_ratio = 30
+	expect(Street.view(state_test).quiet,"Outage ignored")
+	state_test.report.energy_ratio = 100
+	state_test.report.food_sold = 20
+	expect(Street.view(state_test).quiet,"Shortage ignored")
+	state_test.report.food_sold = 60
+	expect(Street.view(state_test).lively and Street.view(state_test).level == war.level,"Recovery lost buildings")
+	for person in 3:
+		state_test.turn = 0
+		expect(IslandPeople.family(state_test,person) == -1,"Family prematurely introduced")
+		state_test.turn = IslandPeople.FAMILY_START[person]+3
+		expect(IslandPeople.family_news(state_test)==person,"Wrong family news")
+		state_test.turn = 20
+		expect(IslandPeople.family(state_test,person) == 2,"Missing family chapter")
 	var scene = preload("res://ui/island_reaction.gd")
 	var report = {"market_effect":{"difference":0},"food_need":60,"food_sold":35,"food_available":70,"food_affordable":35}
 	var state = {"report":report}

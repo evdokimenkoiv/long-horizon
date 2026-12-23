@@ -5532,3 +5532,108 @@ msgstr "At least 12 more turns to play."
 
 msgid "Станки собирают автоматы. Со следующего хода на станок нужна одна единица энергии вместо двух."
 msgstr "Assembly is automated. From next turn each machine needs one unit of energy instead of two."
+
+msgid "Мы с мужем ждём дочку."
+msgstr "My husband and I are expecting a girl."
+
+msgid "У нас родилась Ася!"
+msgstr "Our baby Asya is here!"
+
+msgid "Ася уже сама выбирает яблоки для пирога."
+msgstr "Asya picks the apples for our pie herself now."
+
+msgid "Мы с женихом выбрали дом у реки."
+msgstr "My fiancé and I chose a home by the river."
+
+msgid "Мы поженились! Во дворе посадили яблоню."
+msgstr "We got married! We planted an apple tree."
+
+msgid "Наш сын Тим просит научить его строить мосты."
+msgstr "Our son Tim wants me to teach him to build bridges."
+
+msgid "Мы с женой готовим детскую."
+msgstr "My wife and I are getting the nursery ready."
+
+msgid "У нас родился Ян!"
+msgstr "Our baby Yan is here!"
+
+msgid "Ян встречает меня с рейса и машет флажком."
+msgstr "Yan waves a little flag when I sail home."
+
+msgid "Мира · поставщик"
+msgstr "Mira · supplier"
+
+msgid "Мира · агроном"
+msgstr "Mira · grower"
+
+msgid "Лена · преподаватель"
+msgstr "Lena · teacher"
+
+msgid "Лена · инженер"
+msgstr "Lena · engineer"
+
+msgid "Лена · механик"
+msgstr "Lena · mechanic"
+
+msgid "Лена · агроном"
+msgstr "Lena · grower"
+
+msgid "Лена · наставница"
+msgstr "Lena · mentor"
+
+msgid "Лев · капитан"
+msgstr "Lev · captain"
+
+msgid "Лев · паромщик"
+msgstr "Lev · ferryman"
+
+msgid "Фильм об острове"
+msgstr "Island film"
+
+msgid "Смотреть фильм"
+msgstr "Watch film"
+
+msgid "В альбом"
+msgstr "To album"
+
+msgid "Сначала"
+msgstr "Replay"
+
+msgid "Так всё начиналось"
+msgstr "Where it all began"
+
+msgid "Наш остров сегодня"
+msgstr "Our island today"
+
+msgid "На улицах музыка"
+msgstr "Music fills the streets"
+
+msgid "На улицах тихо"
+msgstr "The streets are quiet"
+
+msgid "Света хватает не всем"
+msgstr "Not enough power for everyone"
+
+msgid "Далее"
+msgstr "Next"
+
+msgid "Лаборатория"
+msgstr "Laboratory"
+
+msgid "Ремонт мостов"
+msgstr "Bridge repairs"
+
+msgid "Мастерская"
+msgstr "Workshop"
+
+msgid "Ася везёт яблоки на рынок с мамой"
+msgstr "Asya takes apples to market with Mum"
+
+msgid "Тим хочет учиться там, где училась мама"
+msgstr "Tim wants to go to Mum’s college"
+
+msgid "Ян машет папе с берега"
+msgstr "Yan waves to Dad from the shore"
+
+msgid "Семейные новости"
+msgstr "Family news"

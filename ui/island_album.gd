@@ -121,6 +121,9 @@ static func render(game, v: Node) -> void:
 		rules.name = "FutureRules"; v.add_child(rules)
 	else:
 		if game.album_page == 1:
+			var film = game.button("Смотреть фильм",func(): game.open_utility("film"))
+			film.name = "WatchFilm"
+			controls.add_child(film)
 			v.add_child(game.label("Решения, которые оставили след",18,game.INK,true))
 			moments(game,v,false)
 	var numbers = game.button("Благополучие, деньги и долг",func(): game.show_text("Состояние острова",GameText.format("Благополучие %d · казна %d · долг %d",[picture.wellbeing,picture.treasury,Simulation.total_debt(picture)])))

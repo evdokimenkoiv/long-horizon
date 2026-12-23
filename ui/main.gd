@@ -1614,6 +1614,7 @@ func open_utility(kind: String, remember: bool = true) -> void:
 	titles.merge({"request":"Просьба жителя","replay":"А если иначе?","compare":"Два пути острова","future":"Мой остров","future_why":"Почему жизнь изменилась?","future_rules":"Что учитывает прогноз?"})
 	if kind in ["routes","route_detail"]: titles[kind] = "Пути к ярмарке"
 	if kind == "answer": titles.answer = "Событие"
+	if kind == "film": titles.film = "Фильм об острове"
 	if kind == "celebration": titles.celebration = "Ярмарка открыта!"
 	if kind == "licenses": titles.licenses = "Лицензии"
 	if kind == "journey": titles.journey = "Путь острова"
@@ -1628,6 +1629,11 @@ func open_utility(kind: String, remember: bool = true) -> void:
 	close.name = "SheetClose"
 	heading.add_child(close)
 	close.grab_focus()
+	if kind == "film":
+		var movie = preload("res://ui/island_finale.gd").new()
+		movie.name = "IslandFilm"
+		movie.setup(self,frame)
+		return
 	var scroll = TouchScroll.new()
 	scroll.name = "SheetScroll"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1823,6 +1829,9 @@ func size_utility_card(card: Control, kind: String) -> void:
 		var scroll = card.find_child("SheetScroll",true,false)
 		if scroll and scroll.get_child_count():
 			height = minf(size.y-24,card.get_combined_minimum_size().y + scroll.get_child(0).get_combined_minimum_size().y - scroll.get_combined_minimum_size().y)
+	if kind == "film":
+		width = minf(780,size.x-24)
+		height = minf(560,size.y-24)
 	if kind in ["future","compare"]:
 		width = minf(780,size.x-24)
 		height = size.y-24
@@ -2467,6 +2476,8 @@ func next_turn() -> void:
 	if not session.alternative.is_empty() and session.alternative.steps >= session.alternative.horizon: open_utility("compare")
 	elif session.alternative.is_empty() and saved.is_empty() and not before.has("prosperity_turn") and session.state.has("prosperity_turn") and not is_instance_valid(play_course):
 		open_utility("celebration")
+	elif session.alternative.is_empty() and session.state.turn >= Simulation.turn_limit(session.state) and saved.is_empty() and not is_instance_valid(play_course):
+		open_utility("film")
 
 func save_game() -> void:
 	var error = session.save_game()

@@ -9,10 +9,15 @@ signal harvest_pressed
 signal sign_pressed
 signal change_pressed
 signal resident_pressed(index: int)
+var resident_names = IslandPeople.NAMES.duplicate()
 var resident_button = Button.new()
+const Street = preload("res://ui/island_street.gd")
+var life = {}
+var street_time = 0.0
 var read_only = false
 var resident_request: Dictionary = {}
 var thanked_by = -1
+var news = -1
 var partner_routes: Array = []
 var show_partners = false
 var request_mark = Label.new()
@@ -180,6 +185,12 @@ func _ready() -> void:
 	resident_button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	resident_button.pressed.connect(func(): resident_pressed.emit(portrait_owner()))
 	add_child(resident_button)
+	request_mark.draw.connect(func():
+		if news < 0: return
+		var red = Color("ae3333")
+		request_mark.draw_circle(Vector2(6,8),3.7,red,true,-1,true)
+		request_mark.draw_circle(Vector2(12,8),3.7,red,true,-1,true)
+		request_mark.draw_colored_polygon([Vector2(3,10),Vector2(15,10),Vector2(9,16)],red))
 	request_mark.text = "!"
 	request_mark.position = Vector2(33,0)
 	request_mark.size = Vector2(18,20)
@@ -261,11 +272,13 @@ func place_buttons() -> void:
 	resident_button.visible = not road_preview and not story_busy and not is_instance_valid(reason_card)
 	var resident = portrait_owner()
 	resident_button.icon = PeopleArt.texture(resident,true)
-	resident_button.accessibility_name = GameText.message(ResidentRequests.TITLES[resident] if not resident_request.is_empty() else IslandPeople.NAMES[resident])
+	resident_button.accessibility_name = GameText.message(ResidentRequests.TITLES[resident] if not resident_request.is_empty() else resident_names[resident])
+	if news >= 0: resident_button.accessibility_name += " · " + GameText.message("Семейные новости")
 	if thanked_by >= 0: resident_button.accessibility_name += " · " + tr("Спасибо за помощь!")
 	resident_button.tooltip_text = resident_button.accessibility_name
-	request_mark.visible = not resident_request.is_empty() or thanked_by >= 0
+	request_mark.visible = not resident_request.is_empty() or thanked_by >= 0 or news >= 0
 	request_mark.text = "✓" if thanked_by >= 0 else ("…" if resident_request.get("accepted",false) else "!")
+	if news >= 0: request_mark.text = ""
 	resident_button.size = Vector2(48,48)
 	if resident_button.visible:
 		resident_button.hide()
@@ -333,11 +346,13 @@ func market_can_act() -> bool:
 
 func portrait_owner() -> int:
 	if not resident_request.is_empty(): return ResidentRequests.IDS.find(resident_request.id)
-	return thanked_by if thanked_by >= 0 else selected
+	return thanked_by if thanked_by >= 0 else (news if news >= 0 else selected)
 
 func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
+	life = Street.view(state)
 	var advanced = market_turn >= 0 and state.seed == market_seed and state.turn == market_turn+1
 	if state.turn != market_turn or state.seed != market_seed:
+		street_time = 0.0
 		reaction.start(reaction.choose(state,fair_lamps,ferry_guests) if advanced and not read_only else {},not changes.motion)
 		returning = advanced and state.report.get("graduate_return",false)
 		new_lamp = advanced and state.get("stable_quarters",0) > fair_lamps
@@ -345,11 +360,13 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 		reaction.start({},true)
 	var chapter = state.get("chapter",{})
 	landmark = chapter.outcomes[2].choice if chapter.get("stage",0) == 3 else ""
+	for who in 3: resident_names[who] = IslandPeople.role(state,who)
 	resident_request = ResidentRequests.active(state)
 	thanked_by = -1
 	if resident_request.is_empty():
 		for who in 3:
 			if ResidentRequests.memory(state,who) == state.turn: thanked_by = who
+	news = IslandPeople.family_news(state) if resident_request.is_empty() and thanked_by < 0 else -1
 	partner_routes = state.report.get("contracts",[])
 	show_partners = state.turn >= 4 and LearningPath.level(state) >= 2
 	regions = state.regions
@@ -418,7 +435,7 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 		for i in light_age: light_age[i] = 1.6
 		set_process(false)
 	else:
-		set_process(not road_age.is_empty() or not light_age.is_empty() or moving() or flicker_time < 4.0)
+		set_process(not life.quiet or not road_age.is_empty() or not light_age.is_empty() or moving() or flicker_time < 4.0)
 	place_buttons()
 	queue_redraw()
 
@@ -442,6 +459,7 @@ func moving() -> bool:
 
 func _process(delta: float) -> void:
 	if not is_visible_in_tree(): return
+	street_time = minf(8,street_time+delta)
 	flicker_time = minf(4.0,flicker_time+delta)
 	var ship_moving = moving()
 	if ship_moving and ship_age < 2.0:
@@ -453,7 +471,7 @@ func _process(delta: float) -> void:
 	for i in light_age: light_age[i] = minf(1.6,light_age[i] + delta)
 	if market_can_act() and not market_button.visible: place_market_button()
 	var trips_done = road_age.is_empty() or (road_age.size() == 1 and road_age.get(0,0.0) >= ARRIVAL + UNLOAD_TIME + SHOP_TIME)
-	if trips_done and flicker_time >= 4.0 and (not ship_moving or ship_age >= 2.0) and light_age.values().all(func(age): return age >= 1.6):
+	if (life.quiet or street_time >= 8) and trips_done and flicker_time >= 4.0 and (not ship_moving or ship_age >= 2.0) and light_age.values().all(func(age): return age >= 1.6):
 		set_process(false)
 		queue_redraw()
 		return
@@ -545,6 +563,7 @@ func _draw() -> void:
 		draw_line(center-Vector2(18,0),center+Vector2(18,0),Color("278481"),1,true)
 		draw_colored_polygon([center+Vector2(0,-18),center+Vector2(5,1),center+Vector2(-5,1)],DARK)
 		draw_colored_polygon([center+Vector2(0,18),center+Vector2(5,1),center+Vector2(-5,1)],PAPER)
+	if not life.is_empty() and not road_preview: Street.map_scene(self,map,life,street_time if changes.motion and not read_only else 0.0)
 	draw_region_links(map)
 	if fair_ready or fair_stage > 0: draw_fair(map)
 	if fair_open: draw_ferry(map)
@@ -1013,6 +1032,7 @@ func draw_delivery(route: PackedVector2Array, map: Rect2, age: float, to_market:
 func draw_windows(i: int, map: Rect2) -> void:
 	var width = clampf(map.size.x*.006,3.8,11)
 	for k in range(WINDOWS[i].size()):
+		if k >= roundi(WINDOWS[i].size()*life.power/100.0): continue
 		var glow = clampf((light_age[i]-.12*k)/.38,0,1)
 		var center = map.position + map.size*WINDOWS[i][k]/ISLAND.get_size()
 		var pane = Rect2(center-Vector2(.5,.85)*width,Vector2(1,1.7)*width)

@@ -191,7 +191,7 @@ static func people(game, v: Node) -> void:
 		b.expand_icon = true
 		b.custom_minimum_size = Vector2(64,64)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.accessibility_name = GameText.message(IslandPeople.NAMES[i])
+		b.accessibility_name = GameText.message(IslandPeople.role(s,i))
 		b.name = "Person_"+str(i)
 		tabs.add_child(b)
 	var row = HBoxContainer.new()
@@ -200,7 +200,18 @@ static func people(game, v: Node) -> void:
 	var copy = VBoxContainer.new()
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(copy)
-	copy.add_child(game.label(IslandPeople.NAMES[who],18,game.INK,true))
+	copy.add_child(game.label(IslandPeople.role(game.session.state,who),18,game.INK,true))
+	var phase = IslandPeople.family(s,who)
+	if phase >= 0:
+		var family = HBoxContainer.new()
+		v.add_child(family)
+		var portrait = preload("res://ui/island_finale.gd").Portrait.new()
+		portrait.phase = phase
+		portrait.who = who
+		portrait.custom_minimum_size = Vector2(62,60)
+		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		family.add_child(portrait)
+		family.add_child(game.label(IslandPeople.FAMILY[who][phase],16,game.INK,true))
 	var turn = ResidentRequests.memory(s,who)
 	if turn >= 0:
 		var note = game.panel(v,Color("e2edde"))
