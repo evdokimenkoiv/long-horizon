@@ -30,11 +30,17 @@ func proposed_plan(c: Dictionary) -> Array:
 		candidate = candidate.filter(func(old): return old.type != "security" or old.get("action") != c.get("action"))
 	elif c.get("type") == "contract":
 		candidate = candidate.filter(func(old): return old.type != "contract" or old.get("partner","harbor") != c.get("partner","harbor"))
-	elif c.get("type", "") in ["tax", "trade", "event", "support", "auto_credit","market_payout","market_order","fair_seating","prepare_sign","island_goal","chapter_choice","resident_request"]:
+	elif c.get("type", "") in ["outreach","tax", "trade", "event", "support", "auto_credit","market_payout","market_order","fair_seating","prepare_sign","island_goal","chapter_choice","resident_request"]:
 		candidate = candidate.filter(func(old): return old.type != c.type)
+	if c.get("type") == "outreach":
+		# Only replace a purchase added by this panel. Independent market orders stay.
+		candidate = candidate.filter(func(old):return old.type!="market_order" or old.get("for_outreach")!=true)
+		if c.get("buy")==true and not candidate.any(func(old):return old.type=="market_order"):
+			candidate.append({"type":"market_order","for_outreach":true,"turn":state.turn,"country":0,"command_id":"%d:%d:food" % [state.turn,next_id]})
 	if c.get("type") == "fair_seating" and state.has("prosperity_turn") and state.turn < Simulation.turn_limit(preview()):
 		if c.get("value") == state.get("fair_seating","residents"): return candidate
 	var cmd = c.duplicate(true)
+	if cmd.get("type")=="outreach": cmd.erase("buy")
 	cmd.country = 0
 	cmd.turn = int(state.turn)
 	cmd.command_id = "%d:%d" % [int(state.turn), next_id]
@@ -298,7 +304,7 @@ static func valid_state(s) -> bool:
 		if sign.due not in [s.turn,s.turn+1] or not EventSigns.valid_record(sign,sign.due == s.turn): return false
 		if sign.due > s.turn and (sign.choice != "" or not s.event.is_empty()): return false
 		if sign.due == s.turn and sign.hit and (sign.choice == "") != (s.event.get("id") == sign.id): return false
-	if not Simulation.Solidarity.valid(s): return false
+	if not Simulation.Outreach.valid(s) or not Simulation.Solidarity.valid(s): return false
 	if s.report.has("sign_result"):
 		var done = s.report.sign_result
 		if not EventSigns.valid_record(done,true) or done.get("due") != s.turn-1 or (done.hit and done.choice == ""): return false

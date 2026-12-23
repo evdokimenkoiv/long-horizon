@@ -13,7 +13,7 @@ func setup(id: String, count: int, motion: bool):
 	custom_minimum_size = Vector2(180,82)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	if not motion: age = 2.0
-	set_process(motion and count > 0)
+	set_process(motion and (count > 0 or rescue))
 
 func _process(delta):
 	age = minf(2.0,age+delta)
@@ -85,7 +85,7 @@ func _draw():
 	picture("family",away+Vector2(13,-13),37)
 	var a = Vector2(64,65)
 	var b = Vector2(size.x-64,65)
-	if loads == 2:
+	if loads == 2 or rescue:
 		var swap = a
 		a = b
 		b = swap

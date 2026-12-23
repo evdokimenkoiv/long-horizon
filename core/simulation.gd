@@ -1,6 +1,7 @@
 class_name Simulation
 extends RefCounted
 
+const Outreach = preload("res://core/outreach.gd")
 const Solidarity = preload("res://core/solidarity.gd")
 const Community = preload("res://core/community.gd")
 
@@ -117,6 +118,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 	if not c.get("turn") is int or c.turn != int(s.turn):
 		return "Команда относится к другому кварталу."
 	match c.get("type", ""):
+		"outreach": return Outreach.plan(s,c)
 		"community": return Community.fund(s,c.get("value"),c.get("cost"))
 		"island_goal": return IslandChapter.choose(s,c.get("value"))
 		"chapter_choice": return IslandChapter.respond(s,c.get("choice"))
@@ -225,7 +227,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 				s.debt -= c.amount
 				move_money(s, "treasury", "external", c.amount, "repayment")
 		"security":
-			if c.get("action") == "campaign" and Community.planned(s): return "Сначала нужен мир."
+			if c.get("action") == "campaign" and (Community.planned(s) or s.has("_outreach")): return "Сначала нужен мир."
 			var error = Security.validate(s,c.get("action"))
 			if not error.is_empty(): return error
 			var d = Security.ACTIONS[c.action]
@@ -527,7 +529,8 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	var support = mini(promised, int(s.treasury))
 	move_money(s, "treasury", "households", support, "social_support")
 	var food_need = population / 5
-	var relief = Solidarity.settle(s,imports,food_need)
+	var shipment = Outreach.ship(s,exports)
+	var relief = Solidarity.settle(s,imports,food_need,shipment)
 	var parcels = relief.get("harbor",0)
 	var food_available = int(s.stocks.food)
 	# The market tracks food reaching families, including free parcels.
@@ -557,6 +560,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		move_money(s,"external","firms",visitors*fare,"fair_visitors")
 	var contract_receipt = NeighbourDeals.settle(s,exports)
 	var academy_receipt = NeighbourDeals.settle(s,exports,"academy")
+	Outreach.remember(s,shipment,food_sold,food_need)
 	var material_price = (5 if s.security.relations >= 80 and not s.security.war else 4) + phase
 	if Catalog.trade_enabled(s.trade,"exports"):
 		var material_sale = mini(20, maxi(0, int(s.stocks.materials) - Catalog.MATERIAL_RESERVE))
@@ -697,6 +701,9 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	s.report.map_changes.append_array(IslandPeople.moments(source,s))
 	s.report.map_changes.append_array(NeighbourDeals.cues(s))
 	s.report.map_changes.append_array(Solidarity.cues(s))
+	if not shipment.is_empty():
+		var sent = shipment.units>0
+		s.report.map_changes.append(MapChanges.cue("outreach:"+shipment.id,2,"food","port",NeighbourDeals.NAMES[shipment.id],Outreach.NAMES[shipment.choice] if sent or shipment.choice=="keep" else "Груза не хватило",1 if sent else 0,"out" if sent else "stop"))
 	s.report.map_changes.append_array(ResidentRequests.after_turn(s))
 	IslandPeople.record_dreams(s)
 	if not hold_road and s.regions[0].built.roads > source.regions[0].built.roads:

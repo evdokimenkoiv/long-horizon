@@ -111,7 +111,7 @@ static func request(game, v: Node) -> void:
 	v.add_child(game.button("Посмотреть план и стоимость",func(): game.open_utility("plan")))
 
 static func relief_button(game, parent, id: String):
-	var b = game.button(GameText.message(Simulation.Solidarity.TITLE[id])+"  ›",func():
+	var b = game.button(GameText.message(Simulation.Solidarity.title(NeighbourDeals.view(game.session.state,id),id))+"  ›",func():
 		game.selected_partner = id
 		game.open_utility("deals"))
 	b.name = "Relief_"+id
@@ -136,12 +136,12 @@ static func memory(game,banner,s,id,p):
 	var past = HBoxContainer.new()
 	past.alignment = BoxContainer.ALIGNMENT_CENTER
 	banner.add_child(past)
-	past.add_child(ChapterPanel.icon("port" if id=="harbor" else "repair",34))
-	past.add_child(game.label(GameText.format("Ход %d",[p.dream_turn]),14,game.INK))
+	past.add_child(ChapterPanel.icon("food" if r.has("gift_turn") else ("port" if id=="harbor" else "repair"),34))
+	past.add_child(game.label(GameText.format("Ход %d",[r.get("gift_turn",p.get("dream_turn",0))]),14,game.INK))
 	past.add_child(game.label(" → ",18,game.GREEN))
 	past.add_child(ChapterPanel.icon("food" if id=="harbor" else "money",34))
 	past.add_child(game.label(GameText.format("Ход %d",[r.turn]),14,game.INK))
-	var note = game.label(rules.THANKS[id],16,game.INK,true)
+	var note = game.label(rules.thanks(p,id),16,game.INK,true)
 	note.name = "ReliefThanks"
 	banner.add_child(note)
 	var effect = GameText.format("Бесплатных порций · %d",[r.units]) if id=="harbor" else GameText.format("Порций за счёт мастерской · %d",[r.units])
@@ -178,6 +178,8 @@ static func neighbours(game, v: Node) -> void:
 		tabs.add_child(b)
 	var id: String = game.selected_partner
 	var p = NeighbourDeals.view(s,id)
+	if Simulation.Outreach.request(game.session.state)==id or p.has("outreach"):
+		preload("res://ui/outreach_panel.gd").entry(game,v,id)
 	var banner = game.panel(v,Color("e3f0ed") if id == "harbor" else Color("ece8f5"))
 	var loads = NeighbourDeals.progress(s,id)
 	var done = loads == 2
@@ -203,6 +205,7 @@ static func neighbours(game, v: Node) -> void:
 		if p.has("relief"):
 			banner.add_child(game.label(NeighbourDeals.RESULT[id],14,game.MUTED,true))
 	else:
+		if p.has("relief") or Simulation.Outreach.helped(p): memory(game,banner,s,id,p)
 		var wish = "Помоги построить пристань! Семьи смогут приплыть к вам в порт." if id == "harbor" else "Пришли станки! Ученики соберут сеялку для ваших полей."
 		banner.add_child(game.label(wish,16,game.INK,true))
 		ChapterPanel.fact(game,banner,NeighbourDeals.CARGO[id],("✓  ○  " if loads else "○  ○  ")+GameText.message("Две полные поставки материалов" if id == "harbor" else "Две полные поставки станков"))

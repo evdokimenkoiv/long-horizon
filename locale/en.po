@@ -5917,3 +5917,126 @@ msgstr "Trust that turn: %d out of 100"
 
 msgid "Помогли оба соседа"
 msgstr "Both neighbours helped"
+
+msgid "Подарить 6"
+msgstr "Give 6"
+
+msgid "Подарить 12"
+msgstr "Give 12"
+
+msgid "Продать 12"
+msgstr "Sell 12"
+
+msgid "Вы поделились едой в неурожай. Теперь мы привезли продукты вам!"
+msgstr "You shared your food when our crops failed. Now we brought you supplies!"
+
+msgid "Вы накормили нас в неурожай. Теперь мы оплатили еду вашим семьям!"
+msgstr "You fed us when our crops failed. Now we paid for your groceries!"
+
+msgid "Сейчас нет такой просьбы."
+msgstr "This request is no longer available."
+
+msgid "Помогли в неурожай → соседи выручили"
+msgstr "You shared food → your neighbours helped"
+
+msgid "Изменить решение"
+msgstr "Change decision"
+
+msgid "Помощь соседям"
+msgstr "Helping neighbours"
+
+msgid "Продажа еды в неурожай"
+msgstr "Food sale during crop failure"
+
+msgid " · Нужна еда!"
+msgstr " · We need food!"
+
+msgid "В плане %d · дома %d из %d"
+msgstr "Sending %d · home %d of %d"
+
+msgid "Доставлено %d из 12 · доверие %d → %d"
+msgstr "Delivered %d of 12 · trust %d → %d"
+
+msgid "У нас неурожай. Не хватает 12 порций. Поделитесь?"
+msgstr "Our crops failed. We need 12 meals. Can you share?"
+
+msgid "Нашим семьям · %d из %d"
+msgstr "Our families · %d of %d"
+
+msgid "Соседям · %d из %d"
+msgstr "Neighbours · %d of %d"
+
+msgid "Запас дома · %d"
+msgstr "In storage · %d"
+
+msgid "Запас дома · %d → %d"
+msgstr "In storage · %d → %d"
+
+msgid "Дома съедят на %d порций меньше"
+msgstr "Our families will lose %d meals"
+
+msgid "Дома еды на всех не хватает."
+msgstr "Not enough food for everyone at home."
+
+msgid "На следующий ход запасов нет."
+msgstr "No food left for next turn."
+
+msgid "Предприятиям · +%d монет"
+msgstr "Businesses earn %d coins"
+
+msgid "Для всего груза не хватит еды или места на судне."
+msgstr "Only part of the load can go."
+
+msgid "Доверие · %d → %d"
+msgstr "Trust · %d → %d"
+
+msgid "Без помощи после договоров · %d"
+msgstr "After contracts without aid · %d"
+
+msgid "В кризис смогут прислать еду."
+msgstr "They can send food in a crisis."
+
+msgid "В кризис смогут оплатить покупки."
+msgstr "They can pay for groceries in a crisis."
+
+msgid "Для ответной помощи подари хотя бы 6 порций или исполни мечту."
+msgstr "To get help later, give at least 6 meals or fulfil their dream."
+
+msgid "Отменить решение"
+msgstr "Remove decision"
+
+msgid "Еду оставили дома"
+msgstr "Kept the food at home"
+
+msgid "Продажа соседям"
+msgstr "Sale to neighbours"
+
+msgid "Подарок соседям"
+msgstr "Gift to neighbours"
+
+msgid "Погаснут фонари ярмарки."
+msgstr "The fair lanterns will go out."
+
+msgid "Фонарь ярмарки не зажжётся."
+msgstr "The fair lantern will stay dark."
+
+msgid "Сорвётся заказ на еду."
+msgstr "The food order will fall short."
+
+msgid "Для ответной помощи нужно 65 доверия. Выполняй заказы."
+msgstr "Reach 65 trust for help in return. Fill their orders."
+
+msgid "Докупить еду · −%d монет"
+msgstr "Buy food · −%d coins"
+
+msgid "Без закупки · вернуть %d монет"
+msgstr "Skip purchase · save %d coins"
+
+msgid "В казне после хода · %d"
+msgstr "Treasury after turn · %d"
+
+msgid "В план с закупкой"
+msgstr "Plan with purchase"
+
+msgid "Часть груза осталась дома."
+msgstr "Only part of the load went through."

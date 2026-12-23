@@ -7,7 +7,7 @@ const TITLE = {"harbor":"Помогли с пристанью → получил
 
 static func reason(s: Dictionary, id: String) -> String:
 	var p = NeighbourDeals.view(s,id)
-	if not p.has("dream_turn"): return "Сначала помоги соседу исполнить мечту."
+	if not p.has("dream_turn") and not Simulation.Outreach.helped(p): return "Сначала помоги соседу исполнить мечту."
 	if p.has("relief"): return "Сосед уже помог в этой партии."
 	if s.security.war: return "Сначала нужен мир."
 	if s.security.relations < 45: return "Улучши отношения до 45 на переговорах."
@@ -15,17 +15,19 @@ static func reason(s: Dictionary, id: String) -> String:
 	return ""
 
 # Both gaps are measured before relief. A free parcel cannot also earn a voucher.
-static func settle(s: Dictionary, imports: Dictionary, need: int) -> Dictionary:
+static func settle(s: Dictionary, imports: Dictionary, need: int, shipment: Dictionary = {}) -> Dictionary:
 	var stock = mini(need,s.stocks.food)
 	var paid = mini(stock,int(s.households)/2)
-	if need-paid < CRISIS: return {}
+	# Sending supplies cannot create eligibility for rescue or recycle a gift.
+	var original = mini(need,s.stocks.food+shipment.get("units",0))
+	if need-mini(original,int(s.households)/2) < CRISIS: return {}
 	var aid = {}
 	for id in NeighbourDeals.PARTNERS:
-		if reason(s,id): continue
+		if reason(s,id) or id==Simulation.Outreach.partner(s.seed,s.turn): continue
 		var p = NeighbourDeals.view(s,id)
 		var amount = mini(LIMIT,stock-paid)
 		if id == "harbor":
-			amount = mini(need-stock,LIMIT*mini(100,Simulation.factor(s,"imports"))/100)
+			amount = mini(need-original,LIMIT*mini(100,Simulation.factor(s,"imports"))/100)
 		if amount <= 0: continue
 		if id == "harbor":
 			imports.food += amount
@@ -33,6 +35,7 @@ static func settle(s: Dictionary, imports: Dictionary, need: int) -> Dictionary:
 		else:
 			Simulation.move_money(s,"external","households",amount*2,"academy_vouchers")
 		p.relief = {"turn":s.turn+1,"units":amount,"trust":p.reputation,"before":paid,"need":need}
+		if Simulation.Outreach.helped(p): p.relief.gift_turn = p.outreach.turn
 		aid[id] = amount
 	for id in aid:
 		NeighbourDeals.view(s,id).relief.after = paid+aid.get("harbor",0)+aid.get("academy",0)
@@ -49,8 +52,11 @@ static func valid(s: Dictionary) -> bool:
 			if aid.has(id): return false
 			continue
 		var r = p.relief
-		if not p.has("dream_turn") or not r is Dictionary: return false
-		if not r.get("turn") is int or r.turn <= p.dream_turn or r.turn > s.turn: return false
+		if not r is Dictionary: return false
+		if r.has("gift_turn"):
+			if not Simulation.Outreach.helped(p) or r.gift_turn!=p.outreach.turn or not r.gift_turn is int: return false
+		elif not p.has("dream_turn"): return false
+		if not r.get("turn") is int or r.turn <= r.get("gift_turn",p.get("dream_turn",0)) or r.turn > s.turn: return false
 		if not r.get("trust") is int or r.trust < 65 or r.trust > 100: return false
 		if not r.get("units") is int or r.units < 1 or r.units > LIMIT: return false
 		for key in ["before","after","need"]:
@@ -62,8 +68,15 @@ static func valid(s: Dictionary) -> bool:
 			if r.after-r.before != aid.get("harbor",0)+aid.get("academy",0): return false
 	return true
 
+static func title(p: Dictionary,id: String) -> String:
+	return "Помогли в неурожай → соседи выручили" if p.relief.has("gift_turn") else TITLE[id]
+
+static func thanks(p: Dictionary,id: String) -> String:
+	return Simulation.Outreach.RETURN[id] if p.relief.has("gift_turn") else THANKS[id]
+
 static func cues(s: Dictionary) -> Array:
 	var result = []
 	for id in s.report.get("relief",{}):
-		result.append(MapChanges.cue("relief:"+id,0,"port" if id=="harbor" else "money","food",TITLE[id],THANKS[id],1,"in"))
+		var p = NeighbourDeals.view(s,id)
+		result.append(MapChanges.cue("relief:"+id,0,"port" if id=="harbor" else "money","food",title(p,id),thanks(p,id),1,"in"))
 	return result

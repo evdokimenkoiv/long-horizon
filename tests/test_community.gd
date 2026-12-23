@@ -14,9 +14,9 @@ static func order(key: String, cost: int) -> Dictionary:
 static func quiet(g):
 	if not g.state.event.is_empty(): g.queue_command({"type":"event","id":g.state.event.id,"choice":"wait"})
 
-static func opening(seed_id: int) -> GameSession:
+static func opening(seed_id: int, turns = 10) -> GameSession:
 	var g = GameSession.new(seed_id,null,true)
-	for i in 10:
+	for i in range(turns):
 		quiet(g)
 		if i==0: g.queue_command(Catalog.market_road_order(false))
 		if i==1: g.queue_command({"type":"security","action":"food_pact"})
@@ -199,7 +199,66 @@ func solidarity():
 		var sent = Simulation.Solidarity.settle(world,{"food":0},60)
 		check(sent == {"cash":{"academy":12},"food":{"harbor":12},"small":{}}[scenario],"Wrong aid type "+scenario)
 
+func outreach():
+	var rule = Simulation.Outreach
+	for seed_id in [42,43]:
+		var id = rule.partner(seed_id,8)
+		for choice in rule.UNITS:
+			var g = opening(seed_id,8)
+			quiet(g)
+			var before = g.state.duplicate(true)
+			check(g.queue_command(rule.order(id,"half")).is_empty(),"No request")
+			check(g.queue_command(rule.order(id,choice)).is_empty(),"No replacement")
+			check(g.queued.filter(func(c):return c.type=="outreach").size()==1,"Repeated gift")
+			check(GameSession.from_transfer(g.transfer_code())!=null,"Lost planned aid")
+			var forecast = g.forecast()
+			check(forecast.ok and g.state==before,"Preview spent stock")
+			check(g.advance().is_empty() and forecast.planned.report==g.state.report,"Aid forecast mismatch")
+			var r = rule.recent(g.state)
+			print("CRISIS ",seed_id," ",r)
+			check(r.units==rule.UNITS[choice] and r.after==50+rule.TRUST[choice],"Unexpected result")
+			var report = g.state.report
+			check(report.closing.food==report.opening.food+report.command_stock_delta.food+report.imports.food+report.produced.food-report.used.food-report.exports.food,"Food appeared")
+			check(report.exports.food==r.units,"Delivery not counted")
+			check(report.ledger.any(func(e):return e.reason=="crisis_sale" and e.to=="firms" and e.amount==24)==(choice=="sell"),"Sale credited to wrong account")
+			balance(g,before)
+			var saved = GameSession.from_transfer(g.transfer_code())
+			check(saved!=null,"Missing history")
+			check(not g.queue_command(rule.order(id,choice)).is_empty(),"Replayed shipment")
+			shortage(g)
+			check(g.advance().is_empty(),"Followup failed")
+			check(g.state.report.get("relief",{}).has(id)==(choice=="gift"),"History did not affect reciprocity")
+			check(GameSession.from_transfer(g.transfer_code())!=null,"Lost return aid")
+	var protect = opening(42,8)
+	quiet(protect)
+	var cmd = rule.order("harbor","gift")
+	cmd.buy = true
+	check(protect.queue_command(cmd).is_empty() and protect.queue_command(cmd).is_empty(),"Combined plan rejected")
+	check(protect.queued.filter(func(c):return c.type=="market_order").size()==1,"Repeated purchase")
+	var restored = GameSession.from_transfer(protect.transfer_code())
+	check(restored!=null and restored.advance().is_empty(),"Combined save lost")
+	check(restored.state.report.food_sold==60 and restored.state.report.command_spending==30 and restored.state.stocks.food==2,"Purchase risk mismatch")
+	protect.queue_command(rule.order("harbor","keep"))
+	check(not protect.queued.any(func(c):return c.type=="market_order"),"Purchase left behind")
+	protect.queue_command({"type":"market_order"})
+	protect.queue_command(cmd)
+	protect.queue_command(rule.order("harbor","keep"))
+	check(protect.queued.any(func(c):return c.type=="market_order"),"Lost independent purchase")
+	var poor = opening(42,8)
+	quiet(poor)
+	poor.state.stocks.food = 2
+	for region in poor.state.regions: region.farm = 0
+	poor.state.trade = "balanced"
+	poor.queue_command(rule.order("harbor","gift"))
+	check(poor.advance().is_empty(),"Could not settle partial shipment")
+	var receipt = rule.recent(poor.state)
+	check(receipt.units==2 and receipt.after==53 and not rule.helped(poor.state.partner),"Trust for undelivered meals")
+	var bad = poor.state.duplicate(true)
+	bad.partner.outreach.units = 99
+	check(not GameSession.valid_state(bad),"Invalid receipt accepted")
+
 func _initialize():
+	outreach()
 	solidarity()
 	neighbours()
 	for partner in NeighbourDeals.PARTNERS:
