@@ -73,6 +73,8 @@ var ferry_guests = 0
 var ship_offer = false
 var ship_return = false
 var fair_stage = 0
+var fair_lamps = 0
+var fair_ready = false
 var route_target = Button.new()
 var harvest_button = Button.new()
 var sign_button = Button.new()
@@ -356,6 +358,8 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 	ship_return = state.report.get("ship_return",false)
 	fair_stage = state.get("fair_stage",state.get("stable_quarters",0))
 	fair_open = state.has("prosperity_turn")
+	fair_ready = fair_open or Simulation.island_results(state).size() == 3
+	fair_lamps = 3 if fair_open else int(state.get("stable_quarters",0))
 	ferry_guests = state.report.exports.services if state.report.get("ferry_open",false) else 0
 	if state.turn != market_turn or state.seed != market_seed: ship_age = 0.0
 	if is_instance_valid(reason_card) and (state.turn != market_turn or state.seed != market_seed or reason_effect != state.report.get("market_effect",{}) or pending.any(func(c): return c.get("market",false))):
@@ -502,7 +506,7 @@ func _draw() -> void:
 		draw_colored_polygon([center+Vector2(0,-18),center+Vector2(5,1),center+Vector2(-5,1)],DARK)
 		draw_colored_polygon([center+Vector2(0,18),center+Vector2(5,1),center+Vector2(-5,1)],PAPER)
 	draw_region_links(map)
-	if fair_stage > 0: draw_fair(map)
+	if fair_ready or fair_stage > 0: draw_fair(map)
 	if fair_open: draw_ferry(map)
 	if incoming.values().any(func(n): return n > 0) or ship_offer or ship_return or show_partners: draw_cargo_ship(map)
 	if outgoing > 0 or outgoing_food > 0 or outgoing_equipment > 0: draw_export_ship(map)
@@ -796,11 +800,13 @@ func draw_fair(map: Rect2) -> void:
 	draw_rect(Rect2(-21,-1,42,5),DARK)
 	for x in [-19,19]: draw_line(Vector2(x,0),Vector2(x,-23),DARK,3,true)
 	draw_line(Vector2(-20,-23),Vector2(20,-23),DARK,3,true)
-	if fair_stage >= 2:
-		for j in range(5):
-			var lamp = Vector2(-16+8*j,-19+2*sin(j*PI/4))
-			draw_circle(lamp,4,DARK)
-			draw_circle(lamp,3,GOLD)
+	for j in 3:
+		var lamp = Vector2(-13+13*j,-13+2*(j%2))
+		draw_line(lamp-Vector2(0,10),lamp,DARK,1.8,true)
+		if j < fair_lamps: draw_circle(lamp,9,Color(1.0,0.65,0.12,0.35),true,-1,true)
+		draw_circle(lamp,6,DARK,true,-1,true)
+		draw_circle(lamp,4.5,GOLD if j < fair_lamps else Color("678487"),true,-1,true)
+		if j < fair_lamps: draw_circle(lamp,2,Color("ffffdc"),true,-1,true)
 	if fair_stage == 3:
 		draw_colored_polygon([Vector2(-23,-24),Vector2(0,-33),Vector2(23,-24)],Color("ef7058"))
 		for x in [-12,0,12]:

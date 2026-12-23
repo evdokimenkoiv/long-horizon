@@ -2,7 +2,7 @@ class_name IslandGoals
 extends RefCounted
 
 # This view reads completed outcomes, never the currently selected tab or plan.
-const NAMES = {"roads":"Дорога к рынку","power":"Свет в городе","port":"Еда от соседа"}
+const NAMES = {"roads":"Дорога к рынку","power":"Свет в городе","port":"Еда по договору"}
 
 static func progress(s: Dictionary) -> Dictionary:
 	if s.has("chapter"):
@@ -13,7 +13,7 @@ static func progress(s: Dictionary) -> Dictionary:
 	if s.turn >= Simulation.turn_limit(s):
 		return {"title":"Партия завершена","caption":GameText.format("Готово: %d из 3",count),"count":count,"phase":"ended"}
 	if count == 3:
-		return {"title":"Открой ярмарку","caption":GameText.format("Ходов подряд: %d из 3",int(s.get("stable_quarters",0))),"count":int(s.get("stable_quarters",0)),"phase":"stability"}
+		return {"title":"Зажги три фонаря","caption":GameText.format("Ходов подряд: %d из 3",int(s.get("stable_quarters",0))),"count":int(s.get("stable_quarters",0)),"phase":"stability"}
 	return {"title":"Открой ярмарку","caption":GameText.format("Готово: %d из 3",count),"count":count,"phase":"building"}
 
 static func stage(game: GameSession, key: String) -> String:
@@ -68,7 +68,8 @@ static func render(host, parent: VBoxContainer) -> void:
 		return
 	if p.phase == "won":
 		parent.add_child(host.label("Ярмарка открыта!",22,host.GREEN,true))
-		parent.add_child(host.button("Выбрать новую цель",func(): host.open_utility("chapter"),true))
+		parent.add_child(host.button("Итоги и будущее",host.show_epilogue))
+		parent.add_child(host.button("Выбрать новую главу",func(): host.open_utility("chapter"),true))
 		return
 	parent.add_child(host.label("Что удалось сделать" if p.phase == "ended" else "Сначала — дорога, свет и поставки еды.",16,host.INK,true))
 	var achieved = Simulation.island_results(s)
@@ -93,14 +94,83 @@ static func render(host, parent: VBoxContainer) -> void:
 		parent.add_child(results)
 		return
 	parent.add_child(HSeparator.new())
-	parent.add_child(host.label("Затем — три благополучных хода подряд.",16,host.INK,true))
+	parent.add_child(host.label("Затем зажги три фонаря за три удачных хода подряд.",16,host.INK,true))
 	parent.add_child(host.label("Все купили еду. Налогов хватило на счета и помощь семьям. Страна живёт без войны.",15,host.MUTED,true))
 	if p.phase == "stability":
 		parent.add_child(host.label(p.caption,17,host.GREEN,true))
-		parent.add_child(host.label("Если условие нарушено, отсчёт ходов начнётся заново.",14,host.MUTED,true))
+		parent.add_child(host.label(streak_hint(s),15,host.MUTED,true))
 		var issue = "Еда" if s.report.food_sold < s.report.food_need else ("Бюджет" if not Simulation.budget_ready(s.report) else ("Мир" if not s.report.get("peaceful_quarter",not s.security.war) else ""))
 		var b = host.button("Что улучшить сейчас?" if issue else "Вернуться на карту",func():
 			host.close_future()
 			if issue: host.open_prosperity_action(issue),true)
 		b.name = "GoalNextAction"
 		parent.add_child(b)
+
+static func streak_hint(s: Dictionary) -> String:
+	var count = int(s.get("stable_quarters",0))
+	if Simulation.turn_limit(s)-s.turn < 3-count:
+		return "До конца не хватит ходов для ярмарки. Можно улучшить жизнь семей."
+	if not s.has("stable_quarters"): return "Все дела готовы! Первый фонарь можно зажечь со следующего хода."
+	if count == 0:
+		var r = s.report
+		if not r.get("peaceful_quarter",not s.security.war): return "Для фонаря нужен мир. Постройки остались."
+		if not Simulation.budget_ready(r) and r.food_sold < r.food_need: return "Не хватило еды и денег на счета. Проверь рынок и бюджет."
+		return r.get("fair_delay","Проверь еду, бюджет и мир.")
+	return "Ещё один удачный ход — ещё один фонарь. При неудаче серия начнётся заново."
+
+static func coach(host, parent: Node) -> void:
+	var game: GameSession = host.session
+	var s = game.state
+	var port = host.lesson.get("action") == "food_pact" or game.queued.any(func(c): return c.get("action") == "food_pact")
+	var text = ""
+	if host.choosing_road:
+		text = "Сравни бригады. Стоит ли платить за скорость?"
+	elif not game.queued.is_empty():
+		text = "Пока это план. Можно отменить заказ или выполнить его."
+		if game.queued.any(func(c): return c.get("project") == "roads") and host.forecast_result.ok:
+			var r = host.forecast_result.planned.report
+			if host.forecast_result.baseline_available and r.food_sold > host.forecast_result.baseline.report.food_sold and r.food_sold < r.food_need:
+				text = "Купят больше, но хватит не всем. Выполним план?"
+	elif s.turn == 0:
+		text = "Быстрая дорога не добавит покупок. Закажем еду в порту?" if port else "Урожай созрел! Как довезём еду на рынок?"
+	elif s.report.get("pact_food",0) > 0:
+		port = true
+		text = "Еда приплыла! Теперь сравни прилавок и покупки."
+	elif s.report.has("road_effect"):
+		text = "По дороге привезли еду. Проверь, всем ли хватило." if s.regions[0].last_output.food > 0 else "Дорога готова. Проверь, почему нет урожая."
+	elif s.projects.any(func(project): return project.key == "roads"):
+		text = "Дорогу строят. Проведи ещё ход, чтобы увидеть рейс."
+	else: return
+	var row = HBoxContainer.new()
+	row.name = "FirstCoach"
+	parent.add_child(row)
+	row.add_child(PeopleArt.picture(2 if port else 0,Vector2(36,44),true))
+	row.add_child(host.label(text,14,host.INK,true))
+	var skip = host.button("×",func(): host.first_coach = false; host.render())
+	skip.name = "CoachSkip"
+	skip.accessibility_name = TranslationServer.translate("Скрыть подсказку")
+	skip.tooltip_text = skip.accessibility_name
+	skip.custom_minimum_size.x = 48
+	skip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	skip.add_theme_font_size_override("font_size",22)
+	row.add_child(skip)
+
+static func celebrate(host, parent: VBoxContainer) -> void:
+	var photo = TextureRect.new()
+	photo.name = "FairPicture"
+	photo.texture = preload("res://art/intro/v0.35/city.png")
+	photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	photo.custom_minimum_size.y = clampf(host.size.y-260,52,170)
+	photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(photo)
+	if host.map_motion:
+		photo.modulate = Color(0.55,0.55,0.65)
+		photo.create_tween().tween_property(photo,"modulate",Color.WHITE,0.75)
+	parent.add_child(host.label("Три хода в мире. Всем хватило еды, а налоги покрыли счета.",16,host.INK,true))
+	var results = host.button("Итоги и будущее",host.show_epilogue)
+	results.name = "FairResults"
+	parent.add_child(results)
+	var chapter = host.button("Выбрать новую главу",func(): host.open_utility("chapter"),true)
+	chapter.name = "FairChapter"
+	parent.add_child(chapter)

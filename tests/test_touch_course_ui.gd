@@ -258,15 +258,14 @@ func flow(dim: Vector2i, language: String):
 	expect(game.session.state.turn == 1 and game.play_course.step == 5,"Real turn did not lead to result explanation")
 	await snap("course-result")
 	await tap("CourseSkip")
-	# Returning to the app resumes the saved island and offers the course once.
+	# Resuming a played island must not force the introductory tour.
 	game.open_title()
 	var settings = ConfigFile.new()
 	settings.load(GameText.settings_path(path))
 	settings.erase_section("course")
 	settings.save(GameText.settings_path(path))
 	game.continue_from_title(); await frames()
-	expect(is_instance_valid(game.play_course) and game.play_course.step == 0,"First entry did not offer the tour")
-	await tap("CourseSkip")
+	expect(not is_instance_valid(game.play_course) and not game.first_coach,"Resume restarted onboarding")
 	game.open_title(); game.continue_from_title(); await frames()
 	expect(not is_instance_valid(game.play_course) and game.session.state.turn == 1,"Skipped tour repeated or resume lost the island")
 	game.free(); await frames()

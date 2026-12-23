@@ -53,6 +53,17 @@ if ($Tests) {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & $taskGodot --headless --fixed-fps 120 --path $taskRoot --log-file $testLog --script res://tests/test_navigation_edges.gd
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    & $taskGodot --headless --fixed-fps 120 --path $taskRoot --log-file $testLog --script res://tests/test_first_fair.gd
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    # Godot may exit successfully after an assertion in a coroutine.
+    $smokeLog = Join-Path $taskRoot '.local/ui-smoke.log'
+    & $taskGodot --headless --path $taskRoot --fixed-fps 120 --quit-after 2000 --log-file $smokeLog -- --ui-test --save-path=res://.local/45smoke.json
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    $smoke = Get-Content -LiteralPath $smokeLog -Raw
+    foreach ($marker in @('FIRST_MOVES_OK', 'MARKET_DECISIONS_OK', 'UI_TEST_OK')) {
+        if (!$smoke.Contains($marker)) { throw "UI smoke test missing $marker" }
+    }
+    if ($smoke.Contains('SCRIPT ERROR:')) { throw 'UI smoke test script error' }
     & $taskGodot --headless --path $taskRoot --log-file $testLog --script res://tests/test_localization.gd
 } elseif ($Editor) {
     & $taskGodot --path $taskRoot --editor

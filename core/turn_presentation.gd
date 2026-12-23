@@ -18,7 +18,7 @@ static func upcoming(s: Dictionary, orders: Array) -> Array:
 	for project in s.projects:
 		result.append({"kind":project.key,"turns":project.remaining,"planned":false})
 	for order in orders:
-		if order.type == "project": result.append({"kind":order.project,"turns":Catalog.project_terms(order).turns,"planned":true})
+		if order.type == "project": result.append({"kind":order.project,"region":order.region,"turns":Catalog.project_terms(order).turns,"planned":true})
 	if s.has("ship_due"):
 		result.append({"kind":"ship","turns":maxi(0,s.ship_due-s.turn),"planned":false,"waiting":s.security.war})
 	if s.get("study_turns",0) > 0: result.append({"kind":"graduates","turns":s.study_turns,"planned":false})

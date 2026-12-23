@@ -4240,7 +4240,7 @@ msgstr "Your plan is empty. Choices will appear here. You can undo them before e
 msgid "Решения пока в плане. Проверь расходы и сроки. До конца хода выбор можно отменить."
 msgstr "Choices are still in your plan. Check costs and timing. You can undo them before ending the turn."
 
-msgid "«Следующий ход» исполняет весь план. Стройке нужно время. Можно попробовать сейчас или продолжить подсказки."
+msgid "«Выполнить план» исполняет весь план. Стройке нужно время. Можно попробовать сейчас или продолжить подсказки."
 msgstr "Next turn carries out your plan. Building takes time. Try it now, or continue the tour."
 
 msgid "Это результат прошедшего хода. Посмотри на груз, покупки и окна. Нажми изменившуюся отметку, чтобы узнать причину."
@@ -4270,14 +4270,14 @@ msgstr "Cost and result"
 msgid "После следующего хода"
 msgstr "After the next turn"
 
-msgid "Выбери проект, затем нажми «Следующий ход»."
-msgstr "Choose a project, then tap “Next turn”."
+msgid "Выбери проект, затем нажми «Выполнить план»."
+msgstr "Choose a project, then tap “Run plan”."
 
-msgid "Добавлено в план. Нажми «Следующий ход», чтобы выполнить."
-msgstr "Added to the plan. Tap “Next turn” to carry it out."
+msgid "Добавлено в план. Нажми «Выполнить план», чтобы выполнить."
+msgstr "Added to the plan. Tap “Run plan” to carry it out."
 
-msgid "Нажми «Следующий ход», чтобы увидеть результат."
-msgstr "Tap “Next turn” to see the result."
+msgid "Нажми «Выполнить план», чтобы увидеть результат."
+msgstr "Tap “Run plan” to see the result."
 
 msgid "Запасы — с учётом плана. Энергия и услуги — за прошедший ход."
 msgstr "Stocks include your plan. Power and services are from the last turn."
@@ -4486,8 +4486,8 @@ msgstr "Fields grow food. Build a power station in town. Trade with neighbours t
 msgid "Выбери, кто построит дорогу: одна бригада или две. Две быстрее, но дороже. Корзины покажут ожидаемые покупки."
 msgstr "Choose one road crew or two. Two are faster but cost more. Baskets show expected purchases."
 
-msgid "Один ход — три месяца. «Следующий ход» запустит твой план. Стройка займёт несколько ходов."
-msgstr "One turn is three months. “Next turn” puts your plan into action. Building takes several turns."
+msgid "Один ход — три месяца. «Выполнить план» запустит твой план. Стройка займёт несколько ходов."
+msgstr "One turn is three months. “Run plan” puts your plan into action. Building takes several turns."
 
 msgid "Построй дорогу, получи свет и еду от соседа. Затем три мирных хода: все купили еду, налогов хватило на счета и выплаты. Ярмарка открыта!"
 msgstr "Build a road, get power and food from a neighbour. Then keep peace for three turns: everyone buys food and taxes cover bills and support. The fair opens!"
@@ -4903,8 +4903,8 @@ msgstr "Army share of upkeep costs: %d"
 msgid "Все суммы — игровые монеты. Налог предприятий: 10% денег, на которые вырос их кошелёк за производство и торговлю. Заём нужно вернуть."
 msgstr "All amounts are game coins. Business tax takes 10% of the money their wallet gained from production and trade. Loans must be repaid."
 
-msgid "Найди, чего не хватает → выбери помощь → посмотри прогноз → нажми «Следующий ход». До этого план можно изменить. Новые здания работают после постройки и требуют денег на уход."
-msgstr "Find what is missing → choose a response → check the forecast → tap “Next turn”. You can change the plan before then. Buildings work after completion and need money for upkeep."
+msgid "Найди, чего не хватает → выбери помощь → посмотри прогноз → нажми «Выполнить план». До этого план можно изменить. Новые здания работают после постройки и требуют денег на уход."
+msgstr "Find what is missing → choose a response → check the forecast → tap “Run plan”. You can change the plan before then. Buildings work after completion and need money for upkeep."
 
 msgid "Посмотри, как изменился остров. Сравни его будущее с ремонтом и без него."
 msgstr "See how the island changed. Compare its future with and without repairs."
@@ -5145,3 +5145,90 @@ msgstr "Back to the map"
 
 msgid "Посмотри итоги и то, что ждёт остров дальше."
 msgstr "See the results and what lies ahead for the island."
+
+msgid "Зажги три фонаря"
+msgstr "Light three lanterns"
+
+msgid "Еда по договору"
+msgstr "Food from a pact"
+
+msgid "Событие"
+msgstr "Event"
+
+msgid "Пропустить ход"
+msgstr "Skip turn"
+
+msgid "Ответить соседу"
+msgstr "Reply to neighbour"
+
+msgid "Заказать еду"
+msgstr "Order food"
+
+msgid "Выполнить план"
+msgstr "Run plan"
+
+msgid "%d монет · %d х. · отменить"
+msgstr "%d coins · %d turns · cancel"
+
+msgid "До конца не хватит ходов для ярмарки. Можно улучшить жизнь семей."
+msgstr "Too few turns left for the fair. You can still help families."
+
+msgid "Все дела готовы! Первый фонарь можно зажечь со следующего хода."
+msgstr "All tasks done! Light your first lantern next turn."
+
+msgid "Для фонаря нужен мир. Постройки остались."
+msgstr "Lanterns need peace. Your buildings are still here."
+
+msgid "Не хватило еды и денег на счета. Проверь рынок и бюджет."
+msgstr "Food and funds ran short. Check the market and budget."
+
+msgid "Проверь еду, бюджет и мир."
+msgstr "Check food, budget and peace."
+
+msgid "Ещё один удачный ход — ещё один фонарь. При неудаче серия начнётся заново."
+msgstr "Each good turn lights a lantern. A setback resets the streak."
+
+msgid "Сравни бригады. Стоит ли платить за скорость?"
+msgstr "Compare crews. Is it worth paying for speed?"
+
+msgid "Пока это план. Можно отменить заказ или выполнить его."
+msgstr "It’s a plan for now. Cancel the order or run the plan."
+
+msgid "Быстрая дорога не добавит покупок. Закажем еду в порту?"
+msgstr "A faster road won’t help families buy more. Order food at the port?"
+
+msgid "Урожай созрел! Как довезём еду на рынок?"
+msgstr "Harvest time! How do we get food to market?"
+
+msgid "Еда приплыла! Теперь сравни прилавок и покупки."
+msgstr "Food arrived! Compare the stall with what families bought."
+
+msgid "По дороге привезли еду. Проверь, всем ли хватило."
+msgstr "Food arrived by road. Did everyone get enough?"
+
+msgid "Дорогу строят. Проведи ещё ход, чтобы увидеть рейс."
+msgstr "Road work has begun. Take another turn to see the truck."
+
+msgid "Три хода в мире. Всем хватило еды, а налоги покрыли счета."
+msgstr "Three peaceful turns. Everyone had enough food and taxes covered the bills."
+
+msgid "Выбрать новую главу"
+msgstr "Choose a new chapter"
+
+msgid "Скрыть подсказку"
+msgstr "Hide hint"
+
+msgid "Семьи купят еды %d из %d"
+msgstr "Families will buy %d of %d food"
+
+msgid "Отменить договор в плане"
+msgstr "Remove pact from plan"
+
+msgid "Купят больше, но хватит не всем. Выполним план?"
+msgstr "More food, but still not enough. Run the plan?"
+
+msgid "Дорога готова. Проверь, почему нет урожая."
+msgstr "Road ready. Check why there is no harvest."
+
+msgid "Затем зажги три фонаря за три удачных хода подряд."
+msgstr "Then light three lanterns with three good turns in a row."
