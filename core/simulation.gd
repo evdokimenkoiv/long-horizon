@@ -432,7 +432,10 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	var potentials = []
 	# The town's assembly workshop needs opening materials and spare grid power.
 	# Existing production has priority: machinery must not silently starve farms.
-	var assembly_capacity = mini(IslandChapter.workshop_capacity(s),int(opening.materials)/2)
+	var local_capacity = IslandChapter.workshop_capacity(s)
+	var partner_capacity = int(NeighbourDeals.benefit_turns(s,"academy")>0)
+	var workshop_limit = local_capacity+partner_capacity
+	var assembly_capacity = mini(workshop_limit,int(opening.materials)/2)
 	if s.regions[1].industry == 0: assembly_capacity = 0
 	# A road opening this quarter is ready for this quarter's deliveries.
 	var opening_roads = {}
@@ -696,13 +699,15 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		if s.stable_quarters == 3: s.prosperity_turn = s.turn
 		s.report.peaceful_quarter = peaceful_quarter
 	IslandChapter.finish_investment(s)
-	if s.get("chapter",{}).get("cycles",false): s.report.merge({"visitor_fare":fare,"unit_energy":unit_energy,"workshop_capacity":IslandChapter.workshop_capacity(s)})
+	if s.get("chapter",{}).get("cycles",false): s.report.merge({"visitor_fare":fare,"unit_energy":unit_energy})
+	s.report.workshop_capacity = workshop_limit
+	if equipment>local_capacity: s.report.partner_machine = true
 	s.history.append(metrics(s))
 	s.report.map_conditions = applied_shocks
 	s.report.map_changes = MapChanges.build(source,s,map_decisions,applied_shocks,security_events)
 	s.report.map_changes.append_array(IslandChapter.after_turn(s))
 	s.report.map_changes.append_array(IslandPeople.moments(source,s))
-	s.report.map_changes.append_array(NeighbourDeals.cues(s))
+	s.report.map_changes.append_array(NeighbourDeals.cues(s,source))
 	s.report.map_changes.append_array(Solidarity.cues(s))
 	if not shipment.is_empty():
 		var sent = shipment.units>0

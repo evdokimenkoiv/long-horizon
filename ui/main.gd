@@ -26,6 +26,7 @@ const AidPanel = preload("res://ui/outreach_panel.gd")
 var aid_purchase = false
 var aid_choice = "keep"
 var selected_partner = "harbor"
+var deal_page = 0
 var album_page = 1
 var album_year = 0
 var album_maintain = true
@@ -2068,6 +2069,10 @@ func render_security(v: VBoxContainer, view: Dictionary) -> void:
 		var d = Security.ACTIONS[selected_security]
 		var info = panel(v,Color("fff0dc") if selected_security == "campaign" else Color("e4eff8"))
 		info.add_child(label(d.effect,18,INK,true))
+		if selected_security=="campaign":
+			for id in NeighbourDeals.PARTNERS:
+				if NeighbourDeals.benefit_turns(view,id):
+					ChapterPanel.fact(self,info,"fuel" if id=="harbor" else "equipment","Топливо подорожает вдвое" if id=="harbor" else "Цех потеряет помощь мастеров")
 		info.add_child(label(d.detail,15,MUTED,true))
 		var error = session.plan_error(session.proposed_plan({"type":"security","action":selected_security}))
 		var choice = button("Добавить в план",func(): queue({"type":"security","action":selected_security}),true)
@@ -2531,6 +2536,7 @@ func new_world() -> void:
 
 func close_future(clear_history: bool = true) -> void:
 	if clear_history:
+		deal_page = 0
 		utility_history.clear()
 		overlay_kind = ""
 	if not playing and is_instance_valid(title_screen): title_screen.set_process_unhandled_key_input(true)

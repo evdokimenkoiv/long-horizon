@@ -22,7 +22,45 @@ func step(s: Dictionary, orders: Array = []) -> Dictionary:
 	expect(outcome.ok,"Causal scenario could not advance")
 	return outcome.get("state",{})
 
+func check_trade():
+	var s = Simulation.create_world(42)
+	s.regions[1].power = 200
+	s.stocks.fuel = 100
+	s.stocks.materials = 20
+	s.partner = NeighbourDeals.initial()
+	s.academy = NeighbourDeals.initial()
+	for p in [s.partner,s.academy]:
+		p.met = 2
+		p.reputation = 65
+		p.last_delivery = s.turn
+	s.security.relations = 45
+	var with_both = step(s)
+	expect(with_both.report.fuel_price==1 and with_both.report.produced.equipment==6 and with_both.report.get("partner_machine",false),"Partnership did not reach production")
+	expect(with_both.report.used.materials==12,"Free machinery inputs")
+	for id in NeighbourDeals.PARTNERS:
+		var low = s.duplicate(true)
+		NeighbourDeals.view(low,id).reputation = 64
+		var r = step(low).report
+		expect(r.fuel_price==(2 if id=="harbor" else 1),"Wrong partner blocked fuel")
+		expect(r.produced.equipment==(5 if id=="academy" else 6),"Wrong partner blocked assembly")
+		low = s.duplicate(true)
+		low.security.war = true
+		expect(NeighbourDeals.benefit_turns(low,id)==0,"Partners during war")
+		low.security.war = false
+		low.turn = 3
+		expect(NeighbourDeals.benefit_turns(low,id)==0,"Benefit never expired")
+	var cold = s.duplicate(true)
+	cold.security.relations = 44
+	var alone = step(cold)
+	expect(alone.report.fuel_price==2 and alone.report.produced.equipment==5,"Diplomatic threshold ignored")
+	var restored = step(cold,[{"type":"security","action":"talk"}])
+	expect(restored.report.fuel_price==1 and restored.report.produced.equipment==6,"Talks did not restore trade")
+	s.stocks.materials = 10
+	var limited = step(s)
+	expect(limited.report.produced.equipment==5 and not limited.report.has("partner_machine"),"Phantom extra machine")
+
 func run():
+	check_trade()
 	check_factory()
 	check_repairs_and_migration()
 	check_import_events()

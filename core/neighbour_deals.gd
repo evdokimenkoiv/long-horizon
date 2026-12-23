@@ -95,12 +95,29 @@ static func settle(s: Dictionary, exports: Dictionary, partner: String = "harbor
 	if d.left == 0: p.erase("active")
 	return receipt
 
-static func fuel_price(s: Dictionary) -> int:
-	var p = view(s)
-	return 1 if not s.security.war and p.reputation >= 65 and p.met >= 2 and p.last_delivery >= s.turn-2 else 2
+# Benefits are checked at production time, before this turn's deliveries.
+static func benefit_turns(s: Dictionary, id: String) -> int:
+	var p = view(s,id)
+	if s.security.war or s.security.relations < 45 or p.reputation < 65 or p.met < 2: return 0
+	return clampi(p.last_delivery+3-s.turn,0,3)
 
-static func cues(s: Dictionary) -> Array:
+static func fuel_price(s: Dictionary) -> int:
+	return 1 if benefit_turns(s,"harbor") else 2
+
+static func cues(s: Dictionary, before: Dictionary) -> Array:
 	var result = []
+	for id in PARTNERS:
+		var active = benefit_turns(s,id)>0
+		if active == (benefit_turns(before,id)>0): continue
+		var coast = id=="harbor"
+		var note = "Теперь топливо вдвое дешевле." if coast else "Теперь цех может собрать ещё один станок за ход."
+		if not active:
+			if s.security.war: note = "Война остановила торговлю."
+			elif s.security.relations<45: note = "Верни отношения до 45 на переговорах."
+			elif view(s,id).reputation<65: note = "Доверие упало ниже 65. Выполни заказ целиком."
+			else: note = "Прошло три хода. Отправь полный груз снова."
+		var title = NAMES[id] if active else ("Скидка закончилась" if coast else "Мастера уехали")
+		result.append(MapChanges.cue("trade_status:"+id,2 if coast else 1,"port" if coast else "school","fuel" if coast else "equipment",title,note,1 if active else -1))
 	for receipt in s.report.get("contracts",[]):
 		var partner = receipt.get("partner","harbor")
 		var detail = "Полная поставка укрепила доверие. Выручку получили предприятия." if receipt.ok else "Оплачен только доставленный груз. Доверие снизилось."
@@ -111,6 +128,8 @@ static func cues(s: Dictionary) -> Array:
 			result.append(MapChanges.cue("neighbour:"+partner,2 if port else 0,receipt.good,"family" if port else "food",DREAM[partner],RESULT[partner],1))
 		if receipt.get("teaching",0) > 0:
 			result.append(MapChanges.cue("teachers",1,"port","school","Приехали преподаватели","Сосед получил станки. Преподаватели передали навыки городу; выпуск учтёт их на следующем ходу.",1))
+	if s.report.get("partner_machine",false):
+		result.append(MapChanges.cue("partner:machine",1,"school","equipment","Мастера собрали ещё один станок","Соседи помогли в цехе. Хватило и материалов, и электричества.",1))
 	if s.report.get("fuel_price",2) == 1 and s.report.imports.fuel > 0:
 		result.append(MapChanges.cue("partner:fuel",2,"port","fuel","Топливо от партнёра","Недавние выполненные обещания снизили цену топлива для предприятий вдвое.",1))
 	return result

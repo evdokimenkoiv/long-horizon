@@ -66,6 +66,11 @@ func settle():
 	game.render()
 	await frames()
 
+func scenario_for_trade(pair):
+	var copy = GameSession.from_transfer(pair.transfer_code())
+	copy.state.security.relations = 44
+	return copy
+
 func flow(dim: Vector2i, language: String):
 	context = "%dx%d-%s" % [dim.x,dim.y,language]
 	root.size = dim
@@ -87,6 +92,7 @@ func flow(dim: Vector2i, language: String):
 	await frames()
 	await snap("warning")
 	await tap("Visit_harbor")
+	await tap("TradePage_1")
 	await snap("forecast"); scan(game.future_overlay)
 	game.close_future()
 	await tap("AidRequest")
@@ -96,6 +102,7 @@ func flow(dim: Vector2i, language: String):
 	await settle()
 	expect(Simulation.Neighbours.outlook(early.state,"harbor").eta<0,"Gift did not prevent shortage")
 	await tap("Visit_harbor")
+	await tap("TradePage_1")
 	await snap("rescued"); scan(game.future_overlay)
 	game.close_future()
 	var island = sample.opening(42,8)
@@ -155,10 +162,13 @@ func flow(dim: Vector2i, language: String):
 	await snap("half"); scan(game.future_overlay)
 	game.close_future()
 	await tap("Visit_harbor")
+	await tap("TradePage_2")
 	await snap("pier1"); scan(game.future_overlay)
 	game.close_future()
 	await settle()
 	await tap("Visit_harbor")
+	await snap("fuel"); scan(game.future_overlay)
+	await tap("TradePage_2")
 	expect(game.selected_partner=="harbor" and game.find_child("NeighbourScene",true,false).loads==2,"Pier not completed")
 	await snap("pier2"); scan(game.future_overlay)
 	game.close_future()
@@ -178,8 +188,17 @@ func flow(dim: Vector2i, language: String):
 	await tap("Contract_equipment")
 	await settle(); await settle()
 	await tap("Visit_academy")
+	await snap("factory"); scan(game.future_overlay)
+	await tap("TradePage_2")
 	expect(game.find_child("NeighbourScene",true,false).loads==2,"Missing workshop")
 	await snap("workshop2"); scan(game.future_overlay)
+	game.close_future()
+	var falling = scenario_for_trade(pair)
+	falling.save_path = path
+	game.enter_game(falling)
+	await frames()
+	await tap("Visit_academy")
+	await snap("lost"); scan(game.future_overlay)
 	game.close_future()
 	var scenario = preload("res://tests/test_community.gd")
 	var crisis = scenario.friends(42)

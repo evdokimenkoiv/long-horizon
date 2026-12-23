@@ -6109,3 +6109,93 @@ msgstr "They can help if they have money to spare."
 
 msgid "Груз ограничен запасом еды, местом на судне или деньгами покупателя."
 msgstr "Food, cargo space or the buyer’s funds limit this shipment."
+
+msgid "Мастера собрали ещё один станок"
+msgstr "The team built an extra machine"
+
+msgid "Соседи помогли в цехе. Хватило и материалов, и электричества."
+msgstr "Our neighbours helped in the workshop. We had enough materials and power."
+
+msgid "Топливо подорожает вдвое"
+msgstr "Fuel will cost twice as much"
+
+msgid "Цех потеряет помощь мастеров"
+msgstr "The workshop will lose its visiting team"
+
+msgid "При ссоре"
+msgstr "Falling out"
+
+msgid "Начни переговоры · отношения %d/45"
+msgstr "Negotiate · relations %d/45"
+
+msgid "Ещё %d х. · доверие %d"
+msgstr "Turns left: %d · trust %d"
+
+msgid "Обнови льготу полной поставкой"
+msgstr "Deliver a full load to renew"
+
+msgid "Нужны материалы и свет. За полный рейс учителя повышают навыки города."
+msgstr "Requires materials and power. Each full delivery brings teachers to town."
+
+msgid "%d шт. → %d монет за рейс"
+msgstr "%d units → %d coins per trip"
+
+msgid "Два рейса. Платят предприятиям за доставленное. Льгота на 3 хода при доверии от 65 и отношениях от 45."
+msgstr "Two trips. Firms earn per unit delivered. Benefit lasts 3 turns with 65+ trust and 45+ relations."
+
+msgid "Сейчас"
+msgstr "Now"
+
+msgid "С партнёром"
+msgstr "With partner"
+
+msgid "1 монета"
+msgstr "1 coin"
+
+msgid "2 монеты"
+msgstr "2 coins"
+
+msgid "До %d шт."
+msgstr "Up to %d"
+
+msgid "Полные рейсы %d/2 · доверие %d"
+msgstr "Full loads %d/2 · trust %d"
+
+msgid "Доверие %d/65 · нужен полный рейс"
+msgstr "Trust %d/65 · deliver a full load"
+
+msgid "Цена за топливо"
+msgstr "Fuel price per unit"
+
+msgid "Станков за ход"
+msgstr "Machines per turn"
+
+msgid "За прошлый ход сэкономили: %d"
+msgstr "Coins saved last turn: %d"
+
+msgid "За прошлый ход +1 станок"
+msgstr "Built an extra machine last turn"
+
+msgid "Теперь топливо вдвое дешевле."
+msgstr "Fuel now costs half as much."
+
+msgid "Теперь цех может собрать ещё один станок за ход."
+msgstr "The workshop can build one more machine per turn."
+
+msgid "Война остановила торговлю."
+msgstr "War stopped trade."
+
+msgid "Верни отношения до 45 на переговорах."
+msgstr "Negotiate to restore relations to 45."
+
+msgid "Доверие упало ниже 65. Выполни заказ целиком."
+msgstr "Trust fell below 65. Deliver a full load."
+
+msgid "Прошло три хода. Отправь полный груз снова."
+msgstr "Three turns passed. Send another full load."
+
+msgid "Скидка закончилась"
+msgstr "Discount ended"
+
+msgid "Мастера уехали"
+msgstr "The workshop team left"

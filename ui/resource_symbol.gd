@@ -10,6 +10,11 @@ func _draw() -> void:
 	var c = size / 2
 	draw_circle(c, 15, tint.lightened(0.8))
 	match kind:
+		"coin":
+			draw_circle(c,13,tint.darkened(.22),true,-1,true)
+			draw_circle(c,11,tint,true,-1,true)
+			draw_arc(c,8,PI,1.5*PI,12,Color("fff6cb"),2,true)
+			draw_line(c+Vector2(0,-5),c+Vector2(0,5),Color("fff6cb"),3,true)
 		"food":
 			draw_line(c+Vector2(0,10),c-Vector2(0,10),tint,2,true)
 			for y in [-6,0,6]:

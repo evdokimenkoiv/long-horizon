@@ -24,6 +24,7 @@ var outreach = {}
 var relief = {}
 var partner_routes: Array = []
 var partner_pins = [Button.new(),Button.new()]
+var trade_active = [false,false]
 var neighbour_eta = [-1,-1]
 var partner_steps = [0,0]
 var partner_new = [false,false]
@@ -397,6 +398,7 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 		news = IslandPeople.news_dream(state)
 	for i in 2:
 		var id = NeighbourDeals.PARTNERS[i]
+		trade_active[i] = NeighbourDeals.benefit_turns(state,id)>0
 		neighbour_eta[i] = Simulation.Neighbours.outlook(state,id).eta if state.has("neighbours") else -1
 		partner_steps[i] = NeighbourDeals.progress(state,id)
 		partner_new[i] = NeighbourDeals.view(state,id).get("dream_turn",-1) == state.turn
@@ -757,8 +759,8 @@ func draw_partner_routes(map: Rect2) -> void:
 		var color = Color("26766c") if i == 0 else Color("736096")
 		draw_circle(target+Vector2(0,3),19,color,true,-1,true)
 		draw_circle(target,19,PAPER,true,-1,true)
-		var finished = partner_steps[i] == 2
-		var art = ("port" if i == 0 else "repair") if finished else ("market" if i == 0 else "school")
+		if trade_active[i]: draw_arc(target,19,0,TAU,32,GOLD,4,true)
+		var art = "port" if i == 0 else "repair"
 		draw_texture_rect(GameArt.get_icon(art),Rect2(target-Vector2(13,13),Vector2(26,26)),false)
 		for j in 2:
 			var dot = target+Vector2(j*10-5,16)

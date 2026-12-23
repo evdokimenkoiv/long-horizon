@@ -62,7 +62,7 @@ static func fact(game, v: Node, good: String, text: String, done: bool = false) 
 	row.add_child(game.label(text,16,game.GREEN if done else game.INK,true))
 	if done: row.add_child(game.label("✓",20,game.GREEN))
 
-static func choose(game, v: Node, title: String, cmd: Dictionary, name: String) -> void:
+static func choose(game, v: Node, title: String, cmd: Dictionary, name: String) -> Button:
 	var error: String = game.session.plan_error(game.session.proposed_plan(cmd))
 	var b = game.button(title,func():
 		game.close_future()
@@ -72,6 +72,7 @@ static func choose(game, v: Node, title: String, cmd: Dictionary, name: String) 
 	b.disabled = not error.is_empty()
 	v.add_child(b)
 	if error: v.add_child(game.label(error,14,game.MUTED,true))
+	return b
 
 static func render(game, v: Node) -> void:
 	var s: Dictionary = game.session.preview()

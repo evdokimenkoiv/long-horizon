@@ -113,6 +113,7 @@ static func request(game, v: Node) -> void:
 static func relief_button(game, parent, id: String):
 	var b = game.button(GameText.message(Simulation.Solidarity.title(NeighbourDeals.view(game.session.state,id),id))+"  ›",func():
 		game.selected_partner = id
+		game.deal_page = 2
 		game.open_utility("deals"))
 	b.name = "Relief_"+id
 	b.icon = GameArt.get_icon("port" if id == "harbor" else "repair")
@@ -178,9 +179,22 @@ static func neighbours(game, v: Node) -> void:
 		tabs.add_child(b)
 	var id: String = game.selected_partner
 	var p = NeighbourDeals.view(s,id)
-	preload("res://ui/neighbour_outlook.gd").render(game,v,s,id)
-	if Simulation.Outreach.request(game.session.state)==id or p.has("outreach"):
-		preload("res://ui/outreach_panel.gd").entry(game,v,id)
+	var pages = HBoxContainer.new()
+	v.add_child(pages)
+	for i in 3:
+		var page = i
+		var b = game.button(["Торговля","Еда","Мечта"][i],func(): game.deal_page = page; game.open_utility("deals",false),game.deal_page==i)
+		b.name = "TradePage_"+str(page)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pages.add_child(b)
+	if game.deal_page==1:
+		preload("res://ui/neighbour_outlook.gd").render(game,v,s,id)
+		if Simulation.Outreach.request(game.session.state)==id or p.has("outreach"):
+			preload("res://ui/outreach_panel.gd").entry(game,v,id)
+		return
+	if game.deal_page==0:
+		trade(game,v,s,id,p)
+		return
 	var banner = game.panel(v,Color("e3f0ed") if id == "harbor" else Color("ece8f5"))
 	var loads = NeighbourDeals.progress(s,id)
 	var done = loads == 2
@@ -212,6 +226,57 @@ static func neighbours(game, v: Node) -> void:
 		ChapterPanel.fact(game,banner,NeighbourDeals.CARGO[id],("✓  ○  " if loads else "○  ○  ")+GameText.message("Две полные поставки материалов" if id == "harbor" else "Две полные поставки станков"))
 		if not p.history.is_empty() and not p.history.back().ok and p.history.back().id == NeighbourDeals.CARGO[id]:
 			banner.add_child(game.label("Война остановила рейс" if p.history.back().war else "Груза не хватило",15,game.WARNING_INK,true))
+
+static func trade(game,v,s,id,p):
+	var coast = id=="harbor"
+	var turns = NeighbourDeals.benefit_turns(s,id)
+	var card = game.panel(v,Color("def2ec") if turns else Color("fff1d2"))
+	card.name = "TradeBenefit"
+	var cap = IslandChapter.workshop_capacity(s)
+	ChapterPanel.fact(game,card,"fuel" if coast else "equipment","Цена за топливо" if coast else "Станков за ход",turns>0)
+	var split = HBoxContainer.new()
+	card.add_child(split)
+	for together in [true,false]:
+		var cell = VBoxContainer.new()
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		split.add_child(cell)
+		var now = together==(turns>0)
+		var caption = "Сейчас" if now else ("С партнёром" if together else "При ссоре")
+		var title = game.label(caption,14,game.INK,true)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cell.add_child(title)
+		var price = 1 if together else 2
+		var amount = GameText.message("1 монета" if together else "2 монеты") if coast else GameText.format("До %d шт.",[cap+int(together)])
+		var value = game.label(amount,18,game.GREEN if together else game.WARNING_INK,true)
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cell.add_child(value)
+		var icons = HBoxContainer.new()
+		icons.alignment = BoxContainer.ALIGNMENT_CENTER
+		icons.add_theme_constant_override("separation",-1)
+		cell.add_child(icons)
+		for n in range(price if coast else cap+int(together)):
+			var icon = ChapterPanel.icon("coin" if coast else "equipment",18)
+			var slot = Control.new()
+			slot.custom_minimum_size = Vector2(18,18)
+			slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			icons.add_child(slot)
+			slot.add_child(icon)
+			icon.scale = Vector2(.55,.55)
+	var hint = GameText.format("Полные рейсы %d/2 · доверие %d",[mini(2,p.met),p.reputation])
+	if s.security.war: hint = GameText.message("Сначала нужен мир.")
+	elif s.security.relations<45: hint = GameText.format("Начни переговоры · отношения %d/45",[s.security.relations])
+	elif turns: hint = GameText.format("Ещё %d х. · доверие %d",[turns,p.reputation])
+	elif p.met>=2 and p.reputation<65: hint = GameText.format("Доверие %d/65 · нужен полный рейс",[p.reputation])
+	elif p.met>=2 and p.reputation>=65: hint = GameText.message("Обнови льготу полной поставкой")
+	card.add_child(game.label(hint,15,game.INK,true))
+	if not coast: card.add_child(game.label("Нужны материалы и свет. За полный рейс учителя повышают навыки города.",14,game.MUTED,true))
+	if coast and s.report.get("fuel_price",2)==1 and s.report.imports.fuel>0:
+		card.add_child(game.label(GameText.format("За прошлый ход сэкономили: %d",[s.report.imports.fuel]),14,game.GREEN,true))
+	if not coast and s.report.get("partner_machine",false):
+		card.add_child(game.label("За прошлый ход +1 станок",14,game.GREEN,true))
+	if Simulation.Outreach.request(game.session.state)==id:
+		preload("res://ui/outreach_panel.gd").entry(game,v,id)
+	var done = NeighbourDeals.progress(s,id)==2
 	if p.has("active"):
 		var d: Dictionary = p.active
 		ChapterPanel.fact(game,v,d.good,GameText.message(d.name)+" · "+GameText.format("Осталось рейсов: %d",[d.left]))
@@ -221,13 +286,11 @@ static func neighbours(game, v: Node) -> void:
 		if not done and id == "harbor": choices.reverse()
 		for key in choices:
 			var d = NeighbourDeals.terms(s,key,id)
-			ChapterPanel.fact(game,v,d.good,d.name)
-			ChapterPanel.choose(game,v,GameText.format("%d за ход · по %d монеты",[d.units,d.price]),{"type":"contract","value":key,"partner":id},"Contract_"+key)
-	ChapterPanel.fact(game,v,"flag",GameText.format("Доверие %d",[p.reputation]),p.reputation >= 65)
-	if id == "harbor":
-		v.add_child(game.label("Топливо по 1 вместо 2: доверие от 65 и полная поставка за последние 3 хода." if NeighbourDeals.fuel_price(s) == 1 else "Две полные поставки укрепят доверие. Затем поддерживай торговлю: скидка действует 3 хода.",14,game.MUTED,true))
-	else:
-		v.add_child(game.label("Полный груз → преподаватели → +2 навыка в городе. Первый эффект в выпуске — на следующий ход.",14,game.MUTED,true))
+			var title = GameText.message(d.name)+"\n"+GameText.format("%d шт. → %d монет за рейс",[d.units,d.units*d.price])
+			var offer = ChapterPanel.choose(game,v,title,{"type":"contract","value":key,"partner":id},"Contract_"+key)
+			offer.icon = GameArt.get_icon({"food":"roads","materials":"work","equipment":"repair"}[d.good])
+			offer.expand_icon = true
+			offer.add_theme_constant_override("icon_max_width",32)
 	if not p.history.is_empty():
 		var row = HBoxContainer.new()
 		v.add_child(row)
@@ -237,4 +300,4 @@ static func neighbours(game, v: Node) -> void:
 			b.custom_minimum_size.x = 44
 			b.accessibility_name = GameText.message("Обещание выполнено" if r.ok else "Груза не хватило")
 			row.add_child(b)
-	v.add_child(game.label("Сначала покупки жителей и резерв. Две поставки; оплачивается только доставленное. Выручка — предприятиям.",14,game.MUTED,true))
+	v.add_child(game.label("Два рейса. Платят предприятиям за доставленное. Льгота на 3 хода при доверии от 65 и отношениях от 45.",14,game.MUTED,true))
