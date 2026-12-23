@@ -1326,6 +1326,7 @@ func turn_action() -> void:
 
 func plan_line(c: Dictionary) -> String:
 	match c.type:
+		"community": return GameText.message(Simulation.Community.NAMES[c.value])+" (−%d)" % c.cost
 		"resident_request": return GameText.message("Помочь жителю" if c.choice == "accept" else "Отказаться от просьбы")
 		"island_goal": return GameText.message(IslandChapter.GOALS[c.value])
 		"chapter_choice": return GameText.message(ChapterPanel.CHOICE_NAMES[c.choice])
@@ -1357,8 +1358,8 @@ func render_plan(v: VBoxContainer) -> void:
 		for i in range(session.queued.size()):
 			var order = session.queued[i]
 			v.add_child(label(GameText.format("%d.  %s", [i+1,plan_line(order)]),16,INK,true))
-			if order.type == "project" or order.get("action") == "food_pact":
-				v.add_child(button("Снять стройку" if order.type == "project" else "Отменить договор в плане",func():
+			if order.type in ["project","community"] or order.get("action") == "food_pact":
+				v.add_child(button("Снять стройку" if order.type in ["project","community"] else "Отменить договор в плане",func():
 					var rest = session.queued.duplicate()
 					rest.erase(order)
 					var reason = session.plan_error(rest)
@@ -1614,6 +1615,7 @@ func open_utility(kind: String, remember: bool = true) -> void:
 	titles.merge({"request":"Просьба жителя","replay":"А если иначе?","compare":"Два пути острова","future":"Мой остров","future_why":"Почему жизнь изменилась?","future_rules":"Что учитывает прогноз?"})
 	if kind in ["routes","route_detail"]: titles[kind] = "Пути к ярмарке"
 	if kind == "answer": titles.answer = "Событие"
+	if kind == "community": titles.community = "Две мечты"
 	if kind == "film": titles.film = "Фильм об острове"
 	if kind == "celebration": titles.celebration = "Ярмарка открыта!"
 	if kind == "licenses": titles.licenses = "Лицензии"
@@ -1677,6 +1679,12 @@ func open_utility(kind: String, remember: bool = true) -> void:
 		v.minimum_size_changed.connect(func(): resize_overlay.call_deferred(chapter_id))
 		ChapterPanel.render(self,v)
 		resize_overlay.call_deferred(chapter_id)
+		return
+	if kind == "community":
+		var pair_id = future_overlay.get_instance_id()
+		v.minimum_size_changed.connect(func(): resize_overlay.call_deferred(pair_id))
+		preload("res://ui/community_panel.gd").render(self,v)
+		resize_overlay.call_deferred(pair_id)
 		return
 	if kind == "people":
 		ChapterPanel.people(self,v)
@@ -1837,8 +1845,9 @@ func size_utility_card(card: Control, kind: String) -> void:
 		height = size.y-24
 	if kind in ["future_why","future_rules"]:
 		height = minf(650,size.y-24)
+	if kind == "community": height = minf(760,size.y-24)
 	if kind == "deals": height = minf(610,size.y-24)
-	if kind in ["request","routes","route_detail","chapter"]:
+	if kind in ["request","routes","route_detail","chapter","community"]:
 		var scroll = card.find_child("SheetScroll",true,false)
 		if scroll and scroll.get_child_count():
 			height = minf(size.y-24,card.get_combined_minimum_size().y + scroll.get_child(0).get_combined_minimum_size().y - scroll.get_combined_minimum_size().y)

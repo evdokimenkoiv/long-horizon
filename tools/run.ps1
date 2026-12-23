@@ -23,6 +23,8 @@ if ($Tests) {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & $taskGodot --headless --path $taskRoot --log-file $testLog --script res://tests/test_fair.gd
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    & $taskGodot --headless --path $taskRoot --log-file $testLog --script res://tests/test_community.gd
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & $taskGodot --headless --path $taskRoot --log-file $testLog --script res://tests/test_new_chapter.gd
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & $taskGodot --headless --path $taskRoot --log-file $testLog --script res://tests/test_island_life.gd

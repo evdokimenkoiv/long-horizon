@@ -32,7 +32,11 @@ static func strip(game, parent: Node) -> void:
 	b.name = "ChapterOpen"
 	b.text = GameText.message(title)+"  ›"
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	parent.add_child(b)
+	var row = HBoxContainer.new()
+	parent.add_child(row)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(b)
+	preload("res://ui/community_panel.gd").entry(game,row)
 	if s.get("chapter",{}).get("cycles",false) and s.turn < Simulation.turn_limit(s):
 		var signal_line = game.label(outlook(s),15,game.WARNING_INK if IslandChapter.cycle(s,1)<0 else game.INK,true)
 		signal_line.name = "CycleOutlook"

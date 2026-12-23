@@ -13,6 +13,7 @@ var resident_names = IslandPeople.NAMES.duplicate()
 var resident_button = Button.new()
 const Street = preload("res://ui/island_street.gd")
 var life = {}
+var community = {}
 var street_time = 0.0
 var read_only = false
 var resident_request: Dictionary = {}
@@ -350,6 +351,7 @@ func portrait_owner() -> int:
 
 func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 	life = Street.view(state)
+	community = state.get("community",{})
 	var advanced = market_turn >= 0 and state.seed == market_seed and state.turn == market_turn+1
 	if state.turn != market_turn or state.seed != market_seed:
 		street_time = 0.0
@@ -576,6 +578,7 @@ func _draw() -> void:
 		var extent = Vector2(52,40)*clampf(map.size.x/700,0.65,1.4)
 		draw_texture_rect(GameArt.get_icon("repair"),Rect2(map.position+map.size*SITES[1].repair-extent*.5,extent),false)
 	draw_landmark(map)
+	if not community.is_empty() and not road_preview: draw_community(map)
 	if sign_button.visible and not sign_info.is_empty(): draw_sign(map)
 	if show_harvest:
 		var farm = map.position + map.size*ROADS[0][0]
@@ -738,6 +741,29 @@ func draw_partner_routes(map: Rect2) -> void:
 		else:
 			draw_line(target-Vector2(6,6),target+Vector2(6,6),Color("963c27"),3,true)
 			draw_line(target+Vector2(-6,6),target+Vector2(6,-6),Color("963c27"),3,true)
+
+func draw_community(map: Rect2):
+	var zoom = clampf(map.size.x/420,.83,1.55)
+	if community.has("clinic"):
+		# The mobile clinic parks beside the fields.
+		draw_set_transform(map.position+map.size*Vector2(.33,.31),0,Vector2.ONE*zoom)
+		draw_rect(Rect2(-14,-10,21,17),DARK)
+		draw_rect(Rect2(-12,-8,17,13),PAPER)
+		draw_rect(Rect2(7,-4,8,11),DARK)
+		draw_rect(Rect2(8,-2,5,5),Color("7cd8dd"))
+		for dx in [-8,10]:
+			draw_circle(Vector2(dx,7),4,DARK,true,-1,true)
+			draw_circle(Vector2(dx,7),1.6,PAPER,true,-1,true)
+		draw_line(Vector2(-4,-7),Vector2(-4,3),Color("118468"),3,true)
+		draw_line(Vector2(-9,-2),Vector2(1,-2),Color("118468"),3,true)
+	if community.has("classes"):
+		draw_set_transform(map.position+map.size*Vector2(.81,.22),0,Vector2.ONE*zoom)
+		draw_circle(Vector2.ZERO,14,DARK,true,-1,true)
+		draw_circle(Vector2(0,-5),5,GOLD,true,-1,true)
+		draw_circle(Vector2(2,-7),4,DARK,true,-1,true)
+		for d in [-1,1]:
+			draw_colored_polygon([Vector2(d,2),Vector2(10*d,-1),Vector2(10*d,6),Vector2(d,9)],PAPER)
+	draw_set_transform(Vector2.ZERO)
 
 func draw_landmark(map: Rect2) -> void:
 	if not reaction.SITES.has(landmark): return

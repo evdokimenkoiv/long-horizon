@@ -29,6 +29,7 @@ static func render(host, parent: VBoxContainer) -> void:
 		1:
 			if not ResidentRequests.active(host.session.state).is_empty(): add(host,grid,"Просьба жителя","CountryRequest",func(): host.open_utility("request"))
 			add(host,grid,"Жители острова","CountryPeople",func(): host.open_utility("people"))
+			if host.session.state.has("prosperity_turn"): add(host,grid,"Две мечты","CountryPair",func(): host.open_utility("community"))
 			add(host,grid,"История и будущее","CountryAlbum",host.show_epilogue)
 			if not host.session.journal.moments.is_empty(): add(host,grid,"А если иначе?","CountryReplay",func(): host.open_utility("replay"))
 			if host.session.state.has("chapter") or IslandChapter.available(host.session.state): add(host,grid,"Новая глава","CountryChapter",func(): host.open_utility("chapter"))

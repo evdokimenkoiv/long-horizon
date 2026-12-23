@@ -284,7 +284,7 @@ static func valid_state(s) -> bool:
 			if not r.built is Dictionary or not r.get("extra_energy") is int or r.extra_energy < 0: return false
 			for key in Catalog.PROJECTS:
 				if not r.built.get(key) is int or r.built[key] < 0 or r.built[key] > 10000: return false
-	if not IslandPeople.valid_dreams(s): return false
+	if not IslandPeople.valid_dreams(s) or not Simulation.Community.valid(s): return false
 	for key in ["projects", "shocks", "seen", "history", "log"]:
 		if not s.get(key) is Array or s[key].size() > 200:
 			return false

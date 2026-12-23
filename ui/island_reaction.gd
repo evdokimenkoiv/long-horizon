@@ -38,6 +38,8 @@ static func choose(s: Dictionary, old_lamps: int, old_guests: int) -> Dictionary
 	var cues = r.get("map_changes",[])
 	for item in cues:
 		if item.id.begins_with("request:"): return beat(item.place,item.effect)
+	for item in cues:
+		if item.id.begins_with("decision:community:"): return beat(item.place,item.effect)
 	if r.has("market_effect"):
 		if r.market_effect.difference > 0: return beat(0,"food")
 		if r.food_sold < r.food_need:

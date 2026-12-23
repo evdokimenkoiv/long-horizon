@@ -1,6 +1,8 @@
 class_name Simulation
 extends RefCounted
 
+const Community = preload("res://core/community.gd")
+
 const Security = preload("res://core/security.gd")
 const MarketFeedback = preload("res://core/market_feedback.gd")
 const Grid = preload("res://core/regional_grid.gd")
@@ -114,6 +116,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 	if not c.get("turn") is int or c.turn != int(s.turn):
 		return "Команда относится к другому кварталу."
 	match c.get("type", ""):
+		"community": return Community.fund(s,c.get("value"),c.get("cost"))
 		"island_goal": return IslandChapter.choose(s,c.get("value"))
 		"chapter_choice": return IslandChapter.respond(s,c.get("choice"))
 		"resident_request": return ResidentRequests.respond(s,c.get("choice"))
@@ -221,6 +224,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 				s.debt -= c.amount
 				move_money(s, "treasury", "external", c.amount, "repayment")
 		"security":
+			if c.get("action") == "campaign" and Community.planned(s): return "Сначала нужен мир."
 			var error = Security.validate(s,c.get("action"))
 			if not error.is_empty(): return error
 			var d = Security.ACTIONS[c.action]
@@ -606,6 +610,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 			active.append(shock)
 	s.shocks = active
 	s.turn += 1
+	Community.finish(s)
 	var settled_sign = {}
 	if s.has("sign") and s.sign.due < s.turn:
 		settled_sign = s.sign

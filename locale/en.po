@@ -5718,3 +5718,121 @@ msgstr "We need guests and room for locals."
 
 msgid "Диплом"
 msgstr "Degree"
+
+msgid "Выездная клиника"
+msgstr "Mobile clinic"
+
+msgid "Вечерние курсы"
+msgstr "Evening classes"
+
+msgid "На полях станет на 6 мест больше для услуг."
+msgstr "Service capacity in the fields rises by 6."
+
+msgid "Во всех районах навыки вырастут на 8, до 100."
+msgstr "Skills rise by 8 in each region, up to 100."
+
+msgid "Сначала открой ярмарку."
+msgstr "Open the fair first."
+
+msgid "Этот проект уже оплачен."
+msgstr "Already funded."
+
+msgid "За ход можно открыть только один проект."
+msgstr "Open one project per turn."
+
+msgid "В казне пока не хватает монет."
+msgstr "Not enough coins in the treasury yet."
+
+msgid "Цена изменилась. Выбери проект снова."
+msgstr "The price changed. Pick the project again."
+
+msgid "Хочу, чтобы врач приезжал на поля."
+msgstr "I wish a doctor could visit the fields."
+
+msgid "Хочу учить взрослых после работы."
+msgstr "I want to teach adults after work."
+
+msgid "Врач теперь приезжает к нам на поля!"
+msgstr "A doctor now visits our fields!"
+
+msgid "Вечером за парты садятся родители!"
+msgstr "Parents now come to evening classes!"
+
+msgid "Две мечты"
+msgstr "Two dreams"
+
+msgid "Ещё одна мечта"
+msgstr "One more dream"
+
+msgid "Обе мечты сбылись!"
+msgstr "Both dreams came true!"
+
+msgid "Мечта в плане"
+msgstr "Dream planned"
+
+msgid "Сосед поможет!"
+msgstr "Partner ready!"
+
+msgid "Свободно в казне · %d"
+msgstr "Coins available · %d"
+
+msgid "Изменить план"
+msgstr "Edit plan"
+
+msgid "%s платит 30. Тебе осталось 15."
+msgstr "%s covers 30. You pay 15."
+
+msgid "Выбери первую. Вторую можно открыть позже."
+msgstr "Pick one first. You can open the other later."
+
+msgid "Заплати 45 сам или заручись поддержкой соседа."
+msgstr "Pay 45 yourself or get help from a neighbour."
+
+msgid "%s помог на 30 монет"
+msgstr "%s contributed 30 coins"
+
+msgid "Не хватает монет · %d"
+msgstr "Coins needed · %d"
+
+msgid "Содержание с нового хода · по 2 монеты"
+msgstr "Upkeep from next turn · 2 coins each"
+
+msgid "Как получить 30 монет от соседа"
+msgstr "How to get 30 coins towards the second project"
+
+msgid "Один сосед · две полные поставки · доверие от 65. Считаем с хода первой стройки."
+msgstr "One neighbour · two full deliveries · trust of 65+. Count from the first project turn."
+
+
+msgid "Улучши отношения до 45 на переговорах."
+msgstr "Use talks to raise relations to 45."
+
+msgid "До конца мало времени для нового договора и стройки."
+msgstr "Too late for a new deal followed by another project."
+
+msgid "Заказы соседей"
+msgstr "Neighbour orders"
+
+msgid "Услуги на полях +6"
+msgstr "Field service capacity +6"
+
+msgid "Навыки везде +8 (до 100)"
+msgstr "All skills +8 (up to 100)"
+
+msgid "Содержание двух проектов · 4 монеты за ход"
+msgstr "Upkeep for both · 4 coins per turn"
+
+msgid "Проверить бюджет"
+msgstr "Check budget"
+
+msgid "Доверие %d"
+msgstr "Trust %d"
+
+msgid "После оплаты останется %d. Малый запас!"
+msgstr "Only %d coins left after payment!"
+
+msgid "После оплаты останется %d."
+msgstr "After payment you’ll have %d coins."
+
+msgid "В казне меньше 30 монет. Пополни запас."
+msgstr "Under 30 coins left. Rebuild your reserves."

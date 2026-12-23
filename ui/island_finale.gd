@@ -34,10 +34,13 @@ static func storyboard(session) -> Array:
 	for m in session.journal.moments:
 		if m.after.turn >= s.turn or m.after.turn <= start.turn: continue
 		for c in m.commands:
-			if c.type == "project" and priority < 3:
+			if c.type == "community":
+				best = shot(m.after,Simulation.Community.NAMES[c.value],Simulation.Community.IDS.find(c.value),"school" if c.value=="classes" else "family")
+				priority = 4
+			elif c.type == "project" and priority < 3:
 				best = shot(m.after,Catalog.PROJECTS[c.project].name,c.region,c.project)
 				priority = 2
-			elif c.type == "chapter_choice" and c.choice in ["lab","bridges","greenhouse","workshop"]:
+			elif priority < 4 and c.type == "chapter_choice" and c.choice in ["lab","bridges","greenhouse","workshop"]:
 				var name = {"lab":"Лаборатория","greenhouse":"Теплица","bridges":"Ремонт мостов","workshop":"Мастерская"}[c.choice]
 				best = shot(m.after,name,focus,c.choice)
 				priority = 3
@@ -61,6 +64,9 @@ static func storyboard(session) -> Array:
 	if IslandPeople.achieved(s,focus) > 0 and not life.quiet:
 		final.icon = "dream"
 		final.title = IslandPeople.dream_line(s,focus)
+	if Simulation.Community.count_done(s)==2 and not life.quiet:
+		final.title = "Обе мечты сбылись!"
+		final.pair = true
 	if s.turn > start.turn: result.append(final)
 	else: result[0] = final
 	return result
@@ -187,7 +193,16 @@ func _draw():
 		draw_set_transform(Vector2(size.x/2,horizon),0,Vector2.ONE*z)
 		Street.household(self,scene.family,scene.who,Vector2(-107,52),t)
 		draw_set_transform(Vector2.ZERO)
-	if pictured == "dream" and depth >= 120:
+	if scene.get("pair",false) and depth>=120:
+		var at = Vector2(size.x/2,size.y-40*z)
+		draw_line(at-Vector2(45*z,0),at+Vector2(45*z,0),Street.SUN,4*z,true)
+		for j in 2:
+			var p = at+Vector2((j*2-1)*42*z,0)
+			draw_circle(p,26*z,Street.INK,true,-1,true)
+			draw_circle(p,24*z,Street.CREAM,true,-1,true)
+			draw_texture_rect(PeopleArt.texture(j,true),Rect2(p-Vector2.ONE*21*z,Vector2.ONE*42*z),false)
+		draw_polyline([at+Vector2(-9,-2)*z,at+Vector2(-2,6)*z,at+Vector2(10,-9)*z],Street.CREAM,5*z,true)
+	elif pictured == "dream" and depth >= 120:
 		preload("res://ui/family_dream.gd").recap(self,scene.who,Vector2(size.x/2,size.y-38*z),z,t)
 	if not still and index > 0 and age < .24:
 		draw_rect(Rect2(Vector2.ZERO,size),Color(1,.96,.8,.62*(1-age/.24)))
