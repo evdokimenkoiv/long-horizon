@@ -106,6 +106,18 @@ func flow(dim: Vector2i, language: String):
 	await snap("apprentice"); scan(game.future_overlay)
 	await tap("Chapter_"+ChapterPanel.RECOMMENDED[goal])
 	await settle(); await settle()
+	var view = game.world_map
+	expect(view.landmark == ChapterPanel.RECOMMENDED[goal],"Missing investment on map")
+	expect(view.reaction.moment.get("kind") == view.landmark,"Wrong investment in reaction")
+	expect(view.reaction.visible,"Reaction hidden on investment turn")
+	var age = view.reaction.elapsed
+	view.set_regions(game.session.state,1,[])
+	expect(view.reaction.elapsed == age,"Selection restarted reaction")
+	for pin in view.map_buttons+[view.market_button,view.ship_button,view.ferry_button,view.resident_button,view.sign_button]:
+		if pin.visible: expect(not pin.get_rect().intersects(view.reaction.get_rect()),"Reaction over button")
+	if capture:
+		await frames(65)
+		await snap("reaction")
 	await tap("ChapterOpen")
 	await snap("result"); scan(game.future_overlay)
 	expect(game.session.state.chapter.stage == 3,"Chapter did not resolve")
@@ -148,7 +160,27 @@ func flow(dim: Vector2i, language: String):
 	game.free(); await frames()
 	for suffix in ["",".bak",".settings.cfg"]: DirAccess.remove_absolute(path+suffix)
 
+func check_results():
+	var scene = preload("res://ui/island_reaction.gd")
+	var report = {"market_effect":{"difference":0},"food_need":60,"food_sold":35,"food_available":70,"food_affordable":35}
+	var state = {"report":report}
+	expect(scene.choose(state,0,0) == scene.beat(0,"money",false),"Unsold food mistaken for shortage")
+	report.food_available = 35
+	report.food_affordable = 70
+	expect(scene.choose(state,0,0) == scene.beat(0,"food",false),"Shortage mistaken for lack of money")
+	report.market_effect.difference = 5
+	expect(scene.choose(state,0,0) == scene.beat(0,"food"),"More purchases ignored")
+	report.map_changes = [MapChanges.cue("request:port",2,"family","port","","",1)]
+	expect(scene.choose(state,0,0) == scene.beat(2,"port"),"Wrong neighbour thanked player")
+	state.report = {"ferry_open":true,"exports":{"services":0}}
+	expect(scene.choose(state,0,0).is_empty(),"Celebrated an empty ferry")
+	state.report.exports.services = 4
+	expect(scene.choose(state,0,0) == scene.beat(2,"family") and scene.choose(state,0,4).is_empty(),"Repeated first arrival")
+	state.report = {"peaceful_quarter":false}
+	expect(scene.choose(state,2,0) == scene.beat(2,"shield",false),"Conflict mistaken for a food shortage")
+
 func run():
+	check_results()
 	for language in ["ru","en"]:
 		for dim in PROFILES: await flow(dim,language)
 	# Let the native mixer release looping playback before terminating the tree.

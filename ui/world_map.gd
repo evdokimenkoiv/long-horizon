@@ -17,6 +17,10 @@ var partner_routes: Array = []
 var show_partners = false
 var request_mark = Label.new()
 var outgoing_equipment = 0
+var reaction = preload("res://ui/island_reaction.gd").new()
+var landmark = ""
+var returning = false
+var new_lamp = false
 var practice_workshop = false
 var changes = preload("res://ui/map_effects.gd").new()
 var incoming = {"food":0,"fuel":0,"equipment":0}
@@ -168,6 +172,7 @@ func _ready() -> void:
 	sign_button.pressed.connect(func(): sign_pressed.emit())
 	add_child(sign_button)
 	add_child(changes)
+	add_child(reaction)
 	resident_button.name = "ResidentPortrait"
 	resident_button.expand_icon = true
 	resident_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -272,6 +277,11 @@ func place_buttons() -> void:
 			blocked.append(rect)
 			break
 	changes.place(blocked)
+	if changes.visible and changes.button.visible: blocked.append(changes.button.get_rect())
+	if not story_expanded and not market.is_empty(): blocked.append(market_bubble(map))
+	if coach_region >= 0: blocked.append(callout_rect(map))
+	if fair_open: blocked.append(Rect2(map.position+map.size*Vector2(.86,.80)-ferry_button.size/2,ferry_button.size).merge(ferry_button.get_rect()))
+	reaction.place(map,blocked,not read_only and not road_preview and not is_instance_valid(reason_card))
 	if read_only:
 		for pin in map_buttons+[market_button,scene_button,ship_button,ferry_button,harvest_button,sign_button,resident_button,route_target]:
 			pin.hide(); pin.focus_mode = Control.FOCUS_NONE
@@ -326,6 +336,15 @@ func portrait_owner() -> int:
 	return thanked_by if thanked_by >= 0 else selected
 
 func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
+	var advanced = market_turn >= 0 and state.seed == market_seed and state.turn == market_turn+1
+	if state.turn != market_turn or state.seed != market_seed:
+		reaction.start(reaction.choose(state,fair_lamps,ferry_guests) if advanced and not read_only else {},not changes.motion)
+		returning = advanced and state.report.get("graduate_return",false)
+		new_lamp = advanced and state.get("stable_quarters",0) > fair_lamps
+	elif not pending.is_empty():
+		reaction.start({},true)
+	var chapter = state.get("chapter",{})
+	landmark = chapter.outcomes[2].choice if chapter.get("stage",0) == 3 else ""
 	resident_request = ResidentRequests.active(state)
 	thanked_by = -1
 	if resident_request.is_empty():
@@ -392,7 +411,14 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 	for p in state.projects: work[p.region] = {"key":p.key,"label":tr("Ходов на стройку: %d") % p.remaining,"planned":false}
 	for c in pending:
 		if c.type == "project": work[c.region] = {"key":c.project,"label":"В плане","planned":true}
-	set_process(not road_age.is_empty() or not light_age.is_empty() or incoming.values().any(func(n): return n > 0) or outgoing > 0 or outgoing_food > 0 or outgoing_equipment > 0 or ship_return or ferry_guests > 0 or flicker_time < 4.0)
+	if read_only or not changes.motion:
+		ship_age = 2.0
+		flicker_time = 4.0
+		for i in road_age: road_age[i] = ARRIVAL + UNLOAD_TIME + SHOP_TIME
+		for i in light_age: light_age[i] = 1.6
+		set_process(false)
+	else:
+		set_process(not road_age.is_empty() or not light_age.is_empty() or moving() or flicker_time < 4.0)
 	place_buttons()
 	queue_redraw()
 
@@ -411,10 +437,13 @@ static func market_result(state: Dictionary) -> Dictionary:
 		result.trend = signi(state.wellbeing-int(history[-2].wellbeing))
 	return result
 
+func moving() -> bool:
+	return returning or new_lamp or partner_routes.any(func(r): return r.units > 0) or incoming.values().any(func(n): return n > 0) or outgoing > 0 or outgoing_food > 0 or outgoing_equipment > 0 or ship_return or ferry_guests > 0
+
 func _process(delta: float) -> void:
 	if not is_visible_in_tree(): return
 	flicker_time = minf(4.0,flicker_time+delta)
-	var ship_moving = incoming.values().any(func(n): return n > 0) or outgoing > 0 or outgoing_food > 0 or outgoing_equipment > 0 or ship_return or ferry_guests > 0
+	var ship_moving = moving()
 	if ship_moving and ship_age < 2.0:
 		ship_age = minf(2.0,ship_age+delta)
 		if ferry_guests > 0: place_ferry_button(plate())
@@ -525,6 +554,7 @@ func _draw() -> void:
 	if practice_workshop and regions[1].built.repair == 0:
 		var extent = Vector2(52,40)*clampf(map.size.x/700,0.65,1.4)
 		draw_texture_rect(GameArt.get_icon("repair"),Rect2(map.position+map.size*SITES[1].repair-extent*.5,extent),false)
+	draw_landmark(map)
 	if sign_button.visible and not sign_info.is_empty(): draw_sign(map)
 	if show_harvest:
 		var farm = map.position + map.size*ROADS[0][0]
@@ -677,8 +707,9 @@ func draw_partner_routes(map: Rect2) -> void:
 		var path = PackedVector2Array([harbor,bend,target])
 		for n in 2: draw_dashed_line(path[n],path[n+1],color,2,5,true,true)
 		if receipt.units > 0:
-			var t = fmod(ship_age*.16,1.0)*2.0
-			var pos = path[mini(int(t),1)].lerp(path[mini(int(t)+1,2)],fmod(t,1.0))
+			var t = smoothstep(0,2,ship_age)*2.0
+			var leg = mini(int(t),1)
+			var pos = path[leg].lerp(path[leg+1],t-leg)
 			draw_circle(pos,9,PAPER,true,-1,true)
 			if receipt.good == "materials":
 				for n in 3: draw_rect(Rect2(pos+Vector2(-6+n*4,-4),Vector2(3,8)),color)
@@ -686,6 +717,12 @@ func draw_partner_routes(map: Rect2) -> void:
 		else:
 			draw_line(target-Vector2(6,6),target+Vector2(6,6),Color("963c27"),3,true)
 			draw_line(target+Vector2(-6,6),target+Vector2(6,-6),Color("963c27"),3,true)
+
+func draw_landmark(map: Rect2) -> void:
+	if not reaction.SITES.has(landmark): return
+	var zoom = clampf(map.size.x/420.0,.88,1.65)
+	if landmark == "greenhouse": zoom = clampf(map.size.x*.055,19,54)/20
+	reaction.paint(self,landmark,map.position+map.size*reaction.SITES[landmark],zoom)
 
 func draw_region_links(map: Rect2) -> void:
 	for sender in regions:
@@ -698,11 +735,12 @@ func draw_region_links(map: Rect2) -> void:
 			var mid = start.lerp(end,.57)
 			draw_circle(mid,9,DARK,true,-1,true)
 			draw_colored_polygon(PackedVector2Array([mid+Vector2(2,-7),mid+Vector2(-5,1),mid+Vector2(-1,1),mid+Vector2(-2,7),mid+Vector2(5,-1),mid+Vector2(1,-1)]),GOLD)
-	if study_left:
+	if study_left or (returning and ship_age < 2):
 		var field = map.position + map.size*Vector2(.24,.31)
 		var college = map.position + map.size*SITES[1].school
 		draw_dashed_line(field,college,Color("f5d9ff"),2,5,true,true)
 		var place = field.lerp(college,.48 if study_left == 2 else .87)
+		if returning: place = college.lerp(field,smoothstep(.1,1.9,ship_age)) - Vector2(0,14*sin(ship_age*PI/2))
 		draw_circle(place,10,DARK,true,-1,true)
 		draw_colored_polygon(PackedVector2Array([place+Vector2(-8,-2),place+Vector2(0,-6),place+Vector2(8,-2),place+Vector2(0,2)]),Color("e7c6ff"))
 		draw_line(place+Vector2(-4,2),place+Vector2(3,3),Color("e7c6ff"),2)
@@ -796,11 +834,12 @@ func draw_ferry(map: Rect2) -> void:
 	draw_set_transform(Vector2.ZERO)
 	var fair = map.position + map.size*Vector2(.70,.69)
 	for i in ferry_guests:
-		var leave = smoothstep(1.20+i*.06,1.66+i*.06,ship_age)
+		var leave = smoothstep(1.20+i*.025,1.68+i*.025,ship_age)
 		var deck = center + Vector2(-13+(i%6)*5,-13-(i/6)*7)*zoom
 		var place = fair + Vector2((i%3)*6,(i/3)*6)*zoom
 		var person = deck.lerp(place,leave)
-		draw_line(person,person+Vector2(0,4)*zoom,Color("823e71"),3.4*zoom,true)
+		person.y -= absf(sin(leave*TAU*2))*3*zoom
+		draw_line(person,person+Vector2(0,4)*zoom,[Color("823e71"),DARK,Color("be4833")][i%3],3.8*zoom,true)
 		draw_circle(person-Vector2(0,2)*zoom,2.4*zoom,PAPER,true,-1,true)
 
 func draw_fair(map: Rect2) -> void:
@@ -814,6 +853,11 @@ func draw_fair(map: Rect2) -> void:
 	for j in 3:
 		var lamp = Vector2(-13+13*j,-13+2*(j%2))
 		draw_line(lamp-Vector2(0,10),lamp,DARK,1.8,true)
+		if new_lamp and j == fair_lamps-1 and ship_age < 1.8:
+			for ray in 8:
+				var dir = Vector2.RIGHT.rotated(ray*PI/4+ship_age)
+				var reach = 10+ship_age*13
+				draw_line(lamp+dir*reach,lamp+dir*(reach+5),Color(1,.82,.22,1-ship_age/1.8),3,true)
 		if j < fair_lamps: draw_circle(lamp,9,Color(1.0,0.65,0.12,0.35),true,-1,true)
 		draw_circle(lamp,6,DARK,true,-1,true)
 		draw_circle(lamp,4.5,GOLD if j < fair_lamps else Color("678487"),true,-1,true)
@@ -822,10 +866,6 @@ func draw_fair(map: Rect2) -> void:
 		draw_colored_polygon([Vector2(-23,-24),Vector2(0,-33),Vector2(23,-24)],Color("ef7058"))
 		for x in [-12,0,12]:
 			draw_colored_polygon([Vector2(x-4,-24),Vector2(x+4,-24),Vector2(x,-17)],Color("e76d48"))
-		for j in range(5):
-			var guest = Vector2(-15+j*7,4+(j%2)*3)
-			draw_line(guest,guest+Vector2(0,6),[DARK,Color("187a64"),Color("b14a38")][j%3],4,true)
-			draw_circle(guest-Vector2(0,2),2.8,PAPER)
 	draw_set_transform(Vector2.ZERO)
 
 func draw_district(i: int, map: Rect2) -> void:

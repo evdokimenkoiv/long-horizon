@@ -69,6 +69,7 @@ func run():
 		game.next_turn()
 		await frames()
 		game.food_scene.finish()
+		expect(game.world_map.ship_age == 2.0 and not game.world_map.is_processing(),"Motion disabled but ship still travelling")
 		game.world_map.ship_age = 1.2
 		game.world_map.queue_redraw()
 		expect(game.world_map.incoming.food > 0 and game.world_map.outgoing > 0,"Map lost one side of trade")
