@@ -135,8 +135,24 @@ func test_chapters():
 			g.queue_command({"type":"chapter_choice","choice":"food"})
 			advance(g); advance(g)
 			expect(g.state.chapter.outcomes[1].ok,"Linked contract did not use real deliveries")
-			g.queue_command({"type":"chapter_choice","choice":"greenhouse" if goal == "harvest" else "workshop"})
-			advance(g); advance(g)
+			g.queue_command({"type":"chapter_choice","choice":{"harvest":"greenhouse","science":"lab","trade":"bridges","craft":"workshop"}[goal]})
+			if goal == "trade": g.state.regions[2].condition = 60
+			advance(g)
+			expect(IslandChapter.unit_energy(g.state)==2,"Automation applied too soon")
+			var without_bridges = 0
+			if goal == "trade":
+				expect(g.state.regions[2].condition==59,"Bridges repaired too soon")
+				answer_event(g)
+				var control = g.state.duplicate(true)
+				control.chapter.choice = "greenhouse"
+				without_bridges = Simulation.step(control,g.queued).state.regions[2].condition
+			advance(g)
+			if goal == "science": expect(g.state.regions[1].education >= 68,"Lab did not teach students")
+			if goal == "trade": expect(g.state.regions[2].condition==without_bridges+15,"Missing bridge repairs")
+			if goal == "craft":
+				expect(g.state.report.unit_energy==2 and IslandChapter.unit_energy(g.state)==1,"Bad automation timing")
+				var next = Simulation.step(g.state,IslandChronicle.quiet_orders(g.state))
+				expect(next.ok and next.state.report.unit_energy==1 and next.state.report.workshop_capacity==6,"Automation did not reach production")
 			for j in 3:
 				if g.state.chapter.won: break
 				advance(g)
@@ -194,7 +210,42 @@ func test_pending_saves():
 	expect(r.food_sold == r.food_need and r.services_sold == r.service_need and r.exports.services == 6,"Budget-only failure fixture did not serve everyone")
 	expect(not deficit.state.chapter.outcomes[0].ok and deficit.state.chapter.outcomes[0].detail.contains("налоги не покрыли"),"Festival blamed missing seats for a budget deficit")
 
+func test_cycles_and_legacy():
+	var g = developed()
+	g.queue_command({"type":"island_goal","value":"trade"})
+	g.queue_command({"type":"trade","channel":"exports","enabled":true})
+	for phase in [0,0,1,1,0,0,-1,-1,0]:
+		if IslandChapter.needs_choice(g.state):
+			g.queue_command({"type":"chapter_choice","choice":"pass"})
+		expect(IslandChapter.cycle(g.preview()) == phase,"Price signal disagrees with next turn")
+		if not advance(g): return
+		var r = g.state.report
+		expect(r.visitor_fare == 3+phase and r.material_price == 4+phase,"Wrong trade cycle")
+		var income = 0
+		for entry in r.ledger:
+			if entry.reason == "fair_visitors": income += entry.amount
+		expect(income == r.exports.services*r.visitor_fare,"Wrong ferry revenue")
+	expect(not g.state.chapter.won,"Skipped deliveries counted as fulfilled")
+	var before = g.serialized_game()
+	for maintenance in [false,true]:
+		var projection = Simulation.epilogue(g.state,maintenance)
+		expect(projection.legacy.size()==2,"Missing future year")
+		for i in 2:
+			var r = projection.scenes[i].report
+			var year = projection.legacy[i]
+			expect(year.size()==4 and year[3]==[r.food_sold==r.food_need,Simulation.budget_ready(r),r.peaceful_quarter],"Legacy not based on played quarters")
+	expect(g.serialized_game()==before,"Future mutated campaign")
+	var legacy = developed()
+	legacy.queue_command({"type":"island_goal","value":"craft"})
+	advance(legacy)
+	for key in ["cycles","steady","skill_target","deliveries_start"]: legacy.state.chapter.erase(key)
+	expect(GameSession.valid_state(legacy.state) and IslandChapter.cycle(legacy.state,2)==0,"Old chapter changed")
+	var malformed = g.state.duplicate(true)
+	malformed.chapter.steady = 4
+	expect(not GameSession.valid_state(malformed),"Invalid steady count loaded")
+
 func run():
+	test_cycles_and_legacy()
 	test_trade()
 	test_deals()
 	test_chapters()
@@ -221,7 +272,7 @@ func test_natural_openings():
 				g.queue_command({"type":"island_goal","value":goal})
 				if goal == "harvest": g.queue_command({"type":"borrow","amount":125})
 			if IslandChapter.needs_choice(g.state):
-				g.queue_command({"type":"chapter_choice","choice":["small","food","greenhouse" if goal == "harvest" else "workshop"][g.state.chapter.stage]})
+				g.queue_command({"type":"chapter_choice","choice":["small","food",{"harvest":"greenhouse","science":"lab","trade":"bridges","craft":"workshop"}[goal]][g.state.chapter.stage]})
 			if not g.state.event.is_empty():
 				var c = {"type":"event","id":g.state.event.id,"choice":"help"}
 				if not g.plan_error(g.proposed_plan(c)).is_empty() or g.state.event.kind == "opportunity": c.choice = "wait"

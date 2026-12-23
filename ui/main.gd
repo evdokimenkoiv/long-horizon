@@ -1130,7 +1130,7 @@ func render_ferry(parent: Node, view: Dictionary) -> void:
 	card.add_child(label("Паром на ярмарку",19,INK,true))
 	if s.report.has("ferry_open"):
 		var landed: int = s.report.exports.services
-		var outcome = tr("Итог · жителям %d, гостям %d. От гостей +%d") % [s.report.services_sold,landed,landed*Catalog.VISITOR_FARE] if s.report.ferry_open else "Паром остался в порту из-за войны."
+		var outcome = tr("Итог · жителям %d, гостям %d. От гостей +%d") % [s.report.services_sold,landed,landed*s.report.get("visitor_fare",Catalog.VISITOR_FARE)] if s.report.ferry_open else "Паром остался в порту из-за войны."
 		card.add_child(label(outcome,14,GREEN,true))
 	else:
 		card.add_child(label("★ " + tr("Победа на ходу %d") % s.prosperity_turn,14,GREEN,true))
@@ -1181,8 +1181,8 @@ func render_ferry_choices(card: VBoxContainer, active: String) -> Dictionary:
 				else: r = {}
 			if r.get("ferry_open",false):
 				var guests: int = r.exports.services
-				reports[rule] = [r.services_sold,guests,guests*Catalog.VISITOR_FARE]
-				description += ". " + tr("Жителям %d, гостям %d, от гостей предприятиям +%d") % [r.services_sold,guests,guests*Catalog.VISITOR_FARE]
+				reports[rule] = [r.services_sold,guests,guests*r.get("visitor_fare",Catalog.VISITOR_FARE)]
+				description += ". " + tr("Жителям %d, гостям %d, от гостей предприятиям +%d") % [r.services_sold,guests,guests*r.get("visitor_fare",Catalog.VISITOR_FARE)]
 		var b = button(caption,choose_fair_seating.bind(rule),picked)
 		b.name = "FairChoiceActive" if picked else "FairChoiceOther"
 		b.toggle_mode = true
@@ -1667,7 +1667,10 @@ func open_utility(kind: String, remember: bool = true) -> void:
 		IslandAlbum.compare(self,v)
 		return
 	if kind == "chapter":
+		var chapter_id = future_overlay.get_instance_id()
+		v.minimum_size_changed.connect(func(): resize_overlay.call_deferred(chapter_id))
 		ChapterPanel.render(self,v)
+		resize_overlay.call_deferred(chapter_id)
 		return
 	if kind == "people":
 		ChapterPanel.people(self,v)
@@ -1826,7 +1829,7 @@ func size_utility_card(card: Control, kind: String) -> void:
 	if kind in ["future_why","future_rules"]:
 		height = minf(650,size.y-24)
 	if kind == "deals": height = minf(610,size.y-24)
-	if kind in ["request","routes","route_detail"]:
+	if kind in ["request","routes","route_detail","chapter"]:
 		var scroll = card.find_child("SheetScroll",true,false)
 		if scroll and scroll.get_child_count():
 			height = minf(size.y-24,card.get_combined_minimum_size().y + scroll.get_child(0).get_combined_minimum_size().y - scroll.get_combined_minimum_size().y)
@@ -2035,7 +2038,7 @@ func render_security(v: VBoxContainer, view: Dictionary) -> void:
 	for c in session.queued:
 		if c.type == "security": v.add_child(label(tr("Выбрано: ") + tr(Security.ACTIONS[c.action].name),15,GREEN,true))
 	if not session.state.report.is_empty(): v.add_child(label(tr("Последнее: ")+GameText.message(session.state.security.last),14,MUTED,true))
-	v.add_child(button("Как сохранить мир?",func(): show_text("Как сохранить мир?", "Переговоры улучшают отношения и помогают торговле. Хорошо обученная армия защищает границу.\n\nВойна уменьшает производство и поставки. Армию нужно оплачивать и после войны.\n\nВ мирное время солдат можно вернуть к работе. Перед этим проверь, хватит ли защиты на границе.", "Можно сочетать разные решения: переговоры и договор, перемирие и возвращение солдат. Одно и то же действие выполняется один раз за квартал.\n\nПереговоры: отношения +15. От 80 предприятия получают 5 за экспорт материала вместо 4.\n\nОборона: боеспособность = армия × дисциплина / 100. При отношениях ниже 35 и боеспособности ниже 18 раз в 4 квартала возможен налёт: состояние приграничного региона −6. В этой модели он происходит по этому правилу, без случайного броска. После кампании или прекращения огня действует пауза 8 кварталов.\n\nКампания: 4 квартала, прогресс каждого хода = (боеспособность −18)/2 +12, в пределах 3–30. От 55 при ненулевой армии — успех: 24 материала и 4 оборудования со склада. Каждый ход армия теряет 3, дисциплина −6. При поражении состояние региона −8.\n\nМирная армия теряет 1 дисциплины за квартал. Если не оплачено содержание — ещё −8. При армии от 8 и дисциплине ниже 40 беспорядки снижают состояние региона на 3 каждый квартал. Возвращение солдат снижает армию на 12, дисциплина +10.\n\nАрмия требует денег даже после победы. Сосед пока моделируется этими правилами: тактики и присоединения территорий нет.")))
+	v.add_child(button("Как сохранить мир?",func(): show_text("Как сохранить мир?", "Переговоры улучшают отношения и помогают торговле. Хорошо обученная армия защищает границу.\n\nВойна уменьшает производство и поставки. Армию нужно оплачивать и после войны.\n\nВ мирное время солдат можно вернуть к работе. Перед этим проверь, хватит ли защиты на границе.", "Можно сочетать разные решения: переговоры и договор, перемирие и возвращение солдат. Одно и то же действие выполняется один раз за квартал.\n\nПереговоры: отношения +15. От 80 предприятия получают на монету больше за материал вне договора.\n\nОборона: боеспособность = армия × дисциплина / 100. При отношениях ниже 35 и боеспособности ниже 18 раз в 4 квартала возможен налёт: состояние приграничного региона −6. В этой модели он происходит по этому правилу, без случайного броска. После кампании или прекращения огня действует пауза 8 кварталов.\n\nКампания: 4 квартала, прогресс каждого хода = (боеспособность −18)/2 +12, в пределах 3–30. От 55 при ненулевой армии — успех: 24 материала и 4 оборудования со склада. Каждый ход армия теряет 3, дисциплина −6. При поражении состояние региона −8.\n\nМирная армия теряет 1 дисциплины за квартал. Если не оплачено содержание — ещё −8. При армии от 8 и дисциплине ниже 40 беспорядки снижают состояние региона на 3 каждый квартал. Возвращение солдат снижает армию на 12, дисциплина +10.\n\nАрмия требует денег даже после победы. Сосед пока моделируется этими правилами: тактики и присоединения территорий нет.")))
 
 func build_caption() -> String:
 	return GameText.format("%s · В план за %d", [Catalog.DISTRICTS[selected_region],Catalog.PROJECTS[selected_project].cost])
@@ -2359,7 +2362,7 @@ func show_resource(good: String, use_forecast: bool = false) -> void:
 		elif good == "food":
 			text += tr("Еду производят аграрные предприятия; возможен импорт. Жители покупают по 2 за единицу в пределах денег и предложения. Нехватка еды снижает благополучие.")
 		else:
-			text += tr("Городская мастерская собирает до 5 единиц за квартал. На каждую нужны 2 материала из начального запаса и 2 энергии, оставшиеся после основного производства. При нехватке электричества выпуск сокращается. Оборудование нужно для строек.")
+			text += GameText.format("До %d станков за ход. На каждый нужно 2 ед. материалов и %d ед. энергии.",[r.get("workshop_capacity",IslandChapter.workshop_capacity(s)),r.get("unit_energy",Catalog.EQUIPMENT_ENERGY)])
 	var explanations = {
 		"food":"Еду выращивают на полях и покупают у соседей. На рынке семьи платят за неё своими деньгами. Полный прилавок ещё не значит, что все сыты.",
 		"fuel":"Предприятия покупают топливо у соседей через порт. Электростанции сжигают его, чтобы дать свет и запустить производство.",
@@ -2377,7 +2380,7 @@ func show_living(use_forecast: bool = false) -> void:
 	if not r.is_empty():
 		text += tr("ПРОГНОЗ ПОКУПОК\n" if predicted else "ПОСЛЕДНИЙ КВАРТАЛ\n") + tr("Еда %d из %d · услуги %d из %d.\n") % [r.food_sold, r.food_need, r.services_sold, r.service_need]
 		if r.get("ferry_open",false):
-			text += tr("Места на ярмарке используют услуги. Гостям досталось %d, предприятия получили %d монет.\n") % [r.exports.services,r.exports.services*Catalog.VISITOR_FARE]
+			text += tr("Места на ярмарке используют услуги. Гостям досталось %d, предприятия получили %d монет.\n") % [r.exports.services,r.exports.services*r.get("visitor_fare",Catalog.VISITOR_FARE)]
 		text += tr("Еда: ") + GameText.message(Explain.needs(r,"food")) + tr(".\nУслуги: ") + GameText.message(Explain.needs(r,"services")) + ".\n\n"
 	text += tr("Индекс постепенно следует за удовлетворением потребностей: еда — 65%, услуги — 35%. Покупки ограничены деньгами жителей и доступными товарами. Налог сокращает деньги, выплаты добавляют их. Если на доступные покупки ещё хватает, индекс не падает просто из-за высокой ставки.\n\nУслуги оказываются каждый квартал и не накапливаются на складе.")
 	var brief = tr("Благополучие растёт, когда семьи покупают нужную еду и услуги. На покупки нужны и товары, и деньги. Изменение видно постепенно.")

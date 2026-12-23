@@ -337,6 +337,8 @@ static func valid_state(s) -> bool:
 			for key in ["food_available","food_sold","food_affordable","food_need"]:
 				if not road_effect.get(key) is int or road_effect[key] < 0 or road_effect[key] > 1000000: return false
 			if road_effect.food_sold > mini(road_effect.food_need,mini(road_effect.food_available,road_effect.food_affordable)): return false
+		if s.report.get("unit_energy",2) not in [1,2] or s.report.get("workshop_capacity",5) not in [5,6]: return false
+		if s.report.has("visitor_fare") and (not s.report.visitor_fare is int or s.report.visitor_fare not in [2,3,4]): return false
 		if s.report.has("ferry_open"):
 			if not s.report.ferry_open is bool or not s.has("prosperity_turn") or s.turn <= s.prosperity_turn: return false
 			var guests = s.report.exports.services

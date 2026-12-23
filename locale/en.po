@@ -880,8 +880,8 @@ msgstr "Balance and threats"
 msgid "Сила, мир и экономика"
 msgstr "Strength, peace and the economy"
 
-msgid "Выберите одно решение безопасности за квартал. Стройки и бюджет можно менять одновременно.\n\nПереговоры: отношения +15. От 80 предприятия получают 5 за экспорт материала вместо 4.\n\nОборона: боеспособность = армия × дисциплина / 100. При отношениях ниже 35 и боеспособности ниже 18 раз в 4 квартала возможен налёт: состояние приграничного региона −6. В этой модели он происходит по этому правилу, без случайного броска. После кампании или прекращения огня действует пауза 8 кварталов.\n\nКампания: 4 квартала, прогресс каждого хода = (боеспособность −18)/2 +12, в пределах 3–30. От 55 при ненулевой армии — успех: 24 материала и 4 оборудования со склада. Каждый ход армия теряет 3, дисциплина −6. При поражении состояние региона −8.\n\nМирная армия теряет 1 дисциплины за квартал. Если обязательства не оплачены — ещё −8. При армии от 8 и дисциплине ниже 40 беспорядки снижают состояние региона на 3 каждый квартал. Возвращение солдат снижает армию на 12, дисциплина +10.\n\nАрмия требует денег даже после победы. Сосед пока моделируется этими правилами: тактики и присоединения территорий нет."
-msgstr "Choose one security action per quarter. You can also plan construction and change the budget.\n\nTalks improve relations by 15. At 80, businesses earn 5 per exported material instead of 4.\n\nReadiness = army × discipline / 100. If relations fall below 35 and readiness below 18, a raid can hit every 4 quarters, damaging the border region by 6. This follows a fixed rule. After a campaign or ceasefire, raids pause for 8 quarters.\n\nA campaign lasts 4 quarters. Each quarter, progress = (readiness −18)/2 +12, limited to 3–30. Reach 55 with soldiers left to gain 24 materials and 4 equipment. Each turn costs 3 soldiers and 6 discipline. Defeat damages the region by 8.\n\nIn peace the army loses 1 discipline per quarter, plus 8 if bills go unpaid. With at least 8 soldiers and discipline below 40, unrest damages the region by 3 each quarter. Returning soldiers to work cuts the army by 12 and restores 10 discipline.\n\nThe army still needs funding after victory. The neighbour follows these rules. The campaign has no tactical battles or annexation."
+msgid "Выберите одно решение безопасности за квартал. Стройки и бюджет можно менять одновременно.\n\nПереговоры: отношения +15. От 80 предприятия получают на монету больше за материал вне договора.\n\nОборона: боеспособность = армия × дисциплина / 100. При отношениях ниже 35 и боеспособности ниже 18 раз в 4 квартала возможен налёт: состояние приграничного региона −6. В этой модели он происходит по этому правилу, без случайного броска. После кампании или прекращения огня действует пауза 8 кварталов.\n\nКампания: 4 квартала, прогресс каждого хода = (боеспособность −18)/2 +12, в пределах 3–30. От 55 при ненулевой армии — успех: 24 материала и 4 оборудования со склада. Каждый ход армия теряет 3, дисциплина −6. При поражении состояние региона −8.\n\nМирная армия теряет 1 дисциплины за квартал. Если обязательства не оплачены — ещё −8. При армии от 8 и дисциплине ниже 40 беспорядки снижают состояние региона на 3 каждый квартал. Возвращение солдат снижает армию на 12, дисциплина +10.\n\nАрмия требует денег даже после победы. Сосед пока моделируется этими правилами: тактики и присоединения территорий нет."
+msgstr "Choose one security action per quarter. You can also plan construction and change the budget.\n\nTalks improve relations by 15. At 80, businesses earn one extra coin per material sold outside contracts.\n\nReadiness = army × discipline / 100. If relations fall below 35 and readiness below 18, a raid can hit every 4 quarters, damaging the border region by 6. This follows a fixed rule. After a campaign or ceasefire, raids pause for 8 quarters.\n\nA campaign lasts 4 quarters. Each quarter, progress = (readiness −18)/2 +12, limited to 3–30. Reach 55 with soldiers left to gain 24 materials and 4 equipment. Each turn costs 3 soldiers and 6 discipline. Defeat damages the region by 8.\n\nIn peace the army loses 1 discipline per quarter, plus 8 if bills go unpaid. With at least 8 soldiers and discipline below 40, unrest damages the region by 3 each quarter. Returning soldiers to work cuts the army by 12 and restores 10 discipline.\n\nThe army still needs funding after victory. The neighbour follows these rules. The campaign has no tactical battles or annexation."
 
 msgid "%s · В план за %d"
 msgstr "%s · Plan for %d"
@@ -1831,8 +1831,8 @@ msgstr "Readiness = army size × discipline / 100. Discipline falls by 1 per qua
 msgid "Отношения +15"
 msgstr "Relations +15"
 
-msgid "При отношениях от 80 экспорт материалов идёт по 5 вместо 4. Доход получают предприятия. Во время войны сначала нужно прекратить огонь."
-msgstr "At relations of 80 or higher, materials sell for 5 instead of 4. Businesses keep the proceeds. During war, agree to a ceasefire first."
+msgid "При отношениях от 80 свободная продажа материалов приносит на монету больше. Доход получают предприятия. Во время войны сначала нужно прекратить огонь."
+msgstr "At relations of 80 or higher, materials sold outside contracts earn one extra coin. Businesses keep the proceeds. During war, agree to a ceasefire first."
 
 msgid "Начать кампанию"
 msgstr "Start campaign"
@@ -3331,8 +3331,8 @@ msgstr "Not enough power"
 msgid "импорт еды и экспорт материалов"
 msgstr "food imports and material exports"
 
-msgid "Можно сочетать разные решения: переговоры и договор, перемирие и возвращение солдат. Одно и то же действие выполняется один раз за квартал.\n\nПереговоры: отношения +15. От 80 предприятия получают 5 за экспорт материала вместо 4.\n\nОборона: боеспособность = армия × дисциплина / 100. При отношениях ниже 35 и боеспособности ниже 18 раз в 4 квартала возможен налёт: состояние приграничного региона −6. В этой модели он происходит по этому правилу, без случайного броска. После кампании или прекращения огня действует пауза 8 кварталов.\n\nКампания: 4 квартала, прогресс каждого хода = (боеспособность −18)/2 +12, в пределах 3–30. От 55 при ненулевой армии — успех: 24 материала и 4 оборудования со склада. Каждый ход армия теряет 3, дисциплина −6. При поражении состояние региона −8.\n\nМирная армия теряет 1 дисциплины за квартал. Если не оплачено содержание — ещё −8. При армии от 8 и дисциплине ниже 40 беспорядки снижают состояние региона на 3 каждый квартал. Возвращение солдат снижает армию на 12, дисциплина +10.\n\nАрмия требует денег даже после победы. Сосед пока моделируется этими правилами: тактики и присоединения территорий нет."
-msgstr "You can combine different actions: talks and a contract, or a ceasefire and reintegration. The same action can be performed once per quarter.\n\nTalks: relations +15. From 80, businesses receive 5 per exported material instead of 4.\n\nDefence: strength = army × discipline / 100. Relations below 35 and strength below 18 can trigger a border raid every 4 quarters: border condition −6. This model follows that rule without a random roll. A campaign or ceasefire starts an 8-quarter pause.\n\nCampaign: 4 quarters; progress per turn = (strength −18)/2 +12, capped at 3–30. At least 55 progress with surviving troops wins 24 materials and 4 equipment from a depot. Each turn loses 3 troops and 6 discipline. Defeat lowers border condition by 8.\n\nA peaceful army loses 1 discipline per quarter. Unpaid upkeep costs another 8. At least 8 troops with discipline below 40 cause unrest: condition −3 per quarter. Reintegration removes 12 troops and adds 10 discipline.\n\nAn army costs money even after victory. The neighbour follows these rules for now; tactical battles and territorial annexation are not simulated."
+msgid "Можно сочетать разные решения: переговоры и договор, перемирие и возвращение солдат. Одно и то же действие выполняется один раз за квартал.\n\nПереговоры: отношения +15. От 80 предприятия получают на монету больше за материал вне договора.\n\nОборона: боеспособность = армия × дисциплина / 100. При отношениях ниже 35 и боеспособности ниже 18 раз в 4 квартала возможен налёт: состояние приграничного региона −6. В этой модели он происходит по этому правилу, без случайного броска. После кампании или прекращения огня действует пауза 8 кварталов.\n\nКампания: 4 квартала, прогресс каждого хода = (боеспособность −18)/2 +12, в пределах 3–30. От 55 при ненулевой армии — успех: 24 материала и 4 оборудования со склада. Каждый ход армия теряет 3, дисциплина −6. При поражении состояние региона −8.\n\nМирная армия теряет 1 дисциплины за квартал. Если не оплачено содержание — ещё −8. При армии от 8 и дисциплине ниже 40 беспорядки снижают состояние региона на 3 каждый квартал. Возвращение солдат снижает армию на 12, дисциплина +10.\n\nАрмия требует денег даже после победы. Сосед пока моделируется этими правилами: тактики и присоединения территорий нет."
+msgstr "You can combine different actions: talks and a contract, or a ceasefire and reintegration. The same action can be performed once per quarter.\n\nTalks: relations +15. At 80, businesses earn one extra coin per material sold outside contracts.\n\nDefence: strength = army × discipline / 100. Relations below 35 and strength below 18 can trigger a border raid every 4 quarters: border condition −6. This model follows that rule without a random roll. A campaign or ceasefire starts an 8-quarter pause.\n\nCampaign: 4 quarters; progress per turn = (strength −18)/2 +12, capped at 3–30. At least 55 progress with surviving troops wins 24 materials and 4 equipment from a depot. Each turn loses 3 troops and 6 discipline. Defeat lowers border condition by 8.\n\nA peaceful army loses 1 discipline per quarter. Unpaid upkeep costs another 8. At least 8 troops with discipline below 40 cause unrest: condition −3 per quarter. Reintegration removes 12 troops and adds 10 discipline.\n\nAn army costs money even after victory. The neighbour follows these rules for now; tactical battles and territorial annexation are not simulated."
 
 msgid "Неоплаченные проценты перенесены на следующий квартал. Обслуженные дороги из-за этого не портятся."
 msgstr "Unpaid interest carries into the next quarter. Roads that received maintenance are not damaged by it."
@@ -5385,3 +5385,150 @@ msgstr "Leftover wage tax after bills for families · %d of 35"
 
 msgid "Выплаты %d"
 msgstr "Aid %d"
+
+msgid "Остров купцов"
+msgstr "Trading island"
+
+msgid "Остров знаний"
+msgstr "Island of knowledge"
+
+msgid "Выращивай еду для своих и соседей."
+msgstr "Grow food for families and neighbours."
+
+msgid "Собирай станки и развивай услуги."
+msgstr "Build machines and improve services."
+
+msgid "Выполни две поставки. Не оставь семьи без еды."
+msgstr "Make two deliveries and keep families fed."
+
+msgid "Подними навыки в городе. Открой колледж или лабораторию."
+msgstr "Build skills in town. Open a college or lab."
+
+msgid "Гости и покупатели материалов платят на монету больше."
+msgstr "Visitors and buyers of materials pay one coin more."
+
+msgid "Гости и покупатели материалов платят на монету меньше."
+msgstr "Visitors and buyers of materials pay one coin less."
+
+msgid "Билеты и свободные продажи материалов снова по обычной цене."
+msgstr "Tickets and materials outside contracts are back at regular prices."
+
+msgid "Спрос изменился"
+msgstr "Demand changed"
+
+msgid "Лаборатория открыта. Жители всех районов освоили новые навыки."
+msgstr "The lab opened. People across the island learned new skills."
+
+msgid "Мосты отремонтированы. Со следующего хода грузы легче доставить."
+msgstr "Bridges repaired. Deliveries get easier next turn."
+
+msgid "В лаборатории я учу ребят со всего острова."
+msgstr "I teach students from all over the island in our lab."
+
+msgid "Мы починили мосты. Теперь проще добираться на занятия."
+msgstr "We fixed the bridges. Getting to class is easier now."
+
+msgid "Открыть лабораторию"
+msgstr "Open a lab"
+
+msgid "Обновить мосты"
+msgstr "Repair bridges"
+
+msgid "Автоматизация · на станок вдвое меньше энергии"
+msgstr "Automation · half the energy per machine"
+
+msgid "Навыки во всех районах +8"
+msgstr "Skills +8 in all regions"
+
+msgid "Состояние дорог и зданий везде +15"
+msgstr "Roads and buildings +15 across the island"
+
+msgid "Спрос обычный"
+msgstr "Normal demand"
+
+msgid "Спрос высокий"
+msgstr "High demand"
+
+msgid "Спрос низкий"
+msgstr "Low demand"
+
+msgid "обычный"
+msgstr "normal"
+
+msgid "рост"
+msgstr "rise"
+
+msgid "спад"
+msgstr "drop"
+
+msgid "Обычные цены на билеты и материалы."
+msgstr "Tickets and materials are at regular prices."
+
+msgid "Подъём. За билет и за материал платят на монету больше."
+msgstr "Boom. Tickets and materials earn one extra coin each."
+
+msgid "Спад. За билет и за материал платят на монету меньше."
+msgstr "Slump. Tickets and materials earn one coin less each."
+
+msgid "Потом цены вернутся к обычным."
+msgstr "Then prices return to normal."
+
+msgid "Через ход рост. Подготовь места гостям."
+msgstr "Demand rises in one turn. Make room for guests."
+
+msgid "Через ход спад. Оставь деньги на счета."
+msgstr "Demand drops in one turn. Save for bills."
+
+msgid "Еда, оплаченные счета и мир · %d/3"
+msgstr "Food, bills paid and peace · %d/3"
+
+msgid "Полные поставки соседям · %d/2"
+msgstr "Full deliveries to neighbours · %d/2"
+
+msgid "Навыки в городе · %d/%d"
+msgstr "Town skills · %d/%d"
+
+msgid "Колледж в городе или лаборатория"
+msgstr "Town college or lab"
+
+msgid "До %d станков за ход. На каждый нужно 2 ед. материалов и %d ед. энергии."
+msgstr "Up to %d machines per turn. Each uses 2 materials and %d energy."
+
+msgid "Твоё наследие · последний год прогноза"
+msgstr "Your legacy · final year of the forecast"
+
+msgid "Всем хватило еды"
+msgstr "Enough food for all"
+
+msgid "Счета оплачены из доходов"
+msgstr "Income covered bills"
+
+msgid "На острове мир"
+msgstr "Peace on the island"
+
+msgid "Каждая отметка — один сезон."
+msgstr "Each mark is one season."
+
+msgid "Да"
+msgstr "Yes"
+
+msgid "Нет"
+msgstr "No"
+
+msgid "Через ход цены вернутся к обычным"
+msgstr "Regular prices return in one turn"
+
+msgid "Через ход подъём · готовь места гостям"
+msgstr "Boom in one turn · make room for guests"
+
+msgid "Через ход спад · сбереги деньги"
+msgstr "Slump in one turn · save for bills"
+
+msgid "2 хода · 30 монет\n6 материалов и 2 станка"
+msgstr "2 turns · 30 coins\n6 materials and 2 machines"
+
+msgid "Впереди ещё минимум 12 ходов."
+msgstr "At least 12 more turns to play."
+
+msgid "Станки собирают автоматы. Со следующего хода на станок нужна одна единица энергии вместо двух."
+msgstr "Assembly is automated. From next turn each machine needs one unit of energy instead of two."

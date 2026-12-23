@@ -1,7 +1,22 @@
 class_name ChapterPanel
 extends RefCounted
 
-const CHOICE_NAMES = {"large":"Большой праздник","small":"Уютный праздник","later":"Ещё ход на подготовку","food":"Отправлять урожай","materials":"Отправлять материалы","keep":"Выполнить наш договор","pass":"Пока отказаться","greenhouse":"Открыть теплицу","workshop":"Расширить мастерскую"}
+const CHOICE_NAMES = {"large":"Большой праздник","small":"Уютный праздник","later":"Ещё ход на подготовку","food":"Отправлять урожай","materials":"Отправлять материалы","keep":"Выполнить наш договор","pass":"Пока отказаться","greenhouse":"Открыть теплицу","workshop":"Расширить мастерскую","lab":"Открыть лабораторию","bridges":"Обновить мосты"}
+
+const INVESTMENTS = {
+	"greenhouse":"Больше своего урожая",
+	"workshop":"Автоматизация · на станок вдвое меньше энергии",
+	"lab":"Навыки во всех районах +8",
+	"bridges":"Состояние дорог и зданий везде +15"
+}
+const RECOMMENDED = {"harvest":"greenhouse","craft":"workshop","trade":"bridges","science":"lab"}
+
+static func outlook(s: Dictionary) -> String:
+	var phase = IslandChapter.cycle(s)
+	var soon = IslandChapter.cycle(s,1)
+	var now = ["Спрос обычный","Спрос высокий","Спрос низкий"][phase]
+	if phase == soon: return GameText.message(now)
+	return GameText.message(["Через ход цены вернутся к обычным","Через ход подъём · готовь места гостям","Через ход спад · сбереги деньги"][soon])
 
 static func strip(game, parent: Node) -> void:
 	var s: Dictionary = game.session.preview()
@@ -18,6 +33,10 @@ static func strip(game, parent: Node) -> void:
 	b.text = GameText.message(title)+"  ›"
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	parent.add_child(b)
+	if s.get("chapter",{}).get("cycles",false) and s.turn < Simulation.turn_limit(s):
+		var signal_line = game.label(outlook(s),15,game.WARNING_INK if IslandChapter.cycle(s,1)<0 else game.INK,true)
+		signal_line.name = "CycleOutlook"
+		parent.add_child(signal_line)
 
 static func icon(key: String, extent: int = 38) -> Control:
 	if key not in GameArt.SOURCES:
@@ -54,18 +73,17 @@ static func render(game, v: Node) -> void:
 	var s: Dictionary = game.session.preview()
 	if not s.has("chapter"):
 		v.add_child(game.label("Выбери, чем будет славиться остров",20,game.INK,true))
-		for goal in IslandChapter.GOALS:
-			var card = game.panel(v,Color("e9f2e7") if goal == "harvest" else Color("e9eef5"))
-			var row = HBoxContainer.new()
-			card.add_child(row)
-			row.add_child(PeopleArt.picture(0 if goal == "harvest" else 1,Vector2(72,92),true))
-			var copy = VBoxContainer.new()
-			copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			row.add_child(copy)
-			copy.add_child(game.label(IslandChapter.GOALS[goal],20,game.INK,true))
-			copy.add_child(game.label("Свой урожай кормит остров и соседей" if goal == "harvest" else "Учёба, мастерские и жизнь без перебоев",16,game.INK,true))
-			choose(game,card,"Выбрать направление",{"type":"island_goal","value":goal},"Goal_"+goal)
-		v.add_child(game.label("После выбора — не меньше 12 ходов. Праздник, заказ соседа и первое своё дело.",14,game.MUTED,true))
+		for key in IslandChapter.GOALS:
+			var goal = key
+			var title = GameText.message(IslandChapter.GOALS[goal])
+			var text = title+"\n"+GameText.message(IslandChapter.DESCRIPTIONS[goal])
+			choose(game,v,text,{"type":"island_goal","value":goal},"Goal_"+goal)
+			var b = v.find_child("Goal_"+goal,true,false)
+			b.icon = GameArt.get_icon({"harvest":"market","craft":"repair","trade":"port","science":"school"}[goal])
+			b.expand_icon = true
+			b.add_theme_constant_override("icon_max_width",42)
+			b.custom_minimum_size.y = 74
+		v.add_child(game.label("Впереди ещё минимум 12 ходов.",14,game.MUTED,true))
 		return
 	var ch: Dictionary = s.chapter
 	v.add_child(game.label(IslandChapter.GOALS[ch.goal],22,game.INK,true))
@@ -86,11 +104,31 @@ static func render(game, v: Node) -> void:
 		v.add_child(game.label("Можно готовить остров: стройки, выплаты и торговлю. Итог будет зависеть от настоящих поставок и покупок.",16,game.INK,true))
 	else:
 		v.add_child(game.label("Продолжай развивать выбранное направление",16,game.INK,true))
+	if ch.get("cycles",false) and s.turn < Simulation.turn_limit(s):
+		var phase = IslandChapter.cycle(s)
+		var soon = IslandChapter.cycle(s,1)
+		var tip = "Обычные цены на билеты и материалы."
+		if phase > 0: tip = "Подъём. За билет и за материал платят на монету больше."
+		if phase < 0: tip = "Спад. За билет и за материал платят на монету меньше."
+		if soon != phase:
+			tip = GameText.message(tip)+" "+GameText.message(["Потом цены вернутся к обычным.","Через ход рост. Подготовь места гостям.","Через ход спад. Оставь деньги на счета."][soon])
+		fact(game,v,"money",tip)
 	v.add_child(HSeparator.new())
 	if not ch.won and ch.get("blocker","") != "": v.add_child(game.label(ch.blocker,14,game.WARNING_INK,true))
 	if ch.goal == "harvest":
 		fact(game,v,"food",GameText.format("Все сыты, ≥80%% еды своей · %d/3 х.",ch.food_streak),ch.food_streak == 3)
 		fact(game,v,"port",GameText.format("Поставки по договорам · %d/24 еды",ch.food_sent),ch.food_sent >= 24)
+	elif ch.goal in ["trade","science"]:
+		fact(game,v,"family",GameText.format("Еда, оплаченные счета и мир · %d/3",ch.steady),ch.steady == 3)
+		if ch.goal == "trade":
+			var sent = IslandChapter.deliveries(s)-ch.deliveries_start
+			fact(game,v,"port",GameText.format("Полные поставки соседям · %d/2",sent),sent >= 2)
+			if not ch.won and sent < 2 and ch.stage >= 2 and s.turn < Simulation.turn_limit(s):
+				v.add_child(game.button("Заказы соседа",func(): game.open_utility("deals")))
+		else:
+			var skills = s.regions[1].education
+			fact(game,v,"school",GameText.format("Навыки в городе · %d/%d",[skills,ch.skill_target]),skills >= ch.skill_target)
+			fact(game,v,"school","Колледж в городе или лаборатория",s.regions[1].built.school > 0 or IslandChapter.invested(ch,"lab"))
 	else:
 		fact(game,v,"services",GameText.format("Еда и услуги семьям · %d/3 х.",ch.service_streak),ch.service_streak == 3)
 		fact(game,v,"equipment",GameText.format("Собрано станков · %d/20",ch.equipment_made),ch.equipment_made >= 20)
@@ -125,10 +163,15 @@ static func render_dilemma(game, v: Node, s: Dictionary) -> void:
 		v.add_child(game.label("Сначала жители и резерв. Если груза не хватит, сосед потеряет доверие.",14,game.MUTED,true))
 		choose(game,v,CHOICE_NAMES.pass,{"type":"chapter_choice","choice":"pass"},"Chapter_pass")
 	else:
-		fact(game,v,"school","Ребята готовы к практике")
-		v.add_child(game.label("30 монет · 6 материалов · 2 станка · 2 хода",16,game.INK,true))
-		for key in ["greenhouse","workshop"]:
-			choose(game,v,GameText.message(CHOICE_NAMES[key])+"\n"+GameText.message("Больше своего урожая" if key == "greenhouse" else "Ещё одно место для сборки станков"),{"type":"chapter_choice","choice":key},"Chapter_"+key)
+		v.add_child(game.label("2 хода · 30 монет\n6 материалов и 2 станка",16,game.INK,true))
+		var keys = INVESTMENTS.keys()
+		var first = RECOMMENDED[ch.goal]
+		keys.erase(first)
+		keys.push_front(first)
+		for key in keys:
+			var effect = INVESTMENTS[key]
+			if key == "workshop" and not ch.get("cycles",false): effect = "Ещё одно место для сборки станков"
+			choose(game,v,GameText.message(CHOICE_NAMES[key])+"\n"+GameText.message(effect),{"type":"chapter_choice","choice":key},"Chapter_"+key)
 		choose(game,v,CHOICE_NAMES.pass,{"type":"chapter_choice","choice":"pass"},"Chapter_pass")
 
 static func people(game, v: Node) -> void:

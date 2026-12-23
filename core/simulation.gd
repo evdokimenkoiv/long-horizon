@@ -444,10 +444,11 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		needs.append(need)
 	var grid = Grid.dispatch(generation,needs)
 	var base_grid = Grid.dispatch(base_generation,needs)
-	var assembly_need = [0,assembly_capacity*Catalog.EQUIPMENT_ENERGY,0]
+	var unit_energy = IslandChapter.unit_energy(s)
+	var assembly_need = [0,assembly_capacity*unit_energy,0]
 	var assembly_grid = Grid.dispatch(Grid.remaining(generation,needs,grid),assembly_need)
 	var base_assembly_grid = Grid.dispatch(Grid.remaining(base_generation,needs,base_grid),assembly_need)
-	var equipment = int(assembly_grid.served[1])/Catalog.EQUIPMENT_ENERGY
+	var equipment = int(assembly_grid.served[1])/unit_energy
 	demand += assembly_need[1]
 	var grid_loss: int = grid.loss+assembly_grid.loss
 	var supplied: int = grid.served.reduce(func(a,b): return a+b,0)+assembly_grid.served[1]
@@ -468,7 +469,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		for good in out:
 			s.stocks[good] += out[good]
 			produced[good] += out[good]
-		var energy_used = served+assembled*Catalog.EQUIPMENT_ENERGY
+		var energy_used = served+assembled*unit_energy
 		s.stocks.energy -= energy_used
 		used.energy += energy_used
 		var employment = mini(int(r.population) / 2, out.food / 2 + out.materials + out.services + assembled)
@@ -529,6 +530,8 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	used.food += food_sold
 	var service_need = population / 10
 	# Every ticket uses one unit of this quarter's services. Food is bought first.
+	var phase = IslandChapter.cycle(s)
+	var fare = Catalog.VISITOR_FARE + phase
 	var fair_open = source.has("prosperity_turn")
 	var ferry_limit = IslandChapter.visitor_limit(s)
 	var ferry_seats = mini(ferry_limit,int(s.stocks.services)) if fair_open and peaceful_quarter else 0
@@ -543,10 +546,10 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		var visitors = mini(ferry_seats,int(s.stocks.services))
 		exports.services = visitors
 		s.stocks.services -= visitors
-		move_money(s,"external","firms",visitors*Catalog.VISITOR_FARE,"fair_visitors")
+		move_money(s,"external","firms",visitors*fare,"fair_visitors")
 	var contract_receipt = NeighbourDeals.settle(s,exports)
 	var academy_receipt = NeighbourDeals.settle(s,exports,"academy")
-	var material_price = 5 if s.security.relations >= 80 and not s.security.war else 4
+	var material_price = (5 if s.security.relations >= 80 and not s.security.war else 4) + phase
 	if Catalog.trade_enabled(s.trade,"exports"):
 		var material_sale = mini(20, maxi(0, int(s.stocks.materials) - Catalog.MATERIAL_RESERVE))
 		s.stocks.materials -= material_sale
@@ -675,6 +678,8 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 			s.report.fair_delay = "Ярмарка ждёт мира" if not peaceful_quarter else ("Семьям не хватило еды" if food_sold < food_need else "Доходы должны покрывать счета и выплаты")
 		if s.stable_quarters == 3: s.prosperity_turn = s.turn
 		s.report.peaceful_quarter = peaceful_quarter
+	IslandChapter.finish_investment(s)
+	if s.get("chapter",{}).get("cycles",false): s.report.merge({"visitor_fare":fare,"unit_energy":unit_energy,"workshop_capacity":IslandChapter.workshop_capacity(s)})
 	s.history.append(metrics(s))
 	s.report.map_conditions = applied_shocks
 	s.report.map_changes = MapChanges.build(source,s,map_decisions,applied_shocks,security_events)
@@ -771,6 +776,8 @@ static func epilogue(source: Dictionary, maintain: bool = false) -> Dictionary:
 	var interventions = 0
 	var repairs = 0
 	var maintenance_spent = 0
+	var legacy = []
+	var seasons = []
 	for i in range(40):
 		var commands = []
 		if IslandChapter.needs_choice(s):
@@ -797,9 +804,13 @@ static func epilogue(source: Dictionary, maintain: bool = false) -> Dictionary:
 		s = result.state
 		if int(s.report.borrowed) > 0:
 			interventions += 1
+		var r = s.report
+		seasons.append([r.food_sold == r.food_need,budget_ready(r),r.peaceful_quarter])
+		if seasons.size() > 4: seasons.pop_front()
 		if i in [19, 39]:
+			legacy.append(seasons.duplicate(true))
 			points.append(metrics(s))
 			scenes.append(s.duplicate(true))
 	return {"start": metrics(source), "points": points, "borrowing_turns": interventions, "repairs": repairs, "repair_spending": maintenance_spent,
-		"scenes":scenes,
+		"scenes":scenes,"legacy":legacy,
 		"assumptions": ("Ремонтируем, если хватает денег и материалов. " if maintain else "Без нового ремонта. ") + "Налоги, торговля и выплаты остаются прежними. Начатые стройки закончатся. Новых строек и платной помощи при событиях не будет. Это один возможный вариант будущего."}

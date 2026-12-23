@@ -40,6 +40,24 @@ static func scene(game, v: Node, s: Dictionary) -> void:
 		icons.add_child(basket)
 	living.add_child(game.label("Покупки семей" if not s.report.is_empty() else "Первый ход впереди",14,game.MUTED,true))
 
+static func legacy(game, parent: Node, seasons: Array) -> void:
+	var box = game.panel(parent,Color("e5f0e9"))
+	box.name = "LegacyYear"
+	box.add_child(game.label("Твоё наследие · последний год прогноза",17,game.INK,true))
+	var names = ["Всем хватило еды","Счета оплачены из доходов","На острове мир"]
+	for i in 3:
+		var row = HBoxContainer.new()
+		box.add_child(row)
+		row.add_child(ChapterPanel.icon(["food","money","flag"][i],24))
+		row.add_child(game.label(names[i],15,game.INK,true))
+		for q in 4:
+			var ok = seasons[q][i]
+			var mark = game.label("✓" if ok else "–",18,game.GREEN if ok else game.WARNING_INK)
+			mark.custom_minimum_size.x = 18
+			mark.accessibility_name = GameText.message("Да" if ok else "Нет")
+			row.add_child(mark)
+	box.add_child(game.label("Каждая отметка — один сезон.",14,game.MUTED,true))
+
 static func headline(s: Dictionary) -> String:
 	if s.has("chapter"):
 		return GameText.format("%s · цель достигнута",IslandChapter.GOALS[s.chapter.goal]) if s.chapter.won else GameText.format("Цель: %s",IslandChapter.GOALS[s.chapter.goal])
@@ -92,6 +110,7 @@ static func render(game, v: Node) -> void:
 			b.name = "AlbumYear_"+str(i); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			years.add_child(b)
 		controls.add_child(game.label("Это пример будущего. Твоя партия не изменится.",14,game.MUTED,true))
+	if game.album_page == 2: legacy(game,panorama,game.album_cache[game.album_maintain].legacy[game.album_year])
 	scene(game,panorama,picture)
 	if game.album_page == 2:
 		var why = game.button("Почему жизнь изменилась?",func(): game.open_utility("future_why"),true)

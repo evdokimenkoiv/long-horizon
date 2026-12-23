@@ -16,6 +16,9 @@ static func stage(s: Dictionary, who: int) -> int:
 
 static func story(s: Dictionary, who: int) -> String:
 	var current = stage(s,who)
+	if who == 1 and current == 3:
+		if IslandChapter.invested(s.chapter,"lab"): return "В лаборатории я учу ребят со всего острова."
+		if IslandChapter.invested(s.chapter,"bridges"): return "Мы починили мосты. Теперь проще добираться на занятия."
 	if who == 1 and current == 1 and s.regions[1].built.school == 0:
 		return "Учимся у преподавателей с соседнего острова."
 	return STORIES[who][current]
@@ -25,7 +28,7 @@ static func milestones(s: Dictionary, who: int) -> Array:
 		0:
 			return [true,s.regions[0].built.roads > 0,s.get("graduates",0)+s.regions[0].built.school+IslandChapter.greenhouses(s) > 0,s.get("partner",{}).get("food_sent",0) > 0]
 		1:
-			return [true,s.regions[1].built.school > 0 or NeighbourDeals.view(s,"academy").met > 0,s.get("graduates",0) > 0,s.get("chapter",{}).get("greenhouses",0)+s.get("chapter",{}).get("workshops",0) > 0]
+			return [true,s.regions[1].built.school > 0 or NeighbourDeals.view(s,"academy").met > 0,s.get("graduates",0) > 0,s.get("chapter",{}).get("stage",0) == 3 and s.chapter.outcomes[2].choice != "pass"]
 		2:
 			var p = NeighbourDeals.view(s)
 			return [true,s.has("prosperity_turn"),p.met > 0,p.reputation >= 65 and p.met >= 2]

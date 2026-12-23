@@ -1,9 +1,28 @@
 class_name IslandChapter
 extends RefCounted
 
-const GOALS = {"harvest":"Щедрый остров","craft":"Город мастеров"}
+const GOALS = {"harvest":"Щедрый остров","craft":"Город мастеров","trade":"Остров купцов","science":"Остров знаний"}
 const CHALLENGES = ["Праздник у моря","Заказ соседа","Первое своё дело"]
-const CHOICES = [["large","small","later","pass"],["food","materials","keep","pass"],["greenhouse","workshop","pass"]]
+const CHOICES = [["large","small","later","pass"],["food","materials","keep","pass"],["greenhouse","workshop","lab","bridges","pass"]]
+
+const DESCRIPTIONS = {
+	"harvest":"Выращивай еду для своих и соседей.",
+	"craft":"Собирай станки и развивай услуги.",
+	"trade":"Выполни две поставки. Не оставь семьи без еды.",
+	"science":"Подними навыки в городе. Открой колледж или лабораторию."
+}
+
+# Prices are known before committing a turn. Existing chapters retain their old rules.
+static func cycle(s: Dictionary, ahead: int = 0) -> int:
+	var ch = s.get("chapter",{})
+	if not ch.get("cycles",false): return 0
+	return [0,0,1,1,0,0,-1,-1][posmod(s.turn-ch.started+ahead,8)]
+
+static func deliveries(s: Dictionary) -> int:
+	return NeighbourDeals.view(s).met + NeighbourDeals.view(s,"academy").met
+
+static func invested(ch: Dictionary, key: String) -> bool:
+	return ch.get("stage",0) == 3 and ch.outcomes[2].choice == key
 
 static func turn_limit(s: Dictionary) -> int:
 	return maxi(Catalog.MAX_TURNS,s.chapter.started+12) if s.has("chapter") else Catalog.MAX_TURNS
@@ -13,7 +32,7 @@ static func available(s: Dictionary) -> bool:
 
 static func choose(s: Dictionary, goal) -> String:
 	if goal not in GOALS or not available(s): return "Новая цель доступна после открытия ярмарки."
-	s.chapter = {"goal":goal,"started":s.turn,"stage":0,"available":s.turn+1,"choice":"","due":0,"food_streak":0,"service_streak":0,"food_sent":0,"equipment_made":0,"greenhouses":0,"workshops":0,"outcomes":[],"won":false}
+	s.chapter = {"cycles":true,"deliveries_start":deliveries(s),"skill_target":mini(100,s.regions[1].education+8),"steady":0,"goal":goal,"started":s.turn,"stage":0,"available":s.turn+1,"choice":"","due":0,"food_streak":0,"service_streak":0,"food_sent":0,"equipment_made":0,"greenhouses":0,"workshops":0,"outcomes":[],"won":false}
 	return ""
 
 static func needs_choice(s: Dictionary) -> bool:
@@ -57,8 +76,18 @@ static func visitor_limit(s: Dictionary) -> int:
 static func greenhouses(s: Dictionary) -> int:
 	return s.get("chapter",{}).get("greenhouses",0)
 
+static func unit_energy(s: Dictionary) -> int:
+	return 1 if s.get("chapter",{}).get("cycles",false) and invested(s.chapter,"workshop") else Catalog.EQUIPMENT_ENERGY
+
 static func workshop_capacity(s: Dictionary) -> int:
 	return 5+s.get("chapter",{}).get("workshops",0)
+
+static func finish_investment(s: Dictionary) -> void:
+	var ch = s.get("chapter",{})
+	if ch.get("stage",-1) != 2 or ch.due != s.turn: return
+	for region in s.regions:
+		if ch.choice == "bridges": region.condition = mini(100,region.condition+15)
+		if ch.choice == "lab": region.education = mini(100,region.education+8)
 
 static func after_turn(s: Dictionary) -> Array:
 	var cues = []
@@ -66,6 +95,12 @@ static func after_turn(s: Dictionary) -> Array:
 	var ch: Dictionary = s.chapter
 	var r: Dictionary = s.report
 	var healthy = r.food_sold == r.food_need and Simulation.budget_ready(r) and r.get("peaceful_quarter",not s.security.war)
+	if ch.get("cycles",false):
+		ch.steady = mini(3,ch.steady+1) if healthy else 0
+		if s.turn-ch.started > 1 and cycle(s,-1) != cycle(s,-2):
+			var phase = cycle(s,-1)
+			var line = "Гости и покупатели материалов платят на монету больше." if phase == 1 else ("Гости и покупатели материалов платят на монету меньше." if phase == -1 else "Билеты и свободные продажи материалов снова по обычной цене.")
+			cues.append(MapChanges.cue("cycle:"+str(s.turn),2,"port","money","Спрос изменился",line,phase))
 	ch.blocker = ""
 	if not r.get("peaceful_quarter",not s.security.war): ch.blocker = "Для серии нужен мир."
 	elif r.food_sold < r.food_need: ch.blocker = "Не все семьи купили еду."
@@ -97,19 +132,32 @@ static func after_turn(s: Dictionary) -> Array:
 				success = ch.choice != "pass"
 				if ch.choice == "greenhouse": ch.greenhouses += 1
 				if ch.choice == "workshop": ch.workshops += 1
-				detail = {"greenhouse":"Ребята открыли теплицу. Первый дополнительный урожай — со следующего хода.","workshop":"Мастерская получила рабочее место. Со следующего хода можно собирать на один станок больше при наличии сырья и энергии.","pass":"Практика отложена. Учёбу и стройки можно продолжить обычными проектами."}[ch.choice]
+				detail = {"lab":"Лаборатория открыта. Жители всех районов освоили новые навыки.","bridges":"Мосты отремонтированы. Со следующего хода грузы легче доставить.","greenhouse":"Ребята открыли теплицу. Первый дополнительный урожай — со следующего хода.","workshop":"Мастерская получила рабочее место. Со следующего хода можно собирать на один станок больше при наличии сырья и энергии.","pass":"Практика отложена. Учёбу и стройки можно продолжить обычными проектами."}[ch.choice]
+				if ch.choice == "workshop" and ch.get("cycles",false):
+					detail = "Станки собирают автоматы. Со следующего хода на станок нужна одна единица энергии вместо двух."
 		var outcome = {"stage":ch.stage,"choice":ch.choice,"ok":success,"turn":s.turn,"detail":detail}
 		ch.outcomes.append(outcome)
 		cues.append(MapChanges.cue("chapter:"+str(ch.stage),2 if ch.stage < 2 else (0 if ch.choice == "greenhouse" else 1),"family","services" if ch.stage == 0 else ("port" if ch.stage == 1 else "school"),CHALLENGES[ch.stage],detail,1 if success else 0))
 		ch.stage += 1; ch.choice = ""; ch.due = 0; ch.available = s.turn
-	var goal_ready = ch.food_streak >= 3 and ch.food_sent >= 24 if ch.goal == "harvest" else ch.service_streak >= 3 and ch.equipment_made >= 20 and (s.regions[1].built.school > 0 or ch.workshops > 0)
+	var goal_ready = false
+	match ch.goal:
+		"harvest": goal_ready = ch.food_streak >= 3 and ch.food_sent >= 24
+		"craft": goal_ready = ch.service_streak >= 3 and ch.equipment_made >= 20 and (s.regions[1].built.school > 0 or ch.workshops > 0)
+		"trade": goal_ready = ch.steady >= 3 and deliveries(s)-ch.deliveries_start >= 2
+		"science": goal_ready = ch.steady >= 3 and s.regions[1].education >= ch.skill_target and (s.regions[1].built.school > 0 or invested(ch,"lab"))
 	if ch.stage == 3 and goal_ready and not ch.won:
 		ch.won = true; ch.won_turn = s.turn
-		cues.append(MapChanges.cue("chapter:won",0 if ch.goal == "harvest" else 1,"flag","food" if ch.goal == "harvest" else "equipment",GOALS[ch.goal],"Остров достиг выбранной цели. Можно продолжить развитие до конца главы.",1))
+		cues.append(MapChanges.cue("chapter:won",2 if ch.goal == "trade" else (0 if ch.goal == "harvest" else 1),"flag",{"harvest":"food","craft":"equipment","trade":"port","science":"school"}[ch.goal],GOALS[ch.goal],"Остров достиг выбранной цели. Можно продолжить развитие до конца главы.",1))
 	return cues
 
 static func valid(ch) -> bool:
 	if not ch is Dictionary or ch.get("goal") not in GOALS or not ch.get("won") is bool: return false
+	if not ch.get("cycles",false) is bool: return false
+	if ch.get("cycles",false):
+		for key in ["skill_target","deliveries_start","steady"]:
+			if not ch.get(key) is int or ch[key] < 0: return false
+		if ch.steady > 3 or ch.skill_target > 100 or ch.deliveries_start > 10000: return false
+	elif ch.goal in ["trade","science"]: return false
 	if not ch.get("blocker","") is String or ch.get("blocker","").length() > 1000: return false
 	for key in ["started","stage","available","due","food_streak","service_streak","food_sent","equipment_made","greenhouses","workshops"]:
 		if not ch.get(key) is int or ch[key] < 0 or ch[key] > 100000: return false

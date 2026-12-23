@@ -27,7 +27,7 @@ func snap(tag: String):
 	if not capture: return
 	await frames(6)
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png("res://.local/v37-"+context+"-"+tag+".png")
+	root.get_texture().get_image().save_png("res://.local/v48-"+context+"-"+tag+".png")
 
 func tap(name: String):
 	var target = game.find_child(name,true,false)
@@ -87,9 +87,11 @@ func flow(dim: Vector2i, language: String):
 	await tap("ChapterOpen")
 	expect(game.overlay_kind == "chapter","Goal sheet did not open")
 	await snap("goals"); scan(game.future_overlay)
-	await tap("Goal_harvest")
-	expect(game.session.preview().chapter.goal == "harvest" and not game.session.state.has("chapter"),"Goal tap did not queue exactly a preview")
+	var goal = ["harvest","science","trade","craft"][PROFILES.find(dim)%4]
+	await tap("Goal_"+goal)
+	expect(game.session.preview().chapter.goal == goal and not game.session.state.has("chapter"),"Goal tap did not queue exactly a preview")
 	await settle()
+	await snap("outlook")
 	await tap("ChapterOpen")
 	await snap("festival"); scan(game.future_overlay)
 	await tap("Chapter_large")
@@ -102,7 +104,7 @@ func flow(dim: Vector2i, language: String):
 	await settle(); await settle()
 	await tap("ChapterOpen")
 	await snap("apprentice"); scan(game.future_overlay)
-	await tap("Chapter_greenhouse")
+	await tap("Chapter_"+ChapterPanel.RECOMMENDED[goal])
 	await settle(); await settle()
 	await tap("ChapterOpen")
 	await snap("result"); scan(game.future_overlay)
@@ -150,7 +152,16 @@ func run():
 	for language in ["ru","en"]:
 		for dim in PROFILES: await flow(dim,language)
 	# Let the native mixer release looping playback before terminating the tree.
-	root.get_node("GameAudio").queue_free()
+	var audio = root.get_node("GameAudio")
+	if DisplayServer.get_name() != "headless":
+		for player in audio.layers + [audio.effects]:
+			player.stream_paused = false
+			player.stop()
+		await frames()
+		var until = Time.get_ticks_msec()+300
+		while Time.get_ticks_msec()<until: await process_frame
+	audio.queue_free()
+
 	await frames(8)
 	print("CHAPTER_UI_TESTS: ",PROFILES.size()*2," profiles, ",clicks," clicks, ",failures," failures")
 	quit(1 if failures else 0)

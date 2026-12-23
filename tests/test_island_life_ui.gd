@@ -17,7 +17,7 @@ func snap(tag: String):
 	if not capture: return
 	await frames(6)
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png("res://.local/v46-"+context+"-"+tag+".png")
+	root.get_texture().get_image().save_png("res://.local/v48life-"+context+"-"+tag+".png")
 
 func life_flow(dim: Vector2i, language: String):
 	context = "%dx%d-%s" % [dim.x,dim.y,language]
@@ -107,6 +107,7 @@ func life_flow(dim: Vector2i, language: String):
 	await tap("Album_0")
 	await snap("before"); scan(game.future_overlay)
 	await tap("Album_2")
+	expect(game.find_child("LegacyYear",true,false)!=null,"Legacy not visible")
 	await snap("future"); scan(game.future_overlay)
 	var future_copy = game.session.serialized_game()
 	for detail in ["FutureRules","FutureWhy"]:
