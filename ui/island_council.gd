@@ -27,16 +27,20 @@ const MEMORY = {
 static func entry(game,v):
 	var s = game.session.state
 	if not s.has("sea"): return
-	var urgent = s.sea.dispute or Sea.offer(s.sea)=="rescue"
+	var urgent = not s.security.war and (s.sea.dispute or Sea.offer(s.sea)=="rescue")
 	var title = EVENTS[s.sea.event]
 	var leader = 2
-	if not s.sea.dispute and Sea.offer(s.sea)=="rescue": title = "Рада просит еды"
+	if s.security.war: title = "Архипелаг"
+	elif not s.sea.dispute and Sea.offer(s.sea)=="rescue": title = "Рада просит еды"
 	elif s.sea.event=="quiet":
 		for index in [s.turn%2,1-s.turn%2]:
 			if Sea.invitation(s,index):
 				leader = index
 				title = "Лина предлагает обмен" if index==0 else "Тео предлагает уроки"
 				break
+	if s.has("joint") and not urgent:
+		var route = preload("res://ui/project_route.gd")
+		if s.security.war or route.returned(s): title = route.headline(s)
 	var b = game.button(GameText.message(title)+"  ›",func():
 		game.sea_leader = leader
 		game.open_utility("islands"))
@@ -83,7 +87,7 @@ static func render(game,v,frame):
 		var price = GameText.message("В подарок") if not r.cost else GameText.format("%d монет",[r.cost])
 		card.add_child(game.label(GameText.message(Sea.NAMES[Sea.PORTS.find(r.to)])+"  ←  "+GameText.format("%d еды",[r.units])+" · "+price,15,game.INK,true))
 	card.add_child(game.label(GameText.format("Ладят друг с другом · %d/100",[x.peace]),14,game.MUTED,true))
-	if x.dispute:
+	if x.dispute and not s.security.war:
 		card.add_child(game.label("Второй корабль · по два рейса 4 хода",15,game.GREEN,true))
 	var ties = x.bond if i==2 else Simulation.Security.relation(s,Sea.PORTS[i])
 	v.add_child(game.label(GameText.message(Sea.LEADERS[i])+" · "+GameText.format("Отношения %d",[ties]),17,game.INK,true))
@@ -99,6 +103,9 @@ static func render(game,v,frame):
 		v.add_child(deals)
 	else:
 		v.add_child(game.label(GameText.format("Урожай %d · запас %d · сыты %d из 18",[x.harvest,x.stock,x.fed]) if x.harvest else GameText.format("Запас зерна · %d",[x.stock]),14,game.INK,true))
+	if s.security.war:
+		card.add_child(game.label("Соседи торгуют между собой. С нами — после мира.",14,game.INK,true))
+		return
 	var mode = Sea.invitation(s,i)
 	if not mode or s.turn>=Simulation.turn_limit(s): return
 	if g.queued.any(func(c):return c.type=="islands"):

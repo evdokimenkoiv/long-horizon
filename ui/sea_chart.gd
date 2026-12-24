@@ -1,6 +1,7 @@
 extends Control
 
 # A compact, touchable map. The same routes are visible with motion disabled.
+const Route = preload("res://ui/project_route.gd")
 const Sea = preload("res://core/archipelago.gd")
 const INK = Color("214951")
 const CREAM = Color("fff3cf")
@@ -30,6 +31,30 @@ func setup(game,x,index):
 			game.open_utility("islands",false))
 		targets.append(b)
 		add_child(b)
+	var s = game.session.state
+	if s.has("joint"):
+		var heading = game.label(Route.headline(s),14,Color.WHITE)
+		heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		heading.add_theme_stylebox_override("normal",game.box(RED if s.security.war else GREEN,9,3))
+		heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(heading)
+		heading.set_anchors_preset(Control.PRESET_TOP_WIDE)
+		heading.offset_top = 182
+		heading.offset_bottom = 210
+		var grid = GridContainer.new()
+		grid.columns = mini(2,s.joint.size())
+		grid.add_theme_constant_override("h_separation",4)
+		grid.add_theme_constant_override("v_separation",4)
+		add_child(grid)
+		grid.set_anchors_preset(Control.PRESET_TOP_WIDE)
+		grid.offset_top = 218
+		grid.offset_left = 4
+		grid.offset_right = -4
+		for id in s.joint:
+			var route = Route.new()
+			grid.add_child(route)
+			route.setup(game,id)
+		custom_minimum_size.y = 218+88*ceili(s.joint.size()/2.0)
 	resized.connect(place)
 	place()
 	set_process(game.map_motion and (not x.routes.is_empty() or x.event=="mill"))

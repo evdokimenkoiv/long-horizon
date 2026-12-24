@@ -98,6 +98,12 @@ func flow(dim: Vector2i, language: String):
 	await snap("joint")
 	await tap("JointConfirm")
 	await settle()
+	await tap("Archipelago")
+	expect(game.find_child("Route_bridge",true,false).phase=="building","No bridge crane")
+	await snap("crane62")
+	await tap("Route_bridge")
+	expect(game.overlay_kind=="joint" and game.joint_choice=="bridge","Wrong project")
+	game.close_future()
 	await settle()
 	expect(build.state.get("joint",{}).get("bridge")==0,"Bridge not finished")
 	preload("res://ui/diplomacy.gd").open(game,"campaign")
@@ -106,6 +112,37 @@ func flow(dim: Vector2i, language: String):
 	expect(game.future_overlay.find_child("JointRisk",true,false)!=null,"Missing shared losses")
 	await snap("joint-risk")
 	game.close_future()
+	# Four active routes on the same island, then real combat and ceasefire orders.
+	build.state.joint = {"bridge":0,"grid":0,"college":0,"port":0}
+	build.state.treasury = 140
+	build.state.security.army = 36
+	game.map_motion = true
+	for stage in ["live","war","peace","still"]:
+		if stage=="war" or stage=="peace":
+			var order = {"type":"security","action":"campaign","partner":"harbor"} if stage=="war" else {"type":"security","action":"ceasefire"}
+			expect(build.queue_command(order)=="","Security order failed")
+			await settle()
+		if stage=="still": game.map_motion = false
+		await tap("Archipelago")
+		scan(game.future_overlay)
+		for id in build.state.joint:
+			var route = game.find_child("Route_"+id,true,false)
+			expect(route.phase==("paused" if stage=="war" else "open"),"Wrong phase "+id)
+			expect(route.is_processing()==(stage in ["live","peace"]),"Motion "+stage)
+			if stage=="peace": expect(route.just_resumed,"Missing welcome back")
+			expect(route.size.x>=118,"Route too narrow "+str(route.size))
+		if stage=="war": expect(not game.future_overlay.find_child("SeaPlan",true,false),"Trade offer during war")
+		var truck = game.find_child("Route_bridge",true,false)
+		var previous = truck.clock
+		await frames()
+		expect((truck.clock!=previous)==(stage in ["live","peace"]),"Wrong clock "+stage)
+		await snap(stage+"62")
+		if stage=="live":
+			await tap("Route_port")
+			expect(game.joint_choice=="port","Wrong port")
+		game.close_future()
+		await frames()
+	game.map_motion = true
 	var council = sample.opening(42,11)
 	council.save_path = path
 	sample.quiet(council)

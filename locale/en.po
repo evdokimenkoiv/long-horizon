@@ -6559,3 +6559,39 @@ msgstr "Visitors pay the neighbours."
 
 msgid "По мосту бесплатно ещё 4 еды."
 msgstr "The bridge brings 4 extra food for free."
+
+msgid "Война · общие проекты на паузе"
+msgstr "War · shared projects paused"
+
+msgid "Мир! Проекты снова в деле"
+msgstr "Peace! Projects are back"
+
+msgid "Наши проекты"
+msgstr "Our projects"
+
+msgid "Навыки +%d"
+msgstr "Skills +%d"
+
+msgid "Строим · ещё ход"
+msgstr "1 turn left"
+
+msgid "Стройка ждёт"
+msgstr "Build paused"
+
+msgid "Пауза"
+msgstr "Paused"
+
+msgid "Соседи торгуют между собой. С нами — после мира."
+msgstr "Neighbours still trade with each other. Trade with us resumes after peace."
+
+msgid "Нет доставки"
+msgstr "No deliveries"
+
+msgid "Нет передачи"
+msgstr "No power flow"
+
+msgid "Нет занятий"
+msgstr "No classes"
+
+msgid "Нет рейсов"
+msgstr "No sailings"
