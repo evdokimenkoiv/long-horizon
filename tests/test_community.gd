@@ -501,7 +501,67 @@ func two_shores():
 		check(auto.advance()=="" and auto.state.crossing.back==15,"Automatic peace lost")
 		check(auto.state.crossing.key==("port" if partner=="harbor" else "college"),"Wrong project")
 
+func initiatives():
+	var rules = Simulation.Ideas
+	var young = opening(42,6)
+	check(rules.current(young.state)=="","Early ideas")
+	for key in rules.IDS:
+		var g = opening(42)
+		g.state.treasury = 120
+		g.state.stocks.food = 140
+		g.state.regions[1].built.school = 1
+		var i = rules.IDS.find(key)
+		var id = Simulation.Crossing.partner(key)
+		var no = {"type":"initiative","key":key,"support":false}
+		var yes = {"type":"initiative","key":key,"support":true}
+		quiet(g)
+		var before = g.state.duplicate(true)
+		var baseline = Simulation.step(before,g.queued).state
+		var refused = Simulation.step(before,g.proposed_plan(no)).state
+		check(refused.treasury==baseline.treasury and refused.neighbours==baseline.neighbours and refused.stocks==baseline.stocks,"Decline changed economy")
+		check(not refused.ideas[key].support and not rules.reason(refused,key),"Decline forgotten")
+		check(g.queue_command(yes)=="","Proposal rejected")
+		check(g.queue_command(no)!="","Answered twice")
+		check(g.state==before and g.preview().treasury==before.treasury-rules.COST[i],"Wrong preview")
+		var result = g.forecast()
+		check(g.advance()=="" and result.planned.report==g.state.report,"Forecast mismatch")
+		balance(g,before)
+		check(g.state.ideas[key].support and not rules.reason(g.state,key),"Idea repeated")
+		check(Simulation.Security.relation(g.state,id)==Simulation.Security.relation(baseline,id)+5,"Wrong trust")
+		if i==0: check(g.state.neighbours.harbor.received==baseline.neighbours.harbor.received+6,"Apples lost")
+		else: check(g.state.neighbours[id].cash==baseline.neighbours[id].cash+6,"Partner share lost")
+		if i==1: check(g.state.regions[1].education==baseline.regions[1].education+3,"No teaching")
+		var copy = GameSession.from_transfer(g.transfer_code())
+		check(copy!=null and copy.state.ideas==g.state.ideas,"Lost answer")
+		var invalid = g.state.duplicate(true)
+		invalid.ideas[key].turn += 1
+		check(not GameSession.valid_state(invalid),"Future answer")
+	var tie = opening(42)
+	tie.state.security.army = 36
+	tie.state.treasury = 120
+	quiet(tie)
+	var trip = {"type":"security","action":"campaign","partner":"academy"}
+	var apples = {"type":"initiative","key":"food","support":true}
+	check(tie.queue_command(apples)=="" and tie.queue_command(trip)!="","Attack after gift")
+	tie.queued.clear()
+	quiet(tie)
+	check(tie.queue_command(trip)=="" and tie.queue_command(apples)!="","Gift during war")
+	check(tie.advance()=="" and rules.current(tie.state)=="","Proposal during war")
+	quiet(tie)
+	check(tie.queue_command({"type":"security","action":"ceasefire"})=="" and tie.advance()=="","Truce")
+	check(rules.current(tie.state)=="college" and rules.reason(tie.state,"college")=="peace","Missing postwar initiative")
+	quiet(tie)
+	tie.state.regions[1].education = 99
+	check(tie.queue_command({"type":"initiative","key":"college","support":true})=="" and tie.advance()=="","No postwar exchange")
+	check(tie.state.ideas.college.gain==1 and not tie.state.crossing.back,"Exchange replaced missing shipment")
+	var scarce = opening(42)
+	scarce.state.stocks.food = 5
+	var saved = scarce.state.duplicate(true)
+	check(scarce.queue_command({"type":"initiative","key":"food","support":true})!="" and scarce.state==saved,"Negative food")
+	check(scarce.queue_command({"type":"initiative","key":"food","support":false})=="","Cannot decline")
+
 func _initialize():
+	initiatives()
 	two_shores()
 	shared_builds()
 	archipelago()

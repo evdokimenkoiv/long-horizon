@@ -62,6 +62,7 @@ static func outlook(s: Dictionary,id: String) -> Dictionary:
 	for n in range(mini(3,IslandChapter.turn_limit(s)-s.turn)):
 		if sea:
 			var shipments = Simulation.Sea.sail(sea,projected,s.seed,s.turn+n)
+			if n==0: shipments.harbor += Simulation.Ideas.cargo(s)
 			for key in IDS:
 				projected[key] = tick(s.seed,key,s.turn+n,projected[key],shipments[key])
 			if s.has("joint") and not s.security.war:
@@ -93,6 +94,7 @@ static func finish(s: Dictionary, shipment: Dictionary, relief: Dictionary, cont
 		var sent = shipment.get("units",0) if shipment.get("id","")==id else 0
 		var cost = sent*2 if shipment.get("choice")=="sell" else 0
 		var cargo = contract.get("units",0) if id=="harbor" and contract.get("good")=="food" else 0
+		if id=="harbor": cargo += Simulation.Ideas.cargo(s)
 		var row = tick(s.seed,id,s.turn,view(s,id),sent+cargo+shipments.get(id,0),cost,relief.get("harbor",0) if id=="harbor" else 0,relief.get("academy",0) if id=="academy" else 0)
 		result[id] = row
 		if shipment.get("id","")==id:

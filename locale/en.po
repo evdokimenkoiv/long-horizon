@@ -6766,3 +6766,147 @@ msgstr "Two shores"
 
 msgid "Встреча"
 msgstr "Reunion"
+
+msgid "Яблоки для соседей"
+msgstr "Apples for our neighbours"
+
+msgid "Обмен учениками"
+msgstr "Student exchange"
+
+msgid "Рейс для семей"
+msgstr "Family ferry"
+
+msgid "Вы заключили мир. Попробуем снова?"
+msgstr "You made peace. Shall we try again?"
+
+msgid "Вы открыли дорогу от полей к рынку."
+msgstr "You opened the farm road to the market."
+
+msgid "Благодаря вам у нас появились занятия."
+msgstr "You made classes possible."
+
+msgid "Вы открыли ярмарку. Гости зовут родных."
+msgstr "You opened the fair. Visitors want to bring family."
+
+msgid "Вы уже выполнили заказ соседей."
+msgstr "You filled a neighbour’s order."
+
+msgid "Отправим ящик яблок?"
+msgstr "Send a crate of apples?"
+
+msgid "Раздам яблоки семьям."
+msgstr "I’ll share them with families."
+
+msgid "Мои яблоки на Берегу!"
+msgstr "My apples reached the Coast!"
+
+msgid "Семьям привезли угощение!"
+msgstr "A treat for our families!"
+
+msgid "Оставлю яблоки дома."
+msgstr "I’ll keep the apples here."
+
+msgid "Будем ждать обычный рейс."
+msgstr "We’ll wait for the usual boat."
+
+msgid "Поучимся вместе?"
+msgstr "Shall we study together?"
+
+msgid "Покажу ребятам мастерскую."
+msgstr "I’ll show them the workshop."
+
+msgid "Я собрала первый мотор!"
+msgstr "I built my first motor!"
+
+msgid "Мои ученики нашли друзей!"
+msgstr "My students made friends!"
+
+msgid "Буду заниматься дома."
+msgstr "I’ll study at home."
+
+msgid "Проведу урок без гостей."
+msgstr "I’ll teach without visitors."
+
+msgid "Позовём семьи на паром?"
+msgstr "Invite families on the ferry?"
+
+msgid "Я встречу их на пристани."
+msgstr "I’ll meet them at the pier."
+
+msgid "Семьи снова вместе!"
+msgstr "Families reunited!"
+
+msgid "Встречаем родных на берегу!"
+msgstr "Our families are here!"
+
+msgid "Паром остался у причала."
+msgstr "The ferry stayed here."
+
+msgid "Семьям придётся подождать."
+msgstr "Families have to wait."
+
+msgid "Фермерам +6 · Берегу 6 еды"
+msgstr "Farmers +6 coins · Coast +6 food"
+
+msgid "Городу до +3 навыков · Мастерам 6 монет"
+msgstr "City skills up to +3 · Crafters +6 coins"
+
+msgid "Порту +4 · Берегу 6 монет"
+msgstr "Port +4 coins · Coast +6 coins"
+
+msgid "Яблоки остаются на острове."
+msgstr "Apples stay on our island."
+
+msgid "Обмена учениками не будет."
+msgstr "No student exchange."
+
+msgid "Дополнительного рейса не будет."
+msgstr "No extra ferry."
+
+msgid "Одно решение жителей за ход."
+msgstr "One resident proposal per turn."
+
+msgid "Идея сейчас недоступна."
+msgstr "This proposal is unavailable."
+
+msgid "Идея жителей"
+msgstr "Resident proposal"
+
+msgid "Поддержали"
+msgstr "Supported"
+
+msgid "Отказали"
+msgstr "Declined"
+
+msgid "Если поддержать"
+msgstr "If we support it"
+
+msgid "Если отказать"
+msgstr "If we decline"
+
+msgid "Идея"
+msgstr "Idea"
+
+msgid "Поддержать"
+msgstr "Support"
+
+msgid "Отказать"
+msgstr "Decline"
+
+msgid "Казна −%d"
+msgstr "Treasury −%d"
+
+msgid "Оставить в казне · %d"
+msgstr "Keep in treasury · %d"
+
+msgid "Взнос не потрачен · %d"
+msgstr "Saved · %d coins"
+
+msgid "Мастерам 6 монет"
+msgstr "Crafters +6 coins"
+
+msgid "Отношения +%d"
+msgstr "Trust +%d"
+
+msgid "А если бы иначе?"
+msgstr "What if?"

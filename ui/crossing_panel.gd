@@ -25,12 +25,12 @@ static func entry(game,v):
 	b.add_theme_stylebox_override("normal",game.ticket(Color("ffdfce") if not m.peace else Color("def4ed")))
 	v.add_child(b)
 
-static func scene(game,v,key,step):
+static func scene(game,v,key,step,heading="",voices=[]):
 	var who = Story.CAST[key]
 	var guest = 0 if Story.partner(key)=="harbor" else 1
 	var card = game.panel(v,Color("ffe5d4") if step<2 else Color("fff1cb") if step==2 else Color("dcf4e5"))
 	card.name = "CrossingScene"
-	var title = game.label(TITLES[step],17,game.WARNING_INK if step<2 else game.GREEN,true)
+	var title = game.label(heading if heading else TITLES[step],17,game.WARNING_INK if step<2 else game.GREEN,true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	card.add_child(title)
 	var row = HBoxContainer.new()
@@ -52,7 +52,7 @@ static func scene(game,v,key,step):
 		var person = game.label(NAMES[who if not side else 3+guest],16,game.INK)
 		person.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		col.add_child(person)
-		var text = game.label(Story.VOICES[key][step][side],14,game.INK,true)
+		var text = game.label(voices[side] if voices else Story.VOICES[key][step][side],14,game.INK,true)
 		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		col.add_child(text)
 		if side==0:

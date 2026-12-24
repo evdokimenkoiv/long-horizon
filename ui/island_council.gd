@@ -76,6 +76,7 @@ static func render(game,v,frame):
 	projects.expand_icon = true
 	projects.add_theme_constant_override("icon_max_width",32)
 	v.add_child(projects)
+	preload("res://ui/initiative_panel.gd").entry(game,v)
 	var card = game.panel(v,Color("fff1d2") if x.dispute else Color("def2ec"))
 	if not x.dispute: card.add_child(game.label(EVENTS[x.event],17,game.INK,true))
 	if x.dispute:

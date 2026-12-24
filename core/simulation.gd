@@ -1,6 +1,7 @@
 class_name Simulation
 extends RefCounted
 
+const Ideas = preload("res://core/initiatives.gd")
 const Crossing = preload("res://core/crossing.gd")
 const Joint = preload("res://core/joint_projects.gd")
 const Sea = preload("res://core/archipelago.gd")
@@ -123,6 +124,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 	if not c.get("turn") is int or c.turn != int(s.turn):
 		return "Команда относится к другому кварталу."
 	match c.get("type", ""):
+		"initiative": return Ideas.plan(s,c)
 		"joint": return Joint.plan(s,c)
 		"islands": return Sea.plan(s,c)
 		"outreach": return Outreach.plan(s,c)
@@ -234,7 +236,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 				s.debt -= c.amount
 				move_money(s, "treasury", "external", c.amount, "repayment")
 		"security":
-			if c.get("action") == "campaign" and (Community.planned(s) or s.has("_outreach") or s.has("_sea_order") or 2 in s.get("joint",{}).values()): return "Сначала нужен мир."
+			if c.get("action") == "campaign" and (Ideas.pending(s) or Community.planned(s) or s.has("_outreach") or s.has("_sea_order") or 2 in s.get("joint",{}).values()): return "Сначала нужен мир."
 			var error = Security.validate(s,c.get("action"),c.get("partner",""))
 			if not error.is_empty(): return error
 			var d = Security.ACTIONS[c.action]

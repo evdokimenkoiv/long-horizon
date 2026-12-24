@@ -49,6 +49,10 @@ static func snapshot(s: Dictionary) -> Dictionary:
 static func decision(c: Dictionary, before: Dictionary, after: Dictionary) -> Dictionary:
 	var id = "decision:"+c.type
 	match c.type:
+		"initiative":
+			var i = Simulation.Ideas.IDS.find(c.key)
+			var note = Simulation.Ideas.BENEFIT[i] if c.support else Simulation.Ideas.LOCAL[i]
+			return cue(id+":"+c.key,i,"family",["food","school","port"][i],Simulation.Ideas.TITLES[i],note,1 if c.support else 0,"out" if c.support else "stop")
 		"joint":
 			var item = Simulation.Joint.ITEMS[c.choice]
 			return cue(id+":"+c.choice,2,"money",item.icon,item.title,"Все четыре острова внесли свою долю.",1)

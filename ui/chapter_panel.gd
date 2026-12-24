@@ -209,6 +209,7 @@ static func people(game, v: Node) -> void:
 	copy.add_child(game.label(IslandPeople.role(game.session.state,who),18,game.INK,true))
 	if s.has("crossing") and Simulation.Crossing.CAST[s.crossing.key]==who:
 		preload("res://ui/crossing_panel.gd").entry(game,v)
+	preload("res://ui/initiative_panel.gd").entry(game,v,Simulation.Ideas.IDS[who])
 	preload("res://ui/family_dream.gd").card(game,v,who)
 	var phase = IslandPeople.family(s,who)
 	if phase >= 0:
