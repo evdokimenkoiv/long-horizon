@@ -61,6 +61,7 @@ static func render(game,v,frame):
 	chart.name = "SeaChart"
 	v.add_child(chart)
 	chart.setup(game,x,i)
+	preload("res://ui/crossing_panel.gd").entry(game,v)
 	var current = s.get("joint",{}).find_key(1)
 	var project_caption = GameText.message("Общие стройки")
 	if current:

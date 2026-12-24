@@ -6595,3 +6595,174 @@ msgstr "No classes"
 
 msgid "Нет рейсов"
 msgstr "No sailings"
+
+msgid "Мой причал опустеет."
+msgstr "My pier will be empty."
+
+msgid "Я не привезу гостей."
+msgstr "I won't bring visitors."
+
+msgid "Я всё высматриваю парус Лины."
+msgstr "I still look for Lina’s sail."
+
+msgid "Лев, я не могу приплыть."
+msgstr "Lev, I can’t sail to you."
+
+msgid "Готовлю причал к рейсу."
+msgstr "Getting the pier ready."
+
+msgid "Собираю пассажиров."
+msgstr "Gathering my passengers."
+
+msgid "Вижу парус Лины!"
+msgstr "That’s Lina’s sail!"
+
+msgid "Лев, встречай гостей!"
+msgstr "Lev, the guests are here!"
+
+msgid "Мы пропустим занятия."
+msgstr "We'll miss our classes."
+
+msgid "Я не смогу вести уроки."
+msgstr "I won't be able to teach."
+
+msgid "Тео, я застряла на задаче."
+msgstr "Theo, I’m stuck on a problem."
+
+msgid "Не могу помочь Лене на уроке."
+msgstr "I can’t help Lena in class."
+
+msgid "Собираю тетради."
+msgstr "Packing my notebooks."
+
+msgid "Готовлю новый урок."
+msgstr "Planning a new lesson."
+
+msgid "Теперь я поняла, Тео!"
+msgstr "Now I get it, Theo!"
+
+msgid "Лена сама нашла решение!"
+msgstr "Lena solved it herself!"
+
+msgid "Не отправлю урожай."
+msgstr "I can't ship the harvest."
+
+msgid "Не получу ваши яблоки."
+msgstr "I won't get your apples."
+
+msgid "Кому теперь продать яблоки?"
+msgstr "Who will buy my apples now?"
+
+msgid "Дети ждут яблоки Миры."
+msgstr "The kids miss Mira’s apples."
+
+msgid "Хочу снова продать урожай."
+msgstr "I want to sell my crop again."
+
+msgid "Жду всю партию яблок."
+msgstr "Waiting for all the apples."
+
+msgid "Урожай дошёл до рынка!"
+msgstr "My crop reached the market!"
+
+msgid "Дети, яблоки Миры приехали!"
+msgstr "Kids, Mira’s apples are here!"
+
+msgid "Не смогу отправить груз."
+msgstr "I can't ship our cargo."
+
+msgid "Не получу доски для причала."
+msgstr "I won't get timber for the pier."
+
+msgid "Не могу выйти в рейс."
+msgstr "I can't set sail."
+
+msgid "Ищу доски для причала."
+msgstr "I need timber for the pier."
+
+msgid "Готовлю груз к отправке."
+msgstr "Getting the cargo ready."
+
+msgid "Жду доски для причала."
+msgstr "Waiting for the timber."
+
+msgid "Доставил весь груз!"
+msgstr "I delivered the whole load!"
+
+msgid "Доски на причале!"
+msgstr "Timber on the pier!"
+
+msgid "Не смогу отправить станки."
+msgstr "I can't ship the machines."
+
+msgid "Не получу ваши станки."
+msgstr "We won't get your machines."
+
+msgid "Станки не отправить."
+msgstr "I can't send the machines."
+
+msgid "Учим ребят без ваших станков."
+msgstr "We teach without your machines."
+
+msgid "Готовлю станки к отправке."
+msgstr "Preparing the machines."
+
+msgid "Жду станки для учеников."
+msgstr "Waiting for training equipment."
+
+msgid "Наши станки у мастеров!"
+msgstr "Our machines have arrived!"
+
+msgid "Ученики уже за станками!"
+msgstr "Students are using them!"
+
+msgid "Мира"
+msgstr "Mira"
+
+msgid "Лена"
+msgstr "Lena"
+
+msgid "Лев"
+msgstr "Lev"
+
+msgid "Лина"
+msgstr "Lina"
+
+msgid "Тео"
+msgstr "Theo"
+
+msgid "Что мы потеряем?"
+msgstr "What could we lose?"
+
+msgid "Война разлучила нас"
+msgstr "War kept us apart"
+
+msgid "Мир · ждём встречи"
+msgstr "Peace · waiting to meet"
+
+msgid "Снова вместе!"
+msgstr "Together again!"
+
+msgid "Наш остров"
+msgstr "Our island"
+
+msgid "Война"
+msgstr "War"
+
+msgid "Дело возобновилось"
+msgstr "Back to work"
+
+msgid "Проект заработает на следующем ходу."
+msgstr "The project restarts next turn."
+
+msgid "Нужна полная поставка"
+msgstr "Deliver the full order"
+
+msgid "Обсудить мир"
+msgstr "Discuss peace"
+
+msgid "Два берега"
+msgstr "Two shores"
+
+msgid "Встреча"
+msgstr "Reunion"

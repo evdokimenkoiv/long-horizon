@@ -123,6 +123,23 @@ func flow(dim: Vector2i, language: String):
 			expect(build.queue_command(order)=="","Security order failed")
 			await settle()
 		if stage=="still": game.map_motion = false
+		if stage in ["war","peace"]:
+			expect(build.state.crossing.key=="port","Wrong story")
+			await tap("CrossingEntry")
+			expect(game.overlay_kind=="crossing","Story did not open")
+			await frames()
+			scan(game.future_overlay)
+			await snap(stage+"63")
+			if stage=="peace":
+				await tap("Memory_1")
+				expect(game.crossing_page==1,"War memory lost")
+				await tap("Memory_3")
+				expect(game.crossing_page==3,"Reunion lost")
+			if stage=="war":
+				await tap("CrossingHelp")
+				expect(game.diplomatic_action=="ceasefire","Missing path to peace")
+			game.close_future()
+			await frames()
 		await tap("Archipelago")
 		scan(game.future_overlay)
 		for id in build.state.joint:
@@ -143,6 +160,33 @@ func flow(dim: Vector2i, language: String):
 		game.close_future()
 		await frames()
 	game.map_motion = true
+	var fruit = sample.opening(42)
+	fruit.save_path = path
+	fruit.state.treasury = 170
+	fruit.state.security.army = 36
+	fruit.state.stocks.food = 240
+	game.enter_game(fruit)
+	await frames()
+	for order in [{"type":"contract","partner":"harbor","value":"food"},{"type":"security","action":"campaign","partner":"harbor"},{"type":"security","action":"ceasefire"}]:
+		expect(fruit.queue_command(order)=="","Fruit campaign setup")
+		await settle()
+	await tap("CrossingEntry")
+	await snap("fruit63")
+	scan(game.future_overlay)
+	await tap("CrossingHelp")
+	expect(game.selected_partner=="harbor" and game.diplomatic_action=="talk","Wrong peace talks")
+	await tap("DiplomacyConfirm")
+	await settle()
+	await tap("CrossingEntry")
+	await tap("CrossingHelp")
+	expect(game.overlay_kind=="deals","No route back to market")
+	await tap("Contract_food")
+	await settle()
+	await tap("CrossingEntry")
+	scan(game.future_overlay)
+	await snap("fruitBack63")
+	expect(fruit.state.crossing.back==15,"Wrong fruit delivery date")
+	game.close_future()
 	var council = sample.opening(42,11)
 	council.save_path = path
 	sample.quiet(council)

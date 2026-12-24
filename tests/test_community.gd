@@ -461,7 +461,48 @@ func shared_builds():
 	poor.joint = {"bridge":2}
 	check(not GameSession.valid_state(poor),"Broken joint save")
 
+func two_shores():
+	for partner in ["academy","harbor"]:
+		var g = opening(42)
+		g.state.treasury = 170
+		g.state.security.army = 36
+		var good = "equipment" if partner=="academy" else "food"
+		g.state.stocks[good] = 200
+		quiet(g)
+		check(g.queue_command({"type":"contract","partner":partner,"value":good})=="","Order before war")
+		check(g.advance()=="","Order failed")
+		quiet(g)
+		check(g.queue_command({"type":"security","action":"campaign","partner":partner})=="","No campaign")
+		check(g.advance()=="" and g.state.crossing.key==good and not g.state.crossing.peace,"Wrong missed order")
+		var saved = GameSession.from_transfer(g.transfer_code())
+		check(saved!=null and saved.state.crossing==g.state.crossing,"Lost war memory")
+		quiet(g)
+		check(g.queue_command({"type":"security","action":"ceasefire"})=="","No peace")
+		check(g.advance()=="" and g.state.crossing.peace==13 and not g.state.crossing.back,"Invented shipment at peace")
+		quiet(g)
+		g.state.security.erase("ties")
+		g.state.security.relations = 70
+		g.state.stocks[good] = 200
+		check(g.queue_command({"type":"contract","partner":partner,"value":good})=="","Cannot resume")
+		check(g.advance()=="" and g.state.crossing.back==14,"Full cargo did not reunite")
+		var invalid = g.state.duplicate(true)
+		invalid.crossing.back = 1
+		check(not GameSession.valid_state(invalid),"Impossible reunion")
+		var auto = opening(42)
+		auto.state.treasury = 200
+		auto.state.security.army = 36
+		auto.state.joint = {"port":0,"college":0}
+		auto.queue_command({"type":"security","action":"campaign","partner":partner})
+		for i in 4:
+			quiet(auto)
+			check(auto.advance()=="","War step")
+		check(auto.state.crossing.peace==14 and not auto.state.crossing.back,"Early automatic recovery")
+		quiet(auto)
+		check(auto.advance()=="" and auto.state.crossing.back==15,"Automatic peace lost")
+		check(auto.state.crossing.key==("port" if partner=="harbor" else "college"),"Wrong project")
+
 func _initialize():
+	two_shores()
 	shared_builds()
 	archipelago()
 	independent_islands()

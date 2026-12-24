@@ -12,6 +12,8 @@ var model: Dictionary
 var selected = 2
 var elapsed = 0.0
 var targets = []
+var portrait_only = -1
+var worried = false
 
 func setup(game,x,index):
 	model = x
@@ -94,7 +96,7 @@ func face(c,i):
 		draw_circle(eye,1.9,INK,true,-1,true)
 		if i==1: draw_arc(eye,4.7,0,TAU,20,INK,1.4,true)
 		else: draw_circle(eye+Vector2(3*d,4),2.3,Color("e27b5a"),true,-1,true)
-	var upset = model.dispute>0 or (i==2 and model.fed<18)
+	var upset = worried if portrait_only>=0 else model.dispute>0 or (i==2 and model.fed<18)
 	draw_arc(c+Vector2(0,13 if upset else 6),5,PI*1.2 if upset else .2*PI,PI*1.8 if upset else .8*PI,14,INK,1.7,true)
 	if i==0:
 		pill(c-Vector2(0,11),34,14,CREAM)
@@ -109,6 +111,9 @@ func face(c,i):
 		pill(c-Vector2(0,4),42,5,GOLD)
 
 func _draw():
+	if portrait_only>=0:
+		face(size*.5-Vector2(0,5),portrait_only)
+		return
 	if not model: return
 	var style = StyleBoxFlat.new()
 	style.bg_color = Color("8edbd7")

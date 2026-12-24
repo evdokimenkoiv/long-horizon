@@ -26,6 +26,7 @@ const AidPanel = preload("res://ui/outreach_panel.gd")
 var aid_purchase = false
 var aid_choice = "keep"
 var joint_choice = "bridge"
+var crossing_page = 0
 var sea_leader = 2
 var selected_partner = "harbor"
 var deal_page = 0
@@ -642,6 +643,8 @@ func render() -> void:
 	map_parent.add_child(world_map)
 	if split_map: map_parent.move_child(world_map,0)
 	if not choosing_road:
+		if s.has("crossing") and (not s.crossing.back or s.crossing.back==s.turn):
+			preload("res://ui/crossing_panel.gd").entry(self,map_box)
 		AidPanel.entry(self,map_box)
 		preload("res://ui/island_council.gd").entry(self,map_box)
 		for id in s.report.get("relief",{}):
@@ -1638,6 +1641,7 @@ func open_utility(kind: String, remember: bool = true) -> void:
 	titles.merge({"request":"Просьба жителя","replay":"А если иначе?","compare":"Два пути острова","future":"Мой остров","future_why":"Почему жизнь изменилась?","future_rules":"Что учитывает прогноз?"})
 	if kind in ["routes","route_detail"]: titles[kind] = "Пути к ярмарке"
 	if kind == "answer": titles.answer = "Событие"
+	if kind == "crossing": titles.crossing = "Два берега"
 	if kind == "joint": titles.joint = "Общие стройки"
 	if kind == "islands": titles.islands = "Архипелаг"
 	if kind == "diplomacy": titles.diplomacy = "Дипломатия"
@@ -1706,6 +1710,10 @@ func open_utility(kind: String, remember: bool = true) -> void:
 		v.minimum_size_changed.connect(func(): resize_overlay.call_deferred(chapter_id))
 		ChapterPanel.render(self,v)
 		resize_overlay.call_deferred(chapter_id)
+		return
+	if kind == "crossing":
+		preload("res://ui/crossing_panel.gd").render(self,v,frame)
+		resize_overlay.call_deferred(future_overlay.get_instance_id())
 		return
 	if kind == "joint":
 		preload("res://ui/joint_panel.gd").render(self,v,frame)
@@ -1892,7 +1900,7 @@ func size_utility_card(card: Control, kind: String) -> void:
 		height = minf(650,size.y-24)
 	if kind == "community": height = minf(760,size.y-24)
 	if kind == "deals": height = minf(610,size.y-24)
-	if kind in ["request","routes","route_detail","chapter","community","outreach","diplomacy","islands","joint"]:
+	if kind in ["request","routes","route_detail","chapter","community","outreach","diplomacy","islands","joint","crossing"]:
 		var scroll = card.find_child("SheetScroll",true,false)
 		if scroll and scroll.get_child_count():
 			height = minf(size.y-24,card.get_combined_minimum_size().y + scroll.get_child(0).get_combined_minimum_size().y - scroll.get_combined_minimum_size().y)

@@ -1,6 +1,7 @@
 class_name Simulation
 extends RefCounted
 
+const Crossing = preload("res://core/crossing.gd")
 const Joint = preload("res://core/joint_projects.gd")
 const Sea = preload("res://core/archipelago.gd")
 const Neighbours = preload("res://core/neighbour_economy.gd")
@@ -723,6 +724,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	if s.get("chapter",{}).get("cycles",false): s.report.merge({"visitor_fare":fare,"unit_energy":unit_energy})
 	s.report.workshop_capacity = workshop_limit
 	if equipment>local_capacity: s.report.partner_machine = true
+	Crossing.update(source,s,commands)
 	s.history.append(metrics(s))
 	s.report.map_conditions = applied_shocks
 	if bridge_food: s.report.bridge_food = bridge_food

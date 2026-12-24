@@ -64,6 +64,10 @@ static func render(game,v,frame):
 		if Simulation.command(before,orders[i],factor): break
 	var after = before.duplicate(true)
 	Rules.react(after,partner,action)
+	if action=="campaign":
+		preload("res://ui/crossing_panel.gd").scene(game,v,Simulation.Crossing.choose(before,partner),0)
+	elif action=="ceasefire" and before.has("crossing"):
+		preload("res://ui/crossing_panel.gd").scene(game,v,before.crossing.key,1)
 	var card = game.panel(v,Color("fff1d2") if action=="campaign" else Color("def2ec"))
 	card.add_child(game.label("Как отреагируют соседи",17,game.INK,true))
 	totals(game,card,before,after)
