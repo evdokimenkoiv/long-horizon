@@ -617,6 +617,10 @@ func render() -> void:
 	if not is_instance_valid(world_map):
 		world_map = MapView.new()
 		world_map.region_selected.connect(select_region)
+		world_map.venture_pressed.connect(func(key):
+			idea_key = key
+			idea_page = 0
+			open_utility("initiative"))
 		world_map.market_pressed.connect(func(): open_utility("market"))
 		world_map.neighbour_pressed.connect(func(id):
 			selected_partner = id
@@ -636,6 +640,7 @@ func render() -> void:
 	world_map.size_flags_horizontal = SIZE_EXPAND_FILL if split_map else SIZE_FILL
 	world_map.visible = not (split_map and size.y < 560 and choosing_road)
 	world_map.custom_minimum_size.y = 120 if split_map else (150 if choosing_road else 185)
+	if s.has("ventures") and not choosing_road and not split_map: world_map.custom_minimum_size.y = 236
 	world_map.road_preview = choosing_road
 	world_map.show_harvest = not choosing_road and narrow_page == 0 and s.turn == 0 and session.queued.is_empty() and lesson.get("project") == "roads"
 	if choosing_road:

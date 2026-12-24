@@ -1,6 +1,8 @@
 extends Control
 
 signal region_selected(index: int)
+signal venture_pressed(key: String)
+var venture_pins = []
 signal market_pressed
 signal ship_pressed
 signal neighbour_pressed(id: String)
@@ -124,6 +126,15 @@ var tracking = false
 var story_busy = false
 var story_expanded = false
 
+func _init():
+	for i in Simulation.Ideas.Ventures.IDS.size():
+		var marker = preload("res://ui/venture_pin.gd").new()
+		marker.index = i
+		var key = Simulation.Ideas.Ventures.IDS[i]
+		marker.name = "Enterprise_"+key
+		marker.pressed.connect(func(): venture_pressed.emit(key))
+		venture_pins.append(marker)
+
 func _ready() -> void:
 	clip_contents = true
 	custom_minimum_size.x = 240
@@ -220,6 +231,8 @@ func _ready() -> void:
 	resident_button.add_child(request_mark)
 	changes.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	changes.pressed.connect(func(): change_pressed.emit())
+	for marker in venture_pins:
+		add_child(marker)
 	resized.connect(place_buttons)
 	place_buttons()
 
@@ -323,6 +336,8 @@ func place_buttons() -> void:
 	if not story_expanded and not market.is_empty(): blocked.append(market_bubble(map))
 	if coach_region >= 0: blocked.append(callout_rect(map))
 	if fair_open: blocked.append(Rect2(map.position+map.size*Vector2(.86,.80)-ferry_button.size/2,ferry_button.size).merge(ferry_button.get_rect()))
+	for marker in venture_pins:
+		marker.place(map,size,blocked,not read_only and not road_preview and not is_instance_valid(reason_card))
 	reaction.place(map,blocked,not read_only and not road_preview and not is_instance_valid(reason_card))
 	if read_only:
 		for pin in map_buttons+partner_pins+[market_button,scene_button,ship_button,ferry_button,harvest_button,sign_button,resident_button,route_target]:
@@ -378,6 +393,7 @@ func portrait_owner() -> int:
 	return thanked_by if thanked_by >= 0 else (news if news >= 0 else selected)
 
 func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
+	for marker in venture_pins: marker.setup(state,changes.motion and not read_only)
 	life = Street.view(state)
 	community = state.get("community",{})
 	var advanced = market_turn >= 0 and state.seed == market_seed and state.turn == market_turn+1

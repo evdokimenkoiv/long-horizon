@@ -571,6 +571,40 @@ static func prepare_business(i,upgrade=true,seed_id=42):
 		if g.advance()!="": return null
 	return g
 
+func enterprise_life():
+	var v = Simulation.Ideas.Ventures
+	for i in 3:
+		var g = prepare_business(i)
+		var key = v.IDS[i]
+		quiet(g)
+		check(g.queue_command({"type":"borrow","amount":150})=="","Loan blocked")
+		check(g.queue_command({"type":"security","action":"recruit"})=="","Recruit blocked")
+		g.queue_command({"type":"initiative","key":key,"support":true})
+		check(v.scene(g.preview(),i).is_empty(),"Plan opened the building")
+		check(g.advance()=="" and not v.scene(g.state,i).grown,"Premature bonus")
+		quiet(g)
+		check(g.queue_command({"type":"security","action":"recruit"})=="","Recruit blocked")
+		g.queue_command({"type":"island_goal","value":"trade"})
+		check(g.advance()=="" and v.scene(g.state,i).grown,"Missing expansion")
+		for action in ["campaign","ceasefire"]:
+			quiet(g)
+			if IslandChapter.needs_choice(g.state): g.queue_command({"type":"chapter_choice","choice":"pass"})
+			check(g.queue_command({"type":"security","action":action})=="","Blocked security order")
+			var peaceful = action=="ceasefire"
+			check(v.scene(g.state,i).paused==peaceful,"Preview changed map")
+			check(g.advance()=="","Security turn blocked")
+			var scene = v.scene(g.state,i)
+			check(scene.paused!=peaceful and scene.reopened==peaceful and scene.grown,"Wrong enterprise status")
+			var restored = GameSession.from_transfer(g.transfer_code())
+			check(restored!=null and v.scene(restored.state,i)==scene,"Map status lost")
+			if not peaceful:
+				var auto_end = g.state.duplicate(true)
+				auto_end.security.elapsed = 3
+				var next = Simulation.step(auto_end,IslandChronicle.quiet_orders(auto_end)).state
+				check(not next.security.war and v.scene(next,i).paused,"False income on last campaign turn")
+			if i!=1: check(g.state.report.ledger.any(func(x):return x.reason=="sales:"+key)==peaceful,"Map disagrees with sales")
+			check(not g.state.report.ledger.any(func(x):return x.reason=="launch:"+key),"Restart charged twice")
+
 func businesses():
 	var v = Simulation.Ideas.Ventures
 	for i in 3:
@@ -731,6 +765,7 @@ func after_ideas():
 	check(paused.state.ideas.food.get("result")==16,"War counted as peace")
 
 func _initialize():
+	enterprise_life()
 	businesses()
 	chains()
 	after_ideas()

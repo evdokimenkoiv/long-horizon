@@ -177,10 +177,13 @@ func flow(dim: Vector2i, language: String):
 			await tap("Source_"+cause)
 			expect(game.idea_key==cause and game.idea_page==3,"Missing source "+cause)
 			await tap("Related_"+key)
+		var marker = "Enterprise_"+key
+		expect(not game.find_child(marker,true,false).visible,"Unbuilt venture visible")
 		await tap("VentureConfirm")
 		expect(not town.state.has("ventures"),"Premature start")
 		await settle()
-		await tap(tile)
+		await tap(marker)
+		expect(game.overlay_kind=="initiative" and game.idea_key==key,"Wrong enterprise")
 		scan(game.future_overlay)
 		await snap(key+"67open")
 		expect(not game.future_overlay.find_child("VentureConfirm",true,false),"Repeated launch")
@@ -191,6 +194,8 @@ func flow(dim: Vector2i, language: String):
 		await tap(tile)
 		scan(game.future_overlay)
 		await snap(key+"67final")
+		var pin = game.find_child(marker,true,false)
+		expect(pin.visible and pin.info.grown,"Missing expansion")
 		game.close_future()
 	var build = sample.opening(42)
 	build.save_path = path

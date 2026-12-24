@@ -201,11 +201,17 @@ static func opportunities(game,v,source=""):
 			if source not in V.PAIRS[i] and not (source==V.BOOST[i] and ready): continue
 			if not ready and source!=V.PAIRS[i][0]: continue
 			if not ready and s.ideas.get(V.PAIRS[i][1],{}).get("support",true)==false: continue
-		elif not V.available(s,i) and started!=s.turn and not (started and (s.ideas.get(V.BOOST[i],{}).get("result")==s.turn or s.turn==Simulation.turn_limit(s))): continue
-		var text = "Общее дело" if started else ("Можно открыть" if ready else "Нужна ещё одна идея")
-		if started and s.security.war: text = "Ждём мира"
+		elif started:
+			var change = V.scene(s,i)
+			if not (change.paused or change.reopened or started==s.turn or s.turn==Simulation.turn_limit(s) or s.ideas.get(V.BOOST[i],{}).get("result",-2) in [s.turn,s.turn-1]): continue
+		elif not V.available(s,i): continue
+		var text = V.scene(s,i).caption if started else ("Можно открыть" if ready else "Нужна ещё одна идея")
+		if ready and not started and s.security.war: text = "Ждём мира"
 		if game.session.queued.any(func(c):return c.type=="initiative" and c.key==key): text = "В плане"
-		var b = link(game,v,key,0,GameText.message(text)+" · "+GameText.message(V.TITLES[i]),("Related_" if source else "Venture_")+key,not started and V.available(s,i))
+		var message = GameText.message(text)+" · "+GameText.message(V.TITLES[i])
+		if started and s.ideas.get(V.BOOST[i],{}).get("result")==s.turn-1 and s.report.peaceful_quarter and not s.report.get("ventures_back",false):
+			message = GameText.message(Ideas.TITLES[Ideas.ALL.find(V.BOOST[i])])+" → "+GameText.message(V.GROW[i])
+		var b = link(game,v,key,0,message,("Related_" if source else "Venture_")+key,not started and V.available(s,i))
 		b.icon = GameArt.get_icon(["port","market","school"][i])
 		b.expand_icon = true
 		b.add_theme_constant_override("icon_max_width",28)
@@ -246,7 +252,11 @@ static func venture(game,v,frame,i):
 	var final = s.turn>=Simulation.turn_limit(s)
 	if changed and not final: title = "Этот ход → следующий мирный"
 	elif started and final: title = "За последний ход"
-	if started and not s.report.peaceful_quarter: title = "Война · дохода нет"
+	if started:
+		var scene = V.scene(s,i)
+		if scene.paused:
+			title = "Война · дохода нет" if s.security.war else "Мир · запуск в следующий ход"
+		elif scene.reopened: title = scene.caption
 	card.add_child(game.label(title,14,game.INK,true))
 	if not started or s.report.peaceful_quarter:
 		var amount = V.BASE + (V.EXTRA if boosted and not changed else 0)

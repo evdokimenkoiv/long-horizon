@@ -698,6 +698,8 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	if not relief.is_empty(): s.report.relief = relief
 	s.report.material_revenue = material_revenue
 	s.report.peaceful_quarter = peaceful_quarter
+	if s.has("ventures") and peaceful_quarter and not source.report.get("peaceful_quarter",true):
+		s.report.ventures_back = true
 	s.report.ferry_limit = ferry_limit
 	var shifts = {}
 	for id in NeighbourDeals.PARTNERS:

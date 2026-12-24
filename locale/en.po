@@ -7240,3 +7240,45 @@ msgstr "Last turn"
 
 msgid "Запуск · %d монет"
 msgstr "Launch · %d coins"
+
+msgid "Поставки остановлены"
+msgstr "Shipments stopped"
+
+msgid "Полив остановлен"
+msgstr "Irrigation paused"
+
+msgid "Уроки отменены"
+msgstr "Classes cancelled"
+
+msgid "Поставки возобновились"
+msgstr "Shipments resumed"
+
+msgid "Вода вернулась в сад"
+msgstr "Water is flowing again"
+
+msgid "Уроки снова идут"
+msgstr "Classes resumed"
+
+msgid "Больше заказов"
+msgstr "More orders"
+
+msgid "Больше урожая"
+msgstr "Bigger harvest"
+
+msgid "Больше учеников"
+msgstr "More students"
+
+msgid "Первая отправка"
+msgstr "First shipment"
+
+msgid "Первый полив"
+msgstr "First watering"
+
+msgid "Первый урок"
+msgstr "First class"
+
+msgid "Работает"
+msgstr "Open"
+
+msgid "Мир · запуск в следующий ход"
+msgstr "Peace · reopening next turn"

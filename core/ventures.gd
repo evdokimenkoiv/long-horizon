@@ -77,3 +77,19 @@ static func valid(s,turns):
 		if not ready(s,IDS.find(key),t-1): return false
 		turns.append(t)
 	return true
+
+const STOP = ["Поставки остановлены","Полив остановлен","Уроки отменены"]
+const BACK = ["Поставки возобновились","Вода вернулась в сад","Уроки снова идут"]
+const GROW = ["Больше заказов","Больше урожая","Больше учеников"]
+const OPEN = ["Первая отправка","Первый полив","Первый урок"]
+
+static func scene(s,i):
+	var launch = s.get("ventures",{}).get(IDS[i],0)
+	if not launch or launch>s.turn: return {}
+	var paused = not s.report.get("peaceful_quarter",not s.security.war)
+	var reopened = not paused and s.report.get("ventures_back",false) and launch<s.turn
+	var grown = done(s,BOOST[i],s.turn-1)
+	var caption = GROW[i] if grown else ("Работает" if launch<s.turn else OPEN[i])
+	if paused: caption = STOP[i] if s.security.war else "Мир · запуск в следующий ход"
+	elif reopened: caption = BACK[i]
+	return {"turn":s.turn,"paused":paused,"grown":grown,"reopened":reopened,"caption":caption}
