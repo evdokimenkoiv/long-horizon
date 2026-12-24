@@ -230,6 +230,7 @@ static func neighbours(game, v: Node) -> void:
 static func trade(game,v,s,id,p):
 	var coast = id=="harbor"
 	var turns = NeighbourDeals.benefit_turns(s,id)
+	preload("res://ui/bargain.gd").entry(game,v,s,id,p)
 	preload("res://ui/diplomacy.gd").entry(game,v,s,id)
 	var card = game.panel(v,Color("def2ec") if turns else Color("fff1d2"))
 	card.name = "TradeBenefit"
@@ -277,29 +278,4 @@ static func trade(game,v,s,id,p):
 		card.add_child(game.label("За прошлый ход +1 станок",14,game.GREEN,true))
 	if Simulation.Outreach.request(game.session.state)==id:
 		preload("res://ui/outreach_panel.gd").entry(game,v,id)
-	var done = NeighbourDeals.progress(s,id)==2
-	if p.has("active"):
-		var d: Dictionary = p.active
-		ChapterPanel.fact(game,v,d.good,GameText.message(d.name)+" · "+GameText.format("Осталось рейсов: %d",[d.left]))
-		v.add_child(game.label(GameText.format("%d за ход · по %d монеты",[d.units,d.price]),16,game.INK,true))
-	else:
-		var choices = NeighbourDeals.offers(id)
-		if not done and id == "harbor": choices.reverse()
-		for key in choices:
-			var d = NeighbourDeals.terms(s,key,id)
-			var title = GameText.message(d.name)+"\n"+GameText.format("%d шт. → %d монет за рейс",[d.units,d.units*d.price])
-			var offer = ChapterPanel.choose(game,v,title,{"type":"contract","value":key,"partner":id},"Contract_"+key)
-			offer.icon = GameArt.get_icon({"food":"roads","materials":"work","equipment":"repair"}[d.good])
-			offer.expand_icon = true
-			offer.add_theme_constant_override("icon_max_width",32)
-	v.add_child(game.label("Полный рейс · здесь +2, у второго соседа +1. Срыв · −7 и −2." if coast and s.has("sea") else "Полный рейс · здесь +2, у второго соседа +1. Срыв · −4 и −2.",14,game.MUTED,true))
-	if not p.history.is_empty():
-		var row = HBoxContainer.new()
-		v.add_child(row)
-		for r in p.history.slice(maxi(0,p.history.size()-3)):
-			var receipt = r
-			var b = game.button("✓" if r.ok else "!",func(): game.show_text(NeighbourDeals.NAMES[id],"Обещание выполнено" if receipt.ok else ("Война остановила рейс" if receipt.war else "Груза не хватило")))
-			b.custom_minimum_size.x = 44
-			b.accessibility_name = GameText.message("Обещание выполнено" if r.ok else "Груза не хватило")
-			row.add_child(b)
-	v.add_child(game.label("Два рейса. Платят предприятиям за доставленное. Льгота на 3 хода при доверии от 65 и отношениях от 45.",14,game.MUTED,true))
+	v.add_child(game.label("Льгота на 3 хода при доверии от 65 и отношениях от 45.",14,game.MUTED,true))

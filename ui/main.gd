@@ -33,6 +33,8 @@ var sea_leader = 2
 var dispute_choice = "split"
 var selected_partner = "harbor"
 var deal_page = 0
+var offer_key = "materials"
+var offer_trial = false
 var album_page = 1
 var album_year = 0
 var album_maintain = true
@@ -1363,7 +1365,7 @@ func plan_line(c: Dictionary) -> String:
 		"resident_request": return GameText.message("Помочь жителю" if c.choice == "accept" else "Отказаться от просьбы")
 		"island_goal": return GameText.message(IslandChapter.GOALS[c.value])
 		"chapter_choice": return GameText.message(ChapterPanel.CHOICE_NAMES[c.choice])
-		"contract": return GameText.format("%s · %s",[NeighbourDeals.NAMES[c.get("partner","harbor")],NeighbourDeals.OFFERS[c.value].name])
+		"contract": return GameText.format("%s · %s",[NeighbourDeals.NAMES[c.get("partner","harbor")],NeighbourDeals.OFFERS[c.value].name])+" · "+GameText.message("Пробный рейс" if c.get("trial",false) else "Два рейса")
 		"trade_rule": return GameText.format("%s · %s",[Catalog.GOOD_NAMES[c.channel],"Запас на 2 хода" if c.value == "reserve" else "Каждый ход"])
 		"prepare_sign": return GameText.format("%s · %s",[EventSigns.TITLES[c.id],EventSigns.choice_name(c.id,c.choice)])
 		"fair_seating": return GameText.format("Ярмарка · %s",Catalog.FAIR_SEATING[c.value])
@@ -1392,8 +1394,8 @@ func render_plan(v: VBoxContainer) -> void:
 			var order = session.queued[i]
 			v.add_child(label(GameText.format("%d.  %s", [i+1,plan_line(order)]),16,INK,true))
 			if order.type=="outreach": v.add_child(button("Изменить решение",func(): AidPanel.open(self)))
-			if order.type in ["project","community","outreach","islands","joint","initiative","rebuild"] or order.get("action") in ["food_pact","talk","campaign","purchase","ceasefire"]:
-				v.add_child(button("Отменить решение" if order.type in ["outreach","islands","initiative","rebuild"] or order.get("action") in ["talk","campaign","purchase","ceasefire"] else "Снять стройку" if order.type in ["project","community","joint"] else "Отменить договор в плане",func():
+			if order.type in ["project","community","outreach","islands","joint","initiative","rebuild","contract"] or order.get("action") in ["food_pact","talk","campaign","purchase","ceasefire"]:
+				v.add_child(button("Отменить решение" if order.type in ["outreach","islands","initiative","rebuild","contract"] or order.get("action") in ["talk","campaign","purchase","ceasefire"] else "Снять стройку" if order.type in ["project","community","joint"] else "Отменить договор в плане",func():
 					var rest = session.queued.duplicate()
 					rest.erase(order)
 					if order.type=="outreach":
@@ -1657,6 +1659,7 @@ func open_utility(kind: String, remember: bool = true) -> void:
 	if kind == "initiative": titles.initiative = "Идея жителей"
 	if kind == "crossing": titles.crossing = "Два берега"
 	if kind == "joint": titles.joint = "Общие стройки"
+	if kind == "bargain": titles.bargain = "Условия заказа"
 	if kind == "dispute": titles.dispute = "Спор за зерно"
 	if kind == "islands": titles.islands = "Архипелаг"
 	if kind == "diplomacy": titles.diplomacy = "Дипломатия"
@@ -1740,6 +1743,10 @@ func open_utility(kind: String, remember: bool = true) -> void:
 		return
 	if kind == "joint":
 		preload("res://ui/joint_panel.gd").render(self,v,frame)
+		resize_overlay.call_deferred(future_overlay.get_instance_id())
+		return
+	if kind == "bargain":
+		preload("res://ui/bargain.gd").render(self,v,frame)
 		resize_overlay.call_deferred(future_overlay.get_instance_id())
 		return
 	if kind == "dispute":
@@ -1927,7 +1934,7 @@ func size_utility_card(card: Control, kind: String) -> void:
 		height = minf(650,size.y-24)
 	if kind == "community": height = minf(760,size.y-24)
 	if kind == "deals": height = minf(610,size.y-24)
-	if kind in ["request","routes","route_detail","chapter","community","outreach","diplomacy","dispute","islands","joint","crossing","initiative","recovery"]:
+	if kind in ["request","routes","route_detail","chapter","community","outreach","diplomacy","bargain","dispute","islands","joint","crossing","initiative","recovery"]:
 		var scroll = card.find_child("SheetScroll",true,false)
 		if scroll and scroll.get_child_count():
 			height = minf(size.y-24,card.get_combined_minimum_size().y + scroll.get_child(0).get_combined_minimum_size().y - scroll.get_combined_minimum_size().y)

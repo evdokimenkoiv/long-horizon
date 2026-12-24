@@ -21,27 +21,40 @@ static func initial() -> Dictionary:
 static func view(s: Dictionary, partner: String = "harbor") -> Dictionary:
 	return s.get("academy",initial()) if partner == "academy" else s.get("partner",initial())
 
-static func terms(s: Dictionary, key: String, partner: String = "harbor") -> Dictionary:
+# Partners remember deliveries separately. A short deal still needs a full load.
+static func premium(p: Dictionary) -> int:
+	if p.history.is_empty(): return int(p.reputation>=80)
+	if not p.history.back().ok: return -1
+	return int(p.history.size()>=2 and p.history[-2].ok)
+
+static func request(s: Dictionary,partner: String) -> String:
+	if partner=="academy": return "equipment"
+	var coast = Simulation.Neighbours.view(s,partner)
+	if coast.stock<Simulation.Neighbours.TARGET: return "food"
+	return "materials"
+
+static func terms(s: Dictionary, key: String, partner: String = "harbor", trial: bool = false) -> Dictionary:
 	var result: Dictionary = OFFERS[key].duplicate()
-	result.price += 1 if view(s,partner).reputation >= 80 else 0
+	result.price += premium(view(s,partner))-int(trial)
 	return result
 
-static func validate(s: Dictionary, key, partner = "harbor") -> String:
+static func validate(s: Dictionary, key, partner = "harbor", trial = false) -> String:
+	if not trial is bool: return "Выберите предложение соседа."
 	if partner not in PARTNERS: return "Выберите соседа."
 	if not key is String or key not in OFFERS: return "Выберите предложение соседа."
 	if partner == "academy" and key != "equipment": return "Острову мастеров нужны станки."
 	if view(s,partner).has("active"): return "Сначала завершите текущий договор."
 	if s.security.war: return "Для нового договора нужен мир."
 	if Simulation.Security.relation(s,partner) < 45: return "Для договора сначала улучшите отношения."
-	if s.turn+2 > IslandChapter.turn_limit(s): return "Для двух поставок осталось мало ходов."
+	if s.turn+(1 if trial else 2) > IslandChapter.turn_limit(s): return "Для двух поставок осталось мало ходов."
 	if partner == "harbor" and view(s,partner).reputation < OFFERS[key].reputation: return "Сначала заслужите доверие поставками."
 	return ""
 
-static func sign(s: Dictionary, key: String, partner: String = "harbor") -> void:
+static func sign(s: Dictionary, key: String, partner: String = "harbor", trial: bool = false) -> void:
 	var field = "academy" if partner == "academy" else "partner"
 	if not s.has(field): s[field] = initial()
-	var deal = terms(s,key,partner)
-	deal.id = key; deal.left = 2; deal.signed = s.turn
+	var deal = terms(s,key,partner,trial)
+	deal.id = key; deal.left = 1 if trial else 2; deal.signed = s.turn
 	s[field].active = deal
 
 # Older saves start with no credit. Never guess from a truncated delivery history.
@@ -85,6 +98,7 @@ static func settle(s: Dictionary, exports: Dictionary, partner: String = "harbor
 		p.last_delivery = s.turn+1
 		help_neighbour(s,partner,d.good)
 	var receipt = {"id":d.id,"good":d.good,"units":sold,"promised":d.units,"price":d.price,"turn":s.turn+1,"ok":complete,"war":s.security.war}
+	if d.signed==s.turn and d.left==1: receipt.trial = true
 	if partner == "academy":
 		receipt.partner = partner
 		receipt.teaching = mini(2,100-s.regions[1].education) if complete else 0
@@ -152,7 +166,7 @@ static func valid(p) -> bool:
 		var known = OFFERS[d.id]
 		for key in ["name","good","units","reputation"]:
 			if d.get(key) != known[key]: return false
-		if not d.get("price") is int or d.price not in [known.price,known.price+1] or not d.get("left") is int or d.left not in [1,2] or not d.get("signed") is int or d.signed < 0: return false
+		if not d.get("price") is int or d.price not in [known.price-1,known.price,known.price+1] or not d.get("left") is int or d.left not in [1,2] or not d.get("signed") is int or d.signed < 0: return false
 	return true
 
 static func valid_receipt(r) -> bool:
@@ -160,7 +174,9 @@ static func valid_receipt(r) -> bool:
 	var known = OFFERS[r.id]
 	for key in ["units","promised","price","turn"]:
 		if not r.get(key) is int or r[key] < 0 or r[key] > 10000: return false
-	if r.promised != known.units or r.price not in [known.price,known.price+1] or r.units > r.promised: return false
+	if not r.get("trial",false) is bool: return false
+	var base = known.price-int(r.get("trial",false))
+	if r.promised != known.units or r.price not in [base-1,base,base+1] or r.units > r.promised: return false
 	if r.has("partner") and (r.partner != "academy" or r.id != "equipment"): return false
 	if r.has("teaching") and (r.get("partner") != "academy" or not r.teaching is int or r.teaching < 0 or r.teaching > 2 or (not r.ok and r.teaching != 0)): return false
 	return r.get("ok") is bool and r.get("war") is bool and r.ok == (r.units == r.promised) and (not r.war or r.units == 0)

@@ -7546,3 +7546,113 @@ msgstr "Buy"
 
 msgid "Поход"
 msgstr "Attack"
+
+msgid "Условия заказа"
+msgstr "Order terms"
+
+msgid "Один пробный рейс. Второй поставки нет."
+msgstr "One trial trip. No second delivery."
+
+msgid "Льгота на 3 хода при доверии от 65 и отношениях от 45."
+msgstr "Get 3 turns of benefits at 65 trust and 45 relations."
+
+msgid "Запасы тают. Привезёшь еду?"
+msgstr "Supplies are low. Can you bring food?"
+
+msgid "Нужны материалы для пристани."
+msgstr "We need materials for the pier."
+
+msgid "Нужны станки для учеников."
+msgstr "We need machines for our students."
+
+msgid "Давай начнём с одного рейса."
+msgstr "Let’s start with one trip."
+
+msgid "Пробный рейс"
+msgstr "Trial trip"
+
+msgid "Два рейса"
+msgstr "Two trips"
+
+
+
+msgid "Второй рейс по прежней цене."
+msgstr "The price stays fixed for trip two."
+
+msgid "Война сорвала рейс. На 1 ниже обычной цены за штуку."
+msgstr "War stopped the ship. 1 below the usual price per item."
+
+msgid "Груз неполный. На 1 ниже обычной цены за штуку."
+msgstr "Short delivery. 1 below the usual price per item."
+
+msgid "Два полных рейса подряд. Доплачу 1 за штуку!"
+msgstr "Two full loads in a row. I’ll pay 1 extra per item!"
+
+msgid "Снова полный груз! Возвращаю обычную цену."
+msgstr "A full load again! Back to the regular price."
+
+msgid "Ещё один полный рейс — и доплачу 1 за штуку."
+msgstr "One more full load and I’ll pay 1 extra per item."
+
+
+msgid "Жду два рейса подряд. Первый уже в этот ход."
+msgstr "Two trips in a row. The first is due this turn."
+
+msgid "%d за рейс"
+msgstr "%d per trip"
+
+msgid "Сейчас доставим %d из %d"
+msgstr "This trip delivers %d of %d"
+
+
+msgid "Обещание под угрозой. Жители и запас важнее."
+msgstr "Promise at risk. People and reserves come first."
+
+msgid "На следующий ход нужен такой же груз."
+msgstr "Send the same amount next turn."
+
+msgid "Обещаю один рейс"
+msgstr "Promise one trip"
+
+msgid "Обещаю два рейса"
+msgstr "Promise two trips"
+
+
+msgid "За рейс · %d"
+msgstr "Per trip · %d"
+
+msgid "Выручка предприятий · %d"
+msgstr "Business revenue · %d"
+
+msgid "Тогда один рейс. Второй не обещай."
+msgstr "One trip then. No need to promise a second."
+
+msgid "За штуку · %d"
+msgstr "Per item · %d"
+
+msgid " → %d за пробный рейс"
+msgstr " → %d on a trial trip"
+
+msgid "За штуку в новом заказе · %d"
+msgstr "Next regular order · %d per item"
+
+msgid "Новый заказ"
+msgstr "New order"
+
+msgid "Лина · Тогда привези еду"
+msgstr "Lina · Bring food instead"
+
+msgid "Лина · Тогда привези материалы"
+msgstr "Lina · Bring materials instead"
+
+msgid "Лина · Отложим без штрафа"
+msgstr "Lina · Wait without penalty"
+
+msgid "Тео · Отложим без штрафа"
+msgstr "Theo · Wait without penalty"
+
+msgid "за рейс %d"
+msgstr "%d per trip"
+
+msgid "Всё равно обещать"
+msgstr "Promise anyway"

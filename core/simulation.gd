@@ -135,9 +135,9 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 		"chapter_choice": return IslandChapter.respond(s,c.get("choice"))
 		"resident_request": return ResidentRequests.respond(s,c.get("choice"))
 		"contract":
-			var error = NeighbourDeals.validate(s,c.get("value"),c.get("partner","harbor"))
+			var error = NeighbourDeals.validate(s,c.get("value"),c.get("partner","harbor"),c.get("trial",false))
 			if error: return error
-			NeighbourDeals.sign(s,c.value,c.get("partner","harbor"))
+			NeighbourDeals.sign(s,c.value,c.get("partner","harbor"),c.get("trial",false))
 		"trade_rule":
 			if c.get("channel") not in ["food","fuel"] or c.get("value") not in ["fixed","reserve"]: return "Выберите правило закупки."
 			if not s.has("trade_rules"): s.trade_rules = {}

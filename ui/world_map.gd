@@ -27,6 +27,7 @@ var relief = {}
 var partner_routes: Array = []
 var partner_pins = [Button.new(),Button.new()]
 var relation_changes = {}
+var proposals = [false,false]
 var trade_active = [false,false]
 var neighbour_eta = [-1,-1]
 var partner_steps = [0,0]
@@ -279,6 +280,7 @@ func place_buttons() -> void:
 		pin.size = Vector2(44,44)
 		pin.position = partner_center(map,i)-pin.size/2
 		pin.accessibility_name = tr(NeighbourDeals.NAMES[NeighbourDeals.PARTNERS[i]])+" · "+GameText.message(preload("res://ui/neighbour_outlook.gd").status(neighbour_eta[i]))
+		if proposals[i]: pin.accessibility_name += " · "+GameText.message("Новый заказ")
 		var delta = relation_changes.get(NeighbourDeals.PARTNERS[i],0)
 		if delta: pin.accessibility_name += " · "+GameText.message("Отношения")+" %+d" % delta
 		pin.tooltip_text = pin.accessibility_name
@@ -417,6 +419,7 @@ func set_regions(state: Dictionary, selection: int, pending: Array) -> void:
 		news = IslandPeople.news_dream(state)
 	for i in 2:
 		var id = NeighbourDeals.PARTNERS[i]
+		proposals[i] = NeighbourDeals.validate(state,NeighbourDeals.request(state,id),id,true).is_empty()
 		trade_active[i] = NeighbourDeals.benefit_turns(state,id)>0
 		neighbour_eta[i] = Simulation.Neighbours.outlook(state,id).eta if state.has("neighbours") else -1
 		partner_steps[i] = NeighbourDeals.progress(state,id)
@@ -786,6 +789,12 @@ func draw_partner_routes(map: Rect2) -> void:
 			var dot = target+Vector2(j*10-5,16)
 			draw_circle(dot,5,color,true,-1,true)
 			draw_circle(dot,3,GOLD if j < partner_steps[i] else PAPER,true,-1,true)
+		if proposals[i]:
+			var corner = target+Vector2(-10 if i==0 else 10,-12)
+			draw_rect(Rect2(corner-Vector2(10,7),Vector2(20,14)),color)
+			draw_rect(Rect2(corner-Vector2(8,5),Vector2(16,10)),GOLD)
+			for side in [-1,1]:
+				draw_line(corner+Vector2(8*side,-5),corner+Vector2(0,1),color,1.5,true)
 		var eta = neighbour_eta[i]
 		var at = target+Vector2(14 if i==0 else -14,-13)
 		draw_circle(at,12,PAPER,true,-1,true)

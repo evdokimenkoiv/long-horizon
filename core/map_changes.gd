@@ -77,7 +77,7 @@ static func decision(c: Dictionary, before: Dictionary, after: Dictionary) -> Di
 			return cue(id+":"+c.value,place,"money","health" if place == 0 else "school",Simulation.Community.NAMES[c.value],Simulation.Community.BENEFIT[c.value],1)
 		"island_goal": return cue(id,1,"flag","family",IslandChapter.GOALS[c.value],"Новая глава началась. Впереди праздник, договор и первое своё дело.",1)
 		"chapter_choice": return cue(id,2 if after.chapter.stage < 2 else 1,"clock","family","План новой главы","Решение принято. Результат появится в отмеченный ход.")
-		"contract": return cue(id+":"+c.get("partner","harbor"),2,"port",c.value,NeighbourDeals.NAMES[c.get("partner","harbor")],"Две поставки. Жители и резерв имеют приоритет; неполную поставку сосед запомнит.")
+		"contract": return cue(id+":"+c.get("partner","harbor"),2,"port",c.value,NeighbourDeals.NAMES[c.get("partner","harbor")],"Один пробный рейс. Второй поставки нет." if c.get("trial",false) else "Две поставки. Жители и резерв имеют приоритет; неполную поставку сосед запомнит.")
 		"resident_request": return cue(id,ResidentRequests.IDS.find(before.request),"family","flag","Помочь жителю" if c.choice == "accept" else "Отложить просьбу","Просьба проверяет настоящие результаты острова; за обещание награды нет.")
 		"trade_rule": return cue(id+":"+c.channel,2,"port",c.channel,"Закупки по правилу","Перед производством пополняем запас на два хода в пределах поставок и денег предприятий." if c.value == "reserve" else "Каждый ход закупаем обычную партию в пределах поставок и денег предприятий.")
 		"event":

@@ -34,7 +34,50 @@ func request(g: GameSession, id: String, accepted = false, progress = 0):
 	var index = ResidentRequests.IDS.find(id)
 	g.state.requests = {"next":index+1,"done":[],"skipped":ResidentRequests.IDS.slice(0,index),"last_turn":-10,"active":{"id":id,"offered":g.state.turn,"accepted":accepted,"education":g.state.regions[1].education,"progress":progress}}
 
+func negotiations():
+	for id in NeighbourDeals.PARTNERS:
+		var g = developed()
+		var goods = NeighbourDeals.CARGO[id]
+		var normal = NeighbourDeals.OFFERS[goods].price
+		var other = "academy" if id=="harbor" else "harbor"
+		var order = {"type":"contract","partner":id,"value":goods}
+		g.state.stocks.equipment = 60
+		g.state.stocks.materials = 300
+		expect(g.queue_command(order).is_empty(),"Sign full offer")
+		advance(g)
+		expect(NeighbourDeals.view(g.state,id).active.price==normal,"Price moved mid-contract")
+		advance(g)
+		expect(NeighbourDeals.terms(g.state,goods,id).price==normal+1,"No premium after two trips")
+		expect(NeighbourDeals.premium(NeighbourDeals.view(g.state,other))==0,"Premium crossed islands")
+		order.trial = true
+		expect(g.queue_command(order).is_empty(),"No single shipment")
+		var saved = GameSession.from_transfer(g.transfer_code())
+		expect(saved!=null and saved.queued==g.queued,"Lost compromise on transfer")
+		advance(saved)
+		var p = NeighbourDeals.view(saved.state,id)
+		expect(not p.has("active") and p.history.back().price==normal and p.history.back().trial,"Trial repeated or price wrong")
+		expect(GameSession.from_transfer(saved.transfer_code())!=null,"Invalid single receipt")
+		var bad = order.duplicate()
+		bad.trial = 1
+		expect(not saved.queue_command(bad).is_empty(),"Non-bool trial accepted")
+	var poor = developed()
+	var trial = {"type":"contract","value":"equipment","partner":"academy","trial":true}
+	poor.state.stocks.equipment = 0
+	poor.state.stocks.materials = 0
+	for r in poor.state.regions: r.industry = 0
+	expect(poor.queue_command(trial).is_empty(),"Cannot try risky deal")
+	advance(poor)
+	expect(NeighbourDeals.terms(poor.state,"equipment","academy").price==8,"Short load did not lower price")
+	expect(NeighbourDeals.premium(NeighbourDeals.view(poor.state))==0,"Miss crossed islands")
+	poor.state.stocks.equipment = 30
+	expect(poor.queue_command(trial).is_empty(),"Cannot rebuild trust")
+	advance(poor)
+	expect(poor.state.academy.history.back().price==7 and NeighbourDeals.terms(poor.state,"equipment","academy").price==9,"Trust not restored")
+	poor.state.turn = Simulation.turn_limit(poor.state)-1
+	expect(NeighbourDeals.validate(poor.state,"equipment","academy",true)=="" and NeighbourDeals.validate(poor.state,"equipment","academy")!="","Wrong final turn limit")
+
 func neighbours():
+	negotiations()
 	for seed_value in range(1,31):
 		var g = developed(seed_value)
 		g.state.stocks.equipment = 30
