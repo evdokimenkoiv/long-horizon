@@ -1,6 +1,7 @@
 class_name Simulation
 extends RefCounted
 
+const Joint = preload("res://core/joint_projects.gd")
 const Sea = preload("res://core/archipelago.gd")
 const Neighbours = preload("res://core/neighbour_economy.gd")
 const Outreach = preload("res://core/outreach.gd")
@@ -121,6 +122,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 	if not c.get("turn") is int or c.turn != int(s.turn):
 		return "Команда относится к другому кварталу."
 	match c.get("type", ""):
+		"joint": return Joint.plan(s,c)
 		"islands": return Sea.plan(s,c)
 		"outreach": return Outreach.plan(s,c)
 		"community": return Community.fund(s,c.get("value"),c.get("cost"))
@@ -231,7 +233,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 				s.debt -= c.amount
 				move_money(s, "treasury", "external", c.amount, "repayment")
 		"security":
-			if c.get("action") == "campaign" and (Community.planned(s) or s.has("_outreach") or s.has("_sea_order")): return "Сначала нужен мир."
+			if c.get("action") == "campaign" and (Community.planned(s) or s.has("_outreach") or s.has("_sea_order") or 2 in s.get("joint",{}).values()): return "Сначала нужен мир."
 			var error = Security.validate(s,c.get("action"),c.get("partner",""))
 			if not error.is_empty(): return error
 			var d = Security.ACTIONS[c.action]
@@ -358,6 +360,12 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	var exports = imports.duplicate()
 	var produced = imports.duplicate()
 	var used = imports.duplicate()
+	var bridge_food = Joint.gain(s,"bridge")
+	if s.has("joint"):
+		imports.food += bridge_food
+		s.stocks.food += bridge_food
+		s.regions[1].education = mini(100,s.regions[1].education+Joint.gain(s,"college"))
+		if Joint.gain(s,"port"): move_money(s,"external","firms",Joint.gain(s,"port"),"joint:visitors")
 	var ship_return = s.has("ship_due") and s.turn+1 >= s.get("ship_due",0) and not s.security.war
 	if ship_return:
 		imports.equipment += Catalog.RETURN_EQUIPMENT
@@ -427,6 +435,10 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		s.stocks.fuel -= fuel_used
 		used.fuel += fuel_used
 		total_power += power
+	var shared = Joint.gain(s,"grid")
+	generation[1] += shared
+	base_generation[1] += shared
+	total_power += shared
 	s.stocks.energy = total_power
 	produced.energy = total_power
 	var demand = 0
@@ -628,6 +640,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	s.turn += 1
 	Community.finish(s)
 	Sea.remember(source,s,contract_receipt,shipment)
+	var joint_cues = Joint.finish(s,peaceful_quarter)
 	var settled_sign = {}
 	if s.has("sign") and s.sign.due < s.turn:
 		settled_sign = s.sign
@@ -647,7 +660,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	for c in commands:
 		match c.type:
 			"tax": news.append("Налог %d%%: из зарплат в казну поступило %d монет." % [s.tax,income_tax])
-			"trade": news.append("Предприятия купили %d топлива и %d еды, продали %d материалов. Выручка %d — у предприятий." % [imports.fuel,imports.food-parcels,exports.materials,material_revenue])
+			"trade": news.append("Предприятия купили %d топлива и %d еды, продали %d материалов. Выручка %d — у предприятий." % [imports.fuel,imports.food-parcels-bridge_food,exports.materials,material_revenue])
 			"support": news.append("Жителям перевели %d из запланированных %d монет на покупки." % [support,promised])
 			"borrow","repay": news.append("Долг %d → %d. За квартал уплачено процентов: %d." % [source.debt,s.debt,interest_paid])
 			"auto_credit": news.append("Аварийный заём %s. Автоматически занято: %d." % ["включён" if s.auto_credit else "выключен",borrowed])
@@ -712,7 +725,9 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	if equipment>local_capacity: s.report.partner_machine = true
 	s.history.append(metrics(s))
 	s.report.map_conditions = applied_shocks
+	if bridge_food: s.report.bridge_food = bridge_food
 	s.report.map_changes = MapChanges.build(source,s,map_decisions,applied_shocks,security_events)
+	s.report.map_changes.append_array(joint_cues)
 	s.report.map_changes.append_array(IslandChapter.after_turn(s))
 	s.report.map_changes.append_array(IslandPeople.moments(source,s))
 	s.report.map_changes.append_array(NeighbourDeals.cues(s,source))

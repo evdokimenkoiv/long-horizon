@@ -49,6 +49,9 @@ static func snapshot(s: Dictionary) -> Dictionary:
 static func decision(c: Dictionary, before: Dictionary, after: Dictionary) -> Dictionary:
 	var id = "decision:"+c.type
 	match c.type:
+		"joint":
+			var item = Simulation.Joint.ITEMS[c.choice]
+			return cue(id+":"+c.choice,2,"money",item.icon,item.title,"Все четыре острова внесли свою долю.",1)
 		"islands":
 			var note = {"harbor":"Лина привезла 8 топлива","academy":"Тео провёл уроки в городе","mediate":"Два рейса за ход на 4 хода. Отношения с Берегом и мастерами +4, с Радой +5.","buy":"Мы купили зерно у Рады","rescue":"Мы поделились едой с Радой"}
 			if c.choice=="harbor": return cue(id+":fuel",2,"materials","fuel",Simulation.Sea.ACTIONS[c.choice],note[c.choice],1,"in")
@@ -127,7 +130,7 @@ static func build(before: Dictionary, s: Dictionary, decisions: Array, shocks: A
 		result.append(cue("shock:"+shock.kind,d[0],d[1],d[2],d[3],d[4],-1,"alert"))
 	for event in security_events: result.append(event)
 	var r: Dictionary = s.report
-	var bought = r.imports.food-r.get("relief",{}).get("harbor",0)
+	var bought = r.imports.food-r.get("bridge_food",0)-r.get("relief",{}).get("harbor",0)
 	if bought > 0: result.append(cue("flow:food",2,"port","food","Еда прибыла","Предприятия оплатили %d еды. Она доступна семьям на рынке." % bought,1,"in"))
 	if r.imports.fuel > 0: result.append(cue("flow:fuel",2,"port","fuel","Топливо прибыло","Предприятия оплатили %d топлива для станций." % r.imports.fuel,0,"in"))
 	if r.exports.materials > 0: result.append(cue("flow:materials",2,"materials","money","Материалы отправлены","За %d материалов предприятия получили %d монет. Это не прямой доход казны." % [r.exports.materials,r.get("material_revenue",r.exports.materials*r.material_price)],1,"out"))

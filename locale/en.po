@@ -6430,3 +6430,132 @@ msgstr "Town skills %d → %d · once"
 
 msgid "Отношения с Берегом и мастерами +4, с Радой +5."
 msgstr "Coast and Crafters +4, Rada +5."
+
+msgid "Общие стройки"
+msgstr "Shared projects"
+
+msgid "Мост"
+msgstr "Bridge"
+
+msgid "Энергосеть"
+msgstr "Power grid"
+
+msgid "Университет"
+msgstr "University"
+
+msgid "Большой порт"
+msgstr "Trade port"
+
+msgid "Мы"
+msgstr "Us"
+
+msgid "+4 еды"
+msgstr "+4 food"
+
+msgid "+10 энергии"
+msgstr "+10 power"
+
+msgid "+8 фирмам"
+msgstr "+8 to firms"
+
+msgid "+%d к навыкам города"
+msgstr "+%d city skills"
+
+msgid "+%d монет"
+msgstr "+%d coins"
+
+msgid "Нет такой стройки."
+msgstr "Unknown project."
+
+msgid "До конца партии нужно ещё три хода."
+msgstr "You need three turns left to see the benefit."
+
+msgid "Уже построено или строится."
+msgstr "Already built or under way."
+
+msgid "Сначала закончим общую стройку."
+msgstr "Finish the current shared project first."
+
+msgid "В казне мало монет."
+msgstr "Not enough coins in the treasury."
+
+msgid "Нужны отношения от 45 с каждым соседом."
+msgstr "Each neighbour needs at least 45 trust."
+
+msgid "Соседу не хватит денег на случай беды."
+msgstr "A neighbour needs an emergency fund."
+
+msgid "Готово! Первая польза со следующего мирного хода."
+msgstr "Ready! Benefits start next peaceful turn."
+
+msgid "Все четыре острова внесли свою долю."
+msgstr "All four islands paid their share."
+
+msgid "Пока идёт война"
+msgstr "While at war"
+
+msgid "Стройка встанет"
+msgstr "Construction stops"
+
+msgid "Потеряем за ход"
+msgstr "Loss per turn"
+
+msgid "Монет за ход · Берег −%d · Мастера −%d · Хлебный −%d"
+msgstr "Coins per turn · Coast −%d · Makers −%d · Grain −%d"
+
+msgid "В плане · начнём в этот ход"
+msgstr "Planned · start this turn"
+
+msgid "Остался 1 ход стройки"
+msgstr "1 turn to finish"
+
+msgid "Открыто"
+msgstr "Open"
+
+msgid "Пауза до мира"
+msgstr "Paused until peace"
+
+msgid "Отношения %d из 45"
+msgstr "Trust %d of 45"
+
+msgid "Можно вложить только %d"
+msgstr "Can only invest %d"
+
+msgid "По мосту привезут еду с материка."
+msgstr "The bridge brings food from the mainland."
+
+msgid "Сеть даст городу ток без топлива."
+msgstr "The city gets power without fuel."
+
+msgid "Студенты учатся до 100 навыков."
+msgstr "City skills stop growing at 100."
+
+msgid "Гости платят нашим фирмам."
+msgstr "Visitors pay our firms."
+
+msgid "Сеть"
+msgstr "Grid"
+
+msgid "Вуз"
+msgstr "Uni"
+
+msgid "Монеты +%d"
+msgstr "Coins +%d"
+
+msgid "Строить · наш взнос %d"
+msgstr "Build · we pay %d"
+
+msgid "2 хода стройки"
+msgstr "2 turns to build"
+
+msgid "Война остановит стройку и все бонусы до мира."
+msgstr "War stops construction and all benefits until peace."
+
+msgid "Взнос → выгода за мирный ход"
+msgstr "Pay once → gain each peaceful turn"
+
+msgid "Гости платят соседям."
+msgstr "Visitors pay the neighbours."
+
+msgid "По мосту бесплатно ещё 4 еды."
+msgstr "The bridge brings 4 extra food for free."

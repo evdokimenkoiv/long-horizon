@@ -78,6 +78,7 @@ static func render(game,v,frame):
 	if before.security.relations<60 and after.security.relations>=60 and action=="talk":
 		card.add_child(game.label("Оба острова за договор о еде.",14,game.GREEN,true))
 	if action=="campaign":
+		preload("res://ui/joint_panel.gd").warning(game,v,before)
 		for id in NeighbourDeals.PARTNERS:
 			if NeighbourDeals.benefit_turns(before,id):
 				ChapterPanel.fact(game,v,"fuel" if id=="harbor" else "equipment","Топливо подорожает вдвое" if id=="harbor" else "Цех потеряет помощь мастеров")

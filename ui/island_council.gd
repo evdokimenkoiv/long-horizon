@@ -57,6 +57,20 @@ static func render(game,v,frame):
 	chart.name = "SeaChart"
 	v.add_child(chart)
 	chart.setup(game,x,i)
+	var current = s.get("joint",{}).find_key(1)
+	var project_caption = GameText.message("Общие стройки")
+	if current:
+		project_caption += " · "+GameText.message(Simulation.Joint.ITEMS[current].title)
+	elif s.has("joint"): project_caption += " · "+str(s.joint.size())+"/4"
+	var projects = game.button(project_caption,func():
+		if current: game.joint_choice = current
+		game.open_utility("joint"))
+	projects.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	projects.name = "JointOpen"
+	projects.icon = GameArt.get_icon("repair")
+	projects.expand_icon = true
+	projects.add_theme_constant_override("icon_max_width",32)
+	v.add_child(projects)
 	var card = game.panel(v,Color("fff1d2") if x.dispute else Color("def2ec"))
 	if not x.dispute: card.add_child(game.label(EVENTS[x.event],17,game.INK,true))
 	if x.dispute:

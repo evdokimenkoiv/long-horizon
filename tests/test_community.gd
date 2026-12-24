@@ -390,7 +390,79 @@ func archipelago():
 	check(helped>0,"No autonomous gifts")
 	print("ARCHIPELAGO: 50 worlds, free shipments ",helped)
 
+func shared_builds():
+	var j = Simulation.Joint
+	for key in j.ITEMS:
+		var g = opening(42)
+		var cmd = {"type":"joint","choice":key}
+		var item = j.ITEMS[key]
+		quiet(g)
+		var before = g.state.duplicate(true)
+		check(g.queue_command(cmd)=="","Joint order rejected "+key)
+		var planned = g.preview()
+		check(before==g.state and before.treasury-planned.treasury==item.cost[0],"Bad share")
+		for i in 3:
+			check(j.partners(before)[i].cash-j.partners(planned)[i].cash==item.cost[i+1],"Free rider")
+		check(g.queue_command(cmd)!="","Paid twice")
+		var forecast = g.forecast()
+		check(g.advance()=="" and forecast.planned.report==g.state.report and g.state.joint[key]==1,"Build mismatch")
+		balance(g,before)
+		g = GameSession.from_transfer(g.transfer_code())
+		check(g!=null,"Lost shared build")
+		if g==null: continue
+		quiet(g)
+		check(g.advance()=="" and g.state.joint[key]==0,"Did not open")
+		check(g.queue_command(cmd)!="","Rebuilt")
+		quiet(g)
+		before = g.state.duplicate(true)
+		var control = before.duplicate(true)
+		control.erase("joint")
+		var expected_cash = Simulation.Neighbours.outlook(before,"academy").rows[0].cash
+		var other = Simulation.step(control,g.queued).state
+		check(g.advance()=="","No returns")
+		check(g.state.neighbours.academy.cash==expected_cash,"Island forecast missed income")
+		balance(g,before)
+		for i in 3:
+			check(j.partners(g.state)[i].cash-j.partners(other)[i].cash==item.gain[i+1],"Wrong island earnings")
+		match key:
+			"bridge": check(g.state.report.imports.food==other.report.imports.food+4,"No food")
+			"grid": check(g.state.report.produced.energy==other.report.produced.energy+10,"No power")
+			"college": check(g.state.regions[1].education==other.regions[1].education+2,"No lessons")
+			"port": check(g.state.external==other.external-8,"No visitors")
+		g.state.treasury = 120
+		g.state.security.army = 36
+		quiet(g)
+		check(g.queue_command({"type":"security","action":"campaign","partner":"harbor"})=="","Campaign rejected")
+		control = g.state.duplicate(true)
+		control.erase("joint")
+		var at_war = Simulation.step(control,g.queued).state
+		check(g.advance()=="" and g.state.security.war and j.gain(g.state,key)==0,"War benefit")
+		check(g.state.neighbours==at_war.neighbours and g.state.sea.cash==at_war.sea.cash,"Neighbours earned during war")
+		check(g.state.stocks==at_war.stocks and g.state.firms==at_war.firms and g.state.regions==at_war.regions,"Project active during war")
+		quiet(g)
+		check(g.queue_command({"type":"security","action":"ceasefire"})=="","Peace rejected")
+		check(g.advance()=="" and j.gain(g.state,key)==item.gain[0],"Did not resume")
+	var paused = opening(42)
+	paused.state.treasury = 160
+	paused.state.security.army = 36
+	quiet(paused)
+	var bridge = {"type":"joint","choice":"bridge"}
+	var attack = {"type":"security","action":"campaign","partner":"harbor"}
+	check(paused.queue_command(bridge)=="" and paused.queue_command(attack)!="","Attack with new joint order")
+	check(paused.advance()=="","Build did not start")
+	quiet(paused)
+	check(paused.queue_command(attack)=="" and paused.advance()=="" and paused.state.joint.bridge==1,"War did not pause construction")
+	quiet(paused)
+	check(paused.queue_command({"type":"security","action":"ceasefire"})=="" and paused.advance()=="" and paused.state.joint.bridge==0 and paused.state.report.command_spending==0,"Peace charged twice")
+	var poor = opening(42).state
+	poor.sea.cash = 29
+	var copy = poor.duplicate(true)
+	check(j.plan(poor,{"choice":"bridge"})!="" and poor==copy,"Partial payment")
+	poor.joint = {"bridge":2}
+	check(not GameSession.valid_state(poor),"Broken joint save")
+
 func _initialize():
+	shared_builds()
 	archipelago()
 	independent_islands()
 	outreach()

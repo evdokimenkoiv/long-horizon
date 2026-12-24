@@ -64,10 +64,12 @@ static func outlook(s: Dictionary,id: String) -> Dictionary:
 			var shipments = Simulation.Sea.sail(sea,projected,s.seed,s.turn+n)
 			for key in IDS:
 				projected[key] = tick(s.seed,key,s.turn+n,projected[key],shipments[key])
+			if s.has("joint") and not s.security.war:
+				Simulation.Joint.pay_partners(s.joint,[projected.harbor,projected.academy,sea],n)
 			e = projected[id]
 		else:
 			e = tick(s.seed,id,s.turn+n,e)
-		rows.append(e)
+		rows.append(e.duplicate())
 		if eta<0 and e.fed<e.need:
 			eta = n
 			gap = e.need-e.fed
