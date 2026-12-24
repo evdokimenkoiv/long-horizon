@@ -52,7 +52,7 @@ const SHARE_GAP = 2
 
 static func pay(s,i,offset=0):
 	if s.security.war or not s.get("ventures",{}).has(IDS[i]): return 0
-	return BASE + (EXTRA if boosted(s,i,offset) else 0)
+	return BASE + (EXTRA if boosted(s,i,offset) else 0) - s.get("damage",[]).size()
 
 static func produce(s):
 	var food = 0
@@ -92,4 +92,6 @@ static func scene(s,i):
 	var caption = GROW[i] if grown else ("Работает" if launch<s.turn else OPEN[i])
 	if paused: caption = STOP[i] if s.security.war else "Мир · запуск в следующий ход"
 	elif reopened: caption = BACK[i]
-	return {"turn":s.turn,"paused":paused,"grown":grown,"reopened":reopened,"caption":caption}
+	var damage = s.get("damage",[]).size()
+	if damage and not paused: caption = "Работаем не в полную силу"
+	return {"turn":s.turn,"damage":damage,"paused":paused,"grown":grown,"reopened":reopened,"caption":caption}

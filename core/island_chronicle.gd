@@ -2,7 +2,7 @@ class_name IslandChronicle
 extends RefCounted
 
 const LIMIT = 3
-const IMPORTANT = ["initiative","joint","islands","outreach","community","project","tax","trade","security","chapter_choice","island_goal","contract","resident_request","market_order","market_payout","event"]
+const IMPORTANT = ["rebuild","initiative","joint","islands","outreach","community","project","tax","trade","security","chapter_choice","island_goal","contract","resident_request","market_order","market_payout","event"]
 
 static func initial(s: Dictionary) -> Dictionary:
 	return {"start":s.duplicate(true),"moments":[]}
@@ -15,6 +15,7 @@ static func record(journal: Dictionary, before: Dictionary, commands: Array, aft
 static func title(moment: Dictionary) -> String:
 	for c in moment.commands:
 		match c.type:
+			"rebuild": return Simulation.Recovery.ACTION[Simulation.Recovery.KEYS.find(c.key)]
 			"initiative": return Simulation.Ideas.TITLES[Simulation.Ideas.ALL.find(c.key)]
 			"joint": return Simulation.Joint.ITEMS[c.choice].title
 			"islands": return Simulation.Sea.ACTIONS[c.choice]

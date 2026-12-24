@@ -78,7 +78,67 @@ func bilateral():
 		Security.react(cap,target,"gift")
 		expect(cap.security.ties=={"academy":100,"harbor":100},"Relation overflow")
 
+func recovery():
+	for duration in range(1,5):
+		var g = GameSession.new(42)
+		g.state.security.army = 36
+		g.state.security.discipline = 100
+		g.state.trade = "exports"
+		g.state.stocks.materials = 160
+		for n in range(1,duration+1):
+			var orders = commands(g.state,"campaign" if n==1 else "")
+			var result = Simulation.step(g.state,orders)
+			expect(result.ok,"Blocked campaign")
+			g.state = result.state
+			reconcile(g.state)
+			expect(g.state.report.war_turn==n and g.state.get("damage",[]).size()==n-1,"Bad damage stage")
+			if n>1:
+				expect(g.state.report.damage_added==Simulation.Recovery.KEYS[n-2],"Missing effect")
+				expect(g.state.report.relation_changes.harbor==-2,"Missing trust penalty")
+				expect(g.state.report.map_changes.any(func(x):return x.id.begins_with("damage:")),"Missing damage marker")
+			if n<4: expect(g.queue_command({"type":"rebuild","key":"workers"})!="","Rebuilt during campaign")
+		if duration<4: g.state = advance(g.state,"ceasefire")
+		var state = g.state
+		expect(state.get("damage",[]).size()==duration-1,"Peace erased damage")
+		for kind in ["services","materials"]:
+			var reference = state.duplicate(true)
+			reference.erase("damage")
+			var ratio = 90 if duration>=(2 if kind=="services" else 3) else 100
+			expect(Simulation.factor(state,kind)==Simulation.factor(reference,kind)*ratio/100,"Production penalty")
+		if duration==4:
+			var clean = state.duplicate(true)
+			clean.erase("damage")
+			expect(advance(state).report.material_price==advance(clean).report.material_price-1,"Export discount")
+			var bad = state.duplicate(true)
+			bad.damage.append("buyers")
+			expect(not GameSession.valid_state(bad),"Bad save accepted")
+		for key in ["buyers","tools","workers"]:
+			if key not in g.state.get("damage",[]): continue
+			var action = {"type":"rebuild","key":key}
+			if not g.state.event.is_empty(): g.queue_command({"type":"event","id":g.state.event.id,"choice":"wait"})
+			var before = g.state.duplicate(true)
+			expect(g.queue_command(action)=="" and g.state==before,"Premature repair")
+			expect(g.queue_command({"type":"rebuild","key":"workers"})!="","Two repairs")
+			var restored = GameSession.from_transfer(g.transfer_code())
+			expect(restored!=null and restored.queued==g.queued,"Lost recovery plan")
+			if not restored: return
+			g = restored
+			var next = g.forecast()
+			expect(g.advance()=="" and next.planned.report==g.state.report,"Recovery forecast diverged")
+			expect(g.state.report.rebuilt==key and g.state.report.relation_changes.academy==2,"No recovery benefit")
+			expect(g.queue_command(action)!="","Repeated recovery")
+			reconcile(g.state)
+		expect(not g.state.has("damage"),"Recovery incomplete")
+		expect(g.state.has("prewar") and Simulation.Recovery.gap(g.state,"harbor")>0,"Repair erased trust deficit")
+		var healed = g.state.duplicate(true)
+		healed.treasury = 120
+		for i in 3:
+			if not healed.has("prewar"): break
+			healed = advance(healed,"talk")
+		expect(healed.report.get("trust_restored",false) and not healed.has("prewar"),"Trust milestone missing")
+
 func run() -> void:
+	recovery()
 	bilateral()
 	var source = Simulation.create_world(42)
 	test_food_pact(source)

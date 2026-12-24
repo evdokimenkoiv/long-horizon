@@ -1,6 +1,7 @@
 class_name Simulation
 extends RefCounted
 
+const Recovery = preload("res://core/recovery.gd")
 const Ideas = preload("res://core/initiatives.gd")
 const Crossing = preload("res://core/crossing.gd")
 const Joint = preload("res://core/joint_projects.gd")
@@ -124,6 +125,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 	if not c.get("turn") is int or c.turn != int(s.turn):
 		return "Команда относится к другому кварталу."
 	match c.get("type", ""):
+		"rebuild": return Recovery.plan(s,c.get("key"))
 		"initiative": return Ideas.plan(s,c)
 		"joint": return Joint.plan(s,c)
 		"islands": return Sea.plan(s,c)
@@ -236,12 +238,15 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 				s.debt -= c.amount
 				move_money(s, "treasury", "external", c.amount, "repayment")
 		"security":
-			if c.get("action") == "campaign" and (Ideas.pending(s) or Community.planned(s) or s.has("_outreach") or s.has("_sea_order") or 2 in s.get("joint",{}).values()): return "Сначала нужен мир."
+			if c.get("action") == "campaign" and (s.has("_rebuilt") or Ideas.pending(s) or Community.planned(s) or s.has("_outreach") or s.has("_sea_order") or 2 in s.get("joint",{}).values()): return "Сначала нужен мир."
 			var error = Security.validate(s,c.get("action"),c.get("partner",""))
 			if not error.is_empty(): return error
 			var d = Security.ACTIONS[c.action]
 			move_money(s,"treasury","firms",d.cost,"security:"+c.action)
 			s.stocks.equipment -= d.equipment
+			if c.action=="campaign":
+				s.prewar = {}
+				for id in NeighbourDeals.PARTNERS: s.prewar[id] = Security.relation(s,id)
 			Security.apply(s,c.action,c.get("partner",""))
 		"event":
 			if not c.get("id") is String or not c.get("choice") is String:
@@ -301,6 +306,9 @@ static func factor(s: Dictionary, kind: String) -> int:
 	if s.security.war:
 		if kind == "imports": value = value / 2
 		elif kind in ["food","materials","services"]: value = value * 80 / 100
+	var damage = s.get("damage",[])
+	if (kind=="services" and "workers" in damage) or (kind=="materials" and "tools" in damage):
+		value = value * 90 / 100
 	return value
 
 static func valid_market_trends(value) -> bool:
@@ -591,6 +599,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	Neighbours.finish(s,shipment,relief,contract_receipt)
 	Outreach.remember(s,shipment,food_sold,food_need)
 	var material_price = (5 if s.security.relations >= 80 and not s.security.war else 4) + phase
+	if "buyers" in s.get("damage",[]): material_price -= 1
 	if Catalog.trade_enabled(s.trade,"exports"):
 		var material_sale = mini(20, maxi(0, int(s.stocks.materials) - Catalog.MATERIAL_RESERVE))
 		s.stocks.materials -= material_sale
@@ -701,6 +710,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	if s.has("ventures") and peaceful_quarter and not source.report.get("peaceful_quarter",true):
 		s.report.ventures_back = true
 	s.report.ferry_limit = ferry_limit
+	Recovery.finish(s,peaceful_quarter)
 	var shifts = {}
 	for id in NeighbourDeals.PARTNERS:
 		var change = Security.relation(s,id)-Security.relation(source,id)

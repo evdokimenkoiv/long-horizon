@@ -7282,3 +7282,138 @@ msgstr "Open"
 
 msgid "Мир · запуск в следующий ход"
 msgstr "Peace · reopening next turn"
+
+msgid "Уехали мастера"
+msgstr "Skilled workers left"
+
+msgid "Станки износились"
+msgstr "Worn machines"
+
+msgid "Ушли покупатели"
+msgstr "Buyers left"
+
+msgid "Услуги −10%"
+msgstr "Services −10%"
+
+msgid "Выпуск материалов −10%"
+msgstr "Materials output −10%"
+
+msgid "Вернуть мастеров"
+msgstr "Bring workers back"
+
+msgid "Починить станки"
+msgstr "Repair machines"
+
+msgid "Вернуть покупателей"
+msgstr "Win buyers back"
+
+msgid "6 монет"
+msgstr "6 coins"
+
+msgid "4 материала"
+msgstr "4 materials"
+
+msgid "Мастера вернулись"
+msgstr "Workers returned"
+
+msgid "Станки починены"
+msgstr "Machines repaired"
+
+msgid "Покупатели вернулись"
+msgstr "Buyers returned"
+
+msgid "Одно дело за ход."
+msgstr "One recovery action per turn."
+
+msgid "Это уже исправлено."
+msgstr "Already fixed."
+
+msgid "Осталось исправить · %d"
+msgstr "Still to fix · %d"
+
+msgid "Что исправить?"
+msgstr "What can I fix?"
+
+msgid "Война · ход %d из 4"
+msgstr "War · turn %d of 4"
+
+msgid "Торговля ограничена"
+msgstr "Trade restricted"
+
+msgid "Мир · пора восстанавливать"
+msgstr "Peace · time to rebuild"
+
+msgid "Ход войны %d · армия дороже на 12"
+msgstr "War turn %d · army upkeep +12"
+
+msgid "Мощности −20% · лимит ввоза вдвое ниже"
+msgstr "Capacity −20% · import limit halved"
+
+msgid "Ещё ход войны"
+msgstr "One more turn of war"
+
+msgid "Выбери одно дело на ход"
+msgstr "Pick one action per turn"
+
+msgid "Доверие соседей"
+msgstr "Neighbours' trust"
+
+msgid "Со второго хода войны доверие обоих соседей падает на 2 за ход."
+msgstr "From turn two of war, both neighbours lose 2 trust each turn."
+
+msgid "Каждое дело даёт +2 к доверию обоих соседей, до 100."
+msgstr "Each action adds 2 trust with both neighbours, up to 100."
+
+msgid "Предложить мир"
+msgstr "Offer peace"
+
+msgid "Работаем не в полную силу"
+msgstr "Below full capacity"
+
+msgid "Общее дело приносит больше обоим островам."
+msgstr "Both islands earn more from each shared business."
+
+msgid "Ущерб устранён."
+msgstr "Damage repaired."
+
+msgid "2-й ход — уедут мастера. 3-й — износ станков. 4-й — уйдут покупатели."
+msgstr "Turn 2 · workers leave. Turn 3 · machines wear out. Turn 4 · buyers leave."
+
+msgid "Цена войны"
+msgstr "Cost of war"
+
+msgid "Восстановление"
+msgstr "Recovery"
+
+msgid "Бесплатно"
+msgstr "Free"
+
+msgid "Цена материалов за рубежом −1"
+msgstr "Export price per material −1"
+
+msgid "Упущено за ход"
+msgstr "Missed this turn"
+
+msgid "Уедут мастера"
+msgstr "Workers will leave"
+
+msgid "Износятся станки"
+msgstr "Machines will wear out"
+
+msgid "Уйдут покупатели"
+msgstr "Buyers will leave"
+
+msgid "После одного дела"
+msgstr "After one recovery action"
+
+msgid "Вернуть доверие"
+msgstr "Rebuild trust"
+
+msgid "Доверие восстановлено"
+msgstr "Trust restored"
+
+msgid "До прежнего доверия · ещё %d"
+msgstr "%d more to reach pre-war trust"
+
+msgid "Выполни заказ или договорись о встрече."
+msgstr "Fill an order or arrange talks."

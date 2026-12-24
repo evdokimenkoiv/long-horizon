@@ -49,6 +49,10 @@ static func snapshot(s: Dictionary) -> Dictionary:
 static func decision(c: Dictionary, before: Dictionary, after: Dictionary) -> Dictionary:
 	var id = "decision:"+c.type
 	match c.type:
+		"rebuild":
+			var r = Simulation.Recovery
+			var index = r.KEYS.find(c.key)
+			return cue("rebuild:"+c.key,[1,1,2][index],"repair",r.ICONS[index],r.FIXED[index],"Общее дело приносит больше обоим островам." if after.has("ventures") else "Ущерб устранён.",1,"repair")
 		"initiative":
 			var ventures = Simulation.Ideas.Ventures
 			if c.key in ventures.IDS:
@@ -119,6 +123,10 @@ static func decision(c: Dictionary, before: Dictionary, after: Dictionary) -> Di
 
 static func build(before: Dictionary, s: Dictionary, decisions: Array, shocks: Array, security_events: Array) -> Array:
 	var result = []
+	if s.report.has("damage_added"):
+		var rules = Simulation.Recovery
+		var ix = rules.KEYS.find(s.report.damage_added)
+		result.append(cue("damage:"+s.report.damage_added,[1,1,2][ix],"shield",rules.ICONS[ix],rules.LOSS[ix],rules.EFFECT[ix],-1,"stop"))
 	for item in decisions:
 		if item.is_empty(): continue
 		if item.id.begins_with("decision:project:") and s.regions[item.place].built[item.effect] > before.regions[item.place].built[item.effect]: continue

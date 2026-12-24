@@ -74,8 +74,8 @@ func _draw():
 	if not info: return
 	var t = age if animate else 0.0
 	var live = not info.paused
-	if index==0 and live and animate and t<(8.0 if info.grown else 4.0): shipment(t)
-	var big = info.grown
+	if index==0 and live and animate and t<(8.0 if info.grown and not info.damage else 4.0): shipment(t)
+	var big = info.grown and not info.damage
 	var k = size.x/64.0
 	var center = size/2
 	if site.distance_to(position+center)>size.x*.62:
@@ -99,6 +99,11 @@ func _draw():
 		dot(16,-17,11,PAPER)
 		dot(16,-17,9,RED)
 		for x in [13,19]: line(x,-22,x,-12,PAPER,3)
+	elif info.damage:
+		dot(16,-17,11,PAPER)
+		dot(16,-17,9,RED)
+		line(16,-23,16,-16,PAPER,3)
+		dot(16,-12,1.6,PAPER)
 	elif big or info.reopened:
 		dot(16,-17,11,PAPER)
 		dot(16,-17,9,LEAF)
@@ -109,6 +114,10 @@ func _draw():
 			for y in [-16,-11]:
 				line(11,y,16,y-5,PAPER,2.4)
 				line(16,y-5,21,y,PAPER,2.4)
+	if info.damage:
+		for n in 3:
+			dot(n*12-12,19,5,INK)
+			dot(n*12-12,19,3.5,RED if n<info.damage else GOLD)
 	draw_set_transform(Vector2.ZERO)
 
 func pier(t,big,live):
@@ -186,7 +195,7 @@ func shipment(t):
 	draw_colored_polygon([Vector2(-16,-3),Vector2(12,-3),Vector2(9,5),Vector2(-10,5)],INK)
 	line(-12,0,10,0,Color("ec8852"),3)
 	box(4,-11,6,8,PAPER)
-	for x in ([-11,-4] if info.grown else [-5]):
+	for x in ([-11,-4] if info.grown and not info.damage else [-5]):
 		box(x,-9,6,6,GOLD)
 		dot(x+3,-9,2.4,RED)
 	line(-11,7,10,7,PAPER,1.5)

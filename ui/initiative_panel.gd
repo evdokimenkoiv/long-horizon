@@ -256,10 +256,11 @@ static func venture(game,v,frame,i):
 		var scene = V.scene(s,i)
 		if scene.paused:
 			title = "Война · дохода нет" if s.security.war else "Мир · запуск в следующий ход"
+		elif scene.damage: title = "Работаем не в полную силу"
 		elif scene.reopened: title = scene.caption
 	card.add_child(game.label(title,14,game.INK,true))
 	if not started or s.report.peaceful_quarter:
-		var amount = V.BASE + (V.EXTRA if boosted and not changed else 0)
+		var amount = V.BASE + (V.EXTRA if boosted and not changed else 0) - s.get("damage",[]).size()
 		var home = GameText.format(V.LOCAL[i],[amount])
 		var away = GameText.format(V.AWAY[i],[amount-V.SHARE_GAP])
 		if changed and not final:
@@ -275,6 +276,9 @@ static func venture(game,v,frame,i):
 		var more = link(game,v,boost,3 if boosted else (1 if upgrade else 0),next+" → "+detail,"Boost_"+boost)
 		more.disabled = not upgrade and not Ideas.reason(s,boost)
 	if started:
+		if s.has("damage") or s.security.war:
+			link(game,frame,"Цена войны" if s.security.war else "Восстановление","RepairFromBusiness",func():game.open_utility("recovery"),true)
+			return
 		frame.add_child(game.label(GameText.format("Открыли на ходу %d",[started]),15,game.INK,true))
 		return
 	if not ready:

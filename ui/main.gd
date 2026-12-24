@@ -652,6 +652,7 @@ func render() -> void:
 	if not choosing_road:
 		if s.has("crossing") and (not s.crossing.back or s.crossing.back==s.turn):
 			preload("res://ui/crossing_panel.gd").entry(self,map_box)
+		preload("res://ui/recovery_panel.gd").entry(self,map_box)
 		preload("res://ui/initiative_panel.gd").entry(self,map_box)
 		AidPanel.entry(self,map_box)
 		preload("res://ui/island_council.gd").entry(self,map_box)
@@ -1352,6 +1353,7 @@ func turn_action() -> void:
 
 func plan_line(c: Dictionary) -> String:
 	match c.type:
+		"rebuild": return GameText.message(Simulation.Recovery.ACTION[Simulation.Recovery.KEYS.find(c.key)])
 		"initiative": return GameText.message(Simulation.Ideas.TITLES[Simulation.Ideas.ALL.find(c.key)])+" · "+GameText.message("Поддержать" if c.support else "Отказать")
 		"joint": return GameText.message(Simulation.Joint.ITEMS[c.choice].title)
 		"islands": return GameText.message(Simulation.Sea.ACTIONS[c.choice])
@@ -1389,8 +1391,8 @@ func render_plan(v: VBoxContainer) -> void:
 			var order = session.queued[i]
 			v.add_child(label(GameText.format("%d.  %s", [i+1,plan_line(order)]),16,INK,true))
 			if order.type=="outreach": v.add_child(button("Изменить решение",func(): AidPanel.open(self)))
-			if order.type in ["project","community","outreach","islands","joint","initiative"] or order.get("action") in ["food_pact","talk","campaign","ceasefire"]:
-				v.add_child(button("Отменить решение" if order.type in ["outreach","islands","initiative"] or order.get("action") in ["talk","campaign","ceasefire"] else "Снять стройку" if order.type in ["project","community","joint"] else "Отменить договор в плане",func():
+			if order.type in ["project","community","outreach","islands","joint","initiative","rebuild"] or order.get("action") in ["food_pact","talk","campaign","ceasefire"]:
+				v.add_child(button("Отменить решение" if order.type in ["outreach","islands","initiative","rebuild"] or order.get("action") in ["talk","campaign","ceasefire"] else "Снять стройку" if order.type in ["project","community","joint"] else "Отменить договор в плане",func():
 					var rest = session.queued.duplicate()
 					rest.erase(order)
 					if order.type=="outreach":
@@ -1650,6 +1652,7 @@ func open_utility(kind: String, remember: bool = true) -> void:
 	titles.merge({"request":"Просьба жителя","replay":"А если иначе?","compare":"Два пути острова","future":"Мой остров","future_why":"Почему жизнь изменилась?","future_rules":"Что учитывает прогноз?"})
 	if kind in ["routes","route_detail"]: titles[kind] = "Пути к ярмарке"
 	if kind == "answer": titles.answer = "Событие"
+	if kind == "recovery": titles.recovery = "Цена войны" if session.state.security.war else "Восстановление"
 	if kind == "initiative": titles.initiative = "Идея жителей"
 	if kind == "crossing": titles.crossing = "Два берега"
 	if kind == "joint": titles.joint = "Общие стройки"
@@ -1720,6 +1723,10 @@ func open_utility(kind: String, remember: bool = true) -> void:
 		v.minimum_size_changed.connect(func(): resize_overlay.call_deferred(chapter_id))
 		ChapterPanel.render(self,v)
 		resize_overlay.call_deferred(chapter_id)
+		return
+	if kind == "recovery":
+		preload("res://ui/recovery_panel.gd").render(self,v,frame)
+		resize_overlay.call_deferred(future_overlay.get_instance_id())
 		return
 	if kind == "initiative":
 		preload("res://ui/initiative_panel.gd").render(self,v,frame)
@@ -1914,7 +1921,7 @@ func size_utility_card(card: Control, kind: String) -> void:
 		height = minf(650,size.y-24)
 	if kind == "community": height = minf(760,size.y-24)
 	if kind == "deals": height = minf(610,size.y-24)
-	if kind in ["request","routes","route_detail","chapter","community","outreach","diplomacy","islands","joint","crossing","initiative"]:
+	if kind in ["request","routes","route_detail","chapter","community","outreach","diplomacy","islands","joint","crossing","initiative","recovery"]:
 		var scroll = card.find_child("SheetScroll",true,false)
 		if scroll and scroll.get_child_count():
 			height = minf(size.y-24,card.get_combined_minimum_size().y + scroll.get_child(0).get_combined_minimum_size().y - scroll.get_combined_minimum_size().y)
@@ -1950,6 +1957,8 @@ func render_map_change(v: VBoxContainer) -> void:
 		row.add_child(icon)
 	v.add_child(label(change.title,20,INK,true))
 	v.add_child(label(change.detail,15,INK,true))
+	if change.id.begins_with("damage:") or change.id.begins_with("rebuild:"):
+		v.add_child(button("Цена войны" if session.state.security.war else "Восстановление",func():open_utility("recovery")))
 	if change.id.begins_with("venture:"):
 		preload("res://ui/initiative_panel.gd").link(self,v,change.id.get_slice(":",1),0,"Как это работает?","MapVenture")
 	if change.id.begins_with("initiative_result:"):
@@ -2070,6 +2079,7 @@ func request_app_exit() -> void:
 	else: show_status(error + " Закрытие отменено.",true)
 
 func render_security(v: VBoxContainer, view: Dictionary) -> void:
+	preload("res://ui/recovery_panel.gd").entry(self,v,true)
 	if learning_available("school"): v.add_child(button("Заказы соседа",func(): open_utility("deals")))
 	var m = view.security
 	v.add_child(label("Соседние острова",24,INK,true))
@@ -2434,7 +2444,7 @@ func render_budget_report(v: VBoxContainer) -> void:
 	if not session.state.report.is_empty():
 		v.add_child(label("Кто кому платил · факт", 16, ACCENT))
 		var names = {"treasury": "Казна", "firms": "Предприятия", "households": "Жители", "external": "Внешний мир"}
-		var reasons = {"pact_food":"Еда по договору с соседом","market_order":"Закупка еды для рынка","market_payout":"Разовая выплата семьям","loan":"Ручной заём", "repayment":"Погашение", "emergency_loan":"Аварийный заём", "fuel_import":"Импорт топлива", "food_import":"Покупать еду у соседей", "wages":"Зарплаты", "income_tax":"Налог с зарплат", "upkeep":"Уход за постройками и армия", "interest":"Проценты", "social_support":"Социальные выплаты", "food_purchase":"Покупка еды", "service_purchase":"Покупка услуг", "material_export":"Продавать материалы соседям", "business_levy":"Сбор предприятий", "event_export":"Экспорт по событию"}
+		var reasons = {"rebuild":"Вернуть мастеров","pact_food":"Еда по договору с соседом","market_order":"Закупка еды для рынка","market_payout":"Разовая выплата семьям","loan":"Ручной заём", "repayment":"Погашение", "emergency_loan":"Аварийный заём", "fuel_import":"Импорт топлива", "food_import":"Покупать еду у соседей", "wages":"Зарплаты", "income_tax":"Налог с зарплат", "upkeep":"Уход за постройками и армия", "interest":"Проценты", "social_support":"Социальные выплаты", "food_purchase":"Покупка еды", "service_purchase":"Покупка услуг", "material_export":"Продавать материалы соседям", "business_levy":"Сбор предприятий", "event_export":"Экспорт по событию"}
 		reasons.crisis_sale = "Продажа еды в неурожай"
 		reasons.academy_vouchers = "Покупки за счёт мастерской"
 		reasons.fair_visitors = "Билеты гостей ярмарки"
