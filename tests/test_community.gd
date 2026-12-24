@@ -560,7 +560,63 @@ func initiatives():
 	check(scarce.queue_command({"type":"initiative","key":"food","support":true})!="" and scarce.state==saved,"Negative food")
 	check(scarce.queue_command({"type":"initiative","key":"food","support":false})=="","Cannot decline")
 
+func after_ideas():
+	for key in Simulation.Ideas.IDS:
+		for support in [true,false]:
+			var g = opening(42)
+			g.state.treasury = 170
+			g.state.stocks.food = 140
+			g.state.regions[1].built.school = 1
+			quiet(g)
+			check(g.queue_command({"type":"initiative","key":key,"support":support})=="" and g.advance()=="","Cannot start story")
+			for n in [3,2,1]:
+				check(g.state.ideas[key].left==n and not g.state.ideas[key].has("result"),"Bad clock")
+				quiet(g)
+				if n>1: check(g.advance()=="","Story interrupted")
+			var copy = GameSession.from_transfer(g.transfer_code())
+			check(copy!=null and copy.state.ideas==g.state.ideas,"Clock lost on transfer")
+			if copy==null: continue
+			g = copy
+			var before = g.state.duplicate(true)
+			var control = before.duplicate(true)
+			control.erase("ideas")
+			var other = Simulation.step(control,g.queued).state
+			var prediction = g.forecast()
+			check(g.advance()=="" and g.state.ideas[key].result==14,"Missing result")
+			check(prediction.planned.ideas==g.state.ideas and prediction.planned.report==g.state.report,"Forecast diverged")
+			check(g.state.report.map_changes.any(func(c):return c.id=="initiative_result:"+key),"No map marker")
+			balance(g,before)
+			if not support:
+				check(g.state.stocks==other.stocks and g.state.neighbours==other.neighbours and g.state.firms==other.firms,"Refusal penalty")
+			elif key=="food":
+				check(g.state.report.produced.food==other.report.produced.food+4 and g.state.neighbours.harbor.harvest==other.neighbours.harbor.harvest+4,"No dried fruit")
+			elif key=="college":
+				check(g.state.regions[0].farm==other.regions[0].farm+6 and g.state.neighbours.academy.cash==other.neighbours.academy.cash+6,"No pump")
+			else:
+				check(g.state.external==other.external-8 and g.state.neighbours.harbor.cash==other.neighbours.harbor.cash+6,"Shop revenue")
+			var invalid = g.state.duplicate(true)
+			invalid.ideas[key].result = 12
+			check(not GameSession.valid_state(invalid),"Impossible story date")
+			quiet(g)
+			check(g.advance()=="" and g.state.ideas[key].result==14 and not g.state.report.map_changes.any(func(c):return c.id=="initiative_result:"+key),"Duplicate reward")
+	var paused = opening(42)
+	paused.state.treasury = 200
+	paused.state.security.army = 36
+	paused.state.stocks.food = 140
+	quiet(paused)
+	paused.queue_command({"type":"initiative","key":"food","support":true})
+	paused.advance()
+	paused.state.ideas.food.erase("left")
+	check(GameSession.valid_state(paused.state),"Old 0.64 record")
+	for i in 5:
+		quiet(paused)
+		if i==1: paused.queue_command({"type":"security","action":"campaign","partner":"harbor"})
+		if i==3: paused.queue_command({"type":"security","action":"ceasefire"})
+		check(paused.advance()=="","Delayed story failed")
+	check(paused.state.ideas.food.get("result")==16,"War counted as peace")
+
 func _initialize():
+	after_ideas()
 	initiatives()
 	two_shores()
 	shared_builds()

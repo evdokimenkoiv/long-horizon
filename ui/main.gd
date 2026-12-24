@@ -1945,6 +1945,18 @@ func render_map_change(v: VBoxContainer) -> void:
 		row.add_child(icon)
 	v.add_child(label(change.title,20,INK,true))
 	v.add_child(label(change.detail,15,INK,true))
+	if change.id.begins_with("initiative_result:"):
+		var key = change.id.get_slice(":",1)
+		var story = session.state.get("ideas",{}).get(key,{})
+		if story.has("result"):
+			var origin = GameText.format("Ход %d",[story.turn])+" · "+GameText.message("Поддержали" if story.support else "Отказали")
+			var link = button(origin+" · "+GameText.message(Simulation.Ideas.TITLES[Simulation.Ideas.IDS.find(key)])+"  ›",func():
+				idea_key = key
+				idea_page = 3
+				open_utility("initiative"))
+			link.name = "MapIdeaOrigin"
+			link.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			v.add_child(link)
 	if change.get("choice",false):
 		var event = Catalog.refresh_legacy_event(session.state.event)
 		for choice in ["help","wait"]:

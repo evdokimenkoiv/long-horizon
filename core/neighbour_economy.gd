@@ -30,8 +30,8 @@ static func crop(seed_id: int,id: String,t: int,e: Dictionary) -> int:
 	if day==2: return base+14
 	return base+2+posmod(climate+t*17,6)
 
-static func tick(seed_id: int,id: String,t: int,e: Dictionary,received=0,cost=0,donated=0,vouchers=0) -> Dictionary:
-	var harvest = crop(seed_id,id,t,e)
+static func tick(seed_id: int,id: String,t: int,e: Dictionary,received=0,cost=0,donated=0,vouchers=0,preserved=0) -> Dictionary:
+	var harvest = crop(seed_id,id,t,e)+preserved
 	var income = 3 if id=="harbor" else 5
 	var cash = e.cash+income-cost-vouchers*2
 	var total = e.stock+harvest+received-donated
@@ -64,7 +64,9 @@ static func outlook(s: Dictionary,id: String) -> Dictionary:
 			var shipments = Simulation.Sea.sail(sea,projected,s.seed,s.turn+n)
 			if n==0: shipments.harbor += Simulation.Ideas.cargo(s)
 			for key in IDS:
-				projected[key] = tick(s.seed,key,s.turn+n,projected[key],shipments[key])
+				var extra = 4 if key=="harbor" and Simulation.Ideas.due(s,"food",n) else 0
+				projected[key] = tick(s.seed,key,s.turn+n,projected[key],shipments[key],0,0,0,extra)
+			Simulation.Ideas.neighbour_income(s,projected,n)
 			if s.has("joint") and not s.security.war:
 				Simulation.Joint.pay_partners(s.joint,[projected.harbor,projected.academy,sea],n)
 			e = projected[id]
@@ -95,11 +97,13 @@ static func finish(s: Dictionary, shipment: Dictionary, relief: Dictionary, cont
 		var cost = sent*2 if shipment.get("choice")=="sell" else 0
 		var cargo = contract.get("units",0) if id=="harbor" and contract.get("good")=="food" else 0
 		if id=="harbor": cargo += Simulation.Ideas.cargo(s)
-		var row = tick(s.seed,id,s.turn,view(s,id),sent+cargo+shipments.get(id,0),cost,relief.get("harbor",0) if id=="harbor" else 0,relief.get("academy",0) if id=="academy" else 0)
+		var extra = 4 if id=="harbor" and Simulation.Ideas.due(s,"food") else 0
+		var row = tick(s.seed,id,s.turn,view(s,id),sent+cargo+shipments.get(id,0),cost,relief.get("harbor",0) if id=="harbor" else 0,relief.get("academy",0) if id=="academy" else 0,extra)
 		result[id] = row
 		if shipment.get("id","")==id:
 			shipment.neighbour_fed = row.fed
 			shipment.neighbour_need = row.need
+	Simulation.Ideas.neighbour_income(s,result)
 	s.neighbours = result
 
 static func valid(s: Dictionary) -> bool:

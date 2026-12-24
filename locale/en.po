@@ -6910,3 +6910,90 @@ msgstr "Trust +%d"
 
 msgid "А если бы иначе?"
 msgstr "What if?"
+
+msgid "Первая партия сухофруктов"
+msgstr "First batch of dried fruit"
+
+msgid "Насос для полей"
+msgstr "An irrigation pump"
+
+msgid "Семейная лавка"
+msgstr "Family shop"
+
+msgid "Яблоки остались дома"
+msgstr "Apples stayed at home"
+
+msgid "Каждый учился дома"
+msgstr "Learning at home"
+
+msgid "Две семьи на двух берегах"
+msgstr "Families on separate shores"
+
+msgid "По 4 порции на каждом острове"
+msgstr "4 portions on each island"
+
+msgid "Поля могут дать ещё 6 еды · Мастерам 6 монет"
+msgstr "Farms can grow 6 more food · Crafters +6 coins"
+
+msgid "Фирмам 8 монет · Берегу 6 монет"
+msgstr "Firms +8 coins · Coast +6 coins"
+
+msgid "Лина научила меня сушить яблоки!"
+msgstr "Lina taught me to dry apples!"
+
+msgid "Высушили ваш подарок на зиму!"
+msgstr "We dried your gift for winter!"
+
+msgid "Яблоки оставила на нашем рынке."
+msgstr "I kept the apples at our market."
+
+msgid "Тот ящик до нас не доехал."
+msgstr "That crate never came."
+
+msgid "По чертежам Тео собрала насос для полей!"
+msgstr "I built a pump from Theo’s plans!"
+
+msgid "Наши ученики продали первый чертёж."
+msgstr "Our students sold their first design."
+
+msgid "Собираю мотор по учебнику."
+msgstr "I’m building a motor from a textbook."
+
+msgid "Мы не обменялись чертежами."
+msgstr "We didn’t swap designs."
+
+msgid "Паром свёл наши семьи. Лавку открыли вместе!"
+msgstr "Our families met on the ferry and opened a shop!"
+
+msgid "Мы продали первые сувениры!"
+msgstr "We sold our first souvenirs!"
+
+msgid "Мы не попали на тот рейс."
+msgstr "We missed that ferry."
+
+msgid "Наши семьи на нём не встретились."
+msgstr "Our families didn’t meet on board."
+
+msgid "Что изменилось?"
+msgstr "What changed?"
+
+msgid "До продолжения · мирных ходов %d"
+msgstr "Peaceful turns left · %d"
+
+msgid "До конца партии не хватит времени."
+msgstr "Not enough turns for a follow-up."
+
+msgid "История продолжится после мира."
+msgstr "The story resumes after peace."
+
+msgid "Продолжение через 3 мирных хода"
+msgstr "More in 3 peaceful turns"
+
+msgid "Три мирных хода спустя"
+msgstr "3 peaceful turns later"
+
+msgid "После трёх мирных ходов"
+msgstr "After 3 peaceful turns"
+
+msgid "Новых расходов нет."
+msgstr "No additional costs."

@@ -363,6 +363,9 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	var exports = imports.duplicate()
 	var produced = imports.duplicate()
 	var used = imports.duplicate()
+	var dried = 4 if Ideas.due(s,"food") else 0
+	if Ideas.due(s,"college"): s.regions[0].farm += 6
+	if Ideas.due(s,"port"): move_money(s,"external","firms",8,"initiative:visitors")
 	var bridge_food = Joint.gain(s,"bridge")
 	if s.has("joint"):
 		imports.food += bridge_food
@@ -494,6 +497,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		r.grid_out = grid.sent[i]+assembly_grid.sent[i]
 		r.grid_gain = maxi(0,int(r.grid_in)-int(base_grid.received[i])-int(base_assembly_grid.received[i]))
 		var out = {"food": int(p.food) * local_ratio / 100, "materials": int(p.materials) * local_ratio / 100, "services": int(p.services) * local_ratio / 100}
+		if i==0: out.food += dried
 		var assembled = equipment if i == 1 else 0
 		for good in out:
 			s.stocks[good] += out[good]
@@ -643,6 +647,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	s.turn += 1
 	Community.finish(s)
 	Sea.remember(source,s,contract_receipt,shipment)
+	var idea_cues = Ideas.finish(s,peaceful_quarter)
 	var joint_cues = Joint.finish(s,peaceful_quarter)
 	var settled_sign = {}
 	if s.has("sign") and s.sign.due < s.turn:
@@ -731,6 +736,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	s.report.map_conditions = applied_shocks
 	if bridge_food: s.report.bridge_food = bridge_food
 	s.report.map_changes = MapChanges.build(source,s,map_decisions,applied_shocks,security_events)
+	s.report.map_changes.append_array(idea_cues)
 	s.report.map_changes.append_array(joint_cues)
 	s.report.map_changes.append_array(IslandChapter.after_turn(s))
 	s.report.map_changes.append_array(IslandPeople.moments(source,s))

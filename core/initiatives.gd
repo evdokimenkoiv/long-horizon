@@ -74,12 +74,46 @@ static func plan(s,c):
 		trust = mini(5,100-Simulation.Security.relation(s,partner))
 		Simulation.Security.adjust(s,partner,trust,0)
 	if not s.has("ideas"): s.ideas = {}
-	s.ideas[key] = {"turn":s.turn+1,"why":why,"support":c.support,"gain":gain,"trust":trust}
+	s.ideas[key] = {"turn":s.turn+1,"left":WAIT,"why":why,"support":c.support,"gain":gain,"trust":trust}
 	return ""
 
 static func cargo(s):
 	var record = s.get("ideas",{}).get("food",{})
 	return 6 if record and record.support and record.turn==s.turn+1 else 0
+
+# Old saves start their three peaceful quarters on upgrade. Never guess past wars.
+const WAIT = 3
+const RESULTS = ["Первая партия сухофруктов","Насос для полей","Семейная лавка"]
+const LOCAL_RESULTS = ["Яблоки остались дома","Каждый учился дома","Две семьи на двух берегах"]
+const GAINS = ["По 4 порции на каждом острове","Поля могут дать ещё 6 еды · Мастерам 6 монет","Фирмам 8 монет · Берегу 6 монет"]
+const LATER = [
+	[["Лина научила меня сушить яблоки!","Высушили ваш подарок на зиму!"],["Яблоки оставила на нашем рынке.","Тот ящик до нас не доехал."]],
+	[["По чертежам Тео собрала насос для полей!","Наши ученики продали первый чертёж."],["Собираю мотор по учебнику.","Мы не обменялись чертежами."]],
+	[["Паром свёл наши семьи. Лавку открыли вместе!","Мы продали первые сувениры!"],["Мы не попали на тот рейс.","Наши семьи на нём не встретились."]]
+]
+
+static func due(s,key,offset=0):
+	var r = s.get("ideas",{}).get(key,{})
+	return not s.security.war and r.get("support",false) and r.get("left",WAIT)+maxi(0,r.turn-s.turn)==1+offset and not r.has("result")
+
+static func neighbour_income(s,rows,offset=0):
+	if due(s,"college",offset): rows.academy.cash += 6
+	if due(s,"port",offset): rows.harbor.cash += 6
+
+static func finish(s,peaceful):
+	var cues = []
+	if not peaceful: return cues
+	for key in s.get("ideas",{}):
+		var r = s.ideas[key]
+		if r.turn>=s.turn or r.has("result"): continue
+		r.left = r.get("left",WAIT)-1
+		if r.left: continue
+		r.result = s.turn
+		var i = IDS.find(key)
+		var title = RESULTS[i] if r.support else LOCAL_RESULTS[i]
+		var detail = GAINS[i] if r.support else LOCAL[i]
+		cues.append(MapChanges.cue("initiative_result:"+key,i,["food","school","port"][i],"family",title,detail,1 if r.support else 0))
+	return cues
 
 static func valid(s):
 	if not s.has("ideas"): return true
@@ -92,5 +126,9 @@ static func valid(s):
 		if r.get("why") not in [key,"peace","delivery"]: return false
 		if not r.get("gain") is int or r.gain<0 or r.gain>(3 if key=="college" and r.support else 0): return false
 		if not r.get("trust") is int or r.trust<0 or r.trust>(5 if r.support else 0): return false
+		var left = r.get("left",WAIT)
+		if not left is int or left<0 or left>WAIT or WAIT-left>s.turn-r.turn: return false
+		if r.has("result")!=(left==0): return false
+		if not left and (not r.result is int or r.result<r.turn+WAIT or r.result>s.turn): return false
 		turns.append(r.turn)
 	return true
