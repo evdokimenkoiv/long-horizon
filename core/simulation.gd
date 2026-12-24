@@ -363,7 +363,9 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	var exports = imports.duplicate()
 	var produced = imports.duplicate()
 	var used = imports.duplicate()
-	var dried = 4 if Ideas.due(s,"food") else 0
+	var dried = Ideas.portions(s)
+	if Ideas.due(s,"pumps"): s.regions[0].farm += 4
+	if Ideas.due(s,"stalls"): move_money(s,"external","firms",14,"initiative:fair")
 	if Ideas.due(s,"college"): s.regions[0].farm += 6
 	if Ideas.due(s,"port"): move_money(s,"external","firms",8,"initiative:visitors")
 	var bridge_food = Joint.gain(s,"bridge")

@@ -1,8 +1,10 @@
 extends RefCounted
 
 const IDS = ["food","college","port"]
-const TITLES = ["Яблоки для соседей","Обмен учениками","Рейс для семей"]
-const COST = [6,12,10]
+const NEXT = ["dryer","pumps","stalls"]
+const ALL = IDS + NEXT
+const TITLES = ["Яблоки для соседей","Обмен учениками","Рейс для семей","Общая сушильня","Мастерская насосов","Ярмарка у причала"]
+const COST = [6,12,10,14,18,16]
 const WHY = {
 	"peace":"Вы заключили мир. Попробуем снова?",
 	"food":"Вы открыли дорогу от полей к рынку.",
@@ -13,14 +15,23 @@ const WHY = {
 const VOICES = [
 	[["Отправим ящик яблок?","Раздам яблоки семьям."],["Мои яблоки на Берегу!","Семьям привезли угощение!"],["Оставлю яблоки дома.","Будем ждать обычный рейс."]],
 	[["Поучимся вместе?","Покажу ребятам мастерскую."],["Я собрала первый мотор!","Мои ученики нашли друзей!"],["Буду заниматься дома.","Проведу урок без гостей."]],
-	[["Позовём семьи на паром?","Я встречу их на пристани."],["Семьи снова вместе!","Встречаем родных на берегу!"],["Паром остался у причала.","Семьям придётся подождать."]]
+	[["Позовём семьи на паром?","Я встречу их на пристани."],["Семьи снова вместе!","Встречаем родных на берегу!"],["Паром остался у причала.","Семьям придётся подождать."]],
+	[["Сушить яблоки для всех?","Я найду место для печи!"],["Мы строим сушильню!","Собираю ящики для яблок."],["Оставим мою печь.","Сушим понемногу."]],
+	[["Насос работает! Сделаем ещё?","Откроем мастерскую!"],["Учу ребят сборке.","Везу детали."],["Сохраню чертёж.","Детали пока у меня."]],
+	[["В лавке тесно!","Позовём всех на ярмарку?"],["Ставим прилавки!","Зову мастеров с Берега."],["Останемся в лавке.","Ярмарку отложим."]]
 ]
-const BENEFIT = ["Фермерам +6 · Берегу 6 еды","Городу до +3 навыков · Мастерам 6 монет","Порту +4 · Берегу 6 монет"]
-const LOCAL = ["Яблоки остаются на острове.","Обмена учениками не будет.","Дополнительного рейса не будет."]
+const BENEFIT = ["Фермерам +6 · Берегу 6 еды","Городу до +3 навыков · Мастерам 6 монет","Порту +4 · Берегу 6 монет","Печь для фермы · Берегу 6 монет","Сборка насосов · Мастерам 6 монет","Места для лавок · Берегу 6 монет"]
+const LOCAL = ["Яблоки остаются на острове.","Обмена учениками не будет.","Дополнительного рейса не будет.","Останется маленькая печь.","Останется один насос.","Семейная лавка продолжит работу."]
 
 static func reason(s,key):
 	if not s.has("sea") or s.security.war or s.turn>=Simulation.turn_limit(s): return ""
 	if s.get("ideas",{}).has(key): return ""
+	if key in NEXT:
+		var parent = IDS[NEXT.find(key)]
+		var origin = s.get("ideas",{}).get(parent,{})
+		if origin.get("support",false) and origin.get("result",s.turn+1)<=s.turn: return parent
+		return ""
+	if key not in IDS: return ""
 	var m = s.get("crossing",{})
 	if m and m.peace and not m.back and Simulation.Crossing.CAST[m.key]==IDS.find(key): return "peace"
 	match key:
@@ -37,7 +48,7 @@ static func reason(s,key):
 
 static func current(s):
 	var first = ""
-	for key in IDS:
+	for key in NEXT + IDS:
 		var why = reason(s,key)
 		if why=="peace": return key
 		if why and not first: first = key
@@ -50,12 +61,12 @@ static func pending(s):
 
 static func plan(s,c):
 	var key = c.get("key")
-	if key not in IDS or not c.get("support") is bool or pending(s): return "Одно решение жителей за ход."
+	if key not in ALL or not c.get("support") is bool or pending(s): return "Одно решение жителей за ход."
 	var why = reason(s,key)
 	if not why: return "Идея сейчас недоступна."
-	var i = IDS.find(key)
+	var i = ALL.find(key)
 	var cost = COST[i]
-	var partner = Simulation.Crossing.partner(key)
+	var partner = Simulation.Crossing.partner(IDS[i%3])
 	var gain = 0
 	var trust = 0
 	if c.support:
@@ -83,20 +94,29 @@ static func cargo(s):
 
 # Old saves start their three peaceful quarters on upgrade. Never guess past wars.
 const WAIT = 3
-const RESULTS = ["Первая партия сухофруктов","Насос для полей","Семейная лавка"]
-const LOCAL_RESULTS = ["Яблоки остались дома","Каждый учился дома","Две семьи на двух берегах"]
-const GAINS = ["По 4 порции на каждом острове","Поля могут дать ещё 6 еды · Мастерам 6 монет","Фирмам 8 монет · Берегу 6 монет"]
+const RESULTS = ["Первая партия сухофруктов","Насос для полей","Семейная лавка","Запасы на зиму","Вода на дальних полях","Первая ярмарка у моря"]
+const LOCAL_RESULTS = ["Яблоки остались дома","Каждый учился дома","Две семьи на двух берегах","Домашняя сушка","Один насос","Тихий день в лавке"]
+const GAINS = ["По 4 порции на каждом острове","Поля могут дать ещё 6 еды · Мастерам 6 монет","Фирмам 8 монет · Берегу 6 монет","По 8 порций на каждом острове","Поля могут дать ещё 4 еды · Мастерам 8 монет","Фирмам 14 монет · Берегу 8 монет"]
 const LATER = [
 	[["Лина научила меня сушить яблоки!","Высушили ваш подарок на зиму!"],["Яблоки оставила на нашем рынке.","Тот ящик до нас не доехал."]],
 	[["По чертежам Тео собрала насос для полей!","Наши ученики продали первый чертёж."],["Собираю мотор по учебнику.","Мы не обменялись чертежами."]],
-	[["Паром свёл наши семьи. Лавку открыли вместе!","Мы продали первые сувениры!"],["Мы не попали на тот рейс.","Наши семьи на нём не встретились."]]
+	[["Паром свёл наши семьи. Лавку открыли вместе!","Мы продали первые сувениры!"],["Мы не попали на тот рейс.","Наши семьи на нём не встретились."]],
+	[["Запасли яблоки на зиму!","У нас тоже полные полки!"],["Сушу только для семьи.","Обходимся без печи."]],
+	[["Полили дальние поля!","Мы продали ещё насосы!"],["Поливаю ближнее поле.","Новых заказов нет."]],
+	[["У причала столько гостей!","Все сувениры проданы!"],["У нас постоянные гости.","Торгуем в одной лавке."]]
 ]
+
+static func portions(s,offset=0):
+	if due(s,"dryer",offset): return 8
+	return 4 if due(s,"food",offset) else 0
 
 static func due(s,key,offset=0):
 	var r = s.get("ideas",{}).get(key,{})
 	return not s.security.war and r.get("support",false) and r.get("left",WAIT)+maxi(0,r.turn-s.turn)==1+offset and not r.has("result")
 
 static func neighbour_income(s,rows,offset=0):
+	if due(s,"pumps",offset): rows.academy.cash += 8
+	if due(s,"stalls",offset): rows.harbor.cash += 8
 	if due(s,"college",offset): rows.academy.cash += 6
 	if due(s,"port",offset): rows.harbor.cash += 6
 
@@ -109,10 +129,10 @@ static func finish(s,peaceful):
 		r.left = r.get("left",WAIT)-1
 		if r.left: continue
 		r.result = s.turn
-		var i = IDS.find(key)
+		var i = ALL.find(key)
 		var title = RESULTS[i] if r.support else LOCAL_RESULTS[i]
 		var detail = GAINS[i] if r.support else LOCAL[i]
-		cues.append(MapChanges.cue("initiative_result:"+key,i,["food","school","port"][i],"family",title,detail,1 if r.support else 0))
+		cues.append(MapChanges.cue("initiative_result:"+key,i%3,["food","school","port"][i%3],"family",title,detail,1 if r.support else 0))
 	return cues
 
 static func valid(s):
@@ -121,9 +141,14 @@ static func valid(s):
 	var turns = []
 	for key in s.ideas:
 		var r = s.ideas[key]
-		if key not in IDS or not r is Dictionary or not r.get("support") is bool: return false
+		if key not in ALL or not r is Dictionary or not r.get("support") is bool: return false
 		if not r.get("turn") is int or r.turn<=Simulation.Sea.FIRST or r.turn>s.turn or r.turn in turns: return false
-		if r.get("why") not in [key,"peace","delivery"]: return false
+		if key in NEXT:
+			var parent = IDS[NEXT.find(key)]
+			var prev = s.ideas.get(parent)
+			if r.get("why")!=parent or not prev is Dictionary or prev.get("support")!=true: return false
+			if not prev.get("result") is int or prev.result>=r.turn: return false
+		elif r.get("why") not in [key,"peace","delivery"]: return false
 		if not r.get("gain") is int or r.gain<0 or r.gain>(3 if key=="college" and r.support else 0): return false
 		if not r.get("trust") is int or r.trust<0 or r.trust>(5 if r.support else 0): return false
 		var left = r.get("left",WAIT)

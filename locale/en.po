@@ -6997,3 +6997,162 @@ msgstr "After 3 peaceful turns"
 
 msgid "Новых расходов нет."
 msgstr "No additional costs."
+
+msgid "Общая сушильня"
+msgstr "Shared drying shed"
+
+msgid "Мастерская насосов"
+msgstr "Pump workshop"
+
+msgid "Ярмарка у причала"
+msgstr "Pier fair"
+
+msgid "Сушить яблоки для всех?"
+msgstr "Dry apples for everyone?"
+
+msgid "Я найду место для печи!"
+msgstr "I'll find space for an oven!"
+
+msgid "Мы строим сушильню!"
+msgstr "We're building a shed!"
+
+msgid "Собираю ящики для яблок."
+msgstr "I'm collecting crates."
+
+msgid "Оставим мою печь."
+msgstr "I'll keep my oven."
+
+msgid "Сушим понемногу."
+msgstr "Just small batches."
+
+msgid "Насос работает! Сделаем ещё?"
+msgstr "It works! Build more?"
+
+msgid "Откроем мастерскую!"
+msgstr "Let's open a workshop!"
+
+msgid "Учу ребят сборке."
+msgstr "Teaching the team."
+
+msgid "Везу детали."
+msgstr "Bringing parts."
+
+msgid "Сохраню чертёж."
+msgstr "I'll keep the plans."
+
+msgid "Детали пока у меня."
+msgstr "I'll hold the parts."
+
+msgid "В лавке тесно!"
+msgstr "Our shop is tiny!"
+
+msgid "Позовём всех на ярмарку?"
+msgstr "Invite everyone to a fair?"
+
+msgid "Ставим прилавки!"
+msgstr "Setting up stalls!"
+
+msgid "Зову мастеров с Берега."
+msgstr "I'll invite Coast makers."
+
+msgid "Останемся в лавке."
+msgstr "We'll keep the shop."
+
+msgid "Ярмарку отложим."
+msgstr "No fair for now."
+
+msgid "Печь для фермы · Берегу 6 монет"
+msgstr "Farm oven · Coast gets 6 coins"
+
+msgid "Сборка насосов · Мастерам 6 монет"
+msgstr "Pump assembly · Makers get 6 coins"
+
+msgid "Места для лавок · Берегу 6 монет"
+msgstr "New stalls · Coast gets 6 coins"
+
+msgid "Останется маленькая печь."
+msgstr "Keep the small oven."
+
+msgid "Останется один насос."
+msgstr "Keep just one pump."
+
+msgid "Семейная лавка продолжит работу."
+msgstr "The family shop stays open."
+
+msgid "Запасы на зиму"
+msgstr "Winter stores"
+
+msgid "Вода на дальних полях"
+msgstr "Water for distant fields"
+
+msgid "Первая ярмарка у моря"
+msgstr "First seaside fair"
+
+msgid "Домашняя сушка"
+msgstr "Drying at home"
+
+msgid "Один насос"
+msgstr "One pump"
+
+msgid "Тихий день в лавке"
+msgstr "A quiet day at the shop"
+
+msgid "По 8 порций на каждом острове"
+msgstr "8 servings per island"
+
+msgid "Поля могут дать ещё 4 еды · Мастерам 8 монет"
+msgstr "Up to 4 more food · Makers get 8 coins"
+
+msgid "Фирмам 14 монет · Берегу 8 монет"
+msgstr "Firms get 14 coins · Coast gets 8"
+
+msgid "Запасли яблоки на зиму!"
+msgstr "Apples for winter!"
+
+msgid "У нас тоже полные полки!"
+msgstr "Our shelves are full too!"
+
+msgid "Сушу только для семьи."
+msgstr "Just for my family."
+
+msgid "Обходимся без печи."
+msgstr "We manage without it."
+
+msgid "Полили дальние поля!"
+msgstr "Water reached our far fields!"
+
+msgid "Мы продали ещё насосы!"
+msgstr "We sold more pumps!"
+
+msgid "Поливаю ближнее поле."
+msgstr "I water the near field."
+
+msgid "Новых заказов нет."
+msgstr "No new orders."
+
+msgid "У причала столько гостей!"
+msgstr "So many visitors!"
+
+msgid "Все сувениры проданы!"
+msgstr "Sold every souvenir!"
+
+msgid "У нас постоянные гости."
+msgstr "We have regulars."
+
+msgid "Торгуем в одной лавке."
+msgstr "Just one shop."
+
+msgid "Новая идея"
+msgstr "New idea"
+
+msgid "Успех откроет"
+msgstr "Success unlocks"
+
+msgid "Через 3 мирных хода"
+msgstr "In 3 peaceful turns"
+
+msgid "После мира"
+msgstr "After peace"
+
+msgid "С чего всё началось?"
+msgstr "How did it start?"

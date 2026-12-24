@@ -25,7 +25,7 @@ static func entry(game,v):
 	b.add_theme_stylebox_override("normal",game.ticket(Color("ffdfce") if not m.peace else Color("def4ed")))
 	v.add_child(b)
 
-static func scene(game,v,key,step,heading="",voices=[]):
+static func scene(game,v,key,step,heading="",voices=[],proposing=false):
 	var who = Story.CAST[key]
 	var guest = 0 if Story.partner(key)=="harbor" else 1
 	var card = game.panel(v,Color("ffe5d4") if step<2 else Color("fff1cb") if step==2 else Color("dcf4e5"))
@@ -46,7 +46,7 @@ static func scene(game,v,key,step,heading="",voices=[]):
 			portrait = preload("res://ui/sea_chart.gd").new()
 			portrait.custom_minimum_size = Vector2(52,56)
 			portrait.portrait_only = guest
-			portrait.worried = step<3
+			portrait.worried = step<3 and not proposing
 			portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(portrait)
 		var person = game.label(NAMES[who if not side else 3+guest],16,game.INK)

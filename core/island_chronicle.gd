@@ -15,7 +15,7 @@ static func record(journal: Dictionary, before: Dictionary, commands: Array, aft
 static func title(moment: Dictionary) -> String:
 	for c in moment.commands:
 		match c.type:
-			"initiative": return Simulation.Ideas.TITLES[Simulation.Ideas.IDS.find(c.key)]
+			"initiative": return Simulation.Ideas.TITLES[Simulation.Ideas.ALL.find(c.key)]
 			"joint": return Simulation.Joint.ITEMS[c.choice].title
 			"islands": return Simulation.Sea.ACTIONS[c.choice]
 			"outreach": return Simulation.Outreach.NAMES[c.choice]

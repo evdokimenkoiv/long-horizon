@@ -1347,7 +1347,7 @@ func turn_action() -> void:
 
 func plan_line(c: Dictionary) -> String:
 	match c.type:
-		"initiative": return GameText.message(Simulation.Ideas.TITLES[Simulation.Ideas.IDS.find(c.key)])+" · "+GameText.message("Поддержать" if c.support else "Отказать")
+		"initiative": return GameText.message(Simulation.Ideas.TITLES[Simulation.Ideas.ALL.find(c.key)])+" · "+GameText.message("Поддержать" if c.support else "Отказать")
 		"joint": return GameText.message(Simulation.Joint.ITEMS[c.choice].title)
 		"islands": return GameText.message(Simulation.Sea.ACTIONS[c.choice])
 		"outreach": return GameText.message(NeighbourDeals.NAMES[c.partner])+" · "+GameText.message(Simulation.Outreach.NAMES[c.choice])
@@ -1950,7 +1950,7 @@ func render_map_change(v: VBoxContainer) -> void:
 		var story = session.state.get("ideas",{}).get(key,{})
 		if story.has("result"):
 			var origin = GameText.format("Ход %d",[story.turn])+" · "+GameText.message("Поддержали" if story.support else "Отказали")
-			var link = button(origin+" · "+GameText.message(Simulation.Ideas.TITLES[Simulation.Ideas.IDS.find(key)])+"  ›",func():
+			var link = button(origin+" · "+GameText.message(Simulation.Ideas.TITLES[Simulation.Ideas.ALL.find(key)])+"  ›",func():
 				idea_key = key
 				idea_page = 3
 				open_utility("initiative"))

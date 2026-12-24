@@ -560,6 +560,58 @@ func initiatives():
 	check(scarce.queue_command({"type":"initiative","key":"food","support":true})!="" and scarce.state==saved,"Negative food")
 	check(scarce.queue_command({"type":"initiative","key":"food","support":false})=="","Cannot decline")
 
+func chains():
+	var ideas = Simulation.Ideas
+	for i in 3:
+		var parent = ideas.IDS[i]
+		var child = ideas.NEXT[i]
+		for support in [true,false]:
+			var g = opening(42)
+			g.state.treasury = 240
+			g.state.stocks.food = 140
+			g.state.regions[1].built.school = 1
+			var order = {"type":"initiative","key":child,"support":support}
+			quiet(g)
+			check(g.queue_command(order)!="","Skipped parent")
+			check(g.queue_command({"type":"initiative","key":parent,"support":true})=="","Blocked parent")
+			for n in 4:
+				quiet(g)
+				check(g.advance()=="","Parent stalled")
+				if n<3: check(not ideas.reason(g.state,child),"Early unlock")
+			var copy = GameSession.from_transfer(g.transfer_code())
+			check(copy!=null and ideas.reason(copy.state,child)==parent,"Lost unlock")
+			if copy==null: continue
+			g = copy
+			g.state.security.war = true
+			check(not ideas.reason(g.state,child),"Wartime unlock")
+			g.state.security.war = false
+			quiet(g)
+			check(g.queue_command(order)=="" and g.advance()=="","Blocked sequel")
+			if not g.state.ideas.has(child): continue
+			check(g.queue_command(order)!="","Repeat choice")
+			var invalid = g.state.duplicate(true)
+			invalid.ideas[parent].support = false
+			check(not ideas.valid(invalid),"Refusal unlocked sequel")
+			var partner = Simulation.Crossing.partner(parent)
+			var expected = Simulation.Neighbours.outlook(g.state,partner).rows[2]
+			for n in 3:
+				quiet(g)
+				var forecast = g.forecast()
+				var commands = g.queued.duplicate(true)
+				var before = g.state.duplicate(true)
+				check(g.advance()=="" and forecast.planned.report==g.state.report,"Forecast mismatch")
+				balance(g,before)
+				if n==2:
+					before.ideas.erase(child)
+					var control = Simulation.step(before,commands).state
+					check(g.state.neighbours[partner].harvest==expected.harvest and g.state.neighbours[partner].cash==expected.cash,"Sequel outlook diverged")
+					if support and i==1: check(g.state.regions[0].farm==control.regions[0].farm+4,"No irrigation")
+					if support and i==2: check(g.state.firms==control.firms+14,"No stall income")
+					if not support: check(g.state.neighbours==control.neighbours,"Decline penalty")
+					elif i==0: check(g.state.neighbours.harbor.harvest==control.neighbours.harbor.harvest+8,"Missing fruit")
+					else: check(g.state.neighbours[partner].cash==control.neighbours[partner].cash+8,"Missing sales")
+			check(g.state.ideas[child].result==18 and GameSession.from_transfer(g.transfer_code())!=null,"Lost chain history")
+
 func after_ideas():
 	for key in Simulation.Ideas.IDS:
 		for support in [true,false]:
@@ -587,6 +639,7 @@ func after_ideas():
 			check(g.state.report.map_changes.any(func(c):return c.id=="initiative_result:"+key),"No map marker")
 			balance(g,before)
 			if not support:
+				check(not Simulation.Ideas.reason(g.state,Simulation.Ideas.NEXT[Simulation.Ideas.IDS.find(key)]),"Refusal created opportunity")
 				check(g.state.stocks==other.stocks and g.state.neighbours==other.neighbours and g.state.firms==other.firms,"Refusal penalty")
 			elif key=="food":
 				check(g.state.report.produced.food==other.report.produced.food+4 and g.state.neighbours.harbor.harvest==other.neighbours.harbor.harvest+4,"No dried fruit")
@@ -616,6 +669,7 @@ func after_ideas():
 	check(paused.state.ideas.food.get("result")==16,"War counted as peace")
 
 func _initialize():
+	chains()
 	after_ideas()
 	initiatives()
 	two_shores()
