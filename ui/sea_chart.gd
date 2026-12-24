@@ -96,7 +96,7 @@ func face(c,i):
 		draw_circle(eye,1.9,INK,true,-1,true)
 		if i==1: draw_arc(eye,4.7,0,TAU,20,INK,1.4,true)
 		else: draw_circle(eye+Vector2(3*d,4),2.3,Color("e27b5a"),true,-1,true)
-	var upset = worried if portrait_only>=0 else model.dispute>0 or (i==2 and model.fed<18)
+	var upset = worried if portrait_only>=0 else model.dispute>0 or (i==2 and model.fed<18) or model.get("reaction",[0,0,0])[i]<0
 	draw_arc(c+Vector2(0,13 if upset else 6),5,PI*1.2 if upset else .2*PI,PI*1.8 if upset else .8*PI,14,INK,1.7,true)
 	if i==0:
 		pill(c-Vector2(0,11),34,14,CREAM)
@@ -112,7 +112,9 @@ func face(c,i):
 
 func _draw():
 	if portrait_only>=0:
-		face(size*.5-Vector2(0,5),portrait_only)
+		var factor = minf(1.0,size.x/52.0)
+		draw_set_transform(size*.5,0,Vector2.ONE*factor)
+		face(Vector2(0,-5),portrait_only)
 		return
 	if not model: return
 	var style = StyleBoxFlat.new()
@@ -142,11 +144,18 @@ func _draw():
 	if model.dispute:
 		pill(Vector2(size.x*.5,95),72,26,RED)
 		draw_string(get_theme_default_font(),Vector2(size.x*.5-36,100),GameText.message("Спор"),HORIZONTAL_ALIGNMENT_CENTER,72,15,Color.WHITE)
+	var shared = model.event=="split" and model.routes.size()==2
+	if shared:
+		var ship = Vector2(size.x*.5,96)
+		for side in [-1,1]:
+			draw_dashed_line(ship,ship+Vector2(side*size.x*.21,0),CREAM,3,5,true,true)
+		draw_texture_rect(GameArt.get_icon("port"),Rect2(ship-Vector2(20,14),Vector2(40,28)),false)
 	for r in model.routes:
 		var dest = point(Sea.PORTS.find(r.to))
 		var pos = point(2).lerp(dest,.49+.14*elapsed/3.0)
 		pos.x += (-1 if r.to=="harbor" else 1)*26
-		draw_texture_rect(GameArt.get_icon("port"),Rect2(pos-Vector2(17,12),Vector2(34,24)),false)
+		if shared: pos.y = 105
+		else: draw_texture_rect(GameArt.get_icon("port"),Rect2(pos-Vector2(17,12),Vector2(34,24)),false)
 		draw_circle(pos+Vector2(-14 if r.to=="harbor" else 14,-9),10,GREEN if r.cost==0 else INK)
 		draw_string(get_theme_default_font(),pos+Vector2(-24 if r.to=="harbor" else 4,-4),str(r.units),HORIZONTAL_ALIGNMENT_CENTER,20,14,Color.WHITE)
 	if model.event=="mill":

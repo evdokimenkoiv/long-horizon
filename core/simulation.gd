@@ -242,7 +242,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 			var error = Security.validate(s,c.get("action"),c.get("partner",""))
 			if not error.is_empty(): return error
 			var d = Security.ACTIONS[c.action]
-			move_money(s,"treasury","firms",d.cost,"security:"+c.action)
+			move_money(s,"treasury","external" if c.action=="purchase" else "firms",d.cost,"security:"+c.action)
 			s.stocks.equipment -= d.equipment
 			if c.action=="campaign":
 				s.prewar = {}
@@ -615,7 +615,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	s.trust = clampi(int(s.trust) + (1 if target >= 80 else -2), 0, 100)
 	for r in s.regions:
 		r.condition = maxi(20, int(r.condition) - (3 if unpaid_upkeep > 0 else 1))
-	var security_events = Security.tick(s, imports, unpaid_upkeep, commands.any(func(c): return c.type == "security" and c.get("action") == "ceasefire"))
+	var security_events = Security.tick(s, imports, unpaid_upkeep, commands.any(func(c): return c.type == "security" and c.get("action") in ["ceasefire","purchase"]))
 	var completed = []
 	for p in s.projects:
 		p.remaining -= 1

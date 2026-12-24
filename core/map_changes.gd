@@ -65,6 +65,9 @@ static func decision(c: Dictionary, before: Dictionary, after: Dictionary) -> Di
 			var item = Simulation.Joint.ITEMS[c.choice]
 			return cue(id+":"+c.choice,2,"money",item.icon,item.title,"Все четыре острова внесли свою долю.",1)
 		"islands":
+			if c.choice in ["split","coast_first","school_first"]:
+				var fair = c.choice=="split"
+				return cue(id+":"+c.choice,2,"food","port",Simulation.Sea.ACTIONS[c.choice],"До двух порций каждому" if fair else "Второй порт ждёт и теряет доверие",1 if fair else -1)
 			var note = {"harbor":"Лина привезла 8 топлива","academy":"Тео провёл уроки в городе","mediate":"Два рейса за ход на 4 хода. Отношения с Берегом и мастерами +4, с Радой +5.","buy":"Мы купили зерно у Рады","rescue":"Мы поделились едой с Радой"}
 			if c.choice=="harbor": return cue(id+":fuel",2,"materials","fuel",Simulation.Sea.ACTIONS[c.choice],note[c.choice],1,"in")
 			if c.choice=="academy": return cue(id+":class",1,"equipment","school",Simulation.Sea.ACTIONS[c.choice],note[c.choice],1)
@@ -115,6 +118,7 @@ static func decision(c: Dictionary, before: Dictionary, after: Dictionary) -> Di
 				"recruit":[0,"money","shield","Армия набрана","Новые бойцы требуют содержания. Набор снижает общую дисциплину."],
 				"train":[0,"school","shield","Армия обучена","Обучение повысило дисциплину. Обычное снижение дисциплины за квартал учитывается отдельно."],
 				"talk":[2,"flag","port","Переговоры состоялись","Отношения улучшились. При хороших отношениях предприятия выгоднее продают материалы."],
+				"purchase":[2,"money","equipment","Груз выкуплен","Нам 24 материала и 4 станка"],
 				"campaign":[0,"shield","money","Кампания началась","Война требует содержания, сокращает производство и ограничивает поставки."],
 				"ceasefire":[0,"shield","flag","Огонь прекращён","Военные ограничения сняты. Армия продолжает требовать содержания."],
 				"reintegrate":[0,"shield","family","Солдаты возвращаются","Армия стала меньше, её содержание снизилось. Состояние границы зависит и от отношений с соседом."]}[c.action]

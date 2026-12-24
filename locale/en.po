@@ -7417,3 +7417,132 @@ msgstr "%d more to reach pre-war trust"
 
 msgid "Выполни заказ или договорись о встрече."
 msgstr "Fill an order or arrange talks."
+
+msgid "Разделить груз"
+msgstr "Split the cargo"
+
+msgid "Сначала Берег"
+msgstr "Coast first"
+
+msgid "Сначала мастера"
+msgstr "Makers first"
+
+msgid "До двух порций каждому"
+msgstr "Up to two portions each"
+
+msgid "Второй порт ждёт и теряет доверие"
+msgstr "The other port waits and loses trust"
+
+msgid "Спор за зерно"
+msgstr "Grain dispute"
+
+msgid "Наняли второй корабль"
+msgstr "Hired a second ship"
+
+msgid "Груз разделили на двоих"
+msgstr "Cargo split between ports"
+
+msgid "Берег первым в очереди"
+msgstr "Coast first in line"
+
+msgid "Мастера первые в очереди"
+msgstr "Makers first in line"
+
+msgid "Поделить"
+msgstr "Share"
+
+msgid "Два корабля"
+msgstr "Two ships"
+
+msgid "Пусть решат сами"
+msgstr "Let them decide"
+
+msgid "Один рейс. Каждому до двух порций."
+msgstr "One trip. Up to two portions each."
+
+msgid "Платим Берегу за второй корабль. Два рейса за ход на 4 хода."
+msgstr "Pay the Coast for a second ship. Two trips per turn for 4 turns."
+
+msgid "Берег везёт до 4 порций. Тео обидно ждать."
+msgstr "The Coast gets up to 4 portions. Theo resents waiting."
+
+msgid "Мастера берут до 4 порций. Лине обидно ждать."
+msgstr "The Makers get up to 4 portions. Lina resents waiting."
+
+msgid "Сравнить мирные решения"
+msgstr "Compare peaceful options"
+
+msgid "Монеты"
+msgstr "Coins"
+
+msgid "Рада"
+msgstr "Rada"
+
+msgid "Итог рейса"
+msgstr "Trip result"
+
+msgid "Берег и мастера заказали зерно. У Рады один корабль. Кому везти?"
+msgstr "The Coast and Makers ordered grain. Rada has one ship. Who gets it?"
+
+msgid "Сами договорятся через %d х."
+msgstr "They will agree in %d turns."
+
+msgid "За рейс · доверие к нам"
+msgstr "Trip only · trust in us"
+
+msgid "Нет груза. Нужны запасы Рады и деньги у покупателей."
+msgstr "No cargo. Rada needs grain and buyers need coins."
+
+msgid "Не вмешиваться"
+msgstr "Stay out"
+
+msgid "В план · 10 монет"
+msgstr "Plan · 10 coins"
+
+msgid "В план · бесплатно"
+msgstr "Plan · free"
+
+msgid "Берег получит 10 монет за корабль."
+msgstr "The Coast gets 10 coins for the ship."
+
+msgid "Выкупить груз"
+msgstr "Buy cargo"
+
+msgid "Нам 24 материала и 4 станка"
+msgstr "Get 24 materials and 4 machines now"
+
+msgid "Сосед получает 100 монет. Новый груз через 8 ходов."
+msgstr "Your neighbour gets 100 coins. More cargo in 8 turns."
+
+msgid "Склад пока пуст."
+msgstr "The warehouse is empty."
+
+msgid "Сначала поговори с соседом. Нужно 45 доверия."
+msgstr "Talk first. You need 45 trust."
+
+msgid "Груз выкуплен"
+msgstr "Cargo purchased"
+
+msgid "Поставка на склад через %d х."
+msgstr "The warehouse restocks in %d turns."
+
+msgid "У нас и соседа один пограничный склад. Оба острова хотят забрать груз."
+msgstr "We share a border warehouse. Both islands want the cargo."
+
+msgid "Склад остаётся общим. Переговоры повышают доверие."
+msgstr "The warehouse stays shared. Talks build trust."
+
+msgid "Только при победе через 4 хода получим 24 материала и 4 станка."
+msgstr "Only victory after 4 turns brings 24 materials and 4 machines."
+
+msgid "Рада потеряет до 12 доверия к нам."
+msgstr "Rada loses up to 12 trust in us."
+
+msgid "Диалог"
+msgstr "Talk"
+
+msgid "Выкуп"
+msgstr "Buy"
+
+msgid "Поход"
+msgstr "Attack"

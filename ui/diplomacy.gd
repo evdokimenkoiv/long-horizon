@@ -41,12 +41,12 @@ static func render(game,v,frame):
 		if partner: v.add_child(game.label(NAMES[partner],16,game.INK,true))
 	else:
 		cmd.partner = partner
-		for group in [NeighbourDeals.PARTNERS,["talk","campaign"]]:
+		for group in [NeighbourDeals.PARTNERS,["talk","purchase","campaign"]]:
 			var row = HBoxContainer.new()
 			v.add_child(row)
 			for key in group:
 				var item = key
-				var title = NAMES.get(key,"Переговоры" if key=="talk" else "Военный поход")
+				var title = NAMES.get(key,{"talk":"Диалог","purchase":"Выкуп","campaign":"Поход"}.get(key,""))
 				var b = game.button(title,func():
 					if item in NAMES: game.selected_partner = item
 					else: game.diplomatic_action = item
@@ -55,6 +55,11 @@ static func render(game,v,frame):
 				b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				row.add_child(b)
+	if action!="ceasefire":
+		if g.state.security.cooldown:
+			v.add_child(game.label(GameText.format("Поставка на склад через %d х.",[g.state.security.cooldown]),15,game.MUTED,true))
+		else:
+			v.add_child(game.label("У нас и соседа один пограничный склад. Оба острова хотят забрать груз.",15,game.INK,true))
 	var orders = g.proposed_plan(cmd)
 	var error = g.plan_error(orders)
 	# Compare the direct response separately from other orders and deliveries.
@@ -71,7 +76,12 @@ static func render(game,v,frame):
 	var card = game.panel(v,Color("fff1d2") if action=="campaign" else Color("def2ec"))
 	card.add_child(game.label("Как отреагируют соседи",17,game.INK,true))
 	totals(game,card,before,after)
-	var reason = {"talk":"Мирные переговоры успокаивают и второй остров.","campaign":"Второй остров боится нападения. На время войны обе торговые льготы пропадут.","ceasefire":"Соседи рады, что бои прекратятся."}
+	var reason = {"purchase":"Сосед получает 100 монет. Новый груз через 8 ходов.","talk":"Склад остаётся общим. Переговоры повышают доверие.","campaign":"Второй остров боится нападения. На время войны обе торговые льготы пропадут.","ceasefire":"Соседи рады, что бои прекратятся."}
+	if action=="purchase":
+		ChapterPanel.fact(game,card,"equipment",Rules.ACTIONS.purchase.effect)
+	if action=="campaign":
+		ChapterPanel.fact(game,card,"equipment","Только при победе через 4 хода получим 24 материала и 4 станка.")
+		if before.has("sea"): card.add_child(game.label("Рада потеряет до 12 доверия к нам.",14,game.WARNING_INK,true))
 	card.add_child(game.label(reason[action],15,game.INK,true))
 	for id in NeighbourDeals.PARTNERS:
 		var old = Rules.relation(before,id)

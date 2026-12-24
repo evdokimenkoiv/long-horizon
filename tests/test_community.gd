@@ -321,6 +321,23 @@ func archipelago():
 	quiet(before)
 	var snapshot = before.state.duplicate(true)
 	check(snapshot.sea.dispute==2 and snapshot.sea.routes.is_empty(),"Missing competition")
+	for choice in ["split","coast_first","school_first"]:
+		var trial = GameSession.from_transfer(before.transfer_code())
+		var cmd = {"type":"islands","choice":choice}
+		check(not cooperative.queue_command(cmd).is_empty(),"Arbitration without dispute")
+		check(trial.queue_command({"type":"islands","choice":"mediate"}).is_empty() and trial.queue_command(cmd).is_empty(),"Cannot change deal")
+		var plan = trial.forecast()
+		check(plan.ok and trial.state==snapshot and trial.advance().is_empty(),"Deal failed")
+		var x = trial.state.sea
+		check(x==plan.planned.sea and x.event==choice and not x.dispute and trial.state.report.command_spending==0,"Bad receipt")
+		check(GameSession.from_transfer(trial.transfer_code())!=null,"Lost deal on load")
+		if choice=="split":
+			check(x.routes.size()==2 and x.routes[0].units==2 and x.routes[1].units==2 and x.reaction[2]==2,"Unequal share")
+		else:
+			var first = 0 if choice=="coast_first" else 1
+			check(x.routes.size()==1 and x.routes[0].to==sea.PORTS[first] and x.reaction[1-first]==-4,"Wrong priority")
+		quiet(trial)
+		check(trial.advance().is_empty() and not trial.state.sea.has("reaction"),"Stale reaction")
 	var waiting = GameSession.from_transfer(before.transfer_code())
 	var order = {"type":"islands","choice":"mediate"}
 	check(before.queue_command(order).is_empty() and before.queue_command(order).is_empty(),"Mediation unavailable")
@@ -378,17 +395,34 @@ func archipelago():
 	quiet(old)
 	check(old.advance().is_empty() and old.state.sea.event=="arrival","Legacy save missed arrival")
 	var helped = 0
+	var settlements = 0
 	for seed_id in 50:
 		var g = GameSession.new(seed_id)
 		for t in 20:
 			quiet(g)
 			check(g.advance().is_empty() and GameSession.valid_state(g.state),"Invalid island state")
 			if g.state.has("sea"):
+				if g.state.sea.dispute and g.state.turn<20:
+					for choice in sea.DEALS:
+						var orders = IslandChronicle.quiet_orders(g.state)
+						orders.append(g.proposed_plan({"type":"islands","choice":choice}).back())
+						if g.plan_error(orders): continue
+						var result = Simulation.step(g.state,orders,false)
+						check(result.ok and GameSession.valid_state(result.state),"Invalid deal in world "+str(seed_id))
+						var x = result.state.sea
+						var sent = 0
+						for delivery in x.routes:
+							sent += delivery.units
+							check(choice!="split" or delivery.units<=2,"Oversized share")
+						check(sent<=(8 if choice=="mediate" else 4),"Ship capacity exceeded")
+						check(sent==0 or x.stock>=8,"Rada lost her reserve")
+						settlements += 1
 				for r in g.state.sea.routes:
 					if r.cost==0: helped += 1
 		check(GameSession.from_transfer(g.transfer_code())!=null,"Lost final harvest after loading")
 	check(helped>0,"No autonomous gifts")
-	print("ARCHIPELAGO: 50 worlds, free shipments ",helped)
+	check(settlements>0,"No viable dispute options")
+	print("ARCHIPELAGO: 50 worlds, free shipments ",helped,", settlements ",settlements)
 
 func shared_builds():
 	var j = Simulation.Joint

@@ -4,7 +4,8 @@ extends RefCounted
 const PORTS = ["harbor","academy"]
 const FIRST = 10
 const FAMILIES = 18
-const ACTIONS = {"harbor":"Обменять 4 материала на 8 топлива","academy":"Отдать 2 станка за уроки","mediate":"Нанять второй корабль","buy":"Купить 6 порций","rescue":"Подарить 6 порций"}
+const DEALS = ["split","mediate","coast_first","school_first"]
+const ACTIONS = {"split":"Разделить груз","coast_first":"Сначала Берег","school_first":"Сначала мастера","harbor":"Обменять 4 материала на 8 топлива","academy":"Отдать 2 станка за уроки","mediate":"Нанять второй корабль","buy":"Купить 6 порций","rescue":"Подарить 6 порций"}
 const NAMES = ["Маячный берег","Остров мастеров","Хлебный остров"]
 const LEADERS = ["Капитан Лина","Мастер Тео","Фермер Рада"]
 const MOTTO = ["Ценю точные поставки. Срыв рейса стоит ещё 3 отношений.","За каждый новый колледж у вас даю +6 к отношениям.","Помоги соседу едой, и я продам зерно дешевле."]
@@ -50,7 +51,9 @@ static func plan(s: Dictionary,c: Dictionary) -> String:
 		Simulation.Security.react(s,choice,"delivery")
 		s._sea_order = choice
 		return ""
-	if choice not in ["mediate","rescue","buy"] or choice!=offer(x): return "Сейчас нет такой просьбы."
+	if choice in DEALS:
+		if not x.dispute: return "Сейчас нет такой просьбы."
+	elif choice not in ["rescue","buy"] or choice!=offer(x): return "Сейчас нет такой просьбы."
 	var cost = price(x) if choice=="buy" else 10 if choice=="mediate" else 0
 	if cost>s.treasury: return "Не хватает денег в казне."
 	if choice=="rescue" and s.stocks.food<6: return "Нужно 6 порций на складе."
@@ -66,16 +69,31 @@ static func plan(s: Dictionary,c: Dictionary) -> String:
 		x.memory[2] = "rescue"
 	else:
 		x.dispute = 0
-		x.rotation = 4
-		x.peace = mini(100,x.peace+20)
-		x.bond = mini(100,x.bond+5)
-		s.neighbours.harbor.cash += 10
-		Simulation.Security.adjust(s,"",4,4)
+		var ties = [Simulation.Security.relation(s,"harbor"),Simulation.Security.relation(s,"academy"),x.bond]
+		x.agreement = choice
+		if choice=="mediate":
+			x.rotation = 4
+			x.peace = mini(100,x.peace+20)
+			x.bond = mini(100,x.bond+5)
+			s.neighbours.harbor.cash += cost
+			Simulation.Security.adjust(s,"",4,4)
+		elif choice=="split":
+			x.peace = mini(100,x.peace+10)
+			x.bond = mini(100,x.bond+2)
+			Simulation.Security.adjust(s,"",2,2)
+		else:
+			x.next = 0 if choice=="coast_first" else 1
+			x.peace = maxi(0,x.peace-5)
+			Simulation.Security.adjust(s,PORTS[x.next],5,-4)
+		x.reaction = [Simulation.Security.relation(s,"harbor")-ties[0],Simulation.Security.relation(s,"academy")-ties[1],x.bond-ties[2]]
 	s._sea_order = choice
 	return ""
 
 # Shared by the preview and settlement. Only local budgets fund these trips.
 static func sail(x: Dictionary,rows: Dictionary,seed_id: int,t: int) -> Dictionary:
+	var agreement = x.get("agreement","")
+	x.erase("agreement")
+	if not agreement: x.erase("reaction")
 	x.routes = []
 	x.event = "quiet"
 	var season = posmod(t-FIRST+posmod(seed_id,3),8)
@@ -97,17 +115,19 @@ static func sail(x: Dictionary,rows: Dictionary,seed_id: int,t: int) -> Dictiona
 		else: x.event = "dispute"
 	if waiting.size()==2 and x.next==1: waiting.reverse()
 	# After successful cooperation the ports can share the next crossing unaided.
-	if waiting.size()==2 and x.rotation==0 and not x.dispute and x.stock>=12 and x.peace>=60:
+	if not agreement and waiting.size()==2 and x.rotation==0 and not x.dispute and x.stock>=12 and x.peace>=60:
 		x.rotation = 2
 		x.event = "truce"
-	if waiting.size()==2 and x.rotation==0 and not x.dispute and x.stock>=12:
+	if not agreement and waiting.size()==2 and x.rotation==0 and not x.dispute and x.stock>=12:
 		x.dispute = 2
 		x.peace = maxi(0,x.peace-15)
 		x.event = "dispute"
 	var seats = 2 if x.rotation>0 else (0 if x.dispute and waiting.size()==2 else 1)
+	var split = agreement=="split"
+	if split: seats = 2
 	for id in waiting:
-		if seats==0 or x.stock<12: break
-		var units = mini(4,16-rows[id].stock)
+		if seats==0 or x.stock<(10 if split else 12): break
+		var units = mini(2 if split else 4,16-rows[id].stock)
 		var gift = rows[id].stock<6 and x.peace>=40
 		var cost = 0 if gift else units*2
 		if cost and rows[id].cash<cost+24: continue
@@ -185,7 +205,12 @@ static func valid(s: Dictionary) -> bool:
 	if not x.get("signed") is Array or x.signed.size()>2: return false
 	for id in x.signed:
 		if id not in PORTS or x.signed.count(id)!=1: return false
-	if x.get("event") not in ["harbor","academy","mill","arrival","quiet","trade","gift","truce","dispute","mediate","buy","rescue"]: return false
+	if x.has("agreement"): return false
+	if x.has("reaction"):
+		if x.get("event") not in DEALS or not x.reaction is Array or x.reaction.size()!=3: return false
+		for delta in x.reaction:
+			if not delta is int or delta < -4 or delta > 5: return false
+	if x.get("event") not in DEALS and x.get("event") not in ["harbor","academy","mill","arrival","quiet","trade","gift","truce","dispute","mediate","buy","rescue"]: return false
 	if not x.get("memory") is Array or x.memory.size()!=3: return false
 	for m in x.memory:
 		if m not in ["","kept","missed","school","joint","gift","war","rescue"]: return false

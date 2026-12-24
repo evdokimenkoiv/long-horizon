@@ -30,6 +30,7 @@ var idea_key = "food"
 var idea_page = 0
 var crossing_page = 0
 var sea_leader = 2
+var dispute_choice = "split"
 var selected_partner = "harbor"
 var deal_page = 0
 var album_page = 1
@@ -1391,8 +1392,8 @@ func render_plan(v: VBoxContainer) -> void:
 			var order = session.queued[i]
 			v.add_child(label(GameText.format("%d.  %s", [i+1,plan_line(order)]),16,INK,true))
 			if order.type=="outreach": v.add_child(button("Изменить решение",func(): AidPanel.open(self)))
-			if order.type in ["project","community","outreach","islands","joint","initiative","rebuild"] or order.get("action") in ["food_pact","talk","campaign","ceasefire"]:
-				v.add_child(button("Отменить решение" if order.type in ["outreach","islands","initiative","rebuild"] or order.get("action") in ["talk","campaign","ceasefire"] else "Снять стройку" if order.type in ["project","community","joint"] else "Отменить договор в плане",func():
+			if order.type in ["project","community","outreach","islands","joint","initiative","rebuild"] or order.get("action") in ["food_pact","talk","campaign","purchase","ceasefire"]:
+				v.add_child(button("Отменить решение" if order.type in ["outreach","islands","initiative","rebuild"] or order.get("action") in ["talk","campaign","purchase","ceasefire"] else "Снять стройку" if order.type in ["project","community","joint"] else "Отменить договор в плане",func():
 					var rest = session.queued.duplicate()
 					rest.erase(order)
 					if order.type=="outreach":
@@ -1656,6 +1657,7 @@ func open_utility(kind: String, remember: bool = true) -> void:
 	if kind == "initiative": titles.initiative = "Идея жителей"
 	if kind == "crossing": titles.crossing = "Два берега"
 	if kind == "joint": titles.joint = "Общие стройки"
+	if kind == "dispute": titles.dispute = "Спор за зерно"
 	if kind == "islands": titles.islands = "Архипелаг"
 	if kind == "diplomacy": titles.diplomacy = "Дипломатия"
 	if kind == "outreach": titles.outreach = "Помощь соседям"
@@ -1738,6 +1740,10 @@ func open_utility(kind: String, remember: bool = true) -> void:
 		return
 	if kind == "joint":
 		preload("res://ui/joint_panel.gd").render(self,v,frame)
+		resize_overlay.call_deferred(future_overlay.get_instance_id())
+		return
+	if kind == "dispute":
+		preload("res://ui/dispute_panel.gd").render(self,v,frame)
 		resize_overlay.call_deferred(future_overlay.get_instance_id())
 		return
 	if kind == "islands":
@@ -1921,7 +1927,7 @@ func size_utility_card(card: Control, kind: String) -> void:
 		height = minf(650,size.y-24)
 	if kind == "community": height = minf(760,size.y-24)
 	if kind == "deals": height = minf(610,size.y-24)
-	if kind in ["request","routes","route_detail","chapter","community","outreach","diplomacy","islands","joint","crossing","initiative","recovery"]:
+	if kind in ["request","routes","route_detail","chapter","community","outreach","diplomacy","dispute","islands","joint","crossing","initiative","recovery"]:
 		var scroll = card.find_child("SheetScroll",true,false)
 		if scroll and scroll.get_child_count():
 			height = minf(size.y-24,card.get_combined_minimum_size().y + scroll.get_child(0).get_combined_minimum_size().y - scroll.get_combined_minimum_size().y)
@@ -2134,7 +2140,7 @@ func render_security(v: VBoxContainer, view: Dictionary) -> void:
 	cards.columns = 2
 	v.add_child(cards)
 	for key in Security.ACTIONS:
-		if key == "food_pact": continue
+		if key in ["food_pact","purchase"]: continue
 		if key=="ceasefire" and not session.state.security.war: continue
 		if key in ["talk","campaign"] and session.state.security.war: continue
 		var action_key = key

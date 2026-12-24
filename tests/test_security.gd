@@ -34,6 +34,19 @@ func reconcile(s: Dictionary) -> void:
 func bilateral():
 	for target in NeighbourDeals.PARTNERS:
 		var other = "academy" if target=="harbor" else "harbor"
+		var buyer = GameSession.new(42)
+		var deal = {"type":"security","action":"purchase","partner":target}
+		var old = buyer.state.duplicate(true)
+		expect(buyer.queue_command(deal).is_empty(),"No warehouse deal")
+		var planned = buyer.preview()
+		expect(planned.neighbours[target].cash==old.neighbours[target].cash+100 and planned.treasury==old.treasury-100,"Wrong warehouse payment")
+		expect(planned.stocks.materials==old.stocks.materials+24 and planned.stocks.equipment==old.stocks.equipment+4,"Lost warehouse goods")
+		expect(Security.relation(planned,target)==66 and Security.relation(planned,other)==62,"Wrong deal reaction")
+		planned.security.army = 24
+		expect(not Security.validate(planned,"campaign",target).is_empty(),"Loot after purchase")
+		expect(buyer.advance().is_empty() and buyer.state.security.cooldown==8,"Purchase failed")
+		reconcile(buyer.state)
+		expect(not buyer.queue_command(deal).is_empty(),"Double sale")
 		var game = GameSession.new(42)
 		game.state.security.relations = 40
 		var talk = {"type":"security","action":"talk","partner":target}

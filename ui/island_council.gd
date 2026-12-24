@@ -10,7 +10,8 @@ const EVENTS = {
 	"dispute":"Спор за корабль · рассудить",
 	"truce":"Соседи сами договорились",
 	"mill":"Мастера построили мельницу",
-	"mediate":"Оба острова получили место на рейсе",
+	"mediate":"Наняли второй корабль",
+	"split":"Груз разделили на двоих","coast_first":"Берег первым в очереди","school_first":"Мастера первые в очереди",
 	"buy":"Мы купили зерно у Рады",
 	"rescue":"Мы поделились едой с Радой"
 }
@@ -31,6 +32,7 @@ static func entry(game,v):
 	var title = EVENTS[s.sea.event]
 	var leader = 2
 	if s.security.war: title = "Архипелаг"
+	elif s.sea.has("reaction"): title = EVENTS[s.sea.event]
 	elif not s.sea.dispute and Sea.offer(s.sea)=="rescue": title = "Рада просит еды"
 	elif s.sea.event=="quiet":
 		for index in [s.turn%2,1-s.turn%2]:
@@ -38,7 +40,7 @@ static func entry(game,v):
 				leader = index
 				title = "Лина предлагает обмен" if index==0 else "Тео предлагает уроки"
 				break
-	if s.has("joint") and not urgent:
+	if s.has("joint") and not urgent and not s.sea.has("reaction"):
 		var route = preload("res://ui/project_route.gd")
 		if s.security.war or route.returned(s): title = route.headline(s)
 	var b = game.button(GameText.message(title)+"  ›",func():
@@ -57,6 +59,8 @@ static func render(game,v,frame):
 	var s = g.state
 	var x = s.sea
 	var i = game.sea_leader
+	if x.has("reaction"):
+		preload("res://ui/dispute_panel.gd").receipt(game,v,x)
 	var chart = preload("res://ui/sea_chart.gd").new()
 	chart.name = "SeaChart"
 	v.add_child(chart)
@@ -89,8 +93,7 @@ static func render(game,v,frame):
 		var price = GameText.message("В подарок") if not r.cost else GameText.format("%d монет",[r.cost])
 		card.add_child(game.label(GameText.message(Sea.NAMES[Sea.PORTS.find(r.to)])+"  ←  "+GameText.format("%d еды",[r.units])+" · "+price,15,game.INK,true))
 	card.add_child(game.label(GameText.format("Ладят друг с другом · %d/100",[x.peace]),14,game.MUTED,true))
-	if x.dispute and not s.security.war:
-		card.add_child(game.label("Второй корабль · по два рейса 4 хода",15,game.GREEN,true))
+
 	var ties = x.bond if i==2 else Simulation.Security.relation(s,Sea.PORTS[i])
 	v.add_child(game.label(GameText.message(Sea.LEADERS[i])+" · "+GameText.format("Отношения %d",[ties]),17,game.INK,true))
 	v.add_child(game.label(Sea.MOTTO[i],15,game.INK,true))
@@ -113,6 +116,9 @@ static func render(game,v,frame):
 	if g.queued.any(func(c):return c.type=="islands"):
 		v.add_child(game.label("Уже в плане. Отменить можно в плане хода.",15,game.GREEN,true))
 		return
+	if mode=="mediate":
+		preload("res://ui/dispute_panel.gd").entry(game,frame)
+		return
 	var cmd = {"type":"islands","choice":mode}
 	var orders = g.proposed_plan(cmd)
 	var error = g.plan_error(orders)
@@ -122,9 +128,6 @@ static func render(game,v,frame):
 			v.add_child(game.label("Разовый обмен · Берег +2, мастера +1",15,game.GREEN,true))
 		"academy":
 			v.add_child(game.label(GameText.format("Навыки города %d → %d · один раз",[s.regions[1].education,mini(100,s.regions[1].education+4)]),15,game.GREEN,true))
-		"mediate":
-			caption += " · −10"
-			v.add_child(game.label("Отношения с Берегом и мастерами +4, с Радой +5.",14,game.INK,true))
 		"buy": caption += " · −"+str(Sea.price(x))
 		"rescue": v.add_child(game.label("Из нашего запаса −6 еды. Отношения с Радой +10.",15,game.INK,true))
 	if not error and mode in ["buy","rescue"]:
