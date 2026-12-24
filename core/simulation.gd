@@ -1,6 +1,7 @@
 class_name Simulation
 extends RefCounted
 
+const Sea = preload("res://core/archipelago.gd")
 const Neighbours = preload("res://core/neighbour_economy.gd")
 const Outreach = preload("res://core/outreach.gd")
 const Solidarity = preload("res://core/solidarity.gd")
@@ -120,6 +121,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 	if not c.get("turn") is int or c.turn != int(s.turn):
 		return "Команда относится к другому кварталу."
 	match c.get("type", ""):
+		"islands": return Sea.plan(s,c)
 		"outreach": return Outreach.plan(s,c)
 		"community": return Community.fund(s,c.get("value"),c.get("cost"))
 		"island_goal": return IslandChapter.choose(s,c.get("value"))
@@ -229,7 +231,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 				s.debt -= c.amount
 				move_money(s, "treasury", "external", c.amount, "repayment")
 		"security":
-			if c.get("action") == "campaign" and (Community.planned(s) or s.has("_outreach")): return "Сначала нужен мир."
+			if c.get("action") == "campaign" and (Community.planned(s) or s.has("_outreach") or s.has("_sea_order")): return "Сначала нужен мир."
 			var error = Security.validate(s,c.get("action"),c.get("partner",""))
 			if not error.is_empty(): return error
 			var d = Security.ACTIONS[c.action]
@@ -625,6 +627,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	s.shocks = active
 	s.turn += 1
 	Community.finish(s)
+	Sea.remember(source,s,contract_receipt,shipment)
 	var settled_sign = {}
 	if s.has("sign") and s.sign.due < s.turn:
 		settled_sign = s.sign

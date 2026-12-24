@@ -49,6 +49,11 @@ static func snapshot(s: Dictionary) -> Dictionary:
 static func decision(c: Dictionary, before: Dictionary, after: Dictionary) -> Dictionary:
 	var id = "decision:"+c.type
 	match c.type:
+		"islands":
+			var note = {"harbor":"Лина привезла 8 топлива","academy":"Тео провёл уроки в городе","mediate":"Два рейса за ход на 4 хода. Отношения с Берегом и мастерами +4, с Радой +5.","buy":"Мы купили зерно у Рады","rescue":"Мы поделились едой с Радой"}
+			if c.choice=="harbor": return cue(id+":fuel",2,"materials","fuel",Simulation.Sea.ACTIONS[c.choice],note[c.choice],1,"in")
+			if c.choice=="academy": return cue(id+":class",1,"equipment","school",Simulation.Sea.ACTIONS[c.choice],note[c.choice],1)
+			return cue(id+":"+c.choice,2,"food" if c.choice=="rescue" else "money","food" if c.choice=="buy" else "port",Simulation.Sea.ACTIONS[c.choice],note[c.choice],1,"in" if c.choice=="buy" else "out")
 		"community":
 			var place = Simulation.Community.IDS.find(c.value)
 			return cue(id+":"+c.value,place,"money","health" if place == 0 else "school",Simulation.Community.NAMES[c.value],Simulation.Community.BENEFIT[c.value],1)

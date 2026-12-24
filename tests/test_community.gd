@@ -310,7 +310,88 @@ func independent_islands():
 	print("EARLY_WARNINGS ",warnings," avoided ",prevented)
 	check(warnings>0 and prevented==warnings,"No avoidable risk")
 
+func archipelago():
+	var sea = Simulation.Sea
+	var cashless = sea.initial()
+	var ports = {"harbor":{"stock":1,"cash":0},"academy":{"stock":16,"cash":30}}
+	check(sea.sail(cashless,ports,42,10).harbor==4 and ports.harbor.cash==0,"Free grain required money")
+	var cooperative = opening(41,11)
+	check(not cooperative.state.sea.dispute and cooperative.state.sea.routes.size()==2,"Existing pact ignored")
+	var before = opening(42,11)
+	quiet(before)
+	var snapshot = before.state.duplicate(true)
+	check(snapshot.sea.dispute==2 and snapshot.sea.routes.is_empty(),"Missing competition")
+	var waiting = GameSession.from_transfer(before.transfer_code())
+	var order = {"type":"islands","choice":"mediate"}
+	check(before.queue_command(order).is_empty() and before.queue_command(order).is_empty(),"Mediation unavailable")
+	check(before.preview().treasury==before.state.treasury-10,"Charged twice")
+	var forecast = before.forecast()
+	check(before.state==snapshot and forecast.ok,"Sea preview mutated state")
+	var restored = GameSession.from_transfer(before.transfer_code())
+	check(restored!=null and restored.advance().is_empty(),"Lost mediation")
+	var s = restored.state
+	check(forecast.planned.sea==s.sea and s.sea.routes.size()==2 and s.sea.rotation==3,"Missing second ship")
+	check(s.report.command_spending==10 and s.sea.bond==65,"Mediation cost or discount")
+	check(s.neighbours.harbor.received==4 and s.neighbours.academy.received==4,"Grain never arrived")
+	check(waiting.advance().is_empty() and waiting.state.sea.routes.is_empty(),"Free early trip")
+	quiet(waiting)
+	check(waiting.advance().is_empty() and waiting.state.sea.event=="truce","No autonomous reconciliation")
+	quiet(waiting)
+	check(waiting.advance().is_empty() and waiting.state.sea.mill,"No autonomous mill")
+	check(sea.price(waiting.state.sea)==12 and sea.price(s.sea)==6,"Friendship ignored")
+	quiet(restored)
+	check(restored.queue_command({"type":"islands","choice":"buy"}).is_empty(),"Purchase rejected")
+	check(restored.preview().stocks.food==s.stocks.food+6 and restored.preview().sea.stock==s.sea.stock-6,"Grain duplicated")
+	check(restored.advance().is_empty() and restored.state.report.command_spending==6,"Discount charged incorrectly")
+	for id in sea.PORTS:
+		var deal = opening(42,10)
+		quiet(deal)
+		var proposal = {"type":"islands","choice":id}
+		var old_skills = deal.state.regions[1].education
+		check(deal.queue_command(proposal).is_empty(),"No barter")
+		var planned = deal.preview()
+		if id=="academy":
+			check(planned.regions[1].education==old_skills+4 and planned.stocks.equipment==deal.state.stocks.equipment-2,"No lessons")
+		else:
+			check(planned.stocks.materials==deal.state.stocks.materials-4 and planned.stocks.fuel==deal.state.stocks.fuel+8,"Bad barter")
+		check(deal.advance().is_empty() and id in deal.state.sea.signed,"Trade not remembered")
+		check(GameSession.from_transfer(deal.transfer_code())!=null,"Trade save corrupt")
+		deal = GameSession.from_transfer(deal.transfer_code())
+		while deal.state.sea.dispute:
+			quiet(deal)
+			if not deal.advance().is_empty(): break
+		check(not deal.queue_command(proposal).is_empty(),"Repeated unique offer")
+	var rescue = opening(42,10)
+	rescue.state.sea.stock = 2
+	rescue.state.stocks.food = 5
+	var gift = {"type":"islands","choice":"rescue"}
+	check(not rescue.queue_command(gift).is_empty(),"Gave nonexistent food")
+	rescue.state.stocks.food = 6
+	quiet(rescue)
+	check(rescue.queue_command(gift).is_empty() and rescue.advance().is_empty(),"Gift rejected")
+	check(rescue.state.sea.memory[2]=="rescue" and rescue.state.sea.bond==70,"Lost gift memory")
+	var broken = s.duplicate(true)
+	broken.sea.routes.append(broken.sea.routes[0])
+	check(not GameSession.valid_state(broken),"Repeated cargo accepted")
+	var old = opening(42,11)
+	old.state.erase("sea")
+	quiet(old)
+	check(old.advance().is_empty() and old.state.sea.event=="arrival","Legacy save missed arrival")
+	var helped = 0
+	for seed_id in 50:
+		var g = GameSession.new(seed_id)
+		for t in 20:
+			quiet(g)
+			check(g.advance().is_empty() and GameSession.valid_state(g.state),"Invalid island state")
+			if g.state.has("sea"):
+				for r in g.state.sea.routes:
+					if r.cost==0: helped += 1
+		check(GameSession.from_transfer(g.transfer_code())!=null,"Lost final harvest after loading")
+	check(helped>0,"No autonomous gifts")
+	print("ARCHIPELAGO: 50 worlds, free shipments ",helped)
+
 func _initialize():
+	archipelago()
 	independent_islands()
 	outreach()
 	solidarity()

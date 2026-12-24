@@ -6247,3 +6247,186 @@ msgstr "The gift improves ties with both islands"
 
 msgid "Оба острова должны согласиться. Нужно 60 отношений с каждым. Три хода покупаем до 12 порций по 2 монеты."
 msgstr "Both islands must agree. Reach 60 with each. Buy up to 12 meals at 2 coins each for three turns."
+
+msgid "Нанять второй корабль"
+msgstr "Hire a second ship"
+
+msgid "Купить 6 порций"
+msgstr "Buy 6 meals"
+
+msgid "Подарить 6 порций"
+msgstr "Give 6 meals"
+
+msgid "Хлебный остров"
+msgstr "Grain Island"
+
+msgid "Капитан Лина"
+msgstr "Captain Lina"
+
+msgid "Мастер Тео"
+msgstr "Artisan Theo"
+
+msgid "Фермер Рада"
+msgstr "Farmer Rada"
+
+msgid "Ценю точные поставки. Срыв рейса стоит ещё 3 отношений."
+msgstr "I rely on deliveries. Miss one and relations drop an extra 3 points."
+
+msgid "За каждый новый колледж у вас даю +6 к отношениям."
+msgstr "Each new college you open improves our ties by 6."
+
+msgid "Помоги соседу едой, и я продам зерно дешевле."
+msgstr "Share food with a neighbour and I’ll offer cheaper grain."
+
+msgid "Сначала заверши помощь соседу."
+msgstr "Finish helping your neighbour first."
+
+msgid "Нужно 6 порций на складе."
+msgstr "You need 6 meals in stock."
+
+msgid "Берег"
+msgstr "Coast"
+
+msgid "Мастера"
+msgstr "Crafters"
+
+msgid "Хлебный"
+msgstr "Grain"
+
+msgid "Спор"
+msgstr "Dispute"
+
+msgid "Новый сосед · Хлебный остров"
+msgstr "New neighbour · Grain Island"
+
+msgid "Архипелаг"
+msgstr "The islands"
+
+msgid "Рада отправила зерно"
+msgstr "Rada shipped grain"
+
+msgid "Рада поделилась зерном бесплатно"
+msgstr "Rada gave grain for free"
+
+msgid "Спор за корабль · рассудить"
+msgstr "One ship · settle the dispute"
+
+msgid "Соседи сами договорились"
+msgstr "Neighbours made peace"
+
+msgid "Мастера построили мельницу"
+msgstr "The crafters built a mill"
+
+msgid "Оба острова получили место на рейсе"
+msgstr "Both islands secured cargo space"
+
+msgid "Мы купили зерно у Рады"
+msgstr "We bought grain from Rada"
+
+msgid "Мы поделились едой с Радой"
+msgstr "We shared food with Rada"
+
+msgid "Спасибо, груз пришёл вовремя!"
+msgstr "Thanks for delivering on time!"
+
+msgid "В прошлый раз я ждала полный груз."
+msgstr "I expected a full load last time."
+
+msgid "Помню, как вы открыли колледж!"
+msgstr "I remember your college opening!"
+
+msgid "Спасибо за проект для жителей!"
+msgstr "Thanks for helping the community!"
+
+msgid "Я помню, как вы кормили соседей."
+msgstr "I remember you feeding our neighbours."
+
+msgid "Вы помогли нам в неурожай!"
+msgstr "You helped us after a poor harvest!"
+
+msgid "После нападения нам тревожно."
+msgstr "Your attack worried us."
+
+msgid "Рада просит еды"
+msgstr "Rada needs food"
+
+msgid "Два заказа, один корабль. До примирения без нас: %d х."
+msgstr "Two orders, one ship. They’ll settle it in %d turns on their own."
+
+msgid "Мастерам 18 монет, Берегу за рейс 6. Рада получит +2 еды за ход."
+msgstr "Crafters earned 18 coins and the Coast earned 6 for shipping. Rada gains 2 food per turn."
+
+msgid "Нажми на капитана, мастера или фермера."
+msgstr "Tap the captain, crafter or farmer."
+
+msgid "В подарок"
+msgstr "Gift"
+
+msgid "%d еды"
+msgstr "%d food"
+
+msgid "Ладят друг с другом · %d/100"
+msgstr "Coast and Crafters · %d/100"
+
+msgid "Отношения %d"
+msgstr "Relations %d"
+
+msgid "Посмотреть заказы"
+msgstr "View orders"
+
+msgid "Урожай %d · запас %d · сыты %d из 18"
+msgstr "Harvest %d · stock %d · fed %d of 18"
+
+msgid "Запас зерна · %d"
+msgstr "Grain in store · %d"
+
+msgid "Уже в плане. Отменить можно в плане хода."
+msgstr "Already planned. Cancel from the turn plan."
+
+msgid "Два рейса за ход на 4 хода. Отношения с Берегом и мастерами +4, с Радой +5."
+msgstr "Two trips per turn for 4 turns. Coast and Crafters +4, Rada +5."
+
+msgid "Из нашего запаса −6 еды. Отношения с Радой +10."
+msgstr "Our stock −6 food. Relations with Rada +10."
+
+msgid "У нас поедят %d из %d · казна %d"
+msgstr "Fed at home %d of %d · treasury %d"
+
+msgid "Полный рейс · здесь +2, у второго соседа +1. Срыв · −7 и −2."
+msgstr "Full delivery · +2 here, +1 on the other island. Miss it · −7 and −2."
+
+msgid "Второй корабль · по два рейса 4 хода"
+msgstr "Second ship · two trips for 4 turns"
+
+msgid "Обменять 4 материала на 8 топлива"
+msgstr "Trade 4 materials for 8 fuel"
+
+msgid "Отдать 2 станка за уроки"
+msgstr "Trade 2 machines for lessons"
+
+msgid "Нужно 4 материала на складе."
+msgstr "You need 4 materials in stock."
+
+msgid "Нужно 2 станка на складе."
+msgstr "You need 2 machines in stock."
+
+msgid "Лина привезла 8 топлива"
+msgstr "Lina delivered 8 fuel"
+
+msgid "Тео провёл уроки в городе"
+msgstr "Theo taught in town"
+
+msgid "Лина предлагает обмен"
+msgstr "Lina offers a trade"
+
+msgid "Тео предлагает уроки"
+msgstr "Theo offers lessons"
+
+msgid "Разовый обмен · Берег +2, мастера +1"
+msgstr "One trade · Coast +2, Crafters +1"
+
+msgid "Навыки города %d → %d · один раз"
+msgstr "Town skills %d → %d · once"
+
+msgid "Отношения с Берегом и мастерами +4, с Радой +5."
+msgstr "Coast and Crafters +4, Rada +5."

@@ -32,7 +32,7 @@ static func order(id: String, choice: String) -> Dictionary:
 
 static func plan(s: Dictionary,c: Dictionary) -> String:
 	var id = request(s)
-	if not id or c.get("partner")!=id or c.get("choice") not in UNITS or s.has("_outreach"):
+	if s.has("_sea_order") or not id or c.get("partner")!=id or c.get("choice") not in UNITS or s.has("_outreach"):
 		return "Сейчас нет такой просьбы."
 	s._outreach = c.choice
 	return ""

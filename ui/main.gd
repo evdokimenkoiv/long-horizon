@@ -25,6 +25,7 @@ var selected_person = 0
 const AidPanel = preload("res://ui/outreach_panel.gd")
 var aid_purchase = false
 var aid_choice = "keep"
+var sea_leader = 2
 var selected_partner = "harbor"
 var deal_page = 0
 var album_page = 1
@@ -641,6 +642,7 @@ func render() -> void:
 	if split_map: map_parent.move_child(world_map,0)
 	if not choosing_road:
 		AidPanel.entry(self,map_box)
+		preload("res://ui/island_council.gd").entry(self,map_box)
 		for id in s.report.get("relief",{}):
 			LifePanel.relief_button(self,map_box,id)
 	if not is_instance_valid(food_scene):
@@ -1338,6 +1340,7 @@ func turn_action() -> void:
 
 func plan_line(c: Dictionary) -> String:
 	match c.type:
+		"islands": return GameText.message(Simulation.Sea.ACTIONS[c.choice])
 		"outreach": return GameText.message(NeighbourDeals.NAMES[c.partner])+" · "+GameText.message(Simulation.Outreach.NAMES[c.choice])
 		"community": return GameText.message(Simulation.Community.NAMES[c.value])+" (−%d)" % c.cost
 		"resident_request": return GameText.message("Помочь жителю" if c.choice == "accept" else "Отказаться от просьбы")
@@ -1372,8 +1375,8 @@ func render_plan(v: VBoxContainer) -> void:
 			var order = session.queued[i]
 			v.add_child(label(GameText.format("%d.  %s", [i+1,plan_line(order)]),16,INK,true))
 			if order.type=="outreach": v.add_child(button("Изменить решение",func(): AidPanel.open(self)))
-			if order.type in ["project","community","outreach"] or order.get("action") in ["food_pact","talk","campaign","ceasefire"]:
-				v.add_child(button("Отменить решение" if order.type=="outreach" or order.get("action") in ["talk","campaign","ceasefire"] else "Снять стройку" if order.type in ["project","community"] else "Отменить договор в плане",func():
+			if order.type in ["project","community","outreach","islands"] or order.get("action") in ["food_pact","talk","campaign","ceasefire"]:
+				v.add_child(button("Отменить решение" if order.type in ["outreach","islands"] or order.get("action") in ["talk","campaign","ceasefire"] else "Снять стройку" if order.type in ["project","community"] else "Отменить договор в плане",func():
 					var rest = session.queued.duplicate()
 					rest.erase(order)
 					if order.type=="outreach":
@@ -1633,6 +1636,7 @@ func open_utility(kind: String, remember: bool = true) -> void:
 	titles.merge({"request":"Просьба жителя","replay":"А если иначе?","compare":"Два пути острова","future":"Мой остров","future_why":"Почему жизнь изменилась?","future_rules":"Что учитывает прогноз?"})
 	if kind in ["routes","route_detail"]: titles[kind] = "Пути к ярмарке"
 	if kind == "answer": titles.answer = "Событие"
+	if kind == "islands": titles.islands = "Архипелаг"
 	if kind == "diplomacy": titles.diplomacy = "Дипломатия"
 	if kind == "outreach": titles.outreach = "Помощь соседям"
 	if kind == "community": titles.community = "Две мечты"
@@ -1699,6 +1703,10 @@ func open_utility(kind: String, remember: bool = true) -> void:
 		v.minimum_size_changed.connect(func(): resize_overlay.call_deferred(chapter_id))
 		ChapterPanel.render(self,v)
 		resize_overlay.call_deferred(chapter_id)
+		return
+	if kind == "islands":
+		preload("res://ui/island_council.gd").render(self,v,frame)
+		resize_overlay.call_deferred(future_overlay.get_instance_id())
 		return
 	if kind == "diplomacy":
 		preload("res://ui/diplomacy.gd").render(self,v,frame)
@@ -1877,7 +1885,7 @@ func size_utility_card(card: Control, kind: String) -> void:
 		height = minf(650,size.y-24)
 	if kind == "community": height = minf(760,size.y-24)
 	if kind == "deals": height = minf(610,size.y-24)
-	if kind in ["request","routes","route_detail","chapter","community","outreach","diplomacy"]:
+	if kind in ["request","routes","route_detail","chapter","community","outreach","diplomacy","islands"]:
 		var scroll = card.find_child("SheetScroll",true,false)
 		if scroll and scroll.get_child_count():
 			height = minf(size.y-24,card.get_combined_minimum_size().y + scroll.get_child(0).get_combined_minimum_size().y - scroll.get_combined_minimum_size().y)

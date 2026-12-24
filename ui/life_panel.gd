@@ -292,7 +292,7 @@ static func trade(game,v,s,id,p):
 			offer.icon = GameArt.get_icon({"food":"roads","materials":"work","equipment":"repair"}[d.good])
 			offer.expand_icon = true
 			offer.add_theme_constant_override("icon_max_width",32)
-	v.add_child(game.label("Полный рейс · здесь +2, у второго соседа +1. Срыв · −4 и −2.",14,game.MUTED,true))
+	v.add_child(game.label("Полный рейс · здесь +2, у второго соседа +1. Срыв · −7 и −2." if coast and s.has("sea") else "Полный рейс · здесь +2, у второго соседа +1. Срыв · −4 и −2.",14,game.MUTED,true))
 	if not p.history.is_empty():
 		var row = HBoxContainer.new()
 		v.add_child(row)

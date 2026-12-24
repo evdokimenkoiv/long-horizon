@@ -53,12 +53,20 @@ static func tick(seed_id: int,id: String,t: int,e: Dictionary,received=0,cost=0,
 		"donated":donated,"spent":cost+vouchers*2,"opening":e.stock}
 
 static func outlook(s: Dictionary,id: String) -> Dictionary:
+	var projected = s.neighbours.duplicate(true) if s.has("sea") else {}
+	var sea = s.get("sea",{}).duplicate(true)
 	var e = view(s,id)
 	var rows = []
 	var eta = -1
 	var gap = 0
 	for n in range(mini(3,IslandChapter.turn_limit(s)-s.turn)):
-		e = tick(s.seed,id,s.turn+n,e)
+		if sea:
+			var shipments = Simulation.Sea.sail(sea,projected,s.seed,s.turn+n)
+			for key in IDS:
+				projected[key] = tick(s.seed,key,s.turn+n,projected[key],shipments[key])
+			e = projected[id]
+		else:
+			e = tick(s.seed,id,s.turn+n,e)
 		rows.append(e)
 		if eta<0 and e.fed<e.need:
 			eta = n
@@ -78,11 +86,12 @@ static func capacity(s: Dictionary,id: String) -> int:
 
 static func finish(s: Dictionary, shipment: Dictionary, relief: Dictionary, contract: Dictionary):
 	var result = {}
+	var shipments = Simulation.Sea.sail(s.sea,s.neighbours,s.seed,s.turn) if s.has("sea") else {}
 	for id in IDS:
 		var sent = shipment.get("units",0) if shipment.get("id","")==id else 0
 		var cost = sent*2 if shipment.get("choice")=="sell" else 0
 		var cargo = contract.get("units",0) if id=="harbor" and contract.get("good")=="food" else 0
-		var row = tick(s.seed,id,s.turn,view(s,id),sent+cargo,cost,relief.get("harbor",0) if id=="harbor" else 0,relief.get("academy",0) if id=="academy" else 0)
+		var row = tick(s.seed,id,s.turn,view(s,id),sent+cargo+shipments.get(id,0),cost,relief.get("harbor",0) if id=="harbor" else 0,relief.get("academy",0) if id=="academy" else 0)
 		result[id] = row
 		if shipment.get("id","")==id:
 			shipment.neighbour_fed = row.fed
