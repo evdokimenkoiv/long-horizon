@@ -7156,3 +7156,87 @@ msgstr "After peace"
 
 msgid "С чего всё началось?"
 msgstr "How did it start?"
+
+msgid "Экспорт сухофруктов"
+msgstr "Dried fruit exports"
+
+msgid "Сад с поливом"
+msgstr "Irrigated orchard"
+
+msgid "Школа на ярмарке"
+msgstr "Fairground school"
+
+msgid "Мира сушит яблоки. Лев и Лина продают их гостям."
+msgstr "Mira dries apples. Lev and Lina sell them to visitors."
+
+msgid "Мира выращивает яблоки. Лена и Тео поставляют насосы."
+msgstr "Mira grows apples. Lena and Theo supply pumps."
+
+msgid "Лев зовёт гостей. Лена и Тео учат их собирать моторы."
+msgstr "Lev invites guests. Lena and Theo teach them to build motors."
+
+msgid "Фирмы · монеты +%d"
+msgstr "Firms +%d coins"
+
+msgid "Рынок · еда +%d"
+msgstr "Market +%d food"
+
+msgid "Семьи · монеты +%d"
+msgstr "Families +%d coins"
+
+msgid "Берег · монеты +%d"
+msgstr "Coast +%d coins"
+
+msgid "Мастера · монеты +%d"
+msgstr "Makers +%d coins"
+
+msgid "Общее дело"
+msgstr "Shared business"
+
+msgid "Можно открыть"
+msgstr "Ready to open"
+
+msgid "Нужна ещё одна идея"
+msgstr "One more idea needed"
+
+msgid "Ждём мира"
+msgstr "Waiting for peace"
+
+msgid "Нужно"
+msgstr "Needed"
+
+msgid "Ждём результата"
+msgstr "Awaiting results"
+
+msgid "Каждый мирный ход"
+msgstr "Each peaceful turn"
+
+msgid "После запуска · каждый мирный ход"
+msgstr "Once open · each peaceful turn"
+
+msgid "Война · дохода нет"
+msgstr "War · no income"
+
+msgid "Прибавка учтена"
+msgstr "Bonus included"
+
+msgid "Ещё по 3 каждому"
+msgstr "Another 3 each"
+
+msgid "Открыли на ходу %d"
+msgstr "Opened on turn %d"
+
+msgid "Открыть · %d монет"
+msgstr "Open · %d coins"
+
+msgid "Как это работает?"
+msgstr "How does it work?"
+
+msgid "Этот ход → следующий мирный"
+msgstr "This turn → next peaceful turn"
+
+msgid "За последний ход"
+msgstr "Last turn"
+
+msgid "Запуск · %d монет"
+msgstr "Launch · %d coins"

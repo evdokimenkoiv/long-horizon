@@ -1,9 +1,10 @@
 extends RefCounted
 
+const Ventures = preload("res://core/ventures.gd")
 const IDS = ["food","college","port"]
 const NEXT = ["dryer","pumps","stalls"]
-const ALL = IDS + NEXT
-const TITLES = ["Яблоки для соседей","Обмен учениками","Рейс для семей","Общая сушильня","Мастерская насосов","Ярмарка у причала"]
+const ALL = IDS + NEXT + Ventures.IDS
+const TITLES = ["Яблоки для соседей","Обмен учениками","Рейс для семей","Общая сушильня","Мастерская насосов","Ярмарка у причала"] + Ventures.TITLES
 const COST = [6,12,10,14,18,16]
 const WHY = {
 	"peace":"Вы заключили мир. Попробуем снова?",
@@ -55,6 +56,7 @@ static func current(s):
 	return first
 
 static func pending(s):
+	if Ventures.pending(s): return true
 	for record in s.get("ideas",{}).values():
 		if record.turn>s.turn: return true
 	return false
@@ -62,6 +64,9 @@ static func pending(s):
 static func plan(s,c):
 	var key = c.get("key")
 	if key not in ALL or not c.get("support") is bool or pending(s): return "Одно решение жителей за ход."
+	if key in Ventures.IDS:
+		if not c.support: return "Идея сейчас недоступна."
+		return Ventures.plan(s,Ventures.IDS.find(key))
 	var why = reason(s,key)
 	if not why: return "Идея сейчас недоступна."
 	var i = ALL.find(key)
@@ -115,6 +120,7 @@ static func due(s,key,offset=0):
 	return not s.security.war and r.get("support",false) and r.get("left",WAIT)+maxi(0,r.turn-s.turn)==1+offset and not r.has("result")
 
 static func neighbour_income(s,rows,offset=0):
+	Ventures.income(s,rows,offset)
 	if due(s,"pumps",offset): rows.academy.cash += 8
 	if due(s,"stalls",offset): rows.harbor.cash += 8
 	if due(s,"college",offset): rows.academy.cash += 6
@@ -136,12 +142,12 @@ static func finish(s,peaceful):
 	return cues
 
 static func valid(s):
-	if not s.has("ideas"): return true
+	if not s.has("ideas"): return not s.has("ventures")
 	if not s.has("sea") or not s.ideas is Dictionary or s.ideas.is_empty(): return false
 	var turns = []
 	for key in s.ideas:
 		var r = s.ideas[key]
-		if key not in ALL or not r is Dictionary or not r.get("support") is bool: return false
+		if (key not in IDS and key not in NEXT) or not r is Dictionary or not r.get("support") is bool: return false
 		if not r.get("turn") is int or r.turn<=Simulation.Sea.FIRST or r.turn>s.turn or r.turn in turns: return false
 		if key in NEXT:
 			var parent = IDS[NEXT.find(key)]
@@ -156,4 +162,4 @@ static func valid(s):
 		if r.has("result")!=(left==0): return false
 		if not left and (not r.result is int or r.result<r.turn+WAIT or r.result>s.turn): return false
 		turns.append(r.turn)
-	return true
+	return Ventures.valid(s,turns)

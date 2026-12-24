@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Ideas = preload("res://core/initiatives.gd")
+const V = Ideas.Ventures
 const Pair = preload("res://ui/crossing_panel.gd")
 
 static func entry(game,v,person=""):
@@ -10,6 +11,7 @@ static func entry(game,v,person=""):
 	var key = person
 	var history = s.get("ideas",{})
 	if not key:
+		opportunities(game,v)
 		for id in history:
 			if history[id].get("result")==s.turn: tile(game,v,id,history)
 			if history[id].turn == s.turn: key = id
@@ -47,6 +49,9 @@ static func render(game,v,frame):
 	var g = game.session
 	var s = g.state
 	var key = game.idea_key
+	if key in V.IDS:
+		venture(game,v,frame,V.IDS.find(key))
+		return
 	var i = Ideas.ALL.find(key)
 	var record = s.get("ideas",{}).get(key,{})
 	var why = record.why if record else Ideas.reason(s,key)
@@ -93,6 +98,11 @@ static func render(game,v,frame):
 	if not page:
 		v.add_child(game.label(GameText.format("Казна −%d",[Ideas.COST[i]])+(" · "+GameText.message("Еда")+" −6" if not i else ""),15,game.INK,true))
 		v.add_child(game.label(Ideas.BENEFIT[i],15,game.GREEN,true))
+		if i>=3 and not record and s.turn+1+Ideas.WAIT<Simulation.turn_limit(s):
+			var other = V.PAIRS[i-3][1]
+			if s.ideas.get(other,{}).get("support",true):
+				var combo = "+ "+GameText.message(Ideas.RESULTS[Ideas.IDS.find(other)])+" → "+GameText.message(V.TITLES[i-3])
+				link(game,v,V.IDS[i-3],0,combo,"PreviewVenture")
 		return
 	var order = {"type":"initiative","key":key,"support":yes}
 	var error = "" if record else g.plan_error(g.proposed_plan(order))
@@ -151,6 +161,7 @@ static func outcome(game,v,key,i,r):
 	var benefit = game.label(Ideas.GAINS[i] if r.support else "Новых расходов нет.",15,game.GREEN if r.support else game.MUTED,true)
 	benefit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(benefit)
+	if r.support: opportunities(game,v,key)
 
 	if i>=3:
 		var parent = Ideas.IDS[i-3]
@@ -178,3 +189,97 @@ static func link(game,v,key,page,caption,id,active=false):
 	b.name = id
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(b)
+	return b
+
+static func opportunities(game,v,source=""):
+	var s = game.session.state
+	for i in V.IDS.size():
+		var key = V.IDS[i]
+		var started = s.get("ventures",{}).get(key,0)
+		var ready = V.ready(s,i,s.turn)
+		if source:
+			if source not in V.PAIRS[i] and not (source==V.BOOST[i] and ready): continue
+			if not ready and source!=V.PAIRS[i][0]: continue
+			if not ready and s.ideas.get(V.PAIRS[i][1],{}).get("support",true)==false: continue
+		elif not V.available(s,i) and started!=s.turn and not (started and (s.ideas.get(V.BOOST[i],{}).get("result")==s.turn or s.turn==Simulation.turn_limit(s))): continue
+		var text = "Общее дело" if started else ("Можно открыть" if ready else "Нужна ещё одна идея")
+		if started and s.security.war: text = "Ждём мира"
+		if game.session.queued.any(func(c):return c.type=="initiative" and c.key==key): text = "В плане"
+		var b = link(game,v,key,0,GameText.message(text)+" · "+GameText.message(V.TITLES[i]),("Related_" if source else "Venture_")+key,not started and V.available(s,i))
+		b.icon = GameArt.get_icon(["port","market","school"][i])
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width",28)
+		if not source: break
+
+static func venture(game,v,frame,i):
+	var g = game.session
+	var s = g.state
+	var key = V.IDS[i]
+	var started = s.get("ventures",{}).get(key,0)
+	var ready = V.ready(s,i,s.turn)
+	var header = game.label(V.TITLES[i],18,game.INK,true)
+	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(header)
+	for cause in V.PAIRS[i]:
+		var j = Ideas.ALL.find(cause)
+		var record = s.get("ideas",{}).get(cause,{})
+		var ok = V.done(s,cause,s.turn)
+		var name = GameText.message(Ideas.RESULTS[j] if ok else Ideas.TITLES[j])
+		var line = GameText.message("Нужно")+" · "+name
+		if record:
+			line = GameText.format("Ход %d",[record.turn])+" · "+GameText.message(Ideas.TITLES[j])
+			line += "\n→ "+(name if ok else GameText.message("Ждём результата" if record.support else "Отказали"))
+		var b = link(game,v,cause,3 if record.has("result") else (1 if record else 0),line,"Source_"+cause)
+		b.disabled = not record and not Ideas.reason(s,cause)
+		b.icon = PeopleArt.texture(j%3,true)
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width",36)
+		if cause==V.PAIRS[i][0]:
+			var plus = game.label("+",18,game.GREEN)
+			plus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			v.add_child(plus)
+	var boosted = V.boosted(s,i)
+	var card = game.panel(v,Color("dcf4e5") if ready and not s.security.war else Color("fff1cb"))
+	card.add_child(game.label(V.STORY[i],15,game.INK,true))
+	var title = "Каждый мирный ход" if started else "После запуска · каждый мирный ход"
+	var changed = started and boosted and s.ideas[V.BOOST[i]].result==s.turn
+	var final = s.turn>=Simulation.turn_limit(s)
+	if changed and not final: title = "Этот ход → следующий мирный"
+	elif started and final: title = "За последний ход"
+	if started and not s.report.peaceful_quarter: title = "Война · дохода нет"
+	card.add_child(game.label(title,14,game.INK,true))
+	if not started or s.report.peaceful_quarter:
+		var amount = V.BASE + (V.EXTRA if boosted and not changed else 0)
+		var home = GameText.format(V.LOCAL[i],[amount])
+		var away = GameText.format(V.AWAY[i],[amount-V.SHARE_GAP])
+		if changed and not final:
+			home += " → +"+str(amount+V.EXTRA)
+			away += " → +"+str(amount+V.EXTRA-V.SHARE_GAP)
+		card.add_child(game.label(home+"\n"+away,16,game.GREEN,true))
+	var boost = V.BOOST[i]
+	var upgrade = s.get("ideas",{}).get(boost,{})
+	if upgrade.get("support",true) and (not final or (boosted and not changed)):
+		var next = GameText.message(Ideas.TITLES[Ideas.ALL.find(boost)])
+		var detail = GameText.message("Ещё по 3 каждому")
+		if boosted and not changed: detail = GameText.message("Прибавка учтена")
+		var more = link(game,v,boost,3 if boosted else (1 if upgrade else 0),next+" → "+detail,"Boost_"+boost)
+		more.disabled = not upgrade and not Ideas.reason(s,boost)
+	if started:
+		frame.add_child(game.label(GameText.format("Открыли на ходу %d",[started]),15,game.INK,true))
+		return
+	if not ready:
+		frame.add_child(game.label(GameText.format("Запуск · %d монет",[V.COST]),15,game.INK,true))
+		return
+	if s.turn>=Simulation.turn_limit(s): return
+	if g.queued.any(func(c):return c.type=="initiative"):
+		frame.add_child(game.button("План хода",func():game.open_utility("plan")))
+		return
+	var order = {"type":"initiative","key":key,"support":true}
+	var error = g.plan_error(g.proposed_plan(order))
+	if error: v.add_child(game.label(error,14,game.WARNING_INK,true))
+	var confirm = game.button(GameText.format("Открыть · %d монет",[V.COST]),func():
+		game.close_future()
+		game.queue(order),true)
+	confirm.name = "VentureConfirm"
+	confirm.disabled = not error.is_empty()
+	frame.add_child(confirm)

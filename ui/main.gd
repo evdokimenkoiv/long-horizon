@@ -1945,6 +1945,8 @@ func render_map_change(v: VBoxContainer) -> void:
 		row.add_child(icon)
 	v.add_child(label(change.title,20,INK,true))
 	v.add_child(label(change.detail,15,INK,true))
+	if change.id.begins_with("venture:"):
+		preload("res://ui/initiative_panel.gd").link(self,v,change.id.get_slice(":",1),0,"Как это работает?","MapVenture")
 	if change.id.begins_with("initiative_result:"):
 		var key = change.id.get_slice(":",1)
 		var story = session.state.get("ideas",{}).get(key,{})

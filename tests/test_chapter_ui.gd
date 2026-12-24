@@ -136,6 +136,11 @@ func flow(dim: Vector2i, language: String):
 			expect(game.idea_key=="dryer" and game.idea_page==0,"Wrong sequel")
 			scan(game.future_overlay)
 			await snap("chain66")
+			await tap("PreviewVenture")
+			expect(not game.future_overlay.find_child("VentureConfirm",true,false),"Early venture")
+			scan(game.future_overlay)
+			await snap("preview67")
+			await tap("Source_dryer")
 			await tap("IdeaCause")
 			expect(game.idea_key=="food" and game.idea_page==3,"Missing parent")
 			await tap("IdeaNext")
@@ -157,6 +162,36 @@ func flow(dim: Vector2i, language: String):
 			await tap("Idea_food")
 			expect(not game.future_overlay.find_child("IdeaNext",true,false),"Refusal unlocked sequel")
 			game.close_future()
+	for i in 3:
+		var town = sample.prepare_business(i)
+		town.save_path = path
+		game.enter_game(town)
+		await frames()
+		var ventures = Simulation.Ideas.Ventures
+		var key = ventures.IDS[i]
+		var tile = "Venture_"+key
+		await tap(tile)
+		scan(game.future_overlay)
+		await snap(key+"67")
+		for cause in ventures.PAIRS[i]:
+			await tap("Source_"+cause)
+			expect(game.idea_key==cause and game.idea_page==3,"Missing source "+cause)
+			await tap("Related_"+key)
+		await tap("VentureConfirm")
+		expect(not town.state.has("ventures"),"Premature start")
+		await settle()
+		await tap(tile)
+		scan(game.future_overlay)
+		await snap(key+"67open")
+		expect(not game.future_overlay.find_child("VentureConfirm",true,false),"Repeated launch")
+		await tap("Boost_"+ventures.BOOST[i])
+		expect(game.idea_key==ventures.BOOST[i] and game.idea_page==3,"Missing boost")
+		game.close_future()
+		await settle()
+		await tap(tile)
+		scan(game.future_overlay)
+		await snap(key+"67final")
+		game.close_future()
 	var build = sample.opening(42)
 	build.save_path = path
 	sample.quiet(build)

@@ -560,6 +560,68 @@ func initiatives():
 	check(scarce.queue_command({"type":"initiative","key":"food","support":true})!="" and scarce.state==saved,"Negative food")
 	check(scarce.queue_command({"type":"initiative","key":"food","support":false})=="","Cannot decline")
 
+static func prepare_business(i,upgrade=true,seed_id=42):
+	var g = opening(seed_id)
+	if i!=0 and g.queue_command({"type":"islands","choice":"academy"})!="": return null
+	var v = Simulation.Ideas.Ventures
+	var sequence = [Simulation.Ideas.IDS[i],v.PAIRS[i][1],"","",v.PAIRS[i][0],v.BOOST[i] if upgrade else "","",""]
+	for key in sequence:
+		quiet(g)
+		if key and g.queue_command({"type":"initiative","key":key,"support":true})!="": return null
+		if g.advance()!="": return null
+	return g
+
+func businesses():
+	var v = Simulation.Ideas.Ventures
+	for i in 3:
+		for upgrade in [true,false]:
+			var g = prepare_business(i,upgrade)
+			check(g!=null,"Cannot reach business")
+			if not g: continue
+			var key = v.IDS[i]
+			var order = {"type":"initiative","key":key,"support":true}
+			var partner = v.PARTNER[i]
+			for cause in v.PAIRS[i]:
+				var missing = g.state.duplicate(true)
+				missing.ideas[cause].support = false
+				check(not v.available(missing,i),"Unused branch unlocked business")
+			quiet(g)
+			var before = g.state.duplicate(true)
+			g.state.treasury = 7
+			check(g.queue_command(order)!="","Overspent")
+			g.state.treasury = before.treasury
+			check(g.queue_command(order)=="" and g.state==before,"Business preview changed history")
+			check(g.queue_command(order)!="","Duplicate launch")
+			var predicted = Simulation.Neighbours.outlook(g.preview(),partner).rows
+			for turn in [19,20]:
+				quiet(g)
+				before = g.state.duplicate(true)
+				var plain = before.duplicate(true)
+				plain.erase("ventures")
+				var other = Simulation.step(plain,g.queued.filter(func(c):return c.type!="initiative")).state
+				var forecast = g.forecast()
+				check(g.advance()=="" and forecast.planned.report==g.state.report,"Diverging business forecast")
+				balance(g,before)
+				var amount = 8 if turn==20 and upgrade else 5
+				check(g.state.neighbours[partner].cash==other.neighbours[partner].cash+amount-2,"Partner payment wrong")
+				check(g.state.neighbours[partner].cash==predicted[turn-19].cash,"Business outlook mismatch")
+				if i==1: check(g.state.report.produced.food==other.report.produced.food+amount,"Missing orchard food")
+				else: check(g.state.report.ledger.any(func(x):return x.reason=="sales:"+key and x.amount==amount),"Missing income")
+				check(g.state.report.ledger.any(func(x):return x.reason=="launch:"+key)==(turn==19),"Repeated setup fee")
+				if turn==19:
+					check(g.state.report.map_changes.any(func(x):return x.id=="venture:"+key),"No map cue")
+					var broken = g.state.duplicate(true)
+					broken.ventures[key] = 17
+					check(not Simulation.Ideas.valid(broken),"Retroactive launch")
+					var copy = GameSession.from_transfer(g.transfer_code())
+					check(copy!=null and copy.state.ventures==g.state.ventures,"Lost launch")
+					if copy: g = copy
+					check(g.queue_command(order)!="","Repeated launch")
+					g.state.security.war = true
+					check(v.pay(g.state,i)==0,"Wartime trade")
+					g.state.security.war = false
+					check(v.pay(g.state,i)==(8 if upgrade else 5),"Trade failed to resume")
+
 func chains():
 	var ideas = Simulation.Ideas
 	for i in 3:
@@ -669,6 +731,7 @@ func after_ideas():
 	check(paused.state.ideas.food.get("result")==16,"War counted as peace")
 
 func _initialize():
+	businesses()
 	chains()
 	after_ideas()
 	initiatives()
