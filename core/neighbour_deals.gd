@@ -93,7 +93,9 @@ static func settle(s: Dictionary, exports: Dictionary, partner: String = "harbor
 	p.reputation = clampi(p.reputation+(8 if complete else -12),0,100)
 	p.met += 1 if complete else 0
 	p.missed += 0 if complete else 1
-	Simulation.Security.react(s,partner,"delivery" if complete else "miss")
+	if s.has("sea"):
+		Simulation.Characters.apply(s,partner+("_ok" if complete else "_miss"))
+	else: Simulation.Security.react(s,partner,"delivery" if complete else "miss")
 	if complete:
 		p.last_delivery = s.turn+1
 		help_neighbour(s,partner,d.good)

@@ -8,7 +8,7 @@ const DEALS = ["split","mediate","coast_first","school_first"]
 const ACTIONS = {"split":"Разделить груз","coast_first":"Сначала Берег","school_first":"Сначала мастера","harbor":"Обменять 4 материала на 8 топлива","academy":"Отдать 2 станка за уроки","mediate":"Нанять второй корабль","buy":"Купить 6 порций","rescue":"Подарить 6 порций"}
 const NAMES = ["Маячный берег","Остров мастеров","Хлебный остров"]
 const LEADERS = ["Капитан Лина","Мастер Тео","Фермер Рада"]
-const MOTTO = ["Ценю точные поставки. Срыв рейса стоит ещё 3 отношений.","За каждый новый колледж у вас даю +6 к отношениям.","Помоги соседу едой, и я продам зерно дешевле."]
+const MOTTO = ["Ценю надёжность. Даже если ты обещал груз Тео, я замечу, сдержал ли ты слово.","За каждый новый колледж у вас даю +6 к отношениям.","Ценю взаимопомощь. При доверии от 65 продам зерно вдвое дешевле."]
 
 static func initial() -> Dictionary:
 	return {"stock":20,"cash":30,"bond":60,"peace":55,"dispute":0,"rotation":0,"next":0,
@@ -48,7 +48,7 @@ static func plan(s: Dictionary,c: Dictionary) -> String:
 			s.stocks.equipment -= 2
 			s.regions[1].education = mini(100,s.regions[1].education+4)
 		x.signed.append(choice)
-		Simulation.Security.react(s,choice,"delivery")
+		Simulation.Characters.apply(s,choice)
 		s._sea_order = choice
 		return ""
 	if choice in DEALS:
@@ -65,27 +65,21 @@ static func plan(s: Dictionary,c: Dictionary) -> String:
 	elif choice=="rescue":
 		x.stock += 6
 		s.stocks.food -= 6
-		x.bond = mini(100,x.bond+10)
+		Simulation.Characters.apply(s,"rescue")
 		x.memory[2] = "rescue"
 	else:
 		x.dispute = 0
-		var ties = [Simulation.Security.relation(s,"harbor"),Simulation.Security.relation(s,"academy"),x.bond]
 		x.agreement = choice
 		if choice=="mediate":
 			x.rotation = 4
 			x.peace = mini(100,x.peace+20)
-			x.bond = mini(100,x.bond+5)
 			s.neighbours.harbor.cash += cost
-			Simulation.Security.adjust(s,"",4,4)
 		elif choice=="split":
 			x.peace = mini(100,x.peace+10)
-			x.bond = mini(100,x.bond+2)
-			Simulation.Security.adjust(s,"",2,2)
 		else:
 			x.next = 0 if choice=="coast_first" else 1
 			x.peace = maxi(0,x.peace-5)
-			Simulation.Security.adjust(s,PORTS[x.next],5,-4)
-		x.reaction = [Simulation.Security.relation(s,"harbor")-ties[0],Simulation.Security.relation(s,"academy")-ties[1],x.bond-ties[2]]
+		x.reaction = Simulation.Characters.apply(s,choice)
 	s._sea_order = choice
 	return ""
 
@@ -175,19 +169,17 @@ static func remember(before: Dictionary,s: Dictionary,delivery: Dictionary,shipm
 	var x = s.sea
 	if delivery:
 		x.memory[0] = "kept" if delivery.ok else "missed"
-		if not delivery.ok: Simulation.Security.adjust(s,"harbor",-3,0)
 	for i in 3:
 		if s.regions[i].built.school>before.regions[i].built.school:
 			x.memory[1] = "school"
-			Simulation.Security.adjust(s,"academy",6,0)
+			Simulation.Characters.apply(s,"school")
 	if s.get("community",{}).size()>before.get("community",{}).size():
 		x.memory[1] = "joint"
-		Simulation.Security.adjust(s,"academy",3,0)
+		Simulation.Characters.apply(s,"joint")
 	if shipment.get("units",0)>=6 and shipment.get("choice") in ["half","gift"]:
-		x.bond = mini(100,x.bond+6)
 		x.memory[2] = "gift"
 	if not before.security.war and s.security.war:
-		x.bond = maxi(0,x.bond-12)
+		if not s.security.has("opponent"): x.bond = maxi(0,x.bond-12)
 		x.memory[2] = "war"
 	if s.has("_sea_order"):
 		x.event = s._sea_order

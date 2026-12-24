@@ -88,7 +88,8 @@ static func plan(s,c):
 			Simulation.move_money(s,"treasury","external",share,"idea:"+key)
 			s.neighbours[partner].cash += share
 		trust = mini(5,100-Simulation.Security.relation(s,partner))
-		Simulation.Security.adjust(s,partner,trust,0)
+		if s.has("sea"): Simulation.Characters.apply(s,"idea_food" if key=="food" else "idea_"+partner)
+		else: Simulation.Security.adjust(s,partner,trust,0)
 	if not s.has("ideas"): s.ideas = {}
 	s.ideas[key] = {"turn":s.turn+1,"left":WAIT,"why":why,"support":c.support,"gain":gain,"trust":trust}
 	return ""

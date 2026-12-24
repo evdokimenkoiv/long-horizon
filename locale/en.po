@@ -7656,3 +7656,333 @@ msgstr "%d per trip"
 
 msgid "Всё равно обещать"
 msgstr "Promise anyway"
+
+msgid "Что я ценю"
+msgstr "What matters to me"
+
+msgid "Выполняй обещания, даже если груз идёт другому."
+msgstr "Keep promises, even on trips to others."
+
+msgid "Открывай колледжи и привози станки для учеников."
+msgstr "Build colleges and send machines for students."
+
+msgid "Делись едой с теми, кому её не хватает."
+msgstr "Share food with people who need it."
+
+msgid "Заказ Лины выполнен"
+msgstr "Lina’s order filled"
+
+msgid "Мой груз пришёл вовремя!"
+msgstr "My shipment arrived on time!"
+
+msgid "Я вижу, что тебе можно доверять."
+msgstr "I see you can be trusted."
+
+msgid "Это продажа. Я ценю подарки в трудный час."
+msgstr "This was a sale. I value gifts in hard times."
+
+msgid "Станки для Тео"
+msgstr "Machines for Theo"
+
+msgid "Ты сдержал слово перед Тео."
+msgstr "You kept your word to Theo."
+
+msgid "Теперь ученикам есть на чём практиковаться!"
+msgstr "Now my students can practise!"
+
+msgid "Это торговля. Я жду помощи в голодный год."
+msgstr "This is trade. I look for help in a famine."
+
+msgid "Срыв заказа Лины"
+msgstr "Lina’s order fell short"
+
+msgid "Я ждала весь груз. Как теперь планировать рейсы?"
+msgstr "I needed the full load. How can I plan trips now?"
+
+msgid "После такого я тоже сомневаюсь."
+msgstr "That makes me doubt you too."
+
+msgid "Это ваш договор. Я не меняю отношения."
+msgstr "That was your deal. My opinion is unchanged."
+
+msgid "Срыв заказа Тео"
+msgstr "Theo’s order fell short"
+
+msgid "Обещание Тео тоже надо выполнять."
+msgstr "Promises to Theo count too."
+
+msgid "Станков не хватило на всех учеников."
+msgstr "There are too few machines for my students."
+
+msgid "Открытие колледжа"
+msgstr "College opened"
+
+msgid "Для меня важнее, чтобы груз пришёл вовремя."
+msgstr "On-time deliveries matter more to me."
+
+msgid "У ребят появилась новая профессия!"
+msgstr "Young people can learn a new trade!"
+
+msgid "Я больше жду помощи с едой."
+msgstr "I care more about food relief."
+
+msgid "Общий проект жителей"
+msgstr "Community project"
+
+msgid "Я пока жду результатов рейсов."
+msgstr "I’m waiting to see the deliveries."
+
+msgid "Вместе ребята научатся большему."
+msgstr "People learn more together."
+
+msgid "Еда для Берега"
+msgstr "Food for the Coast"
+
+msgid "Ты выручил семьи в моём порту."
+msgstr "You helped families in my port."
+
+msgid "Рад за соседей с Берега."
+msgstr "I’m glad for our coastal neighbours."
+
+msgid "Ты поделился едой в трудный час!"
+msgstr "You shared food in hard times!"
+
+msgid "Еда для мастеров"
+msgstr "Food for the Makers"
+
+msgid "Приятно, что ты выручил соседей."
+msgstr "I’m glad you helped our neighbours."
+
+msgid "Теперь мои ученики сыты."
+msgstr "Now my students have food."
+
+msgid "Еда для Рады"
+msgstr "Food for Rada"
+
+msgid "Ты доставил помощь на остров."
+msgstr "You brought aid to the island."
+
+msgid "Я больше жду станков для учеников."
+msgstr "I’m looking for machines for my students."
+
+msgid "Спасибо, ты помог моим семьям!"
+msgstr "Thank you for helping our families!"
+
+msgid "Один корабль на двоих"
+msgstr "One ship for two"
+
+msgid "Место есть, но груз меньше."
+msgstr "We have space for a smaller load."
+
+msgid "Мои ученики тоже получат долю."
+msgstr "My students get a share too."
+
+msgid "Никого не оставили без доли."
+msgstr "Everyone has a share."
+
+msgid "Второй корабль"
+msgstr "A second ship"
+
+msgid "За рейсы заплатили. Можно планировать!"
+msgstr "Freight paid. Now I can plan!"
+
+msgid "Для учеников есть место на рейсе."
+msgstr "There’s space for my students’ supplies."
+
+msgid "Ты заплатил, чтобы помочь обоим."
+msgstr "You paid to help both islands."
+
+msgid "Берег первый"
+msgstr "Coast first"
+
+msgid "Мой порт первый в очереди."
+msgstr "My port comes first."
+
+msgid "Моим ученикам придётся ждать."
+msgstr "My students will have to wait."
+
+msgid "Мастерам тоже нужна еда."
+msgstr "The Makers need food too."
+
+msgid "Мастера первые"
+msgstr "Makers first"
+
+msgid "Мой порт отправили в конец очереди."
+msgstr "You put my port last."
+
+msgid "Первый рейс для моих учеников!"
+msgstr "The first trip is for my students!"
+
+msgid "Берегу тоже нужна еда."
+msgstr "The Coast needs food too."
+
+msgid "Обмен с Линой"
+msgstr "Trade with Lina"
+
+msgid "Всё по договору. Спасибо за материалы!"
+msgstr "As agreed. Thanks for the materials!"
+
+msgid "Обмен прошёл честно."
+msgstr "That was a fair trade."
+
+msgid "Станки за уроки"
+msgstr "Machines for lessons"
+
+msgid "Новые станки в обмен на знания!"
+msgstr "New machines in exchange for skills!"
+
+msgid "Мирные переговоры"
+msgstr "Peace talks"
+
+msgid "Мирные порты надёжнее."
+msgstr "Peace makes ports reliable."
+
+msgid "В мире легче учиться вместе."
+msgstr "It’s easier to learn together in peace."
+
+msgid "Жду, когда слова станут делом."
+msgstr "I’m waiting for action."
+
+msgid "Выкуп груза"
+msgstr "Cargo purchase"
+
+msgid "Сделка по правилам защищает торговлю."
+msgstr "A fair deal protects trade."
+
+msgid "Станки достались вам без боя."
+msgstr "You got machines without a fight."
+
+msgid "Мирная сделка бережёт семьи."
+msgstr "A peaceful deal protects families."
+
+msgid "Война срывает рейсы."
+msgstr "War disrupts shipping."
+
+msgid "Ученики лишатся обмена опытом."
+msgstr "Students will miss out on exchanges."
+
+msgid "Кто теперь поможет голодным семьям?"
+msgstr "Who will help hungry families now?"
+
+msgid "Можно снова планировать рейсы."
+msgstr "We can plan trips again."
+
+msgid "Снова сможем учиться вместе."
+msgstr "We can learn together again."
+
+msgid "Снова можно помогать друг другу."
+msgstr "We can help each other again."
+
+msgid "Голоса островов"
+msgstr "Island voices"
+
+msgid "Надёжность"
+msgstr "Reliability"
+
+msgid "Знания"
+msgstr "Knowledge"
+
+msgid "Взаимопомощь"
+msgstr "Mutual aid"
+
+msgid "Как отреагируют?"
+msgstr "How will they react?"
+
+msgid "Почему так?"
+msgstr "Why this reaction?"
+
+msgid "Что ценят соседи?"
+msgstr "What do they value?"
+
+msgid "Прогноз · отношения с нами"
+msgstr "Forecast · relations with us"
+
+msgid "Итог хода · отношения с нами"
+msgstr "Last turn · relations with us"
+
+msgid "Решение %d из %d"
+msgstr "Decision %d of %d"
+
+msgid "Достигнут предел отношений"
+msgstr "Relationship limit reached"
+
+msgid "Весь план · почему?"
+msgstr "Whole plan · why?"
+
+msgid "Все решения · почему?"
+msgstr "All decisions · why?"
+
+msgid "Восстановление после войны"
+msgstr "Rebuilding after war"
+
+msgid "Торговля снова налаживается."
+msgstr "Trade is recovering."
+
+msgid "Мастерам проще вернуться к работе."
+msgstr "Makers can get back to work."
+
+msgid "Семьи снова могут работать."
+msgstr "Families can work again."
+
+msgid "Ещё один ход войны"
+msgstr "Another turn at war"
+
+msgid "Торговля снова под угрозой."
+msgstr "Trade is at risk again."
+
+msgid "Война мешает работе мастерских."
+msgstr "War disrupts the workshops."
+
+msgid "Я уже потеряла доверие в начале войны."
+msgstr "I already lost trust when war began."
+
+msgid "Зерно за станки"
+msgstr "Grain for machines"
+
+msgid "Ты отправил зерно по уговору."
+msgstr "You sent the grain as agreed."
+
+msgid "Честный обмен на станки!"
+msgstr "A fair trade for machines!"
+
+msgid "Зерно продали. Я ценю помощь в беде."
+msgstr "This was a sale. I value help in hard times."
+
+msgid "Поставка по договору"
+msgstr "Food pact delivery"
+
+msgid "Договор работает!"
+msgstr "The agreement works!"
+
+msgid "Приятно работать с надёжным партнёром."
+msgstr "A reliable partner is good to have."
+
+msgid "Еду купили. Это обычная сделка."
+msgstr "The food was bought. A regular deal."
+
+msgid "Ты отправил яблоки нашим семьям!"
+msgstr "You sent apples to our families!"
+
+msgid "Я жду проекта для учеников."
+msgstr "I’m waiting for a student project."
+
+msgid "Здорово, что вы поделились едой!"
+msgstr "I’m glad you shared food!"
+
+msgid "Идея жителей Берега"
+msgstr "Coast initiative"
+
+msgid "Ты поддержал дело нашего острова!"
+msgstr "You supported our island’s idea!"
+
+msgid "Идея мастеров"
+msgstr "Makers’ initiative"
+
+msgid "Ты поддержал наших мастеров!"
+msgstr "You supported our makers!"
+
+msgid "Ценю надёжность. Даже если ты обещал груз Тео, я замечу, сдержал ли ты слово."
+msgstr "I value reliability. Even if you promise Theo a shipment, I notice whether you keep your word."
+
+msgid "Ценю взаимопомощь. При доверии от 65 продам зерно вдвое дешевле."
+msgstr "I value mutual aid. At 65 trust, I sell grain at half price."

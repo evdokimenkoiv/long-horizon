@@ -5,6 +5,7 @@ const Recovery = preload("res://core/recovery.gd")
 const Ideas = preload("res://core/initiatives.gd")
 const Crossing = preload("res://core/crossing.gd")
 const Joint = preload("res://core/joint_projects.gd")
+const Characters = preload("res://core/characters.gd")
 const Sea = preload("res://core/archipelago.gd")
 const Neighbours = preload("res://core/neighbour_economy.gd")
 const Outreach = preload("res://core/outreach.gd")
@@ -267,7 +268,8 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 					if s.security.war or s.stocks.food < Catalog.GRAIN_UNITS: return "Для продажи нужны мир и 8 еды на складе."
 					s.stocks.food -= Catalog.GRAIN_UNITS
 					move_money(s,"external","firms",Catalog.GRAIN_UNITS*2,"grain_sale")
-					Security.adjust(s,"",5,5)
+					if s.has("sea"): Characters.apply(s,"grain")
+					else: Security.adjust(s,"",5,5)
 					s.ship_due = s.turn+3
 				if int(s.treasury) < int(e.cost):
 					return "Недостаточно средств для этого ответа."
@@ -320,6 +322,7 @@ static func valid_market_trends(value) -> bool:
 static func step(source: Dictionary, commands: Array = [], reveal_next_event: bool = true, hold_road: bool = false) -> Dictionary:
 	var s = source.duplicate(true)
 	s.log = []
+	s._voices = []
 	s._ledger = []
 	var before_money = int(source.treasury)
 	var news: Array = []
@@ -404,7 +407,8 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		imports.food += pact_food
 		s.stocks.food += pact_food
 		if pact_food > 0:
-			Security.adjust(s,"",2,2)
+			if s.has("sea"): Characters.apply(s,"pact")
+			else: Security.adjust(s,"",2,2)
 			pact_note = "Сосед привёз еду. Предприятия купили %d ед. за %d монет." % [pact_food,pact_food*2]
 		else:
 			pact_note = "Груз не пришёл. " + ("Поставки перекрыты." if capacity == 0 else "Предприятиям не хватило денег на закупку.")
@@ -711,6 +715,8 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		s.report.ventures_back = true
 	s.report.ferry_limit = ferry_limit
 	Recovery.finish(s,peaceful_quarter)
+	if s._voices: s.report.voices = s._voices
+	s.erase("_voices")
 	var shifts = {}
 	for id in NeighbourDeals.PARTNERS:
 		var change = Security.relation(s,id)-Security.relation(source,id)

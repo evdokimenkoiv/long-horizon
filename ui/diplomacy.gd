@@ -68,6 +68,7 @@ static func render(game,v,frame):
 	for i in range(orders.size()-1):
 		if Simulation.command(before,orders[i],factor): break
 	var after = before.duplicate(true)
+	after._voices = []
 	Rules.react(after,partner,action)
 	if action=="campaign":
 		preload("res://ui/crossing_panel.gd").scene(game,v,Simulation.Crossing.choose(before,partner),0)
@@ -76,6 +77,7 @@ static func render(game,v,frame):
 	var card = game.panel(v,Color("fff1d2") if action=="campaign" else Color("def2ec"))
 	card.add_child(game.label("Как отреагируют соседи",17,game.INK,true))
 	totals(game,card,before,after)
+	if after._voices: preload("res://ui/voices.gd").link(game,card,after._voices,true)
 	var reason = {"purchase":"Сосед получает 100 монет. Новый груз через 8 ходов.","talk":"Склад остаётся общим. Переговоры повышают доверие.","campaign":"Второй остров боится нападения. На время войны обе торговые льготы пропадут.","ceasefire":"Соседи рады, что бои прекратятся."}
 	if action=="purchase":
 		ChapterPanel.fact(game,card,"equipment",Rules.ACTIONS.purchase.effect)

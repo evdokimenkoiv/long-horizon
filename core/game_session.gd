@@ -349,6 +349,7 @@ static func valid_state(s) -> bool:
 			for key in ["food_available","food_sold","food_affordable","food_need"]:
 				if not road_effect.get(key) is int or road_effect[key] < 0 or road_effect[key] > 1000000: return false
 			if road_effect.food_sold > mini(road_effect.food_need,mini(road_effect.food_available,road_effect.food_affordable)): return false
+		if s.report.has("voices") and (not s.has("sea") or not Simulation.Characters.valid(s.report.voices)): return false
 		if s.report.has("relation_changes"):
 			if not s.report.relation_changes is Dictionary: return false
 			for id in s.report.relation_changes:

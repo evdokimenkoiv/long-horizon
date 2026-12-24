@@ -96,6 +96,7 @@ static func render(game,v,frame):
 		var x = result.state.sea
 		card.add_child(game.label("За рейс · доверие к нам",15,game.GREEN,true))
 		ledger(game,card,x,choice)
+		if not waiting: preload("res://ui/voices.gd").entry(game,v,result.state,true,choice)
 		if choice=="mediate":
 			card.add_child(game.label("Берег получит 10 монет за корабль.",14,game.INK,true))
 		if not x.routes and not (waiting and x.dispute):

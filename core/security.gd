@@ -19,6 +19,9 @@ static func adjust(s: Dictionary,id: String,direct: int,observer: int):
 	m.relations = mini(ties.harbor,ties.academy)
 
 static func react(s: Dictionary,id: String,kind: String):
+	if s.has("sea") and id in NeighbourDeals.PARTNERS and kind in Simulation.Characters.DIPLOMACY:
+		Simulation.Characters.apply(s,kind+":"+id)
+		return
 	var effects = REACTIONS[kind]
 	adjust(s,id,effects[0],effects[1])
 

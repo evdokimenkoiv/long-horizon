@@ -130,6 +130,7 @@ static func render(game,v,frame):
 		var result = preview(g,plan)
 		if result.ok:
 			var r = NeighbourDeals.view(result.state,id).history.back()
+			preload("res://ui/voices.gd").entry(game,v,result.state,true,id+("_ok" if r.ok else "_miss"))
 			var forecast = game.panel(v,Color("def2ec") if r.ok else Color("fff1d2"))
 			ChapterPanel.fact(game,forecast,r.good,GameText.format("Сейчас доставим %d из %d",[r.units,r.promised]),r.ok)
 			forecast.add_child(game.label(GameText.format("Выручка предприятий · %d",[r.price*r.units]),15,game.INK,true))

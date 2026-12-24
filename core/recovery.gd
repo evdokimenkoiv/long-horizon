@@ -35,7 +35,8 @@ static func plan(s,key):
 	s.damage.erase(key)
 	if s.damage.is_empty(): s.erase("damage")
 	s._rebuilt = key
-	Simulation.Security.adjust(s,"",2,0)
+	if s.has("sea"): Simulation.Characters.apply(s,"rebuild")
+	else: Simulation.Security.adjust(s,"",2,0)
 	return ""
 
 static func gap(s,id):
@@ -60,4 +61,5 @@ static func finish(s,peaceful):
 	if key not in s.damage:
 		s.damage.append(key)
 		s.report.damage_added = key
-	Simulation.Security.adjust(s,"",-2,0)
+	if s.has("sea"): Simulation.Characters.apply(s,"loss")
+	else: Simulation.Security.adjust(s,"",-2,0)

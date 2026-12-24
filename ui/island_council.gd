@@ -61,6 +61,7 @@ static func render(game,v,frame):
 	var i = game.sea_leader
 	if x.has("reaction"):
 		preload("res://ui/dispute_panel.gd").receipt(game,v,x)
+	preload("res://ui/voices.gd").entry(game,v,s,false)
 	var chart = preload("res://ui/sea_chart.gd").new()
 	chart.name = "SeaChart"
 	v.add_child(chart)
@@ -130,6 +131,9 @@ static func render(game,v,frame):
 			v.add_child(game.label(GameText.format("Навыки города %d → %d · один раз",[s.regions[1].education,mini(100,s.regions[1].education+4)]),15,game.GREEN,true))
 		"buy": caption += " · −"+str(Sea.price(x))
 		"rescue": v.add_child(game.label("Из нашего запаса −6 еды. Отношения с Радой +10.",15,game.INK,true))
+	if not error and mode not in ["buy","mediate"]:
+		var look = preload("res://ui/bargain.gd").preview(g,orders.duplicate(true))
+		if look.ok: preload("res://ui/voices.gd").entry(game,v,look.state,true,mode)
 	if not error and mode in ["buy","rescue"]:
 		var result = Simulation.step(s,orders,false)
 		if result.ok:

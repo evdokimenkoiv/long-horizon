@@ -145,6 +145,7 @@ static func render(game,v,frame):
 	var before = r.before if past else p.reputation
 	card.add_child(game.label(GameText.format("Доверие · %d → %d",[before,r.after ]),16,game.INK,true))
 	if not past and r.units>=6 and choice in ["half","gift"]:
+		preload("res://ui/voices.gd").entry(game,v,after,true,"gift_"+id)
 		card.add_child(game.label("Подарок укрепит отношения с обоими островами",14,game.GREEN,true))
 		preload("res://ui/diplomacy.gd").totals(game,card,baseline.state,after)
 	if not past and home.after!=before:

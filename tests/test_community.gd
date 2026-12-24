@@ -798,7 +798,44 @@ func after_ideas():
 		check(paused.advance()=="","Delayed story failed")
 	check(paused.state.ideas.food.get("result")==16,"War counted as peace")
 
+func characters():
+	var g = opening(42,11)
+	quiet(g)
+	g.state.stocks.equipment = 40
+	var copy = g.state.duplicate(true)
+	check(g.queue_command({"type":"islands","choice":"school_first"})=="","Cannot prioritise Theo")
+	check(g.queue_command({"type":"contract","partner":"academy","value":"equipment"})=="","Cannot send machines")
+	var forecast = g.forecast()
+	check(forecast.ok and g.state==copy,"Personality preview mutated state")
+	check(g.advance()=="" and forecast.planned.report.voices==g.state.report.voices,"Different voices after settlement")
+	var report = g.state.report
+	check(report.voices==[{"key":"school_first","changes":[-4,5,-2]},{"key":"academy_ok","changes":[2,5,0]}],"Decisions merged")
+	check(report.relation_changes.harbor==-2 and report.relation_changes.academy==10 and g.state.sea.bond==copy.sea.bond-2,"Reactions not applied")
+	check(GameSession.from_transfer(g.transfer_code())!=null,"Lost voices in save")
+	var fake = g.state.duplicate(true)
+	fake.report.voices[0].changes[0] = 4
+	check(not GameSession.valid_state(fake),"Invalid reaction accepted")
+	var capped = copy.duplicate(true)
+	capped.security.ties = {"harbor":99,"academy":100}
+	capped.sea.bond = 98
+	check(Simulation.Characters.apply(capped,"gift_academy")==[1,0,2],"Reaction over cap")
+	for key in Simulation.Characters.RULES:
+		var s = copy.duplicate(true)
+		s.sea.bond = 60
+		s.security.ties = {"harbor":60,"academy":60}
+		check(Simulation.Characters.apply(s,key)==Simulation.Characters.RULES[key],"Bad reaction "+key)
+	var war = opening(42,11)
+	quiet(war)
+	war.state.security.army = 24
+	war.state.treasury = 200
+	var bond = war.state.sea.bond
+	check(war.queue_command({"type":"security","action":"campaign","partner":"academy"})=="" and war.advance()=="","Campaign unavailable")
+	check(war.state.sea.bond==bond-12 and war.state.report.voices[0].changes[2]==-12,"Double war penalty")
+	quiet(war)
+	check(war.queue_command({"type":"security","action":"ceasefire"})=="" and war.advance()=="" and war.state.sea.bond==bond-9,"Peace not recognised")
+
 func _initialize():
+	characters()
 	enterprise_life()
 	businesses()
 	chains()
