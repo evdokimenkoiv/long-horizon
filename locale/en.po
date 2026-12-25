@@ -9393,3 +9393,219 @@ msgstr "Without backups only regular services can help."
 
 msgid "Передашь образец — сосед подготовит резерв на случай кризиса."
 msgstr "Share a sample and your neighbour can prepare emergency backups."
+
+msgid "Глава недоступна."
+msgstr "Chapter unavailable."
+
+msgid "Проверь день и остаток запасов."
+msgstr "Check the day and supplies."
+
+msgid "Три дня помощи"
+msgstr "Three days of relief"
+
+msgid "Судьбы жителей"
+msgstr "How everyone fared"
+
+msgid "Продолжить помощь"
+msgstr "Continue relief"
+
+msgid "Распределить запасы"
+msgstr "Share supplies"
+
+msgid "Мука"
+msgstr "Flour"
+
+msgid "Батареи"
+msgstr "Batteries"
+
+msgid "Груз"
+msgstr "Cargo"
+
+msgid "День 1"
+msgstr "Day 1"
+
+msgid "День 2"
+msgstr "Day 2"
+
+msgid "День 3"
+msgstr "Day 3"
+
+msgid "Печь остынет"
+msgstr "The oven goes cold"
+
+msgid "Хлеб для детей"
+msgstr "Bread for children"
+
+msgid "Хлеб для всей улицы"
+msgstr "Bread for the whole street"
+
+msgid "Столовая закроется"
+msgstr "The canteen closes"
+
+msgid "Обед для детей"
+msgstr "Meals for children"
+
+msgid "Обед для всей школы"
+msgstr "Meals for the whole school"
+
+msgid "Мост без света"
+msgstr "The bridge goes dark"
+
+msgid "Свет на тропе"
+msgstr "The path is lit"
+
+msgid "Открыт весь мост"
+msgstr "The bridge opens"
+
+msgid "Мастерская встанет"
+msgstr "The workshop stops"
+
+msgid "Работает один станок"
+msgstr "One machine runs"
+
+msgid "Идёт ремонт генераторов"
+msgstr "Generators get repaired"
+
+msgid "Паром у причала"
+msgstr "The ferry stays docked"
+
+msgid "Рейс до маяка"
+msgstr "Trip to the lighthouse"
+
+msgid "Рейс с лекарствами"
+msgstr "Medicine delivered"
+
+msgid "Порт закрыт"
+msgstr "Port closed"
+
+msgid "Открыт один причал"
+msgstr "One pier open"
+
+msgid "Порт принимает грузы"
+msgstr "Cargo ships can unload"
+
+msgid "Ася закрыла пекарню."
+msgstr "Asya closed her bakery."
+
+msgid "Ася печёт хлеб через день."
+msgstr "Asya bakes every other day."
+
+msgid "Ася снова кормит всю улицу."
+msgstr "Asya feeds her street again."
+
+msgid "Рада закрыла столовую."
+msgstr "Rada closed the canteen."
+
+msgid "Рада готовит только завтраки."
+msgstr "Rada only serves breakfast."
+
+msgid "Рада вернула обеды всей школе."
+msgstr "Rada serves school lunches again."
+
+msgid "Тим закрыл мост на ночь."
+msgstr "Tim closes the bridge at night."
+
+msgid "Тим осветил только тропу."
+msgstr "Tim could only light the path."
+
+msgid "Тим открыл ночной переход."
+msgstr "Tim reopened the bridge at night."
+
+msgid "Тео остановил мастерскую."
+msgstr "Theo closed his workshop."
+
+msgid "Тео чинит лампы вручную."
+msgstr "Theo fixes lamps by hand."
+
+msgid "Тео запустил генераторы."
+msgstr "Theo restarted the generators."
+
+msgid "Ян отменил рейсы."
+msgstr "Yan cancelled his crossings."
+
+msgid "Ян ходит только до маяка."
+msgstr "Yan only sails to the lighthouse."
+
+msgid "Ян снова возит лекарства."
+msgstr "Yan delivers medicine again."
+
+msgid "Лина закрыла порт."
+msgstr "Lina closed the port."
+
+msgid "Лина открыла один причал."
+msgstr "Lina reopened one pier."
+
+msgid "Лина приняла первые корабли."
+msgstr "Lina welcomed the first ships."
+
+msgid "Отправить помощь"
+msgstr "Send relief"
+
+msgid "Точно пропустить день?"
+msgstr "Really skip this day?"
+
+msgid "Остаток %d"
+msgstr "Left %d"
+
+msgid "Завершить день"
+msgstr "End day"
+
+msgid "Пропустить день"
+msgstr "Skip day"
+
+msgid "На своём складе · %d"
+msgstr "Local stock · %d"
+
+msgid "Вчера"
+msgstr "Yesterday"
+
+msgid "Путь закрыт. Склады раздельные."
+msgstr "Route closed. Separate stores."
+
+msgid "Полная помощь сегодня сэкономит ящик завтра."
+msgstr "Meet a need today to save one crate tomorrow."
+
+msgid "Оставь по два ящика на последний день."
+msgstr "Keep two crates each for the last day."
+
+msgid "Это прогноз. Можно изменить доли до отправки."
+msgstr "Preview. Adjust the shares before sending."
+
+msgid "Как спасти обоих?"
+msgstr "How can I help both?"
+
+msgid "Помоги каждому в последний день и хотя бы в один из первых двух. Неполная помощь даёт передышку."
+msgstr "Meet each need on the last day and at least one earlier day. Partial aid gives temporary relief."
+
+msgid "На каждом складе 4 ящика. Если обеспечены 8 посёлков из 10, добавляется ещё один."
+msgstr "Each store has 4 crates. Cover 8 out of 10 villages for an extra crate."
+
+msgid "Оба справились!"
+msgstr "Both recovered!"
+
+msgid "После кризиса"
+msgstr "After the crisis"
+
+msgid "Помощи хватило в финале и раньше."
+msgstr "Enough on the last day and earlier."
+
+msgid "В последний день помощь была неполной."
+msgstr "Not enough aid on the final day."
+
+msgid "В первые два дня не хватило помощи."
+msgstr "Too little aid on both earlier days."
+
+msgid "К другим кризисам"
+msgstr "Other crises"
+
+msgid "А если отдать ящик иначе?"
+msgstr "What if one crate switched?"
+
+msgid "Оба без перебоев!"
+msgstr "Both kept going all three days!"
+
+msgid "Если бы"
+msgstr "What if"
+
+msgid "Мой результат"
+msgstr "My result"

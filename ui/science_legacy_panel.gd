@@ -45,6 +45,10 @@ static func entry(game,v):
 		for i in 3:
 			if D.shared(s,i): game.legacy_index = i
 			if L.G.receipt(s,i): break
+		for k in 3:
+			if game.session.crisis_orders.get(L.TYPES[k],[]).size() in [1,2]:
+				game.legacy_index = k
+				break
 		game.open_utility("science_legacy"),true)
 	b.name = "LegacyCrisis"
 	v.add_child(b)
@@ -106,7 +110,7 @@ static func render(game,v,frame):
 		rows.append(houses)
 	var status = game.label("",15,game.INK,true)
 	frame.add_child(status)
-	var toggle = game.button("А без резерва?",func(): pass,true)
+	var toggle = game.button("А без резерва?",func(): pass)
 	toggle.name = "CompareCrisis"
 	toggle.toggle_mode = true
 	frame.add_child(toggle)
@@ -125,6 +129,11 @@ static func render(game,v,frame):
 	toggle.toggled.connect(switch_view)
 	switch_view.call(false)
 	toggle.visible = a.shared
+	if game.session.alternative.is_empty():
+		var count = game.session.crisis_orders.get(L.TYPES[i],[]).size()
+		var launch = game.button("Судьбы жителей" if count==3 else "Продолжить помощь" if count else "Распределить запасы",func(): game.open_utility("crisis"),true)
+		launch.name = "PlayCrisis"
+		frame.add_child(launch)
 	var more = VBoxContainer.new()
 	v.add_child(game.button("Как считали?",func(): more.visible = not more.visible))
 	v.add_child(more)

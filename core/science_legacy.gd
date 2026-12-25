@@ -8,7 +8,7 @@ const SITES = 10
 const TYPES = ["food","energy","services"]
 
 static func available(s):
-	return s.has("heirs") and s.turn==Simulation.turn_limit(s) and s.heirs.has("inventions")
+	return s.has("heirs") and s.turn==Simulation.turn_limit(s) and s.has("sea") and s.has("neighbours")
 
 # Project the elected policy once. Each tab starts from the same pre-crisis
 # quarter, with the same weather, commercial deals, debt and installations.

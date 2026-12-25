@@ -1290,6 +1290,38 @@ func grants(start):
 		G.receipt(trial.state,i).paid += 1
 		check(not GameSession.valid_state(trial.state),"Forged grant")
 
+func crisis_checks(g):
+	var C = preload("res://core/crisis_chapter.gd")
+	var a = {"served":[6,10],"linked":true}
+	var orders = [[2,2],[1,1],[2,1]]
+	var r = C.replay(a,orders)
+	check(r.stock==0 and r.outcome==[2,1] and r.days[1].need==[1,1],"Three-day delivery")
+	check(C.alternative(a,orders).outcome==[1,2] and orders.back()==[2,1],"Changed last crate")
+	check(C.replay(a,[[2,2],[1,1],[2,2]]).is_empty(),"Overdraw")
+	check(C.replay(a,[[1,2]]).need==[2,1],"First-day savings")
+	check(C.replay(a,[[1,0],[0,0],[0,0]]).outcome==[1,0],"Partial aid")
+	a.linked = false
+	check(C.replay(a,orders).is_empty() and C.alternative(a,orders).is_empty(),"Crossed closed route")
+	check(C.replay(a,[[2,2],[0,1],[2,2]]).outcome==[2,2],"Local supplies did not work")
+	for bad in [[[3,0]],[[1,1],[1,-1]],[[true,1]],[[1.5,0]],[[0]],[[0,0],[0,0],[0,0],[0,0]]]:
+		check(C.replay(a,bad).is_empty(),"Bad shipment")
+	var state = g.state.duplicate(true)
+	var trial = GameSession.from_transfer(g.transfer_code())
+	trial.save_path = "res://.local/crisis-test85.json"
+	for i in 3:
+		for d in 3:
+			var pair = [[2,2],[0,0],[2,2]][d]
+			check(C.send(trial,i,d,pair)=="","Crisis shipment")
+			check(C.send(trial,i,d,pair)!="","Duplicated day")
+			var copy = GameSession.from_transfer(trial.transfer_code())
+			check(copy!=null and copy.crisis_orders==trial.crisis_orders,"Transfer crisis")
+			var disk = GameSession.new()
+			disk.save_path = trial.save_path
+			check(disk.load_game()=="" and disk.crisis_orders==trial.crisis_orders and disk.state==state,"Reload changed campaign")
+	check(trial.crisis_orders.size()==3,"Missing independent crises")
+	trial.crisis_orders.food[0][0] = 50
+	check(GameSession.from_transfer(trial.transfer_code())==null,"Forged stock")
+
 func legacy(start):
 	var L = preload("res://core/science_legacy.gd")
 	var g = GameSession.from_transfer(start.transfer_code())
@@ -1313,6 +1345,7 @@ func legacy(start):
 		check(result.gain[0]==int(i!=2 and result.linked),"Incorrect relief")
 		for n in 2:
 			check(result.served[n]==result.ordinary[n]+result.gain[n] and result.served[n]<=10,"Emergency coverage")
+	crisis_checks(g)
 	check(original==g.serialized_game() and before==snapshot,"Projection mutated game")
 	before.security.war = true
 	check(L.assess(before,0,[4,5]).gain==[0,2],"Relief crossed blockade")

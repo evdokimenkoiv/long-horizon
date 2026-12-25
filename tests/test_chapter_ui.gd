@@ -589,6 +589,16 @@ func flow(dim: Vector2i, language: String):
 			expect(game.find_child("CompareCrisis",true,false).text==GameText.message("Вернуть резерв"),"Comparison did not change")
 			scan(game.future_overlay)
 			await tap("CompareCrisis")
+	await tap("PlayCrisis")
+	await tap("More_0"); await tap("Less_0")
+	for d in 3:
+		for n in 2:
+			for count in [[2,2],[1,1],[1,1]][d][n]:
+				await tap("More_"+str(n))
+		await snap("crisis"+str(d)); scan(game.future_overlay)
+		await tap("SendAid")
+	await snap("crisis-fates"); scan(game.future_overlay)
+	expect(game.session.crisis_orders.get("services",[]).size()==3,"Missing shipments")
 	game.close_future()
 	var islands = sample.opening(42,11)
 	islands.save_path = path

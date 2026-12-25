@@ -10,6 +10,7 @@ var save_path = "user://campaign.json"
 var journal: Dictionary = {}
 # A trial has its own save path and never owns the main campaign's save file.
 var alternative: Dictionary = {}
+var crisis_orders: Dictionary = {}
 
 func _init(seed_value: int = 42, start_points: Variant = null, first_harvest: bool = false) -> void:
 	state = Simulation.create_world(seed_value,start_points,first_harvest)
@@ -205,7 +206,9 @@ func save_game() -> String:
 	return ""
 
 func serialized_game() -> String:
-	return JSON.stringify({"schema":1,"state":state,"queued":queued,"next_id":next_id,"tutorial_enabled":tutorial_enabled,"full_controls":full_controls,"journal":journal,"alternative":alternative})
+	var data = {"schema":1,"state":state,"queued":queued,"next_id":next_id,"tutorial_enabled":tutorial_enabled,"full_controls":full_controls,"journal":journal,"alternative":alternative}
+	if crisis_orders: data.crisis_orders = crisis_orders
+	return JSON.stringify(data)
 
 func transfer_code() -> String:
 	return "LH1-" + Marshalls.raw_to_base64(serialized_game().to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP))
@@ -229,6 +232,7 @@ static func from_transfer(code: String) -> GameSession:
 	game.full_controls = data.get("full_controls",false) == true
 	game.journal = data.get("journal",IslandChronicle.initial(game.state))
 	game.alternative = data.get("alternative",{})
+	game.crisis_orders = data.get("crisis_orders",{})
 	return game
 
 static func integers(value):
@@ -486,6 +490,7 @@ func load_game() -> String:
 	full_controls = loaded.get("full_controls",false) == true
 	journal = loaded.get("journal",IslandChronicle.initial(state))
 	alternative = loaded.get("alternative",{})
+	crisis_orders = loaded.get("crisis_orders",{})
 	if recovered:
 		state.log.append("Основной файл недоступен: загружена резервная копия.")
 	return ""
@@ -592,4 +597,6 @@ static func decode_save(contents: String) -> Dictionary:
 			var imports = Simulation.imports_for_plan(original,a.orders)
 			for c in a.orders:
 				if not c is Dictionary or not Simulation.command(original,c,imports).is_empty(): return {}
+	if data.has("crisis_orders"):
+		if data.queued or data.get("alternative",{}) or not preload("res://core/crisis_chapter.gd").valid(data.state,data.crisis_orders): return {}
 	return data
