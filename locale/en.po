@@ -9213,3 +9213,84 @@ msgstr "Only drip irrigation makes the battery last all night."
 
 msgid "На весь путь заряда мало. Парус сбережёт его для штиля."
 msgstr "One charge won’t last the trip. The sail saves power for calm seas."
+
+msgid "Ранние всходы"
+msgstr "Early sprouts"
+
+msgid "Два урожая"
+msgstr "Double harvest"
+
+msgid "Умные зеркала"
+msgstr "Smart mirrors"
+
+msgid "Солнечные башни"
+msgstr "Solar towers"
+
+msgid "Точный причал"
+msgstr "Precision docking"
+
+msgid "Ночные рейсы"
+msgstr "Night crossings"
+
+msgid "За ход можно принять одно предложение."
+msgstr "Accept one offer per turn."
+
+msgid "Сначала передай образец."
+msgstr "Share a sample first."
+
+msgid "У соседа нет свободных монет."
+msgstr "Your neighbour has no spare coins."
+
+msgid "Сосед вложился в исследование."
+msgstr "A neighbour funded research."
+
+msgid "Научная репутация"
+msgstr "Research reputation"
+
+msgid "Соседи предлагают опыт"
+msgstr "Research offer"
+
+msgid "Хлеб"
+msgstr "Grain"
+
+msgid "Маяк"
+msgstr "Beacon"
+
+msgid "Без образца мы не смогли начать опыт."
+msgstr "Without a sample we couldn’t start a test."
+
+msgid "Ответим после передачи образца."
+msgstr "We’ll reply after delivery."
+
+msgid "Подарок → вклад 8 монет"
+msgstr "Gift → 8 coins pledged"
+
+msgid "Лицензия → вклад 4 монеты"
+msgstr "Licence → 4 coins pledged"
+
+msgid "Второй партнёр → +2 монеты"
+msgstr "Second partner → +2 coins"
+
+msgid "Второй партнёр откроет «%s» и добавит 2 монеты к заявке."
+msgstr "Share with another island to unlock %s and 2 extra coins next turn."
+
+msgid "Оставляем 24 монеты на случай беды."
+msgstr "We keep 24 coins for emergencies."
+
+msgid "Сосед · %d"
+msgstr "Partner · %d"
+
+msgid "Мы · %d"
+msgstr "Us · %d"
+
+msgid "Экономия соседа за ход · %d"
+msgstr "Partner saves %d per turn"
+
+msgid "Вложить · %d"
+msgstr "Invest · %d"
+
+msgid "Принять бесплатно"
+msgstr "Accept for free"
+
+msgid "Предложение соседей"
+msgstr "Research offer"

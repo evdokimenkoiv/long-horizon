@@ -87,6 +87,7 @@ static func entry(game,v):
 	if preload("res://ui/discoveries_panel.gd").available(s) and S.count(s)==3:
 		text = GameText.message("Наука и открытия")
 	if preload("res://ui/reciprocity_panel.gd").first(s)>=0: text = GameText.message("Ответ соседей")
+	if s.heirs.has("inventions") and preload("res://ui/grant_panel.gd").first(s)>=0: text = GameText.message("Соседи предлагают опыт")
 	var b = game.button(text+" ›",func():
 		game.lab_index = i
 		game.open_utility("science"))
@@ -112,6 +113,7 @@ static func render(game,v,frame):
 	var study = s.report.get("study",{})
 	var active = study.get("center",false)
 	var tech = preload("res://ui/discoveries_panel.gd")
+	if s.heirs.has("inventions"): preload("res://ui/grant_panel.gd").entry(game,v)
 	if tech.available(s): tech.entry(game,v)
 	if s.heirs.has("inventions"): preload("res://ui/research_panel.gd").entry(game,v)
 	var top = HBoxContainer.new()

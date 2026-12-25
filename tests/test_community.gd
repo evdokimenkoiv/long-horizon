@@ -1242,7 +1242,56 @@ func research(start):
 		fake.heirs.research[J.KEYS[k]] -= 1
 		check(not GameSession.valid_state(fake),"Experiment before delivery")
 
+func grants(start):
+	var G = Simulation.Grants
+	var D = Simulation.Discoveries
+	var g = GameSession.from_transfer(start.transfer_code())
+	for i in [1,0,2]:
+		quiet(g)
+		check(g.queue_command({"type":"discover","choice":D.KEYS[i],"mode":"gift"})=="" and g.advance()=="","Gift for grant")
+		var q = G.quote(g.state,1)
+		check(q.amount==(8 if i==1 else 10),"Wrong reputation bonus")
+		if i==1:
+			var copy = g.state.duplicate(true)
+			D.record(copy,1).mode = "license"
+			check(G.quote(copy,1).amount==4,"Licensed terms")
+			var paid = copy.duplicate(true)
+			paid.treasury = 6
+			paid._ledger = []
+			var cmd = {"choice":"solar","tier":0,"price":6}
+			check(G.plan(paid,cmd)=="" and paid.treasury==0 and paid._ledger.back().amount==6,"Paid grant share")
+			paid.turn += 1
+			paid.heirs.inventions.greenhouse = {"mode":"gift","turn":paid.turn}
+			check(G.quote(paid,1).tier==0 and G.output(paid,1)==2,"Retroactive grant change")
+			D.record(copy,1).mode = "keep"
+			check(G.quote(copy,1).is_empty(),"No sample")
+	for i in 3:
+		var trial = GameSession.from_transfer(g.transfer_code())
+		quiet(trial)
+		var q = G.quote(trial.state,i)
+		var cmd = {"type":"grant","choice":D.KEYS[i],"price":q.cost,"tier":1}
+		var fake = trial.state.duplicate(true)
+		D.partner(fake,i).cash = 26
+		check(G.quote(fake,i).amount==2 and G.plan(fake,cmd)!="","Reserve and stale quote")
+		fake.security.war = true
+		check(G.blocked(fake,i)=="Сначала нужен мир.","Blocked science")
+		var baseline = trial.forecast().planned
+		var before = trial.state.duplicate(true)
+		check(trial.queue_command(cmd)=="","Rejected offer "+str(i))
+		var preview = trial.preview()
+		check(D.partner(before,i).cash-D.partner(preview,i).cash==q.amount and before.treasury-preview.treasury==q.cost,"Shares")
+		check(GameSession.from_transfer(trial.transfer_code())!=null,"Lost grant plan")
+		var forecast = trial.forecast().planned
+		check(trial.advance()=="" and forecast.stocks==trial.state.stocks,"Bad grant forecast")
+		var good = ["food","energy","services"][i]
+		check(trial.state.report.produced[good]-baseline.report.produced[good]==[4,4,2][i],"Grant yield "+good)
+		check(trial.queue_command(cmd)!="" and GameSession.from_transfer(trial.transfer_code())!=null,"Grant paid twice or save lost")
+		balance(trial,before)
+		G.receipt(trial.state,i).paid += 1
+		check(not GameSession.valid_state(trial.state),"Forged grant")
+
 func discoveries(start):
+	grants(start)
 	research(start)
 	var D = Simulation.Discoveries
 	var poor = start.state.duplicate(true)

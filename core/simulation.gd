@@ -6,6 +6,7 @@ const Ideas = preload("res://core/initiatives.gd")
 const Crossing = preload("res://core/crossing.gd")
 const Joint = preload("res://core/joint_projects.gd")
 const Characters = preload("res://core/characters.gd")
+const Grants = preload("res://core/grants.gd")
 const Research = preload("res://core/research.gd")
 const Exchange = preload("res://core/reciprocity.gd")
 const Discoveries = preload("res://core/discoveries.gd")
@@ -134,6 +135,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 	match c.get("type", ""):
 		"rebuild": return Recovery.plan(s,c.get("key"))
 		"initiative": return Ideas.plan(s,c)
+		"grant": return Grants.plan(s,c)
 		"research": return Research.plan(s,c)
 		"exchange": return Exchange.plan(s,c)
 		"discover": return Discoveries.plan(s,c)
@@ -252,7 +254,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 				s.debt -= c.amount
 				move_money(s, "treasury", "external", c.amount, "repayment")
 		"security":
-			if c.get("action") == "campaign" and ((s.has("heirs") and Heirs.crossing(s.heirs,s.turn+1)) or Research.pending(s) or Exchange.pending(s) or Discoveries.pending(s,true) or Science.pending(s) or Leagues.pending(s) or s.has("_rebuilt") or Ideas.pending(s) or Community.planned(s) or s.has("_outreach") or s.has("_sea_order") or 2 in s.get("joint",{}).values()): return "Сначала нужен мир."
+			if c.get("action") == "campaign" and ((s.has("heirs") and Heirs.crossing(s.heirs,s.turn+1)) or Grants.pending(s) or Research.pending(s) or Exchange.pending(s) or Discoveries.pending(s,true) or Science.pending(s) or Leagues.pending(s) or s.has("_rebuilt") or Ideas.pending(s) or Community.planned(s) or s.has("_outreach") or s.has("_sea_order") or 2 in s.get("joint",{}).values()): return "Сначала нужен мир."
 			var error = Security.validate(s,c.get("action"),c.get("partner",""))
 			if not error.is_empty(): return error
 			var d = Security.ACTIONS[c.action]
@@ -469,7 +471,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		s.stocks.fuel -= fuel_used
 		used.fuel += fuel_used
 		total_power += power
-	var solar = Discoveries.output(s,1)
+	var solar = Discoveries.output(s,1)+Grants.output(s,1)
 	s.regions[1].generated_energy += solar
 	var shared = Joint.gain(s,"grid")+solar
 	generation[1] += shared
@@ -534,8 +536,8 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		r.grid_gain = maxi(0,int(r.grid_in)-int(base_grid.received[i])-int(base_assembly_grid.received[i]))
 		var out = {"food": int(p.food) * local_ratio / 100, "materials": int(p.materials) * local_ratio / 100, "services": int(p.services) * local_ratio / 100}
 		Science.improve(s,study,i,out)
-		if i==0: out.food += dried+Exchange.bonus(s,0)+Research.output(s,0)+Discoveries.record(s,0).get("last",0)
-		if i==2: out.services += Exchange.bonus(s,2)+Research.output(s,1)+Discoveries.record(s,2).get("last",0)
+		if i==0: out.food += dried+Exchange.bonus(s,0)+Research.output(s,0)+Grants.output(s,0)+Discoveries.record(s,0).get("last",0)
+		if i==2: out.services += Exchange.bonus(s,2)+Research.output(s,1)+Grants.output(s,2)+Discoveries.record(s,2).get("last",0)
 		var assembled = equipment if i == 1 else 0
 		for good in out:
 			s.stocks[good] += out[good]

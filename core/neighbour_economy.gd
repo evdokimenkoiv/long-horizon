@@ -108,6 +108,7 @@ static func finish(s: Dictionary, shipment: Dictionary, relief: Dictionary, cont
 	Simulation.Discoveries.credit(s,result)
 	Simulation.Ideas.neighbour_income(s,result)
 	s.neighbours = result
+	Simulation.Grants.savings(s)
 	return Simulation.Leagues.settle(s.sea,result,s.turn,not s.security.war) if s.has("sea") else {}
 
 static func valid(s: Dictionary) -> bool:
