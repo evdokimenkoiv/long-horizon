@@ -6,6 +6,7 @@ const Ideas = preload("res://core/initiatives.gd")
 const Crossing = preload("res://core/crossing.gd")
 const Joint = preload("res://core/joint_projects.gd")
 const Characters = preload("res://core/characters.gd")
+const Science = preload("res://core/science.gd")
 const Heirs = preload("res://core/heirs.gd")
 const Leagues = preload("res://core/leagues.gd")
 const Sea = preload("res://core/archipelago.gd")
@@ -130,6 +131,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 	match c.get("type", ""):
 		"rebuild": return Recovery.plan(s,c.get("key"))
 		"initiative": return Ideas.plan(s,c)
+		"invite": return Science.plan(s,c)
 		"heir": return Heirs.plan(s,c)
 		"league_build": return Leagues.upgrade(s,c)
 		"league": return Leagues.plan(s,c)
@@ -244,7 +246,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 				s.debt -= c.amount
 				move_money(s, "treasury", "external", c.amount, "repayment")
 		"security":
-			if c.get("action") == "campaign" and ((s.has("heirs") and Heirs.crossing(s.heirs,s.turn+1)) or Leagues.pending(s) or s.has("_rebuilt") or Ideas.pending(s) or Community.planned(s) or s.has("_outreach") or s.has("_sea_order") or 2 in s.get("joint",{}).values()): return "Сначала нужен мир."
+			if c.get("action") == "campaign" and ((s.has("heirs") and Heirs.crossing(s.heirs,s.turn+1)) or Science.pending(s) or Leagues.pending(s) or s.has("_rebuilt") or Ideas.pending(s) or Community.planned(s) or s.has("_outreach") or s.has("_sea_order") or 2 in s.get("joint",{}).values()): return "Сначала нужен мир."
 			var error = Security.validate(s,c.get("action"),c.get("partner",""))
 			if not error.is_empty(): return error
 			var d = Security.ACTIONS[c.action]
@@ -466,6 +468,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	total_power += shared
 	s.stocks.energy = total_power
 	produced.energy = total_power
+	var study = Science.teach(s)
 	var demand = 0
 	var needs = []
 	var potentials = []
@@ -516,6 +519,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		r.grid_out = grid.sent[i]+assembly_grid.sent[i]
 		r.grid_gain = maxi(0,int(r.grid_in)-int(base_grid.received[i])-int(base_assembly_grid.received[i]))
 		var out = {"food": int(p.food) * local_ratio / 100, "materials": int(p.materials) * local_ratio / 100, "services": int(p.services) * local_ratio / 100}
+		Science.improve(s,study,i,out)
 		if i==0: out.food += dried
 		var assembled = equipment if i == 1 else 0
 		for good in out:
@@ -723,6 +727,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		"food_available": food_available, "food_affordable": food_affordable,
 		"service_available": service_available, "service_affordable": service_affordable,
 		"material_price":material_price, "security_upkeep":security_upkeep, "ledger": s._ledger.duplicate(true),"news":news}
+	if s.has("heirs") and s.heirs.has("arrivals"): s.report.study = study
 	if bakery: s.report.bakery = bakery
 	if not relief.is_empty(): s.report.relief = relief
 	s.report.material_revenue = material_revenue

@@ -524,6 +524,18 @@ func flow(dim: Vector2i, language: String):
 	expect(Simulation.Heirs.amount(game.session.state.heirs,2)==12,"Missing navigation skill")
 	await snap("after"); scan(game.future_overlay)
 	game.close_future()
+	for k in 3:
+		await tap("Campus")
+		await tap("Lab_"+str(k))
+		await snap("offer"+str(k)); scan(game.future_overlay)
+		await tap("Invite")
+		await settle()
+	await settle()
+	await snap("campus")
+	await tap("Campus")
+	await snap("center"); scan(game.future_overlay)
+	expect(game.session.state.report.study.center,"Schools not united")
+	game.close_future()
 	var islands = sample.opening(42,11)
 	islands.save_path = path
 	sample.quiet(islands)

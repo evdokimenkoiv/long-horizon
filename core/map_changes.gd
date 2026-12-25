@@ -61,6 +61,9 @@ static func decision(c: Dictionary, before: Dictionary, after: Dictionary) -> Di
 			var i = Simulation.Ideas.ALL.find(c.key)
 			var note = Simulation.Ideas.BENEFIT[i] if c.support else Simulation.Ideas.LOCAL[i]
 			return cue(id+":"+c.key,i%3,"family",["food","school","port"][i%3],Simulation.Ideas.TITLES[i],note,1 if c.support else 0,"out" if c.support else "stop")
+		"invite":
+			var researcher = Simulation.Heirs.KEYS.find(c.choice)
+			return cue(id+":"+c.choice,researcher,"port","school",Simulation.Science.MOVES[researcher],"Занятия начнутся на следующем ходу.",1,"in")
 		"heir": return cue(id+":"+c.choice,Simulation.Heirs.KEYS.find(c.choice),"family",["food","repair","port"][Simulation.Heirs.KEYS.find(c.choice)],Simulation.Heirs.title(c),"Семейный проект запущен.",1)
 		"league_build": return cue(id+":"+c.choice,2,"money","port",Simulation.Leagues.SITES[Simulation.Leagues.KEYS.find(c.choice)],"Строим вчетвером!",1)
 		"league":
@@ -133,6 +136,9 @@ static func decision(c: Dictionary, before: Dictionary, after: Dictionary) -> Di
 
 static func build(before: Dictionary, s: Dictionary, decisions: Array, shocks: Array, security_events: Array) -> Array:
 	var result = []
+	var joined = s.report.get("study",{}).get("center",false)
+	if joined!=before.report.get("study",{}).get("center",false):
+		result.append(cue("science:center",1,"family","school","Научный центр","Школы вместе! Навыки растут вдвое быстрее." if joined else "После мира школы снова объединятся.",1 if joined else -1,"pulse" if joined else "stop"))
 	if s.report.has("damage_added"):
 		var rules = Simulation.Recovery
 		var ix = rules.KEYS.find(s.report.damage_added)

@@ -8772,3 +8772,123 @@ msgstr "Theo taught me to reinforce bridges."
 
 msgid "Лина научила меня прокладывать морские пути."
 msgstr "Lina taught me to chart sea routes."
+
+msgid "Ника"
+msgstr "Nika"
+
+msgid "Олег"
+msgstr "Oleg"
+
+msgid "Майя"
+msgstr "Maya"
+
+msgid "Приезд Ники"
+msgstr "Nika arrives"
+
+msgid "Приезд Олега"
+msgstr "Oleg arrives"
+
+msgid "Приезд Майи"
+msgstr "Maya arrives"
+
+msgid "Уже на острове"
+msgstr "Already here"
+
+msgid "На открытие школы нужно два хода."
+msgstr "Opening a school takes two turns."
+
+msgid "Сначала запусти проект напарника."
+msgstr "Start the local partner’s project first."
+
+msgid "Повысь доверие соседей."
+msgstr "Build trust with your neighbours."
+
+msgid "За ход можно встретить одного гостя."
+msgstr "Welcome one newcomer per turn."
+
+msgid "Ника · агроном"
+msgstr "Nika · agronomist"
+
+msgid "Олег · материаловед"
+msgstr "Oleg · materials scientist"
+
+msgid "Майя · навигатор"
+msgstr "Maya · navigator"
+
+msgid "У Аси есть пекарня! Хочу вырастить для неё больше зерна."
+msgstr "Asya has a bakery! I want to grow more grain for her."
+
+msgid "Тим работает с мостами. Вместе научим город делать прочные балки."
+msgstr "Tim works on bridges. We can teach the town to make strong beams."
+
+msgid "Ян открыл рейсы. Вместе научим порт быстрее принимать суда."
+msgstr "Yan runs ferries. We can teach the port to unload ships faster."
+
+msgid "Поля · еда +%d"
+msgstr "Fields · food +%d"
+
+msgid "Город · материалы +%d"
+msgstr "Town · materials +%d"
+
+msgid "Порт · услуги +%d"
+msgstr "Port · services +%d"
+
+msgid "Учимся собирать больше зерна"
+msgstr "Learning to harvest more grain"
+
+msgid "Учимся экономнее резать балки"
+msgstr "Learning to cut beams with less waste"
+
+msgid "Учимся быстрее разгружать суда"
+msgstr "Learning to unload ships faster"
+
+msgid "Учёные · %d/3"
+msgstr "Scientists · %d/3"
+
+msgid "%s хочет к нам"
+msgstr "%s wants to join"
+
+msgid "Научный центр"
+msgstr "Science centre"
+
+msgid "Учёные · 3/3"
+msgstr "Scientists · 3/3"
+
+msgid "Собери три школы, чтобы учить жителей вдвое быстрее."
+msgstr "Bring three schools together to teach residents twice as fast."
+
+msgid "Школы вместе! Навыки растут вдвое быстрее."
+msgstr "Schools united! Skills grow twice as fast."
+
+msgid "После мира школы снова объединятся."
+msgstr "The schools will reunite after peace."
+
+msgid "На следующем ходу школы объединятся!"
+msgstr "Schools will unite next turn!"
+
+msgid "У напарника есть подготовка. Хватит 40 доверия."
+msgstr "A trained partner lowers the trust needed to 40."
+
+msgid "При переезде доверие %d · нужно %d"
+msgstr "Trust on arrival %d · needed %d"
+
+msgid "Доверие %d · нужно %d"
+msgstr "Trust %d · needed %d"
+
+msgid "Занятия начнутся на следующем ходу."
+msgstr "Classes start next turn."
+
+msgid "Навыки за ход +%d · теперь %d/100"
+msgstr "Skills this turn +%d · now %d/100"
+
+msgid "Нет выпуска. Проверь энергию и износ."
+msgstr "No output. Check power and wear."
+
+msgid "максимум за ход"
+msgstr "maximum per turn"
+
+msgid "Пригласить бесплатно"
+msgstr "Invite for free"
+
+msgid "За ход · еда +%d, материалы +%d, услуги +%d"
+msgstr "This turn · food +%d, materials +%d, services +%d"

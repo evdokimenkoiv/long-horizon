@@ -1159,7 +1159,58 @@ func succession():
 	check(GameSession.valid_state(other),"Festival inheritance invalid")
 	check(Simulation.step(other,IslandChronicle.quiet_orders(other)).state.heirs.away==[0,0,0],"Local schools ignored")
 
+func science():
+	var H = Simulation.Heirs
+	var S = Simulation.Science
+	var g = opening(42,20)
+	g.state = H.project(g.state)
+	g.journal = IslandChronicle.initial(g.state)
+	var invite = {"type":"invite","choice":"asya"}
+	check(g.queue_command(invite)!="","Guest arrived before partner")
+	for i in [1,0,2]:
+		quiet(g)
+		check(g.queue_command({"type":"heir","choice":H.KEYS[i]})=="" and g.advance()=="","Missing partner")
+	var cold = g.state.duplicate(true)
+	cold.sea.bond = 54
+	cold.security.ties = {"academy":54,"harbor":40}
+	check(S.error(cold,0)!="" and S.error(cold,1)!="" and S.error(cold,2)=="","Foreign training should lower threshold")
+	cold.security.war = true
+	check(S.error(cold,2)!="","War failed to block arrival")
+	for i in 3:
+		quiet(g)
+		var before = g.state.duplicate(true)
+		var cmd = {"type":"invite","choice":H.KEYS[i]}
+		check(g.queue_command(cmd)=="","Invitation refused")
+		check(g.queue_command({"type":"invite","choice":H.KEYS[(i+1)%3]})!="","Duplicate passage")
+		check(GameSession.from_transfer(g.transfer_code())!=null,"Pending invite lost")
+		var plan = g.forecast().planned
+		check(g.advance()=="" and g.state.report.study==plan.report.study,"School forecast mismatch")
+		check(g.state.report.study.lessons[i]==0 and g.state.report.study.extra[i]==0,"Worked on arrival")
+		check(S.count(g.state)==i+1 and g.queue_command(cmd)!="","Repeated arrival")
+		balance(g,before)
+	quiet(g)
+	var before = g.state.duplicate(true)
+	check(g.advance()=="","Campus failed")
+	var study = g.state.report.study
+	check(study.center and study.lessons==[2,2,2] and study.extra==[3,2,2],"Incorrect lab outputs")
+	check(g.state.report.map_changes.any(func(x):return x.id=="science:center"),"No center marker")
+	balance(g,before)
+	check(GameSession.from_transfer(g.transfer_code())!=null,"Lost science center")
+	var forged = g.state.duplicate(true)
+	forged.heirs.welcome[0]=1
+	check(not GameSession.valid_state(forged),"Forged invitation accepted")
+	var war = g.state.duplicate(true)
+	war.security.war = true
+	var local = S.teach(war)
+	check(not local.center and local.lessons==[1,1,1],"War must interrupt exchange only")
+	var empty = {"food":0}
+	S.improve(war,local,0,empty)
+	check(empty.food==0,"Harvest without output")
+	war.security.war = false
+	check(S.teach(war).center,"Exchange failed to resume")
+
 func _initialize():
+	science()
 	succession()
 	generation()
 	league_projects()
