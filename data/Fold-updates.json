@@ -1,0 +1,11 @@
+{
+  "apps": [
+    {
+      "id": "io.github.evdokimenkoiv.longhorizon",
+      "url": "https://github.com/evdokimenkoiv/long-horizon",
+      "author": "evdokimenkoiv",
+      "name": "Долгий горизонт",
+      "additionalSettings": "{\"includePrereleases\":true,\"fallbackToOlderReleases\":true,\"apkFilterRegEx\":\"^Long-Horizon-[0-9]+(?:[.][0-9]+)+-Fold[.]apk$\",\"versionExtractionRegEx\":\"[0-9]+[.][0-9]+[.][0-9]+\"}"
+    }
+  ]
+}
