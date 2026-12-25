@@ -1084,6 +1084,39 @@ func succession():
 	var h = s.heirs
 	check(h.before[0]+h.taxes+h.loans-h.bills-h.interest-h.benefits==h.after[0],"Unexplained transition spending")
 	var plain = Simulation.step(s,IslandChronicle.quiet_orders(s))
+	var first = plain.state
+	check(first.heirs.away==[0,101,101],"Childhood dream should buy an extra turn at home")
+	var second = Simulation.step(first,IslandChronicle.quiet_orders(first)).state
+	check(second.heirs.away==[102,101,101],"Delayed offer missing")
+	var third = Simulation.step(second,IslandChronicle.quiet_orders(second)).state
+	for i in 3:
+		var job = {"choice":H.KEYS[i]}
+		var home = third.duplicate(true)
+		var gain = H.local(home.heirs,i)+6
+		check(H.preview(home,i)==gain and H.plan(home,job)=="" and H.amount(home.heirs,i)==gain,"Training not applied")
+		check(H.plan(home,job)!="","Repeated training bonus")
+		if i==1: check(home.regions[1].condition==third.regions[1].condition+gain,"Repair mismatch")
+		if i==2: check(home.sea.bond==mini(100,third.sea.bond+gain),"New route trust mismatch")
+	var early = first.duplicate(true)
+	check(H.plan(early,{"choice":"tim","efficient":true})=="" and H.saving(early.heirs)==4 and H.crossing(early.heirs,102),"Early return")
+	var late = third.duplicate(true)
+	check(H.plan(late,{"choice":"tim","efficient":true})=="" and H.saving(late.heirs)==6,"Trained savings")
+	var blocked = third.duplicate(true)
+	blocked.security.war = true
+	check(H.plan(blocked,{"choice":"asya"})!="","Return during war")
+	blocked.security.war = false
+	check(H.plan(blocked,{"choice":"asya"})=="","Return after peace")
+	var cold = first.duplicate(true)
+	cold.heirs.away = [0,0,0]
+	cold.security.ties = {"academy":39,"harbor":40}
+	H.finish(cold)
+	check(cold.heirs.away==[0,0,101],"Host trust thresholds")
+	cold.heirs.away[0]=101
+	check(not H.valid(cold),"Impossible departure accepted")
+	var legacy = s.duplicate(true)
+	legacy.heirs.erase("away")
+	var old = Simulation.step(legacy,IslandChronicle.quiet_orders(legacy)).state
+	check(not old.heirs.has("away") and GameSession.valid_state(old),"Changed 0.77 save")
 	var orders = IslandChronicle.quiet_orders(s)
 	orders.append({"type":"heir","choice":"tim","efficient":true,"command_id":"tim","country":0,"turn":s.turn})
 	var saving = Simulation.step(s,orders)
@@ -1124,6 +1157,7 @@ func succession():
 	var other = H.project(strong.state)
 	check(other.heirs.site==[15,15,14] and H.amount(other.heirs,1)==22,"Childhood and school should stack")
 	check(GameSession.valid_state(other),"Festival inheritance invalid")
+	check(Simulation.step(other,IslandChronicle.quiet_orders(other)).state.heirs.away==[0,0,0],"Local schools ignored")
 
 func _initialize():
 	succession()

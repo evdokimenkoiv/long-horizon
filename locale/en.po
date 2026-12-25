@@ -8673,3 +8673,102 @@ msgstr "No engineering school yet."
 
 msgid "Пока нет торгового порта."
 msgstr "No trading port yet."
+
+msgid "Дома нет общего амбара. Рада учит печь хлеб для всей деревни."
+msgstr "No shared granary at home. Rada teaches me to bake for a whole village."
+
+msgid "Дома нет школы инженеров. Тео учит укреплять мосты."
+msgstr "No engineering school at home. Theo teaches me to reinforce bridges."
+
+msgid "Дома нет торгового порта. Лина учит прокладывать морские пути."
+msgstr "No trading port at home. Lina teaches me to chart sea routes."
+
+msgid "Большая печь · до 6 дополнительных порций за ход"
+msgstr "Large oven · up to 6 more meals per turn"
+
+msgid "Прочные опоры · ремонт +6 или ещё 2 монеты экономии за ход"
+msgstr "Strong supports · +6 repairs or save 2 extra coins per turn"
+
+msgid "Новые маршруты · ещё 6 доверия"
+msgstr "New routes · 6 more trust"
+
+msgid "Открыть пекарню"
+msgstr "Open bakery"
+
+msgid "Запустить рейсы"
+msgstr "Launch ferries"
+
+msgid "Дома"
+msgstr "Home"
+
+msgid "Работа"
+msgstr "Work"
+
+msgid "Учёба"
+msgstr "Study"
+
+msgid "Зовут"
+msgstr "Offer"
+
+msgid "Для учёбы нужны мир и доверие от 40."
+msgstr "Studies require peace and 40 trust."
+
+msgid "Дом"
+msgstr "Home"
+
+msgid "Дома раньше срока. Учёбу пришлось прервать."
+msgstr "Back early. No time to finish training."
+
+msgid "Без работы уеду после этого хода."
+msgstr "Without a job, I’ll leave after this turn."
+
+msgid "Мечта сбылась! Подожду работу дома два хода."
+msgstr "My dream came true! I’ll wait two turns for a job at home."
+
+msgid "После учёбы"
+msgstr "After training"
+
+msgid "Работы дома не нашлось. Остаюсь здесь."
+msgstr "No job back home. I’m staying here."
+
+msgid "Рейсы закрыты. Заключи мир и предложи работу."
+msgstr "Sailings stopped. Make peace and offer me work."
+
+msgid "Учёба позади! Предложи работу, и я вернусь."
+msgstr "Training complete! Offer me a job and I’ll come home."
+
+msgid "Позови сейчас или подожди один ход ради навыка."
+msgstr "Call me back now or wait one turn for the skill."
+
+msgid "Вернуть · ремонт"
+msgstr "Return · repair"
+
+msgid "Вернуть · пекарня"
+msgstr "Return · bakery"
+
+msgid "Вернуть · рейсы"
+msgstr "Return · ferries"
+
+msgid "Вернуть · экономия"
+msgstr "Return · save"
+
+msgid "Сейчас +%d → через ход +%d"
+msgstr "Now +%d → next turn +%d"
+
+msgid "Всё для учёбы есть дома!"
+msgstr "I can train right here at home!"
+
+msgid "Уехала"
+msgstr "Away"
+
+msgid "Уехал"
+msgstr "Away"
+
+msgid "Рада научила меня печь хлеб для всей деревни."
+msgstr "Rada taught me to bake for a whole village."
+
+msgid "Тео научил меня укреплять мосты."
+msgstr "Theo taught me to reinforce bridges."
+
+msgid "Лина научила меня прокладывать морские пути."
+msgstr "Lina taught me to chart sea routes."

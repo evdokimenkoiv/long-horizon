@@ -41,10 +41,40 @@ static func project(source):
 		s.heirs.interest += s.report.interest
 		s.heirs.benefits += s.report.support
 	s.heirs.after = stats(s)
+	# Only new handovers receive offers. Replaying a 0.77 continuation must stay deterministic.
+	s.heirs.away = [0,0,0]
 	return s
 
-static func amount(h,i):
+const HOST = [2,1,0]
+const TRUST = 40
+const BONUS = 6
+
+static func trust(s,i):
+	if i==0: return s.sea.bond
+	return Simulation.Security.relation(s,Simulation.Sea.PORTS[HOST[i]])
+
+static func deadline(h,i):
+	return h.from+YEARS+(2 if h.dream[i]>0 else 1)
+
+static func abroad(h,i):
+	return h.has("away") and h.away[i]>0 and not h.work[i]
+
+static func trained(h,i,turn):
+	return h.has("away") and h.away[i]>0 and (h.work[i]-1 if h.work[i] else turn)>h.away[i]
+
+static func crossing(h,turn):
+	for i in 3:
+		if h.work[i]==turn and (i==2 or h.get("away",[0,0,0])[i]): return true
+	return false
+
+static func local(h,i):
 	return BASE[i]+(4 if h.dream[i]>0 else 0)+(6 if h.site[i]>0 else 0)
+
+static func amount(h,i):
+	return local(h,i)+(BONUS if h.work[i] and trained(h,i,h.work[i]) else 0)
+
+static func preview(s,i):
+	return local(s.heirs,i)+(BONUS if trained(s.heirs,i,s.turn) else 0)
 
 static func title(c):
 	return "Экономия Тима" if c.get("efficient",false) else TITLES[KEYS.find(c.choice)]
@@ -60,8 +90,8 @@ static func plan(s,c):
 	if not c.get("efficient",false) is bool or (c.get("efficient",false) and i!=1): return "Нет такого проекта."
 	if h.work[i]: return "Проект уже запущен."
 	if h.work.has(s.turn+1): return "За ход можно начать один семейный проект."
-	if i==2 and s.security.war: return "Сначала нужен мир."
-	var gain = amount(h,i)
+	if (i==2 or abroad(h,i)) and s.security.war: return "Сначала нужен мир."
+	var gain = preview(s,i)
 	h.work[i] = s.turn+1
 	match i:
 		0: pass # The bakery uses existing food at the market each quarter.
@@ -78,6 +108,10 @@ static func finish(s):
 	if not s.has("heirs"): return
 	var h = s.heirs
 	if not h.after or s.turn>h.from+YEARS+LENGTH or h.won: return
+	if h.has("away") and s.report.peaceful_quarter and not s.security.war and s.turn<Simulation.turn_limit(s)-1:
+		for i in 3:
+			if not h.site[i] and not h.work[i] and not h.away[i] and s.turn>=deadline(h,i) and trust(s,i)>=TRUST:
+				h.away[i] = s.turn
 	var stable = not h.work.has(0) and s.report.peaceful_quarter and not s.security.war and s.wellbeing>=target(h)
 	h.streak = h.streak+1 if stable else 0
 	if h.streak==2: h.won = s.turn
@@ -94,6 +128,12 @@ static func valid(s):
 		if not h.get(k) is Array or h[k].size()!=(6 if k in ["before","after"] else 3): return false
 		for n in h[k]:
 			if not n is int or n<(-1 if k=="dream" else 0) or n>2147483647: return false
+	if h.has("away"):
+		if not h.away is Array or h.away.size()!=3: return false
+		for i in 3:
+			var t = h.away[i]
+			if not t is int or t<0: return false
+			if t and (t<deadline(h,i) or t>=h.from+YEARS+LENGTH-1 or t>s.turn or h.site[i] or (h.work[i] and t>=h.work[i])): return false
 	for k in ["loans","repairs","won","tax","taxes","bills","interest","benefits"]:
 		if not h.get(k) is int or h[k]<0 or h[k]>2147483647: return false
 	if h.has("archive") and (not h.archive is String or h.archive.length()!=64 or not h.archive.is_valid_hex_number(false)): return false

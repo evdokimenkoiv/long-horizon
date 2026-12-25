@@ -660,6 +660,7 @@ func render() -> void:
 	world_map.set_regions(s,selected_region,session.queued)
 	map_parent.add_child(world_map)
 	if split_map: map_parent.move_child(world_map,0)
+	var family_position = map_box.get_child_count()
 	if not choosing_road:
 		if s.has("crossing") and (not s.crossing.back or s.crossing.back==s.turn):
 			preload("res://ui/crossing_panel.gd").entry(self,map_box)
@@ -695,6 +696,7 @@ func render() -> void:
 		render_ferry(map_box,view)
 	elif s.has("heirs"):
 		preload("res://ui/heirs_panel.gd").strip(self,map_box)
+		map_box.move_child(map_box.get_child(-1),family_position)
 	elif s.has("chapter") or IslandChapter.available(s):
 		ChapterPanel.strip(self,map_box)
 	elif s.has("prosperity_turn") and expanded:

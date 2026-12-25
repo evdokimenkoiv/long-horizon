@@ -14,6 +14,69 @@ static func entry(game,v):
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(b)
 
+const REASON = ["Дома нет общего амбара. Рада учит печь хлеб для всей деревни.","Дома нет школы инженеров. Тео учит укреплять мосты.","Дома нет торгового порта. Лина учит прокладывать морские пути."]
+const LEARNED = ["Рада научила меня печь хлеб для всей деревни.","Тео научил меня укреплять мосты.","Лина научила меня прокладывать морские пути."]
+const SKILL = ["Большая печь · до 6 дополнительных порций за ход","Прочные опоры · ремонт +6 или ещё 2 монеты экономии за ход","Новые маршруты · ещё 6 доверия"]
+const JOB = ["Открыть пекарню","Ремонт","Запустить рейсы"]
+
+static func status(s,i):
+	var h = s.heirs
+	if h.work[i]: return "Дома" if h.away[i] else "Работа"
+	if H.abroad(h,i):
+		if s.turn>=Simulation.turn_limit(s): return "Уехал" if i else "Уехала"
+		if s.security.war: return "Война"
+		return "Домой" if H.trained(h,i,s.turn) else "Учёба"
+	if h.site[i]: return "Дома"
+	if s.security.war or H.trust(s,i)<H.TRUST or s.turn>=Simulation.turn_limit(s)-2: return "Дома"
+	return "Зовут" if s.turn+1>=H.deadline(h,i) else "Дома"
+
+static func planned(game,i):
+	return game.session.queued.any(func(c): return c.type=="heir" and c.choice==H.KEYS[i])
+
+static func travel(game,v,s,i):
+	var h = s.heirs
+	if not h.has("away"): return
+	var host = GameText.message(Simulation.Sea.NAMES[H.HOST[i]])
+	var away = H.abroad(h,i)
+	var ready = H.trained(h,i,s.turn)
+	if planned(game,i):
+		v.add_child(game.label("В плане",16,game.GREEN,true))
+		return
+	if not h.away[i]:
+		if h.site[i]:
+			v.add_child(game.label("Всё для учёбы есть дома!",16,game.GREEN,true))
+			return
+		if h.work[i] or s.turn>=Simulation.turn_limit(s)-2: return
+		if s.security.war or H.trust(s,i)<H.TRUST:
+			v.add_child(game.label(host+" · "+GameText.message("Для учёбы нужны мир и доверие от 40."),15,game.MUTED,true))
+			return
+	var box = game.panel(v,Color("fff1cf") if away or not h.work[i] else Color("def2ec"))
+	var route = GameText.message("Дом")+" → "+host
+	if h.work[i]: route = host+" → "+GameText.message("Дом")
+	box.add_child(game.label(route,17,game.INK,true))
+	if ready or not h.work[i]:
+		box.add_child(game.label(LEARNED[i] if ready else REASON[i],15,game.INK,true))
+	if h.work[i]:
+		box.add_child(game.label(SKILL[i] if ready else "Дома раньше срока. Учёбу пришлось прервать.",16,game.GREEN if ready else game.WARNING_INK,true))
+		return
+	if not away:
+		var wait = maxi(1,H.deadline(h,i)-s.turn)
+		box.add_child(game.label("Без работы уеду после этого хода." if wait==1 else "Мечта сбылась! Подожду работу дома два хода.",15,game.WARNING_INK,true))
+		box.add_child(game.label("После учёбы",14,game.INK,true))
+	elif s.turn>=Simulation.turn_limit(s):
+		box.add_child(game.label("Работы дома не нашлось. Остаюсь здесь.",15,game.WARNING_INK,true))
+		return
+	elif s.security.war:
+		box.add_child(game.label("Рейсы закрыты. Заключи мир и предложи работу.",15,game.WARNING_INK,true))
+	elif ready:
+		box.add_child(game.label("Учёба позади! Предложи работу, и я вернусь.",15,game.GREEN,true))
+	else:
+		box.add_child(game.label("Позови сейчас или подожди один ход ради навыка.",15,game.WARNING_INK,true))
+	box.add_child(game.label(SKILL[i],15,game.INK,true))
+	if away and not ready and not s.security.war:
+		var now = H.local(h,i)
+		box.add_child(game.label(GameText.format("Сейчас +%d → через ход +%d",[now,now+H.BONUS]),16,game.GREEN,true))
+
 static func strip(game,v,inside=false):
 	var row = HBoxContainer.new()
 	v.add_child(row)
@@ -24,9 +87,16 @@ static func strip(game,v,inside=false):
 		b.name = ("Advisor_" if inside else "Family_")+str(i)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if not inside:
+			var s = game.session.state
+			if s.heirs.has("away"):
+				var tag = "В плане" if planned(game,i) else status(s,i)
+				b.text += "\n"+GameText.message(tag)
+				b.add_theme_font_size_override("font_size",14)
+				if H.abroad(s.heirs,i):
+					b.add_theme_stylebox_override("normal",game.ticket(Color("bdebdc") if tag=="Домой" else Color("ffe6a9")))
 			b.icon = Art.texture(i,true)
 			b.expand_icon = true
-			b.add_theme_constant_override("icon_max_width",32)
+			b.add_theme_constant_override("icon_max_width",24 if game.size.x<380 else 32)
 		row.add_child(b)
 
 static func compare(game,v,h,now):
@@ -79,6 +149,7 @@ static func render(game,v,frame):
 		v.add_child(game.label(GameText.format("Проекты %d/3 · благополучие %d/%d",[3-h.work.count(0),s.wellbeing,H.target(h)]),16,game.INK,true))
 		if not ended and not h.won: v.add_child(game.label(GameText.format("Мир и цель по благополучию · %d/2 подряд",[h.streak]),14,game.INK,true))
 	strip(game,v,true)
+	travel(game,v,s,i)
 	var tile = game.panel(v,Color("def2ec"))
 	var row = HBoxContainer.new()
 	tile.add_child(row)
@@ -95,13 +166,13 @@ static func render(game,v,frame):
 		tile.add_child(game.label(GameText.format("Ход %d",[h.dream[i]])+" · "+GameText.message(P.FIRST_STEP[i])+"  +4",15,game.INK,true))
 	if h.site[i]:
 		tile.add_child(game.label(GameText.format("Ход %d",[h.site[i]])+" · "+GameText.message(Simulation.Leagues.SITES[i])+"  +6",15,game.INK,true))
-	if not h.site[i] and h.dream[i]<0 and not Simulation.Leagues.find(s.sea,i).has("funded"):
+	if not h.has("away") and not h.site[i] and h.dream[i]<0 and not Simulation.Leagues.find(s.sea,i).has("funded"):
 		tile.add_child(game.label(["Нет общего амбара. Начну с малого.","Школу инженеров ещё не построили.","Пока нет торгового порта."][i],15,game.INK,true))
 	var saving = i==1 and h.efficient
 	tile.add_child(game.label("Экономия Тима" if saving else H.TITLES[i],17,game.INK,true))
-	if not saving: tile.add_child(game.label(GameText.format(EFFECT[i],[H.amount(h,i)]),16,game.GREEN,true))
+	if not saving: tile.add_child(game.label(GameText.format(EFFECT[i],[H.preview(s,i)]),16,game.GREEN,true))
 	if i==1 and (saving or not h.work[i]):
-		tile.add_child(game.label(GameText.format("Содержание −%d монет за ход" if saving else "Или содержание дешевле на %d за ход",[H.saving(h)]),15,game.INK,true))
+		tile.add_child(game.label(GameText.format("Содержание −%d монет за ход" if saving else "Или содержание дешевле на %d за ход",[H.preview(s,i)/3]),15,game.INK,true))
 	if i==0 and h.work[0]: tile.add_child(game.label(GameText.format("Ася раздала порций за ход · %d",[s.report.get("bakery",0)]),15,game.INK,true))
 	if i>0 and not saving: tile.add_child(game.label("До 100 в каждом.",14,game.MUTED,true))
 	if not playing:
@@ -120,24 +191,28 @@ static func render(game,v,frame):
 		return
 	if h.work[i]:
 		tile.add_child(game.label(GameText.format("Проект запущен · ход %d",[h.work[i]-h.from-H.YEARS]),15,game.GREEN,true))
-	elif not ended:
+	elif not ended and not planned(game,i):
 		var cmd = {"type":"heir","choice":H.KEYS[i]}
 		var error = g.plan_error(g.proposed_plan(cmd))
 		if error: tile.add_child(game.label(error,15,game.WARNING_INK,true))
 		else:
 			var actions = HBoxContainer.new()
 			frame.add_child(actions)
-			var b = game.button("Ремонт" if i==1 else "В план · бесплатно",func():
+			var label = JOB[i]
+			if H.abroad(h,i): label = "Вернуть · ремонт" if i==1 else "Вернуть · пекарня" if i==0 else "Вернуть · рейсы"
+			var b = game.button(label,func():
 				game.close_future()
 				game.queue(cmd),true)
 			b.name = "StartFamily"
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			actions.add_child(b)
 			if i==1:
-				var conserve = game.button("Экономия",func():
+				var conserve = game.button("Вернуть · экономия" if H.abroad(h,i) else "Экономия",func():
 					game.close_future()
 					game.queue({"type":"heir","choice":"tim","efficient":true}))
 				conserve.name = "SaveUpkeep"
+				conserve.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				conserve.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				actions.add_child(conserve)
 	if s.security.war: v.add_child(game.label("Для победы нужен мир.",15,game.WARNING_INK,true))
