@@ -95,7 +95,7 @@ static func plan(s: Dictionary,c: Dictionary) -> String:
 	return ""
 
 # Shared by the preview and settlement. Only local budgets fund these trips.
-static func sail(x: Dictionary,rows: Dictionary,seed_id: int,t: int) -> Dictionary:
+static func sail(x: Dictionary,rows: Dictionary,seed_id: int,t: int,greenhouse=false) -> Dictionary:
 	var agreement = x.get("agreement","")
 	x.erase("agreement")
 	var sponsor = x.get("sponsor",-1)
@@ -106,6 +106,7 @@ static func sail(x: Dictionary,rows: Dictionary,seed_id: int,t: int) -> Dictiona
 	var season = posmod(t-FIRST+posmod(seed_id,3),8)
 	x.harvest = 10 if season in [4,5] else 22+posmod(seed_id+t,4)
 	if x.mill: x.harvest += 2
+	if greenhouse: x.harvest += 3
 	x.stock += x.harvest
 	x.fed = mini(x.stock,FAMILIES)
 	x.stock -= x.fed
@@ -228,10 +229,10 @@ static func valid(s: Dictionary) -> bool:
 	if not s.has("sea"): return true
 	var x = s.sea
 	if s.turn<FIRST or not x is Dictionary or not s.has("neighbours"): return false
-	var limits = {"stock":28,"cash":1000000,"bond":100,"peace":100,"rotation":4,"dispute":2,"next":1,"harvest":27,"fed":18}
+	var limits = {"stock":28,"cash":1000000,"bond":100,"peace":100,"rotation":4,"dispute":2,"next":1,"harvest":30,"fed":18}
 	for k in limits:
 		if not x.get(k) is int or x[k]<0 or x[k]>limits[k]: return false
-	if not x.get("mill") is bool or (not x.mill and x.harvest>25): return false
+	if not x.get("mill") is bool or x.harvest>25+2*int(x.mill)+3*int(Simulation.Discoveries.shared(s,0)): return false
 	if not x.get("signed") is Array or x.signed.size()>2: return false
 	for id in x.signed:
 		if id not in PORTS or x.signed.count(id)!=1: return false

@@ -84,6 +84,8 @@ static func entry(game,v):
 			text = GameText.format("%s хочет к нам",[GameText.message(S.NAMES[k])])
 			break
 	if S.count(s)==3: text = GameText.message("Научный центр" if active else "Учёные · 3/3")
+	if preload("res://ui/discoveries_panel.gd").available(s) and S.count(s)==3:
+		text = GameText.message("Наука и открытия")
 	var b = game.button(text+" ›",func():
 		game.lab_index = i
 		game.open_utility("science"))
@@ -108,6 +110,8 @@ static func render(game,v,frame):
 	var dates = S.dates(s)
 	var study = s.report.get("study",{})
 	var active = study.get("center",false)
+	var tech = preload("res://ui/discoveries_panel.gd")
+	if tech.available(s): tech.entry(game,v)
 	var top = HBoxContainer.new()
 	v.add_child(top)
 	top.add_child(Campus.new(dates,active))

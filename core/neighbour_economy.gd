@@ -61,11 +61,12 @@ static func outlook(s: Dictionary,id: String) -> Dictionary:
 	var gap = 0
 	for n in range(mini(3,IslandChapter.turn_limit(s)-s.turn)):
 		if sea:
-			var shipments = Simulation.Sea.sail(sea,projected,s.seed,s.turn+n)
+			var shipments = Simulation.Sea.sail(sea,projected,s.seed,s.turn+n,Simulation.Discoveries.shared(s,0))
 			if n==0: shipments.harbor += Simulation.Ideas.cargo(s)
 			for key in IDS:
 				var extra = Simulation.Ideas.portions(s,n) if key=="harbor" else 0
 				projected[key] = tick(s.seed,key,s.turn+n,projected[key],shipments[key],0,0,0,extra)
+			Simulation.Discoveries.credit(s,projected)
 			Simulation.Ideas.neighbour_income(s,projected,n)
 			Simulation.Leagues.settle(sea,projected,s.turn+n,not s.security.war)
 			if s.has("joint") and not s.security.war:
@@ -92,7 +93,7 @@ static func capacity(s: Dictionary,id: String) -> int:
 
 static func finish(s: Dictionary, shipment: Dictionary, relief: Dictionary, contract: Dictionary):
 	var result = {}
-	var shipments = Simulation.Sea.sail(s.sea,s.neighbours,s.seed,s.turn) if s.has("sea") else {}
+	var shipments = Simulation.Sea.sail(s.sea,s.neighbours,s.seed,s.turn,Simulation.Discoveries.shared(s,0)) if s.has("sea") else {}
 	for id in IDS:
 		var sent = shipment.get("units",0) if shipment.get("id","")==id else 0
 		var cost = sent*2 if shipment.get("choice")=="sell" else 0
@@ -104,6 +105,7 @@ static func finish(s: Dictionary, shipment: Dictionary, relief: Dictionary, cont
 		if shipment.get("id","")==id:
 			shipment.neighbour_fed = row.fed
 			shipment.neighbour_need = row.need
+	Simulation.Discoveries.credit(s,result)
 	Simulation.Ideas.neighbour_income(s,result)
 	s.neighbours = result
 	return Simulation.Leagues.settle(s.sea,result,s.turn,not s.security.war) if s.has("sea") else {}

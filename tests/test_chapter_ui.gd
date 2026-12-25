@@ -535,6 +535,17 @@ func flow(dim: Vector2i, language: String):
 	await tap("Campus")
 	await snap("center"); scan(game.future_overlay)
 	expect(game.session.state.report.study.center,"Schools not united")
+	for k in [1,0,2]:
+		await tap("Discoveries")
+		await tap("Tech_"+str(k))
+		await snap("compare"+str(k)); scan(game.future_overlay)
+		await tap("Policy_"+str([2,1,0][k]))
+		await settle()
+		await tap("Campus")
+	await tap("Discoveries")
+	await tap("Tech_1")
+	await snap("receipt"); scan(game.future_overlay)
+	expect(game.session.state.heirs.inventions.size()==3,"Missing discoveries")
 	game.close_future()
 	var islands = sample.opening(42,11)
 	islands.save_path = path

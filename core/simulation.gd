@@ -6,6 +6,7 @@ const Ideas = preload("res://core/initiatives.gd")
 const Crossing = preload("res://core/crossing.gd")
 const Joint = preload("res://core/joint_projects.gd")
 const Characters = preload("res://core/characters.gd")
+const Discoveries = preload("res://core/discoveries.gd")
 const Science = preload("res://core/science.gd")
 const Heirs = preload("res://core/heirs.gd")
 const Leagues = preload("res://core/leagues.gd")
@@ -131,6 +132,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 	match c.get("type", ""):
 		"rebuild": return Recovery.plan(s,c.get("key"))
 		"initiative": return Ideas.plan(s,c)
+		"discover": return Discoveries.plan(s,c)
 		"invite": return Science.plan(s,c)
 		"heir": return Heirs.plan(s,c)
 		"league_build": return Leagues.upgrade(s,c)
@@ -246,7 +248,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 				s.debt -= c.amount
 				move_money(s, "treasury", "external", c.amount, "repayment")
 		"security":
-			if c.get("action") == "campaign" and ((s.has("heirs") and Heirs.crossing(s.heirs,s.turn+1)) or Science.pending(s) or Leagues.pending(s) or s.has("_rebuilt") or Ideas.pending(s) or Community.planned(s) or s.has("_outreach") or s.has("_sea_order") or 2 in s.get("joint",{}).values()): return "Сначала нужен мир."
+			if c.get("action") == "campaign" and ((s.has("heirs") and Heirs.crossing(s.heirs,s.turn+1)) or Discoveries.pending(s,true) or Science.pending(s) or Leagues.pending(s) or s.has("_rebuilt") or Ideas.pending(s) or Community.planned(s) or s.has("_outreach") or s.has("_sea_order") or 2 in s.get("joint",{}).values()): return "Сначала нужен мир."
 			var error = Security.validate(s,c.get("action"),c.get("partner",""))
 			if not error.is_empty(): return error
 			var d = Security.ACTIONS[c.action]
@@ -367,6 +369,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	var command_delta = {}
 	for good in Catalog.GOODS:
 		command_delta[good] = int(opening[good]) - int(source.stocks[good])
+	var royalties = Discoveries.fee(s)
 	var command_spending = 0
 	var manual_borrowed = 0
 	var repaid = 0
@@ -462,7 +465,9 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		s.stocks.fuel -= fuel_used
 		used.fuel += fuel_used
 		total_power += power
-	var shared = Joint.gain(s,"grid")
+	var solar = Discoveries.output(s,1)
+	s.regions[1].generated_energy += solar
+	var shared = Joint.gain(s,"grid")+solar
 	generation[1] += shared
 	base_generation[1] += shared
 	total_power += shared
@@ -506,6 +511,11 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	demand += assembly_need[1]
 	var grid_loss: int = grid.loss+assembly_grid.loss
 	var supplied: int = grid.served.reduce(func(a,b): return a+b,0)+assembly_grid.served[1]
+	var tech_power = Discoveries.run_plants(s,total_power-grid_loss-supplied)
+	demand += tech_power
+	supplied += tech_power
+	s.stocks.energy -= tech_power
+	used.energy += tech_power
 	var available_power = total_power - grid_loss if supplied == demand else supplied
 	var energy_ratio = mini(100, available_power * 100 / maxi(demand, 1))
 	s.stocks.energy -= grid_loss
@@ -520,7 +530,8 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		r.grid_gain = maxi(0,int(r.grid_in)-int(base_grid.received[i])-int(base_assembly_grid.received[i]))
 		var out = {"food": int(p.food) * local_ratio / 100, "materials": int(p.materials) * local_ratio / 100, "services": int(p.services) * local_ratio / 100}
 		Science.improve(s,study,i,out)
-		if i==0: out.food += dried
+		if i==0: out.food += dried+Discoveries.record(s,0).get("last",0)
+		if i==2: out.services += Discoveries.record(s,2).get("last",0)
 		var assembled = equipment if i == 1 else 0
 		for good in out:
 			s.stocks[good] += out[good]
@@ -697,6 +708,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	s.log.append("Казна %d → %d (%+d). Налоги +%d, содержание −%d, выплаты жителям −%d, проценты −%d, решения −%d, займы +%d, погашение −%d." % [before_money, s.treasury, s.treasury - before_money, income_tax + profit_tax, maintenance_paid, support, interest_paid, command_spending, borrowed + manual_borrowed, repaid])
 	if support < promised:
 		s.log.append("Выплаты жителям: план %d, выплачено %d. Не хватает %d; займами социальные выплаты автоматически не покрываются." % [promised, support, promised - support])
+	if royalties: s.log.append("Лицензия +%d" % royalties)
 	news.append_array(decisions)
 	if pact_note: news.push_front(pact_note)
 	for c in commands:
@@ -710,6 +722,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		var p = s.projects[0]
 		news.append("%s: строится %s. Осталось кварталов: %d." % [s.regions[p.region].name,Catalog.PROJECTS[p.key].name.to_lower(),p.remaining])
 	var budget = "Казна %d → %d. Налоги +%d, содержание −%d, выплаты −%d, проценты −%d" % [before_money,s.treasury,income_tax+profit_tax,maintenance_paid,support,interest_paid]
+	if royalties: budget += ", лицензия +%d" % royalties
 	if command_spending: budget += ", решения −%d" % command_spending
 	if borrowed + manual_borrowed: budget += ", займы +%d" % (borrowed+manual_borrowed)
 	if repaid: budget += ", погашение −%d" % repaid
@@ -728,6 +741,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		"service_available": service_available, "service_affordable": service_affordable,
 		"material_price":material_price, "security_upkeep":security_upkeep, "ledger": s._ledger.duplicate(true),"news":news}
 	if s.has("heirs") and s.heirs.has("arrivals"): s.report.study = study
+	if royalties: s.report.license_income = royalties
 	if bakery: s.report.bakery = bakery
 	if not relief.is_empty(): s.report.relief = relief
 	s.report.material_revenue = material_revenue

@@ -250,7 +250,7 @@ static func valid_state(s) -> bool:
 	if not s is Dictionary:
 		return false
 	if s.has("chapter") and not IslandChapter.valid(s.chapter): return false
-	if s.has("heirs") and (not Simulation.Heirs.valid(s) or not Simulation.Science.valid(s)): return false
+	if s.has("heirs") and (not Simulation.Heirs.valid(s) or not Simulation.Science.valid(s) or not Simulation.Discoveries.valid(s)): return false
 	if s.has("partner") and not NeighbourDeals.valid(s.partner): return false
 	if s.has("academy") and not NeighbourDeals.valid(s.academy): return false
 	for partner in NeighbourDeals.PARTNERS:

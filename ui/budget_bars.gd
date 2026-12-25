@@ -8,7 +8,7 @@ func _ready() -> void:
 func _draw() -> void:
 	if report.is_empty(): return
 	var rows = [
-		["Доходы: налоги",int(report.taxes),Color("21846b")],
+		["Налоги и лицензия" if report.has("license_income") else "Доходы: налоги",int(report.taxes)+report.get("license_income",0),Color("21846b")],
 		["Текущие расходы",int(report.upkeep+report.support+report.interest),Color("358dc0")],
 		["Разовые решения",int(report.command_spending),Color("8a65ba")],
 		["Займы — не доход",int(report.manual_borrowed+report.borrowed),Color("c48225")]]

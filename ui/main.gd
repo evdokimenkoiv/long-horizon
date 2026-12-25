@@ -33,6 +33,7 @@ var league_index = 0
 var generation_index = 0
 var heir_index = 0
 var lab_index = 0
+var tech_index = 0
 var sea_leader = 2
 var dispute_choice = "split"
 var selected_partner = "harbor"
@@ -1378,6 +1379,7 @@ func plan_line(c: Dictionary) -> String:
 	match c.type:
 		"rebuild": return GameText.message(Simulation.Recovery.ACTION[Simulation.Recovery.KEYS.find(c.key)])
 		"initiative": return GameText.message(Simulation.Ideas.TITLES[Simulation.Ideas.ALL.find(c.key)])+" · "+GameText.message("Поддержать" if c.support else "Отказать")
+		"discover": return GameText.message(Simulation.Discoveries.TITLES[Simulation.Discoveries.KEYS.find(c.choice)])+" · "+GameText.message(Simulation.Discoveries.CHOICES[Simulation.Discoveries.MODES.find(c.mode)])
 		"invite": return GameText.message(Simulation.Science.MOVES[Simulation.Heirs.KEYS.find(c.choice)])
 		"heir": return GameText.message(Simulation.Heirs.title(c))
 		"league_build": return GameText.message(Simulation.Leagues.SITES[Simulation.Leagues.KEYS.find(c.choice)])
@@ -1418,8 +1420,8 @@ func render_plan(v: VBoxContainer) -> void:
 			var order = session.queued[i]
 			v.add_child(label(GameText.format("%d.  %s", [i+1,plan_line(order)]),16,INK,true))
 			if order.type=="outreach": v.add_child(button("Изменить решение",func(): AidPanel.open(self)))
-			if order.type in ["project","community","outreach","islands","joint","initiative","rebuild","contract","league","league_build","heir","invite"] or order.get("action") in ["food_pact","talk","campaign","purchase","ceasefire"]:
-				v.add_child(button("Отменить решение" if order.type in ["outreach","islands","initiative","rebuild","contract","league","league_build","heir","invite"] or order.get("action") in ["talk","campaign","purchase","ceasefire"] else "Снять стройку" if order.type in ["project","community","joint"] else "Отменить договор в плане",func():
+			if order.type in ["project","community","outreach","islands","joint","initiative","rebuild","contract","league","league_build","heir","invite","discover"] or order.get("action") in ["food_pact","talk","campaign","purchase","ceasefire"]:
+				v.add_child(button("Отменить решение" if order.type in ["outreach","islands","initiative","rebuild","contract","league","league_build","heir","invite","discover"] or order.get("action") in ["talk","campaign","purchase","ceasefire"] else "Снять стройку" if order.type in ["project","community","joint"] else "Отменить договор в плане",func():
 					var rest = session.queued.duplicate()
 					rest.erase(order)
 					if order.type=="outreach":
@@ -1685,6 +1687,7 @@ func open_utility(kind: String, remember: bool = true) -> void:
 	if kind == "initiative": titles.initiative = "Идея жителей"
 	if kind == "crossing": titles.crossing = "Два берега"
 	if kind == "joint": titles.joint = "Общие стройки"
+	if kind == "discover": titles.discover = "Открытия"
 	if kind == "science": titles.science = "Научный центр"
 	if kind == "heirs": titles.heirs = "Наследство" if session.state.has("heirs") else "Передача острова"
 	if kind == "generation": titles.generation = "20 лет спустя"
@@ -1775,6 +1778,10 @@ func open_utility(kind: String, remember: bool = true) -> void:
 		return
 	if kind == "joint":
 		preload("res://ui/joint_panel.gd").render(self,v,frame)
+		resize_overlay.call_deferred(future_overlay.get_instance_id())
+		return
+	if kind == "discover":
+		preload("res://ui/discoveries_panel.gd").render(self,v)
 		resize_overlay.call_deferred(future_overlay.get_instance_id())
 		return
 	if kind == "science":
@@ -1990,7 +1997,7 @@ func size_utility_card(card: Control, kind: String) -> void:
 		height = minf(650,size.y-24)
 	if kind == "community": height = minf(760,size.y-24)
 	if kind == "deals": height = minf(610,size.y-24)
-	if kind in ["request","routes","route_detail","chapter","community","outreach","diplomacy","pairs","leagues","generation","heirs","science","voices","bargain","dispute","islands","joint","crossing","initiative","recovery"]:
+	if kind in ["request","routes","route_detail","chapter","community","outreach","diplomacy","pairs","leagues","generation","heirs","science","discover","voices","bargain","dispute","islands","joint","crossing","initiative","recovery"]:
 		var scroll = card.find_child("SheetScroll",true,false)
 		if scroll and scroll.get_child_count():
 			height = minf(size.y-24,card.get_combined_minimum_size().y + scroll.get_child(0).get_combined_minimum_size().y - scroll.get_combined_minimum_size().y)
@@ -2498,7 +2505,7 @@ func render_forecast(v: VBoxContainer) -> void:
 	v.add_child(button("Из чего сложился прогноз?",func(): show_text("Расчёт бюджета",details)))
 
 func budget_lines(r: Dictionary) -> String:
-	return tr("Было в казне: %d\nНалог с зарплат: +%d\nНалог с предприятий: +%d\nУход за постройками и армия: −%d\nПомощь семьям: −%d (выбрано %d)\nПроценты по долгу: −%d (нужно %d с учётом старых счетов)\nСтройки, помощь рынку и события: −%d\nЗаймы из плана: +%d\nАвтозаём: +%d\nВозврат долга: −%d\nОсталось: %d · изменение %+d") % [r.treasury_open, r.income_tax, r.business_levy, r.upkeep, r.support, r.support_limit, r.interest, r.interest_due, r.command_spending, r.manual_borrowed, r.borrowed, r.repaid, r.treasury_close, r.balance]
+	return ((tr("Лицензия +%d") % r.license_income)+"\n" if r.has("license_income") else "")+tr("Было в казне: %d\nНалог с зарплат: +%d\nНалог с предприятий: +%d\nУход за постройками и армия: −%d\nПомощь семьям: −%d (выбрано %d)\nПроценты по долгу: −%d (нужно %d с учётом старых счетов)\nСтройки, помощь рынку и события: −%d\nЗаймы из плана: +%d\nАвтозаём: +%d\nВозврат долга: −%d\nОсталось: %d · изменение %+d") % [r.treasury_open, r.income_tax, r.business_levy, r.upkeep, r.support, r.support_limit, r.interest, r.interest_due, r.command_spending, r.manual_borrowed, r.borrowed, r.repaid, r.treasury_close, r.balance]
 
 func render_budget_report(v: VBoxContainer) -> void:
 	if not session.state.report.is_empty():

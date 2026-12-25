@@ -1196,6 +1196,7 @@ func science():
 	check(g.state.report.map_changes.any(func(x):return x.id=="science:center"),"No center marker")
 	balance(g,before)
 	check(GameSession.from_transfer(g.transfer_code())!=null,"Lost science center")
+	discoveries(g)
 	var forged = g.state.duplicate(true)
 	forged.heirs.welcome[0]=1
 	check(not GameSession.valid_state(forged),"Forged invitation accepted")
@@ -1208,6 +1209,49 @@ func science():
 	check(empty.food==0,"Harvest without output")
 	war.security.war = false
 	check(S.teach(war).center,"Exchange failed to resume")
+
+func discoveries(start):
+	var D = Simulation.Discoveries
+	var poor = start.state.duplicate(true)
+	poor.neighbours.academy.cash = 31
+	var cmd = {"type":"discover","choice":"solar","mode":"license"}
+	check(D.plan(poor,cmd)!="","Buyer needs a reserve")
+	poor.security.war = true
+	check(D.plan(poor,{"choice":"solar","mode":"gift"})!="","Technology crossed a blockade")
+	poor.security.war = false
+	poor.security.ties = {"academy":98,"harbor":98}
+	check(D.plan(poor,{"choice":"solar","mode":"gift"})=="" and poor.security.ties.academy==100,"Trust cap")
+	for i in 3:
+		for mode in D.MODES:
+			var g = GameSession.from_transfer(start.transfer_code())
+			quiet(g)
+			var before = g.state.duplicate(true)
+			var order = {"type":"discover","choice":D.KEYS[i],"mode":mode}
+			check(g.queue_command(order)=="","Technology rejected")
+			check(GameSession.from_transfer(g.transfer_code())!=null,"Plan did not transfer")
+			var preview = g.preview()
+			var price = 8 if mode=="license" else 0
+			check(D.partner(before,i).cash-D.partner(preview,i).cash==price and preview.treasury-before.treasury==price,"Licence payment mismatch")
+			check(D.H.trust(preview,i)-D.H.trust(before,i)==(8 if mode=="gift" else 0),"Wrong gift")
+			check(g.queue_command({"type":"discover","choice":D.KEYS[(i+1)%3],"mode":"keep"})!="","Two launches")
+			var f = g.forecast().planned
+			check(g.advance()=="" and g.state.heirs==f.heirs and g.state.stocks==f.stocks,"Inaccurate discovery forecast")
+			var r = g.state.report
+			check(r.get("license_income",0)==price and r.balance==r.taxes+price+r.borrowed-r.command_spending-r.interest-r.upkeep-r.support,"Unexpected treasury")
+			check(r.produced.energy==r.used.energy+g.state.stocks.energy,"Energy disappeared")
+			balance(g,before)
+			check(g.queue_command(order)!="","Repeated license")
+			var d = D.record(g.state,i)
+			check(d.total==d.last and (i!=1 or d.last==D.capacity(i,mode)),"Output mismatch")
+			var broken = g.state.duplicate(true)
+			D.record(broken,i).total+=1
+			check(not GameSession.valid_state(broken),"Forged discovery")
+			check(GameSession.from_transfer(g.transfer_code())!=null,"Lost discovery")
+			quiet(g)
+			check(g.advance()=="" and not g.state.report.has("license_income"),"Repeated licence income")
+			check(D.record(g.state,i).total==d.last+D.record(g.state,i).last,"Incorrect running total")
+			D.run_plants(g.state,0)
+			if i!=1: check(D.record(g.state,i).last==0,"Unpowered equipment")
 
 func _initialize():
 	science()

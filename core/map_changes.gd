@@ -61,6 +61,10 @@ static func decision(c: Dictionary, before: Dictionary, after: Dictionary) -> Di
 			var i = Simulation.Ideas.ALL.find(c.key)
 			var note = Simulation.Ideas.BENEFIT[i] if c.support else Simulation.Ideas.LOCAL[i]
 			return cue(id+":"+c.key,i%3,"family",["food","school","port"][i%3],Simulation.Ideas.TITLES[i],note,1 if c.support else 0,"out" if c.support else "stop")
+		"discover":
+			var rules = Simulation.Discoveries
+			var tech = rules.KEYS.find(c.choice)
+			return cue(id+":"+c.choice,tech,"school",["food","energy","services"][tech],rules.TITLES[tech],rules.CHOICES[rules.MODES.find(c.mode)],1,"out" if c.mode!="keep" else "pulse")
 		"invite":
 			var researcher = Simulation.Heirs.KEYS.find(c.choice)
 			return cue(id+":"+c.choice,researcher,"port","school",Simulation.Science.MOVES[researcher],"Занятия начнутся на следующем ходу.",1,"in")

@@ -8892,3 +8892,156 @@ msgstr "Invite for free"
 
 msgid "За ход · еда +%d, материалы +%d, услуги +%d"
 msgstr "This turn · food +%d, materials +%d, services +%d"
+
+msgid "Умные теплицы"
+msgstr "Smart greenhouses"
+
+msgid "Солнечные станции"
+msgstr "Solar plants"
+
+msgid "Электропаромы"
+msgstr "Electric ferries"
+
+msgid "Оставить себе"
+msgstr "Keep it"
+
+msgid "Продать лицензию"
+msgstr "Sell a licence"
+
+msgid "Поделиться"
+msgstr "Share for free"
+
+msgid "Нужны две работающие школы."
+msgstr "Two active schools needed."
+
+msgid "Судьба открытия уже решена."
+msgstr "Already deployed."
+
+msgid "За ход можно внедрить одно открытие."
+msgstr "Deploy one discovery per turn."
+
+msgid "После покупки соседу нужно оставить 24 монеты."
+msgstr "The buyer needs 24 coins left after payment."
+
+msgid "Теплицы"
+msgstr "Farms"
+
+msgid "Солнце"
+msgstr "Solar"
+
+msgid "Паромы"
+msgstr "Ferries"
+
+msgid "Еда +%d"
+msgstr "Food +%d"
+
+msgid "Энергия +%d"
+msgstr "Power +%d"
+
+msgid "Услуги +%d"
+msgstr "Services +%d"
+
+msgid "Урожай +3"
+msgstr "Harvest +3"
+
+msgid "Экономия +2"
+msgstr "Savings +2"
+
+msgid "Открытия"
+msgstr "Discoveries"
+
+msgid "Новое открытие!"
+msgstr "New discovery!"
+
+msgid "Пусть обе школы проведут хотя бы по одному занятию."
+msgstr "Both schools need to teach at least one class."
+
+msgid "За этот ход"
+msgstr "This turn"
+
+msgid "Всего"
+msgstr "Total"
+
+msgid "Нужна 1 свободная энергия. Проверь станции."
+msgstr "Needs 1 spare power. Check your plants."
+
+msgid "Казна получила 8 монет один раз."
+msgstr "The treasury received 8 coins once."
+
+msgid "Доверие при передаче · %d → %d"
+msgstr "Trust on handover · %d → %d"
+
+msgid "Оборудование осталось у нас."
+msgstr "All equipment stayed with us."
+
+msgid "За лицензию заплатили 8 монет."
+msgstr "The licence cost 8 coins."
+
+msgid "Партнёр · %s"
+msgstr "Partner · %s"
+
+msgid "При продаже или подарке половина оборудования уедет соседу."
+msgstr "Selling or sharing sends half the equipment to your neighbour."
+
+msgid "Без изменений"
+msgstr "No change"
+
+msgid "Казна +8"
+msgstr "Treasury +8"
+
+msgid "Платёж −8"
+msgstr "Payment −8"
+
+msgid "Доверие +%d"
+msgstr "Trust +%d"
+
+msgid "Нам"
+msgstr "Us"
+
+msgid "Соседу"
+msgstr "Them"
+
+msgid "Прогноз, если переждать событие."
+msgstr "Forecast assumes waiting out the event."
+
+msgid "Выпуск за ближайший ход. Платёж и доверие меняются один раз."
+msgstr "Output for the coming turn. Payment and trust change once."
+
+msgid "Нажми на вариант, чтобы добавить в план. После хода выбор окончательный."
+msgstr "Tap to add to your plan. The decision is final after this turn."
+
+msgid "Наука и открытия"
+msgstr "Science & discoveries"
+
+msgid "Лицензия +%d"
+msgstr "Licence +%d"
+
+msgid ", лицензия +%d"
+msgstr ", licence +%d"
+
+msgid "Налоги и лицензия"
+msgstr "Taxes and licence"
+
+msgid "Итог открытия"
+msgstr "Discovery results"
+
+msgid " из %d"
+msgstr " of %d"
+
+msgid "Расход · 1 энергия за ход"
+msgstr "Uses 1 power per turn"
+
+msgid "Дополнительный урожай за всё время · +%d"
+msgstr "Total extra harvest · +%d"
+
+msgid "Итог для соседа · %+d монет"
+msgstr "Net for neighbour · %+d coins"
+
+msgid "Всё дома при той же загрузке · %d вместо %d"
+msgstr "Keeping it all at the same utilisation · %d instead of %d"
+
+msgid "Теплицы получают энергию раньше парома."
+msgstr "Greenhouses get power before ferries."
+
+msgid "Сосед сэкономит 2 монеты за ход. С учётом цены лицензии к финалу · %+d"
+msgstr "The neighbour saves 2 coins per turn. Net after the licence by the end · %+d"
