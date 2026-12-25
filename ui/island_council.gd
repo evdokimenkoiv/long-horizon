@@ -64,6 +64,7 @@ static func entry(game,v):
 			if job.has("funded") and job.funded+1==s.turn and s.report.get("league_cargo",{}).has(Simulation.Leagues.GOODS[k]):
 				title = "Первый большой рейс!"
 				break
+	if not urgent and not s.security.war and s.report.has("miracle"): title = "Экономическое чудо"
 	var b = game.button(GameText.message(title)+"  ›",func():
 		game.sea_leader = leader
 		game.open_utility("islands"))
@@ -87,6 +88,7 @@ static func render(game,v,frame):
 	chart.name = "SeaChart"
 	v.add_child(chart)
 	chart.setup(game,x,i)
+	preload("res://ui/generation_panel.gd").entry(game,v)
 	preload("res://ui/league_panel.gd").entry(game,v)
 	preload("res://ui/port_relations.gd").entry(game,v,x,false)
 	preload("res://ui/crossing_panel.gd").entry(game,v)

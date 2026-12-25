@@ -86,6 +86,7 @@ static func render(game, v: Node) -> void:
 		var b = game.button(["Было","Стало","Будущее"][i],func(): game.album_page = index; game.show_epilogue(),game.album_page == i)
 		b.name = "Album_"+str(i); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tabs.add_child(b)
+	if game.album_page!=0: preload("res://ui/generation_panel.gd").entry(game,controls)
 	var picture: Dictionary = s
 	if game.album_page == 0:
 		picture = game.session.journal.get("start",s)

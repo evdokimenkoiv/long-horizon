@@ -8355,3 +8355,147 @@ msgstr "Per trip · before → after"
 
 msgid "За рейс · было → стало"
 msgstr "Per trip · before → now"
+
+msgid "Ася"
+msgstr "Asya"
+
+msgid "Тим"
+msgstr "Tim"
+
+msgid "Ян"
+msgstr "Yan"
+
+msgid "Пекарь"
+msgstr "Baker"
+
+msgid "Инженер мостов"
+msgstr "Bridge engineer"
+
+msgid "Капитан парома"
+msgstr "Ferry captain"
+
+msgid "Мастер-пекарь"
+msgstr "Master baker"
+
+msgid "Инженер-наставник"
+msgstr "Engineering mentor"
+
+msgid "Капитан лайнера"
+msgstr "Cruise captain"
+
+msgid "Ася сможет открыть пекарню."
+msgstr "Asya could open a bakery."
+
+msgid "Тим сможет учить инженеров."
+msgstr "Tim could teach engineers."
+
+msgid "Ян сможет стать капитаном."
+msgstr "Yan could captain a ship."
+
+msgid "Пеку пироги из маминых яблок для соседей."
+msgstr "I bake pies for neighbours with Mum’s apples."
+
+msgid "Чиню мост у школы. Теперь дети идут пешком."
+msgstr "I fix the school bridge so children can walk to class."
+
+msgid "Вожу семьи с острова на остров."
+msgstr "I ferry families between islands."
+
+msgid "Зерно из общего амбара идёт в пекарни четырёх островов."
+msgstr "I supply bakeries on four islands from our shared granary."
+
+msgid "Учу инженеров строить мосты между посёлками."
+msgstr "I teach engineers to connect villages with bridges."
+
+msgid "Вожу гостей в торговый порт. На причале снова флажки!"
+msgstr "I bring visitors to the trading port. The flags are back!"
+
+msgid "Учу пекарей четырёх островов печь яблочный пирог."
+msgstr "I teach bakers from four islands to make apple pie."
+
+msgid "На мастер-классах учу ребят собирать мосты."
+msgstr "I run bridge-building classes for kids."
+
+msgid "Вожу семьи по новому маршруту между четырьмя островами."
+msgstr "My new route takes families around all four islands."
+
+msgid "По дороге привезли урожай. Всем хватило еды."
+msgstr "Your road brought the harvest. Everyone had enough."
+
+msgid "Выпускники колледжа открыли кружок."
+msgstr "College graduates started a builders’ club."
+
+msgid "На ярмарку приплыл паром с гостями."
+msgstr "The ferry brought guests to the fair."
+
+msgid "Нужна дорога и вдоволь еды на рынке."
+msgstr "We need a road and enough food at the market."
+
+msgid "Нужны колледж в городе и его выпускники."
+msgstr "We need a city college and its graduates."
+
+msgid "Нужен паром с гостями и услуги для жителей."
+msgstr "We need ferry guests and services for residents."
+
+msgid "Вернусь, когда снова пойдут рейсы."
+msgstr "I’ll come home when shipping resumes."
+
+msgid "Детство"
+msgstr "Childhood"
+
+msgid "Экономическое чудо"
+msgstr "Economic miracle"
+
+msgid "Кем станут дети?"
+msgstr "Who will they become?"
+
+msgid "20 лет спустя"
+msgstr "20 years later"
+
+msgid "Я вернулась домой!"
+msgstr "I came home!"
+
+msgid "Я вернулся домой!"
+msgstr "I came home!"
+
+msgid "Пока работаю вдали от дома."
+msgstr "For now, I work far from home."
+
+msgid "Следующий шаг"
+msgstr "Next step"
+
+msgid "Это возможное будущее. Партия не изменится."
+msgstr "One possible future. Your game stays unchanged."
+
+msgid "В этом ходу фирмам +%d, каждому соседу +%d"
+msgstr "This turn · firms +%d, each neighbour +%d"
+
+msgid "Как открыть экономическое чудо?"
+msgstr "How do we unlock the miracle?"
+
+msgid "Получи большие грузы от двух союзов за один ход."
+msgstr "Get bigger shipments from two leagues in one turn."
+
+msgid "Амбар дал муку для моей первой пекарни."
+msgstr "The granary supplied flour for my first bakery."
+
+msgid "В школе инженеров я научился строить мосты."
+msgstr "Engineering school taught me to build bridges."
+
+msgid "В торговом порту я впервые встал за штурвал."
+msgstr "I first took the helm at the trading port."
+
+msgid "Фестиваль четырёх островов"
+msgstr "Four Islands Festival"
+
+msgid "Морской университет"
+msgstr "Maritime university"
+
+msgid "Тур по островам"
+msgstr "Island tour"
+
+msgid "Выставка изобретений"
+msgstr "Invention expo"
+
+msgid "За ход"
+msgstr "This turn"

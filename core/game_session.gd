@@ -343,6 +343,12 @@ static func valid_state(s) -> bool:
 			for good in Catalog.GOODS:
 				if not s.report[key].get(good) is int:
 					return false
+		if s.report.has("miracle"):
+			var shipment = s.report.get("league_cargo")
+			if not shipment is Dictionary or not s.report.miracle is int or s.report.miracle not in [2,3]: return false
+			for amount in shipment.values():
+				if not amount is int: return false
+			if Simulation.Leagues.festival(shipment).size()!=s.report.miracle: return false
 		if s.report.has("league_cargo"):
 			var cargo = s.report.league_cargo
 			if not cargo is Dictionary or not cargo or not s.has("sea"): return false

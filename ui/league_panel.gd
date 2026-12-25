@@ -47,6 +47,7 @@ static func project(game,v,frame,i,s,job):
 	if paused: text = "Ждём мира и дружбы основателей."
 	row.add_child(game.label(GameText.message(author)+" · "+GameText.message(text),16,game.INK,true))
 	if not done:
+		tile.add_child(game.label(IslandPeople.OPPORTUNITY[i],15,game.GREEN,true))
 		tile.add_child(game.label("Соседи вложат по 1 монете из этого рейса. Прибавка со следующего.",15,game.INK,true))
 	elif delivered:
 		tile.add_child(game.label(GameText.message(PRODUCTS[i])+" +"+str(cargo)+" · "+GameText.message("Груз на складе"),16,game.GREEN,true))

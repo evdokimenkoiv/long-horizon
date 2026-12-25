@@ -16,6 +16,14 @@ const BONUS = [2,1,2]
 # Additional wages from bigger orders, indexed by harbour, academy, grain island.
 const WAGES = [[1,1,2],[1,2,1],[2,1,1]]
 
+# A buyer from outside the archipelago pays only for routes that actually
+# delivered together. The same calculation runs in the neighbour forecast.
+static func festival(cargo):
+	var routes = []
+	for i in 3:
+		if cargo.get(GOODS[i],0)>CARGO[i]: routes.append(i)
+	return routes if routes.size()>=2 else []
+
 static func proposed(job):
 	return job.get("runs",0)>=2 and not job.has("funded")
 
@@ -101,6 +109,9 @@ static func settle(x,rows,turn,peaceful):
 					partners[who].cash += pay
 				cargo[GOODS[i]] = shipment(i,job,turn+1)
 		job.active = not dispute and ties>=(50 if job.active else 60)
+	var fair = festival(cargo)
+	if fair:
+		for partner in partners: partner.cash += fair.size()
 	return cargo
 
 static func valid(x,turn):

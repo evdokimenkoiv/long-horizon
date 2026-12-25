@@ -215,12 +215,15 @@ static func people(game, v: Node) -> void:
 	if phase >= 0:
 		var family = HBoxContainer.new()
 		v.add_child(family)
-		var portrait = preload("res://ui/island_finale.gd").Portrait.new()
-		portrait.phase = phase
-		portrait.who = who
-		portrait.custom_minimum_size = Vector2(62,60)
-		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		family.add_child(portrait)
+		if phase==2:
+			family.add_child(preload("res://ui/generation_panel.gd").picture(who,false,60))
+		else:
+			var portrait = preload("res://ui/island_finale.gd").Portrait.new()
+			portrait.phase = phase
+			portrait.who = who
+			portrait.custom_minimum_size = Vector2(62,60)
+			portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			family.add_child(portrait)
 		family.add_child(game.label(IslandPeople.LATER[who] if phase == 2 and IslandPeople.achieved(s,who) > 0 else IslandPeople.FAMILY[who][phase],16,game.INK,true))
 	var turn = ResidentRequests.memory(s,who)
 	if turn >= 0:

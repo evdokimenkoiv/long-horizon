@@ -132,3 +132,37 @@ static func valid_dreams(s: Dictionary) -> bool:
 		if who == 1 and s.get("graduates",0) < 1: return false
 		if who == 2 and stamps[key] <= s.prosperity_turn: return false
 	return true
+
+# Careers are a possible future, never an age change in the current quarter.
+# A childhood achievement and an apprenticeship are independent paths home.
+const CHILDREN = ["Ася","Тим","Ян"]
+const CAREERS = ["Пекарь","Инженер мостов","Капитан парома"]
+const SPECIALISTS = ["Мастер-пекарь","Инженер-наставник","Капитан лайнера"]
+const TRAINING = ["Амбар дал муку для моей первой пекарни.","В школе инженеров я научился строить мосты.","В торговом порту я впервые встал за штурвал."]
+const OPPORTUNITY = ["Ася сможет открыть пекарню.","Тим сможет учить инженеров.","Ян сможет стать капитаном."]
+const LOCAL_WORK = ["Пеку пироги из маминых яблок для соседей.","Чиню мост у школы. Теперь дети идут пешком.","Вожу семьи с острова на остров."]
+const REGIONAL_WORK = ["Зерно из общего амбара идёт в пекарни четырёх островов.","Учу инженеров строить мосты между посёлками.","Вожу гостей в торговый порт. На причале снова флажки!"]
+const TOGETHER = ["Учу пекарей четырёх островов печь яблочный пирог.","На мастер-классах учу ребят собирать мосты.","Вожу семьи по новому маршруту между четырьмя островами."]
+const FIRST_STEP = ["По дороге привезли урожай. Всем хватило еды.","Выпускники колледжа открыли кружок.","На ярмарку приплыл паром с гостями."]
+const MISSING = ["Нужна дорога и вдоволь еды на рынке.","Нужны колледж в городе и его выпускники.","Нужен паром с гостями и услуги для жителей."]
+
+static func career(s,who):
+	var job = Simulation.Leagues.find(s.get("sea",{}),who)
+	var built = job.get("funded",0)
+	var dream = achieved(s,who)
+	var trained = dream>0 or built>0
+	var route = built>0 and job.active and not s.security.war
+	var shared = route and s.report.has("miracle") and who in Simulation.Leagues.festival(s.report.league_cargo)
+	var status = "away"
+	if trained:
+		if shared: status = "together"
+		elif route: status = "regional"
+		elif dream>0: status = "local"
+		else: status = "waiting"
+	var work = MISSING[who]
+	match status:
+		"together": work = TOGETHER[who]
+		"regional": work = REGIONAL_WORK[who]
+		"local": work = LOCAL_WORK[who]
+		"waiting": work = "Вернусь, когда снова пойдут рейсы."
+	return {"role":SPECIALISTS[who] if route else CAREERS[who],"dream":dream,"built":built,"status":status,"work":work,"trained":trained}

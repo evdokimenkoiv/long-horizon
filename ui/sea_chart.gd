@@ -35,6 +35,7 @@ func setup(game,x,index):
 		targets.append(b)
 		add_child(b)
 	var s = game.session.state
+	for n in 3: wages[n] = s.report.get("miracle",0)
 	var y = 182
 	for k in 3:
 		var job = Simulation.Leagues.find(x,k)

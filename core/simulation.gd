@@ -604,6 +604,8 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	var contract_receipt = NeighbourDeals.settle(s,exports)
 	var academy_receipt = NeighbourDeals.settle(s,exports,"academy")
 	var league_cargo = Neighbours.finish(s,shipment,relief,contract_receipt)
+	var festival = Leagues.festival(league_cargo)
+	if festival: move_money(s,"external","firms",2*festival.size(),"archipelago_festival")
 	Outreach.remember(s,shipment,food_sold,food_need)
 	var material_price = (5 if s.security.relations >= 80 and not s.security.war else 4) + phase
 	if "buyers" in s.get("damage",[]): material_price -= 1
@@ -761,6 +763,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	s.history.append(metrics(s))
 	s.report.map_conditions = applied_shocks
 	if league_cargo: s.report.league_cargo = league_cargo
+	if festival: s.report.miracle = festival.size()
 	if bridge_food: s.report.bridge_food = bridge_food
 	s.report.map_changes = MapChanges.build(source,s,map_decisions,applied_shocks,security_events)
 	s.report.map_changes.append_array(idea_cues)

@@ -1005,7 +1005,75 @@ func league_projects():
 		x.leagues[rules.KEYS[i]].runs = 1
 		check(not rules.valid(x,s.turn+3),"Built without experience")
 
+static func festival_world():
+	var g = opening(1,2)
+	quiet(g)
+	g.queue_command({"type":"project","region":1,"project":"school"})
+	while g.state.turn<16:
+		quiet(g)
+		if g.state.turn==6: preload("res://core/fair_routes.gd").apply(g,"families")
+		if g.state.has("sea"):
+			if g.state.sea.dispute: g.queue_command({"type":"islands","choice":"split"})
+			for i in 3:
+				var s = g.preview()
+				var key = Simulation.Leagues.KEYS[i]
+				if Simulation.Leagues.invited(s,i): g.queue_command({"type":"league","choice":key})
+				if Simulation.Leagues.offered(s,Simulation.Leagues.find(s.sea,i)):
+					g.queue_command({"type":"league_build","choice":key})
+		if g.advance()!="": return null
+	return g
+
+func generation():
+	var g = festival_world()
+	check(g!=null and g.state.report.get("miracle")==3,"Missing archipelago festival")
+	var copy = g.state.duplicate(true)
+	var payments = copy.report.ledger.filter(func(e): return e.reason=="archipelago_festival")
+	check(payments.size()==1 and payments[0].from=="external" and payments[0].to=="firms" and payments[0].amount==6,"Wrong gross festival revenue")
+	for routes in [2,3]:
+		var town = copy.duplicate(true)
+		if routes==2: town.sea.leagues.erase("shipyard")
+		var partners = Simulation.Joint.partners(town)
+		var coins = partners.map(func(p): return p.cash)
+		Simulation.Leagues.settle(town.sea,town.neighbours,town.turn,true)
+		for who in 3:
+			var income = routes
+			for i in routes:
+				income += int(who in Simulation.Leagues.PAIRS[i])+Simulation.Leagues.EXTRA[i][who]+Simulation.Leagues.WAGES[i][who]
+			check(partners[who].cash-coins[who]==income,"Partner bonus absent or counted twice")
+	for i in 3:
+		var result = IslandPeople.career(g.state,i)
+		check(result.status=="together" and result.built>0,"No homecoming")
+	check(g.state==copy and GameSession.from_transfer(g.transfer_code())!=null,"Future changed the save")
+	check(Simulation.Leagues.festival({"food":5,"equipment":1}).is_empty(),"Ordinary shipment counted")
+	check(Simulation.Leagues.festival({"food":5,"materials":5})==[0,2],"Two routes missing")
+	var without = copy.duplicate(true)
+	without.sea.leagues.grain.erase("funded")
+	without.sea.leagues.tools.erase("funded")
+	without.sea.leagues.shipyard.erase("funded")
+	without.report.erase("miracle")
+	check(IslandPeople.career(without,1).status=="local" and IslandPeople.career(without,0).status=="away","Dream and training paths mixed")
+	var previous = copy.duplicate(true)
+	previous.report.erase("miracle")
+	check(GameSession.valid_state(previous) and IslandPeople.career(previous,0).status=="regional","Assumed 0.75 festival")
+	for skip in 3:
+		var state = copy.duplicate(true)
+		var routes = state.report.league_cargo
+		routes.erase(Simulation.Leagues.GOODS[skip])
+		var names = ["Морской университет","Тур по островам","Выставка изобретений"]
+		check(preload("res://ui/generation_panel.gd").festival_name(state)==names[skip],"Festival crossed routes")
+	var cold = copy.duplicate(true)
+	cold.security.war = true
+	check(IslandPeople.career(cold,0).status=="waiting","War did not interrupt shipping")
+	var poor = copy.duplicate(true)
+	poor.report.miracle = 2
+	check(not GameSession.valid_state(poor),"Impossible festival payout")
+	quiet(g)
+	var forecast = g.forecast().planned
+	check(g.advance()=="" and g.state.neighbours==forecast.neighbours and g.state.firms==forecast.firms,"Festival forecast mismatch")
+	balance(g,copy)
+
 func _initialize():
+	generation()
 	league_projects()
 	leagues()
 	port_ties()
