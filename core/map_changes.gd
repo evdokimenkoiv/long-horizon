@@ -61,6 +61,8 @@ static func decision(c: Dictionary, before: Dictionary, after: Dictionary) -> Di
 			var i = Simulation.Ideas.ALL.find(c.key)
 			var note = Simulation.Ideas.BENEFIT[i] if c.support else Simulation.Ideas.LOCAL[i]
 			return cue(id+":"+c.key,i%3,"family",["food","school","port"][i%3],Simulation.Ideas.TITLES[i],note,1 if c.support else 0,"out" if c.support else "stop")
+		"league":
+			return cue(id+":"+c.choice,2,"money","port",Simulation.Leagues.NAMES[Simulation.Leagues.KEYS.find(c.choice)],"Мы вступили в союз.",1)
 		"joint":
 			var item = Simulation.Joint.ITEMS[c.choice]
 			return cue(id+":"+c.choice,2,"money",item.icon,item.title,"Все четыре острова внесли свою долю.",1)

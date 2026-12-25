@@ -882,7 +882,61 @@ func port_ties():
 	Simulation.Sea.sail(poor,rows,42,13)
 	check(ties.score(poor,0)>=40 and ties.record(poor,0).why=="pause","No reconciliation")
 
+func leagues():
+	var rules = Simulation.Leagues
+	var auto = opening(41,11)
+	check(rules.find(auto.state.sea,2).get("active",false),"Ports failed to start their own shipyard")
+	var g = opening(42,11)
+	quiet(g)
+	g.queue_command({"type":"islands","choice":"split"})
+	g.advance()
+	check(rules.invited(g.state,0) and not rules.invited(g.state,1),"Different votes expected")
+	var no = {"type":"league","choice":"tools"}
+	var yes = {"type":"league","choice":"grain"}
+	check(g.queue_command(no)!="","Joined without invitation")
+	quiet(g)
+	var control = GameSession.from_transfer(g.transfer_code())
+	check(g.queue_command(yes)=="" and g.queue_command(yes)!="","Repeated fee")
+	check(g.queue_command({"type":"security","action":"campaign","partner":"harbor"})!="","War while joining")
+	var forecast = g.forecast().planned
+	var saved = GameSession.from_transfer(g.transfer_code())
+	check(saved!=null and saved.preview()==g.preview(),"Lost queued membership")
+	var before = g.state.duplicate(true)
+	check(control.advance()=="" and g.advance()=="","Settlement failed")
+	balance(g,before)
+	check(g.state.sea==forecast.sea and g.state.stocks==forecast.stocks,"Wrong league forecast")
+	check(g.state.report.command_spending==12 and g.state.stocks.food==control.state.stocks.food+3,"Wrong fee or reward")
+	var members = Simulation.Joint.partners(g.state)
+	var others = Simulation.Joint.partners(control.state)
+	for i in 3:
+		check(members[i].cash-others[i].cash==rules.EXTRA[0][i],"Island payout mismatch")
+	check(GameSession.from_transfer(g.transfer_code())!=null,"Lost active membership")
+	var bad = g.state.duplicate(true)
+	bad.sea.leagues.grain.joined = bad.turn+1
+	check(not GameSession.valid_state(bad),"Future membership accepted")
+	var x = g.state.sea.duplicate(true)
+	var rows = g.state.neighbours.duplicate(true)
+	var cash = x.cash
+	check(rules.settle(x,rows,13,false).is_empty() and x.cash==cash+2,"War must only suspend our business")
+	x.ties[0] = 45
+	rules.settle(x,rows,14,false)
+	check(rules.settle(x,rows,15,true).is_empty(),"Cold route traded")
+	x.ties[0] = 60
+	rules.settle(x,rows,16,true)
+	check(rules.settle(x,rows,17,true).get("food")==3,"Failed to resume")
+	for i in [1,2]:
+		var country = g.state.duplicate(true)
+		country.regions[1].built.school = 1
+		country.sea.peace = 70
+		country.sea.dispute = 0
+		rules.settle(country.sea,country.neighbours,13,true)
+		country.turn = 14
+		check(rules.plan(country,{"choice":rules.KEYS[i]})=="","Qualified applicant blocked")
+		var goods = rules.settle(country.sea,country.neighbours,14,true)
+		check(goods.get(rules.GOODS[i])==rules.CARGO[i],"Wrong product")
+
 func _initialize():
+	leagues()
 	port_ties()
 	characters()
 	enterprise_life()

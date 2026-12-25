@@ -6,6 +6,7 @@ const Ideas = preload("res://core/initiatives.gd")
 const Crossing = preload("res://core/crossing.gd")
 const Joint = preload("res://core/joint_projects.gd")
 const Characters = preload("res://core/characters.gd")
+const Leagues = preload("res://core/leagues.gd")
 const Sea = preload("res://core/archipelago.gd")
 const Neighbours = preload("res://core/neighbour_economy.gd")
 const Outreach = preload("res://core/outreach.gd")
@@ -128,6 +129,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 	match c.get("type", ""):
 		"rebuild": return Recovery.plan(s,c.get("key"))
 		"initiative": return Ideas.plan(s,c)
+		"league": return Leagues.plan(s,c)
 		"joint": return Joint.plan(s,c)
 		"islands": return Sea.plan(s,c)
 		"outreach": return Outreach.plan(s,c)
@@ -239,7 +241,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 				s.debt -= c.amount
 				move_money(s, "treasury", "external", c.amount, "repayment")
 		"security":
-			if c.get("action") == "campaign" and (s.has("_rebuilt") or Ideas.pending(s) or Community.planned(s) or s.has("_outreach") or s.has("_sea_order") or 2 in s.get("joint",{}).values()): return "Сначала нужен мир."
+			if c.get("action") == "campaign" and (Leagues.pending(s) or s.has("_rebuilt") or Ideas.pending(s) or Community.planned(s) or s.has("_outreach") or s.has("_sea_order") or 2 in s.get("joint",{}).values()): return "Сначала нужен мир."
 			var error = Security.validate(s,c.get("action"),c.get("partner",""))
 			if not error.is_empty(): return error
 			var d = Security.ACTIONS[c.action]
@@ -600,7 +602,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		move_money(s,"external","firms",visitors*fare,"fair_visitors")
 	var contract_receipt = NeighbourDeals.settle(s,exports)
 	var academy_receipt = NeighbourDeals.settle(s,exports,"academy")
-	Neighbours.finish(s,shipment,relief,contract_receipt)
+	var league_cargo = Neighbours.finish(s,shipment,relief,contract_receipt)
 	Outreach.remember(s,shipment,food_sold,food_need)
 	var material_price = (5 if s.security.relations >= 80 and not s.security.war else 4) + phase
 	if "buyers" in s.get("damage",[]): material_price -= 1
@@ -609,6 +611,9 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		s.stocks.materials -= material_sale
 		exports.materials += material_sale
 		move_money(s, "external", "firms", material_sale * material_price, "material_export")
+	for good in league_cargo:
+		s.stocks[good] += league_cargo[good]
+		imports[good] += league_cargo[good]
 	var material_revenue = 0
 	for entry in s._ledger:
 		if entry.reason in ["material_export","contract:materials"]: material_revenue += entry.amount
@@ -683,7 +688,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	for c in commands:
 		match c.type:
 			"tax": news.append("Налог %d%%: из зарплат в казну поступило %d монет." % [s.tax,income_tax])
-			"trade": news.append("Предприятия купили %d топлива и %d еды, продали %d материалов. Выручка %d — у предприятий." % [imports.fuel,imports.food-parcels-bridge_food,exports.materials,material_revenue])
+			"trade": news.append("Предприятия купили %d топлива и %d еды, продали %d материалов. Выручка %d — у предприятий." % [imports.fuel,imports.food-parcels-bridge_food-league_cargo.get("food",0),exports.materials,material_revenue])
 			"support": news.append("Жителям перевели %d из запланированных %d монет на покупки." % [support,promised])
 			"borrow","repay": news.append("Долг %d → %d. За квартал уплачено процентов: %d." % [source.debt,s.debt,interest_paid])
 			"auto_credit": news.append("Аварийный заём %s. Автоматически занято: %d." % ["включён" if s.auto_credit else "выключен",borrowed])
@@ -754,6 +759,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	Crossing.update(source,s,commands)
 	s.history.append(metrics(s))
 	s.report.map_conditions = applied_shocks
+	if league_cargo: s.report.league_cargo = league_cargo
 	if bridge_food: s.report.bridge_food = bridge_food
 	s.report.map_changes = MapChanges.build(source,s,map_decisions,applied_shocks,security_events)
 	s.report.map_changes.append_array(idea_cues)

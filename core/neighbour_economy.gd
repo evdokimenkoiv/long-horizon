@@ -67,6 +67,7 @@ static func outlook(s: Dictionary,id: String) -> Dictionary:
 				var extra = Simulation.Ideas.portions(s,n) if key=="harbor" else 0
 				projected[key] = tick(s.seed,key,s.turn+n,projected[key],shipments[key],0,0,0,extra)
 			Simulation.Ideas.neighbour_income(s,projected,n)
+			Simulation.Leagues.settle(sea,projected,s.turn+n,not s.security.war)
 			if s.has("joint") and not s.security.war:
 				Simulation.Joint.pay_partners(s.joint,[projected.harbor,projected.academy,sea],n)
 			e = projected[id]
@@ -105,6 +106,7 @@ static func finish(s: Dictionary, shipment: Dictionary, relief: Dictionary, cont
 			shipment.neighbour_need = row.need
 	Simulation.Ideas.neighbour_income(s,result)
 	s.neighbours = result
+	return Simulation.Leagues.settle(s.sea,result,s.turn,not s.security.war) if s.has("sea") else {}
 
 static func valid(s: Dictionary) -> bool:
 	if not s.has("neighbours"): return true

@@ -8151,3 +8151,123 @@ msgstr "Rada’s coins %d → %d"
 
 msgid "Торгуют"
 msgstr "Trade"
+
+msgid "Зерновой путь"
+msgstr "Grain route"
+
+msgid "Агромастерская"
+msgstr "Farm workshop"
+
+msgid "Верфь"
+msgstr "Shipyard"
+
+msgid "Зерно"
+msgstr "Grain"
+
+msgid "Выполни мой заказ целиком."
+msgstr "Fill my next order in full."
+
+msgid "Открой колледж или доставь мне станки."
+msgstr "Open a college or send me tools."
+
+msgid "Помоги соседу едой. Нужно 60 доверия."
+msgstr "Share food. I need 60 trust."
+
+msgid "Нет такого союза."
+msgstr "Unknown league."
+
+msgid "Пока нет приглашения."
+msgstr "No invitation yet."
+
+msgid "Партия закончилась."
+msgstr "Game over."
+
+msgid "Союзы островов"
+msgstr "Island leagues"
+
+msgid "Приглашение в союз"
+msgstr "League invitation"
+
+msgid "Ждём согласия"
+msgstr "Waiting for votes"
+
+msgid "Рейсы на паузе"
+msgstr "Trips paused"
+
+msgid "Ещё не создали"
+msgstr "Not formed yet"
+
+msgid "Без нас до мира"
+msgstr "Without us until peace"
+
+msgid "Мы в союзе"
+msgstr "We joined"
+
+msgid "Нас зовут!"
+msgstr "Invited!"
+
+msgid "Дружба"
+msgstr "Friendship"
+
+msgid "Порты спорят за корабль."
+msgstr "The ports want the same ship."
+
+msgid "Для рейсов нужна дружба от 60."
+msgstr "They need 60 friendship to start."
+
+msgid "Ты не подвёл с заказами."
+msgstr "You filled my order."
+
+msgid "Колледж открыт!"
+msgstr "The college is open!"
+
+msgid "Я получил станки!"
+msgstr "You sent me tools!"
+
+msgid "Я доверяю тебе."
+msgstr "I trust you."
+
+msgid "Давай торговать!"
+msgstr "Let's trade!"
+
+msgid "За"
+msgstr "Yes"
+
+msgid "Пока нет"
+msgstr "Not yet"
+
+msgid "Первый груз в конце хода."
+msgstr "First cargo at turn end."
+
+msgid "Война остановит наши поставки."
+msgstr "War will stop our deliveries."
+
+msgid "За ход · без нас → с нами"
+msgstr "Per turn · without us → with us"
+
+msgid "На склад пришло"
+msgstr "In stock now"
+
+msgid "Разовый взнос · %d монет"
+msgstr "One-time fee · %d coins"
+
+msgid "Вступить за %d монет"
+msgstr "Join for %d coins"
+
+msgid "Зерновой путь · 3 еды на склад"
+msgstr "Grain route · 3 food to storage"
+
+msgid "Мы вступили в союз."
+msgstr "We joined the league."
+
+msgid "Поговори со мной. Нужно 55 доверия."
+msgstr "Talk to me. I need 55 trust."
+
+msgid "Купцы платят двум островам за товар, третьему за доставку. Груз придёт в конце хода."
+msgstr "Traders pay two islands for goods and the third for shipping. Cargo arrives at turn end."
+
+msgid "Я доверяю тебе свой груз!"
+msgstr "I trust you with my cargo!"
+
+msgid "Я доверяю тебе урожай!"
+msgstr "I trust you with my harvest!"

@@ -29,6 +29,7 @@ var joint_choice = "bridge"
 var idea_key = "food"
 var idea_page = 0
 var crossing_page = 0
+var league_index = 0
 var sea_leader = 2
 var dispute_choice = "split"
 var selected_partner = "harbor"
@@ -1363,6 +1364,7 @@ func plan_line(c: Dictionary) -> String:
 	match c.type:
 		"rebuild": return GameText.message(Simulation.Recovery.ACTION[Simulation.Recovery.KEYS.find(c.key)])
 		"initiative": return GameText.message(Simulation.Ideas.TITLES[Simulation.Ideas.ALL.find(c.key)])+" · "+GameText.message("Поддержать" if c.support else "Отказать")
+		"league": return GameText.message(Simulation.Leagues.NAMES[Simulation.Leagues.KEYS.find(c.choice)])
 		"joint": return GameText.message(Simulation.Joint.ITEMS[c.choice].title)
 		"islands": return GameText.message(Simulation.Sea.ACTIONS[c.choice])
 		"outreach": return GameText.message(NeighbourDeals.NAMES[c.partner])+" · "+GameText.message(Simulation.Outreach.NAMES[c.choice])
@@ -1399,8 +1401,8 @@ func render_plan(v: VBoxContainer) -> void:
 			var order = session.queued[i]
 			v.add_child(label(GameText.format("%d.  %s", [i+1,plan_line(order)]),16,INK,true))
 			if order.type=="outreach": v.add_child(button("Изменить решение",func(): AidPanel.open(self)))
-			if order.type in ["project","community","outreach","islands","joint","initiative","rebuild","contract"] or order.get("action") in ["food_pact","talk","campaign","purchase","ceasefire"]:
-				v.add_child(button("Отменить решение" if order.type in ["outreach","islands","initiative","rebuild","contract"] or order.get("action") in ["talk","campaign","purchase","ceasefire"] else "Снять стройку" if order.type in ["project","community","joint"] else "Отменить договор в плане",func():
+			if order.type in ["project","community","outreach","islands","joint","initiative","rebuild","contract","league"] or order.get("action") in ["food_pact","talk","campaign","purchase","ceasefire"]:
+				v.add_child(button("Отменить решение" if order.type in ["outreach","islands","initiative","rebuild","contract","league"] or order.get("action") in ["talk","campaign","purchase","ceasefire"] else "Снять стройку" if order.type in ["project","community","joint"] else "Отменить договор в плане",func():
 					var rest = session.queued.duplicate()
 					rest.erase(order)
 					if order.type=="outreach":
@@ -1665,6 +1667,7 @@ func open_utility(kind: String, remember: bool = true) -> void:
 	if kind == "initiative": titles.initiative = "Идея жителей"
 	if kind == "crossing": titles.crossing = "Два берега"
 	if kind == "joint": titles.joint = "Общие стройки"
+	if kind == "leagues": titles.leagues = "Союзы островов"
 	if kind == "pairs": titles.pairs = "Соседи между собой"
 	if kind == "voices": titles.voices = "Голоса островов"
 	if kind == "bargain": titles.bargain = "Условия заказа"
@@ -1751,6 +1754,10 @@ func open_utility(kind: String, remember: bool = true) -> void:
 		return
 	if kind == "joint":
 		preload("res://ui/joint_panel.gd").render(self,v,frame)
+		resize_overlay.call_deferred(future_overlay.get_instance_id())
+		return
+	if kind == "leagues":
+		preload("res://ui/league_panel.gd").render(self,v,frame)
 		resize_overlay.call_deferred(future_overlay.get_instance_id())
 		return
 	if kind == "pairs":
@@ -1950,7 +1957,7 @@ func size_utility_card(card: Control, kind: String) -> void:
 		height = minf(650,size.y-24)
 	if kind == "community": height = minf(760,size.y-24)
 	if kind == "deals": height = minf(610,size.y-24)
-	if kind in ["request","routes","route_detail","chapter","community","outreach","diplomacy","pairs","voices","bargain","dispute","islands","joint","crossing","initiative","recovery"]:
+	if kind in ["request","routes","route_detail","chapter","community","outreach","diplomacy","pairs","leagues","voices","bargain","dispute","islands","joint","crossing","initiative","recovery"]:
 		var scroll = card.find_child("SheetScroll",true,false)
 		if scroll and scroll.get_child_count():
 			height = minf(size.y-24,card.get_combined_minimum_size().y + scroll.get_child(0).get_combined_minimum_size().y - scroll.get_combined_minimum_size().y)
@@ -2388,9 +2395,10 @@ func render_policy(outer_v: VBoxContainer, view: Dictionary) -> void:
 			var price = int(r.get("material_price",4))
 			var pact_units = int(r.get("pact_food",0))
 			var parcels = r.get("relief",{}).get("harbor",0)
-			var ordinary_food = r.imports.food - pact_units - parcels - r.get("bridge_food",0)
+			var ordinary_food = r.imports.food - pact_units - parcels - r.get("bridge_food",0) - r.get("league_cargo",{}).get("food",0)
 			var fuel_price = int(r.get("fuel_price",2))
 			var supply = tr("Ожидаемые поставки\nТопливо: %d × %d = %d денег предприятий.\nЕда: %d × 3 = %d денег предприятий.") % [r.imports.fuel,fuel_price,r.imports.fuel*fuel_price,ordinary_food,ordinary_food*3]
+			if r.get("league_cargo",{}).has("food"): supply += "\n"+GameText.message("Зерновой путь · 3 еды на склад")
 			if r.has("bridge_food"): supply += "\n"+GameText.message("По мосту бесплатно ещё 4 еды.")
 			if parcels: supply += "\n"+GameText.format("Бесплатных порций · %d",[parcels])
 			if pact_units: supply += tr("\nЕда по договору: %d × 2 = %d денег предприятий.") % [pact_units,pact_units*2]

@@ -235,7 +235,7 @@ static func valid(s: Dictionary) -> bool:
 	if not x.get("signed") is Array or x.signed.size()>2: return false
 	for id in x.signed:
 		if id not in PORTS or x.signed.count(id)!=1: return false
-	if x.has("sponsor") or x.has("agreement") or not Ties.valid(x,s.turn): return false
+	if x.has("sponsor") or x.has("agreement") or not Simulation.Leagues.valid(x,s.turn) or not Ties.valid(x,s.turn): return false
 	if x.has("reaction"):
 		if x.get("event") not in DEALS or not x.reaction is Array or x.reaction.size()!=3: return false
 		for delta in x.reaction:

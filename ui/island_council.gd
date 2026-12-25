@@ -50,6 +50,11 @@ static func entry(game,v):
 				title = "Лина и Рада в ссоре" if edge==0 else "Тео и Рада в ссоре"
 				urgent = true
 				break
+	if not urgent and not s.security.war and not s.sea.has("reaction") and s.sea.event=="quiet":
+		for k in 3:
+			if Simulation.Leagues.invited(s,k):
+				title = "Приглашение в союз"
+				break
 	var b = game.button(GameText.message(title)+"  ›",func():
 		game.sea_leader = leader
 		game.open_utility("islands"))
@@ -73,6 +78,7 @@ static func render(game,v,frame):
 	chart.name = "SeaChart"
 	v.add_child(chart)
 	chart.setup(game,x,i)
+	preload("res://ui/league_panel.gd").entry(game,v)
 	preload("res://ui/port_relations.gd").entry(game,v,x,false)
 	preload("res://ui/crossing_panel.gd").entry(game,v)
 	var current = s.get("joint",{}).find_key(1)
