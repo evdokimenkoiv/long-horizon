@@ -113,6 +113,7 @@ static func render(game,v,frame):
 	var active = study.get("center",false)
 	var tech = preload("res://ui/discoveries_panel.gd")
 	if tech.available(s): tech.entry(game,v)
+	if s.heirs.has("inventions"): preload("res://ui/research_panel.gd").entry(game,v)
 	var top = HBoxContainer.new()
 	v.add_child(top)
 	top.add_child(Campus.new(dates,active))

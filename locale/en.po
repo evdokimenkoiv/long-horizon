@@ -9156,3 +9156,60 @@ msgstr "Full price"
 
 msgid "Приедет заряженным. Копит избыток энергии."
 msgstr "Arrives fully charged. Stores surplus power."
+
+msgid "Ночная ферма"
+msgstr "Night farm"
+
+msgid "Паром для штиля"
+msgstr "Calm-water ferry"
+
+msgid "Ночной урожай · +3 еды за ход"
+msgstr "Night harvest · +3 food per turn"
+
+msgid "Рейс в штиль · +2 услуги за ход"
+msgstr "No-wind trips · +2 services per turn"
+
+msgid "Уже работает"
+msgstr "Already running"
+
+msgid "За ход можно провести один опыт."
+msgstr "One experiment per turn."
+
+msgid "Сначала собери обе детали."
+msgstr "Get both parts first."
+
+msgid "Общие опыты"
+msgstr "Joint research"
+
+msgid "Начать общий опыт"
+msgstr "Start joint research"
+
+msgid "Капельный полив бережёт воду"
+msgstr "Drip lines save water"
+
+msgid "Аккумулятор питает насос ночью"
+msgstr "Battery runs the pump at night"
+
+msgid "Парус экономит заряд"
+msgstr "The sail saves battery power"
+
+msgid "Аккумулятор крутит винт в штиль"
+msgstr "Battery drives the propeller in calm seas"
+
+msgid "Ферма"
+msgstr "Farm"
+
+msgid "Образец остался дома. Опыт недоступен."
+msgstr "You kept the sample. This test is locked."
+
+msgid "Всего +%d"
+msgstr "Total +%d"
+
+msgid "Испытать бесплатно"
+msgstr "Run test for free"
+
+msgid "Только с капельным поливом заряда хватит до утра."
+msgstr "Only drip irrigation makes the battery last all night."
+
+msgid "На весь путь заряда мало. Парус сбережёт его для штиля."
+msgstr "One charge won’t last the trip. The sail saves power for calm seas."

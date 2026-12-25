@@ -1210,7 +1210,40 @@ func science():
 	war.security.war = false
 	check(S.teach(war).center,"Exchange failed to resume")
 
+func research(start):
+	var J = Simulation.Research
+	var g = GameSession.from_transfer(start.transfer_code())
+	for i in [1,0,2]:
+		quiet(g)
+		check(g.queue_command({"type":"discover","choice":J.D.KEYS[i],"mode":"gift"})=="" and g.advance()=="","Gift failed")
+	for k in 2:
+		quiet(g)
+		var cmd = {"type":"research","choice":J.KEYS[k]}
+		check(g.queue_command(cmd)!="","Missing partner")
+		for i in ([1,0] if k==0 else [2]):
+			check(g.queue_command({"type":"exchange","choice":J.D.KEYS[i],"price":0})=="","Exchange failed")
+		var view = g.preview()
+		view.security.war = true
+		check(J.plan(view,cmd)!="","Research during war")
+		view.security.war = false
+		view.security.ties = {"academy":39,"harbor":88}
+		check(J.plan(view,cmd)!="","Unwilling partner")
+		var before = g.state.duplicate(true)
+		var base = g.forecast().planned
+		check(g.queue_command(cmd)=="" and g.queue_command(cmd)!="","Joint research or duplicate")
+		check(GameSession.from_transfer(g.transfer_code())!=null,"Missing planned research")
+		var forecast = g.forecast().planned
+		check(g.advance()=="" and forecast.stocks==g.state.stocks,"Bad research forecast")
+		var res = ["food","services"][k]
+		check(g.state.report.produced[res]-base.report.produced[res]==J.YIELD[k],"Joint output")
+		check(GameSession.from_transfer(g.transfer_code())!=null,"Research did not transfer")
+		balance(g,before)
+		var fake = g.state.duplicate(true)
+		fake.heirs.research[J.KEYS[k]] -= 1
+		check(not GameSession.valid_state(fake),"Experiment before delivery")
+
 func discoveries(start):
+	research(start)
 	var D = Simulation.Discoveries
 	var poor = start.state.duplicate(true)
 	poor.neighbours.academy.cash = 31

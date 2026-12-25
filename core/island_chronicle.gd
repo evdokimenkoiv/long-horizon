@@ -2,7 +2,7 @@ class_name IslandChronicle
 extends RefCounted
 
 const LIMIT = 3
-const IMPORTANT = ["exchange","discover","invite","heir","league_build","league","rebuild","initiative","joint","islands","outreach","community","project","tax","trade","security","chapter_choice","island_goal","contract","resident_request","market_order","market_payout","event"]
+const IMPORTANT = ["research","exchange","discover","invite","heir","league_build","league","rebuild","initiative","joint","islands","outreach","community","project","tax","trade","security","chapter_choice","island_goal","contract","resident_request","market_order","market_payout","event"]
 
 static func initial(s: Dictionary) -> Dictionary:
 	return {"start":s.duplicate(true),"moments":[]}
@@ -17,6 +17,7 @@ static func title(moment: Dictionary) -> String:
 		match c.type:
 			"rebuild": return Simulation.Recovery.ACTION[Simulation.Recovery.KEYS.find(c.key)]
 			"initiative": return Simulation.Ideas.TITLES[Simulation.Ideas.ALL.find(c.key)]
+			"research": return Simulation.Research.TITLES[Simulation.Research.KEYS.find(c.choice)]
 			"exchange": return Simulation.Exchange.NAMES[Simulation.Discoveries.KEYS.find(c.choice)]
 			"discover": return Simulation.Discoveries.TITLES[Simulation.Discoveries.KEYS.find(c.choice)]
 			"invite": return Simulation.Science.MOVES[Simulation.Heirs.KEYS.find(c.choice)]
