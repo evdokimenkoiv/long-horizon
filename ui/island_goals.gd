@@ -5,6 +5,11 @@ extends RefCounted
 const NAMES = {"roads":"Дорога к рынку","power":"Свет в городе","port":"Еда по договору"}
 
 static func progress(s: Dictionary) -> Dictionary:
+	if s.has("heirs"):
+		var h = s.heirs
+		var n = 3-h.work.count(0)
+		var status = "Цель достигнута" if h.won else "Глава завершена" if s.turn>=Simulation.turn_limit(s) else ""
+		return {"title":"Новое поколение","caption":GameText.message(status) if status else GameText.format("Проекты %d/3 · благополучие %d/%d",[n,s.wellbeing,Simulation.Heirs.target(h)]),"count":n,"phase":"heirs"}
 	if s.has("chapter"):
 		return {"title":IslandChapter.GOALS[s.chapter.goal],"caption":"Цель достигнута" if s.chapter.won else ("Глава завершена" if s.turn >= Simulation.turn_limit(s) else "Новая глава"),"count":int(s.chapter.won),"phase":"chapter"}
 	if s.has("prosperity_turn"):

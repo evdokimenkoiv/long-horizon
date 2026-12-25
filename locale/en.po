@@ -8499,3 +8499,177 @@ msgstr "Invention expo"
 
 msgid "За ход"
 msgstr "This turn"
+
+msgid "Пекарня Аси"
+msgstr "Asya’s bakery"
+
+msgid "Мосты Тима"
+msgstr "Tim’s bridges"
+
+msgid "Рейсы Яна"
+msgstr "Yan’s ferry"
+
+msgid "Сначала передай остров."
+msgstr "Hand over the island first."
+
+msgid "Проект уже запущен."
+msgstr "Project already started."
+
+msgid "За ход можно начать один семейный проект."
+msgstr "Start one family project per turn."
+
+msgid "Семейный проект запущен."
+msgstr "Family project started."
+
+msgid "Новое поколение"
+msgstr "Next generation"
+
+msgid "Проекты %d/3 · благополучие %d/%d"
+msgstr "Projects %d/3 · wellbeing %d/%d"
+
+msgid "Семьи"
+msgstr "Families"
+
+msgid "Наследство"
+msgstr "Inheritance"
+
+msgid "Передача острова"
+msgstr "Handing over"
+
+msgid "До %d бесплатных порций со склада за ход"
+msgstr "Up to %d free portions from storage per turn"
+
+msgid "Состояние всех регионов +%d"
+msgstr "Upkeep in each region +%d"
+
+msgid "Доверие трёх соседей +%d"
+msgstr "Trust of all three neighbours +%d"
+
+msgid "Состояние дорог и зданий"
+msgstr "Roads and buildings"
+
+msgid "Порты · доверие"
+msgstr "Port trust"
+
+msgid "Еда на складе"
+msgstr "Stored food"
+
+msgid "Продолжить через 20 лет"
+msgstr "Play 20 years later"
+
+msgid "Родители → дети → сейчас"
+msgstr "Parents → heirs → now"
+
+msgid "Сейчас → через 20 лет"
+msgstr "Now → in 20 years"
+
+msgid "На обязательные платежи заняли %d монет."
+msgstr "Borrowed %d coins to pay the bills."
+
+msgid "Износ обогнал ремонт. Тим может помочь."
+msgstr "Wear outpaced repairs. Tim can help."
+
+msgid "Расходы превысили доходы. Проверь бюджет."
+msgstr "Costs exceeded income. Check the budget."
+
+msgid "Сначала заверши партию без решений в плане."
+msgstr "Finish the game with an empty plan first."
+
+msgid "Не удалось рассчитать наследство."
+msgstr "Could not calculate inheritance."
+
+msgid "20 лет спустя · ещё 12 ходов"
+msgstr "20 years later · 12 more turns"
+
+msgid "Начну с малого."
+msgstr "I’ll start small."
+
+msgid "До 100 в каждом."
+msgstr "Up to 100 each."
+
+msgid "Запусти три проекта. Удержи мир и благополучие от %d два хода подряд."
+msgstr "Launch three projects. Keep peace and wellbeing at %d or higher for two turns in a row."
+
+msgid "80 кварталов без платных ответов. Фирмы чинят здания и покупают по запасам. При лимите 35 выплаты идут из свободных доходов."
+msgstr "80 quarters without paid responses. Firms maintain assets and buy to stock targets. At a cap of 35, benefits use spare income."
+
+msgid "Первая партия останется в отдельной копии на устройстве."
+msgstr "The first game stays in a separate local copy."
+
+msgid "Начать второе поколение"
+msgstr "Start next generation"
+
+msgid "Не удалось сохранить продолжение."
+msgstr "Could not save your next chapter."
+
+msgid "Проект запущен · ход %d"
+msgstr "Started on turn %d"
+
+msgid "Для победы нужен мир."
+msgstr "You need peace to win."
+
+msgid "Ася раздала порций за ход · %d"
+msgstr "Free portions this turn · %d"
+
+msgid "Основа проекта · %d"
+msgstr "Base effect · %d"
+
+msgid "Старый долг остался. Проценты идут из казны."
+msgstr "Old debt remains. Interest comes out of the treasury."
+
+msgid "В начале перехода шла война. Рейсы остановились."
+msgstr "War halted shipping at the handover."
+
+msgid "Экономия Тима"
+msgstr "Tim’s savings"
+
+msgid "Нет такого проекта."
+msgstr "Unknown project."
+
+msgid "Содержание −%d монет за ход"
+msgstr "Upkeep −%d coins per turn"
+
+msgid "Или содержание дешевле на %d за ход"
+msgstr "Or reduce upkeep by %d per turn"
+
+msgid "Экономия"
+msgstr "Save"
+
+msgid "Мир и цель по благополучию · %d/2 подряд"
+msgstr "Peace and wellbeing · %d/2 in a row"
+
+msgid "Бюджет за 20 лет"
+msgstr "20-year budget"
+
+msgid "Ставка налога на доходы · %d%%"
+msgstr "Income tax rate · %d%%"
+
+msgid "Собрали налогов · %d"
+msgstr "Tax revenue · %d"
+
+msgid "Содержание · −%d"
+msgstr "Upkeep · −%d"
+
+msgid "Выплаты жителям · −%d"
+msgstr "Benefits · −%d"
+
+msgid "Проценты · −%d"
+msgstr "Interest · −%d"
+
+msgid "Новые займы · +%d"
+msgstr "New loans · +%d"
+
+msgid "Скопировать партию родителей"
+msgstr "Copy parents’ game"
+
+msgid "Не удалось прочитать копию."
+msgstr "Could not read the backup."
+
+msgid "Нет общего амбара. Начну с малого."
+msgstr "No shared granary. I’ll start small."
+
+msgid "Школу инженеров ещё не построили."
+msgstr "No engineering school yet."
+
+msgid "Пока нет торгового порта."
+msgstr "No trading port yet."

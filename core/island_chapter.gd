@@ -25,10 +25,11 @@ static func invested(ch: Dictionary, key: String) -> bool:
 	return ch.get("stage",0) == 3 and ch.outcomes[2].choice == key
 
 static func turn_limit(s: Dictionary) -> int:
+	if s.has("heirs"): return s.heirs.from+Simulation.Heirs.YEARS+Simulation.Heirs.LENGTH
 	return maxi(Catalog.MAX_TURNS,s.chapter.started+12) if s.has("chapter") else Catalog.MAX_TURNS
 
 static func available(s: Dictionary) -> bool:
-	return s.has("prosperity_turn") and not s.has("chapter") and s.turn <= Catalog.MAX_TURNS
+	return not s.has("heirs") and s.has("prosperity_turn") and not s.has("chapter") and s.turn <= Catalog.MAX_TURNS
 
 static func choose(s: Dictionary, goal) -> String:
 	if goal not in GOALS or not available(s): return "Новая цель доступна после открытия ярмарки."

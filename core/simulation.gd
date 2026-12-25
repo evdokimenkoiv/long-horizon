@@ -6,6 +6,7 @@ const Ideas = preload("res://core/initiatives.gd")
 const Crossing = preload("res://core/crossing.gd")
 const Joint = preload("res://core/joint_projects.gd")
 const Characters = preload("res://core/characters.gd")
+const Heirs = preload("res://core/heirs.gd")
 const Leagues = preload("res://core/leagues.gd")
 const Sea = preload("res://core/archipelago.gd")
 const Neighbours = preload("res://core/neighbour_economy.gd")
@@ -129,6 +130,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 	match c.get("type", ""):
 		"rebuild": return Recovery.plan(s,c.get("key"))
 		"initiative": return Ideas.plan(s,c)
+		"heir": return Heirs.plan(s,c)
 		"league_build": return Leagues.upgrade(s,c)
 		"league": return Leagues.plan(s,c)
 		"joint": return Joint.plan(s,c)
@@ -242,7 +244,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 				s.debt -= c.amount
 				move_money(s, "treasury", "external", c.amount, "repayment")
 		"security":
-			if c.get("action") == "campaign" and (Leagues.pending(s) or s.has("_rebuilt") or Ideas.pending(s) or Community.planned(s) or s.has("_outreach") or s.has("_sea_order") or 2 in s.get("joint",{}).values()): return "Сначала нужен мир."
+			if c.get("action") == "campaign" and ((s.has("heirs") and s.heirs.work[2]==s.turn+1) or Leagues.pending(s) or s.has("_rebuilt") or Ideas.pending(s) or Community.planned(s) or s.has("_outreach") or s.has("_sea_order") or 2 in s.get("joint",{}).values()): return "Сначала нужен мир."
 			var error = Security.validate(s,c.get("action"),c.get("partner",""))
 			if not error.is_empty(): return error
 			var d = Security.ACTIONS[c.action]
@@ -539,6 +541,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	var population = 0
 	var security_upkeep = Security.upkeep(s)
 	var upkeep = 16 + security_upkeep
+	if s.has("heirs") and s.heirs.efficient: upkeep -= Heirs.saving(s.heirs)
 	for r in s.regions:
 		population += int(r.population)
 		upkeep += int(r.upkeep)
@@ -578,8 +581,12 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 	var food_available = int(s.stocks.food)
 	# The market tracks food reaching families, including free parcels.
 	var food_affordable = int(s.households) / 2 + parcels
+	var bakery = 0
+	if s.has("heirs") and s.heirs.work[0]:
+		bakery = clampi(mini(food_available,food_need)-food_affordable,0,Heirs.amount(s.heirs,0))
+		food_affordable += bakery
 	var food_sold = mini(food_need, mini(food_available,food_affordable))
-	move_money(s, "households", "firms", (food_sold-parcels) * 2, "food_purchase")
+	move_money(s, "households", "firms", (food_sold-parcels-bakery) * 2, "food_purchase")
 	s.stocks.food -= food_sold
 	used.food += food_sold
 	var service_need = population / 10
@@ -716,6 +723,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 		"food_available": food_available, "food_affordable": food_affordable,
 		"service_available": service_available, "service_affordable": service_affordable,
 		"material_price":material_price, "security_upkeep":security_upkeep, "ledger": s._ledger.duplicate(true),"news":news}
+	if bakery: s.report.bakery = bakery
 	if not relief.is_empty(): s.report.relief = relief
 	s.report.material_revenue = material_revenue
 	s.report.peaceful_quarter = peaceful_quarter
@@ -802,6 +810,7 @@ static func step(source: Dictionary, commands: Array = [], reveal_next_event: bo
 					if direction:
 						reasons[key] = MarketFeedback.reason(key,direction,evidence,expected if expected is Dictionary else {},s.report,without.state.report)
 				s.report.market_effect.reasons = reasons
+	Heirs.finish(s)
 	return {"ok": true, "state": s}
 
 static func turn_limit(s: Dictionary) -> int:

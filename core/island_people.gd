@@ -95,7 +95,7 @@ static func achieved(s: Dictionary, who: int) -> int:
 	return s.get("dreams",{}).get(DREAMS[who],-1)
 
 static func record_dreams(s: Dictionary) -> void:
-	if s.turn > IslandChapter.turn_limit(s) or not s.report.peaceful_quarter: return
+	if s.has("heirs") or s.turn > IslandChapter.turn_limit(s) or not s.report.peaceful_quarter: return
 	var r = s.report
 	for who in 3:
 		if achieved(s,who) >= 0 or not ready_for_dream(s,who): continue

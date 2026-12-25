@@ -141,6 +141,44 @@ func start_alternative(index: int) -> GameSession:
 	trial.next_id = next_id
 	return trial
 
+func pass_island() -> GameSession:
+	if not Simulation.Heirs.eligible(self): return null
+	var island = Simulation.Heirs.project(state)
+	if not island or not valid_state(island): return null
+	var next = GameSession.new(state.seed)
+	var text = serialized_game()
+	island.heirs.archive = text.sha256_text()
+	next.state = island
+	next.next_id = next_id
+	next.full_controls = true
+	next.tutorial_enabled = tutorial_enabled
+	next.save_path = save_path
+	next.journal = IslandChronicle.initial(island)
+	if decode_save(next.serialized_game()).is_empty(): return null
+	# Keep the entire parents' campaign outside the rotating .bak slot.
+	var archive = save_path+".parents-"+island.heirs.archive
+	if not FileAccess.file_exists(archive):
+		var file = FileAccess.open(archive,FileAccess.WRITE)
+		if not file: return null
+		file.store_string(text)
+		file.close()
+	if FileAccess.get_file_as_string(archive)!=text: return null
+	if next.save_game()!="": return null
+	return next
+
+func parent_archive() -> String:
+	var id = state.get("heirs",{}).get("archive","")
+	if id.length()!=64 or not id.is_valid_hex_number(false): return ""
+	var path = save_path+".parents-"+id
+	return path if FileAccess.file_exists(path) else ""
+
+func parent_code() -> String:
+	var path = parent_archive()
+	if not path: return ""
+	var text = FileAccess.get_file_as_string(path)
+	if text.sha256_text()!=state.heirs.archive or decode_save(text).is_empty(): return ""
+	return "LH1-"+Marshalls.raw_to_base64(text.to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP))
+
 func save_game() -> String:
 	var text = serialized_game()
 	var temp = save_path + ".tmp"
@@ -212,6 +250,7 @@ static func valid_state(s) -> bool:
 	if not s is Dictionary:
 		return false
 	if s.has("chapter") and not IslandChapter.valid(s.chapter): return false
+	if s.has("heirs") and not Simulation.Heirs.valid(s): return false
 	if s.has("partner") and not NeighbourDeals.valid(s.partner): return false
 	if s.has("academy") and not NeighbourDeals.valid(s.academy): return false
 	for partner in NeighbourDeals.PARTNERS:

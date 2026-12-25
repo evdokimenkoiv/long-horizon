@@ -1072,7 +1072,61 @@ func generation():
 	check(g.advance()=="" and g.state.neighbours==forecast.neighbours and g.state.firms==forecast.firms,"Festival forecast mismatch")
 	balance(g,copy)
 
+func succession():
+	var H = Simulation.Heirs
+	var g = opening(42,20)
+	var original = g.serialized_game()
+	var s = H.project(g.state)
+	check(s.turn==100 and Simulation.turn_limit(s)==112 and g.serialized_game()==original,"Unstable handover")
+	check(s==H.project(g.state) and H.project(s).is_empty(),"Repeated handover")
+	check(s.heirs.before==H.stats(g.state) and s.heirs.after==H.stats(s),"Missing inheritance")
+	check(H.amount(s.heirs,0)==16 and s.heirs.dream[0]==8,"Lost pie memory")
+	var h = s.heirs
+	check(h.before[0]+h.taxes+h.loans-h.bills-h.interest-h.benefits==h.after[0],"Unexplained transition spending")
+	var plain = Simulation.step(s,IslandChronicle.quiet_orders(s))
+	var orders = IslandChronicle.quiet_orders(s)
+	orders.append({"type":"heir","choice":"tim","efficient":true,"command_id":"tim","country":0,"turn":s.turn})
+	var saving = Simulation.step(s,orders)
+	check(plain.ok and saving.ok and plain.state.report.upkeep_due-saving.state.report.upkeep_due==4,"No savings")
+	check(saving.state.regions[0].condition==plain.state.regions[0].condition,"Both choices granted")
+	var altered = s.duplicate(true)
+	altered.heirs.work[0] = 101
+	check(not GameSession.valid_state(altered),"Future initiative accepted")
+	g.state=s
+	g.journal=IslandChronicle.initial(s)
+	var baker={"type":"heir","choice":"asya"}
+	var bridge={"type":"heir","choice":"tim"}
+	var ferry={"type":"heir","choice":"yan"}
+	for cmd in [baker,bridge,ferry]:
+		quiet(g)
+		var before = g.state.duplicate(true)
+		check(g.queue_command(cmd)=="" and g.queue_command(bridge)!="","Simultaneous projects")
+		var f = g.forecast().planned
+		check(GameSession.from_transfer(g.transfer_code())!=null,"Lost plan")
+		check(g.advance()=="" and g.state.stocks==f.stocks and g.state.heirs==f.heirs,"Inheritance forecast")
+		balance(g,before)
+		var r = g.state.report
+		var extra = r.get("bakery",0)
+		if cmd==baker: check(extra>0 and extra<=16,"No bakery help")
+		var revenue = 0
+		for e in r.ledger:
+			if e.reason=="food_purchase": revenue+=e.amount
+		check(revenue==(r.food_sold-extra-r.get("relief",{}).get("harbor",0))*2 and r.used.food>=r.food_sold,"Wrong free portion accounting")
+		check(g.queue_command(cmd)!="","Repeated family project")
+	for n in 9:
+		quiet(g)
+		check(g.advance()=="" and GameSession.valid_state(g.state),"Invalid successor")
+	check(g.advance()!="" and GameSession.from_transfer(g.transfer_code())!=null,"Missing second ending")
+	var strong = festival_world()
+	while strong.state.turn<20:
+		quiet(strong)
+		if strong.advance()!="": break
+	var other = H.project(strong.state)
+	check(other.heirs.site==[15,15,14] and H.amount(other.heirs,1)==22,"Childhood and school should stack")
+	check(GameSession.valid_state(other),"Festival inheritance invalid")
+
 func _initialize():
+	succession()
 	generation()
 	league_projects()
 	leagues()

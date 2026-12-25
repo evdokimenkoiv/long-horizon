@@ -94,6 +94,7 @@ func setup(game, frame):
 	album.name = "FilmAlbum"
 	album.size_flags_horizontal = SIZE_EXPAND_FILL
 	actions.add_child(album)
+	if Simulation.Heirs.eligible(game.session): preload("res://ui/heirs_panel.gd").entry(game,frame)
 	refresh()
 
 func refresh():

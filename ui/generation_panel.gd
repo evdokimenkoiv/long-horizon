@@ -2,26 +2,17 @@ extends RefCounted
 
 const P = preload("res://core/island_people.gd")
 const L = Simulation.Leagues
-const ATLAS = preload("res://art/people/generation-76.png")
+const Art = preload("res://ui/generation_art.gd")
 
 static func picture(i,adult,extent):
-	var texture = AtlasTexture.new()
-	texture.atlas = ATLAS
-	var left = [0,512,1000,1536]
-	texture.region = Rect2(left[i],480,left[i+1]-left[i]-(6 if i==1 else 0),544) if adult else Rect2(i*512,0,512,480)
-	texture.filter_clip = true
-	var img = TextureRect.new()
-	img.texture = texture
-	img.custom_minimum_size = Vector2(extent,extent)
-	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	img.accessibility_name = GameText.message(P.CHILDREN[i])+" · "+GameText.message(P.CAREERS[i] if adult else "Детство")
-	return img
+	return Art.picture(i,adult,extent)
 
 static func entry(game,v):
 	var s = game.session.state
 	if s.turn<11: return
+	if s.has("heirs"):
+		preload("res://ui/heirs_panel.gd").entry(game,v)
+		return
 	var first = 0
 	for k in 3:
 		if P.career(s,k).trained:
@@ -32,17 +23,11 @@ static func entry(game,v):
 		game.generation_index = first
 		game.open_utility("generation"),s.report.has("miracle"))
 	b.name = "NextGeneration"
-	b.icon = child_texture(first)
+	b.icon = Art.texture(first,false)
 	b.expand_icon = true
 	b.add_theme_constant_override("icon_max_width",38)
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(b)
-
-static func child_texture(i):
-	var piece = AtlasTexture.new()
-	piece.atlas = ATLAS
-	piece.region = Rect2(i*512,0,512,480)
-	return piece
 
 static func festival_name(s):
 	var routes = L.festival(s.report.league_cargo)
@@ -55,6 +40,7 @@ static func render(game,v):
 	var s = game.session.state
 	var i = game.generation_index
 	var result = P.career(s,i)
+	if Simulation.Heirs.eligible(game.session): preload("res://ui/heirs_panel.gd").entry(game,v)
 	var tabs = HBoxContainer.new()
 	v.add_child(tabs)
 	for k in 3:

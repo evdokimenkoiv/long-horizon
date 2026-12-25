@@ -59,6 +59,7 @@ static func legacy(game, parent: Node, seasons: Array) -> void:
 	box.add_child(game.label("Каждая отметка — один сезон.",14,game.MUTED,true))
 
 static func headline(s: Dictionary) -> String:
+	if s.has("heirs"): return GameText.message("Цель достигнута" if s.heirs.won else "Новое поколение")
 	if s.has("chapter"):
 		return GameText.format("%s · цель достигнута",IslandChapter.GOALS[s.chapter.goal]) if s.chapter.won else GameText.format("Цель: %s",IslandChapter.GOALS[s.chapter.goal])
 	return GameText.message("Ярмарка открыта" if s.has("prosperity_turn") else "История твоего острова")
@@ -75,9 +76,10 @@ static func render(game, v: Node) -> void:
 	panorama.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_child(panorama)
 	var s: Dictionary = game.session.state
-	var achieved = s.chapter.won if s.has("chapter") else s.has("prosperity_turn")
+	var achieved = s.heirs.won>0 if s.has("heirs") else s.chapter.won if s.has("chapter") else s.has("prosperity_turn")
 	controls.add_child(game.label(headline(s),22,game.GREEN if achieved else game.INK,true))
-	var turn = game.label(GameText.format("Ход %d из %d",[s.turn,Simulation.turn_limit(s)]),14,game.MUTED,true)
+	var offset = s.heirs.from+Simulation.Heirs.YEARS if s.has("heirs") else 0
+	var turn = game.label(GameText.format("Ход %d из %d",[s.turn-offset,Simulation.turn_limit(s)-offset]),14,game.MUTED,true)
 	turn.name = "AlbumTurn"; controls.add_child(turn)
 	var tabs = HBoxContainer.new()
 	controls.add_child(tabs)
@@ -86,11 +88,12 @@ static func render(game, v: Node) -> void:
 		var b = game.button(["Было","Стало","Будущее"][i],func(): game.album_page = index; game.show_epilogue(),game.album_page == i)
 		b.name = "Album_"+str(i); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tabs.add_child(b)
+	if game.album_page!=0 and Simulation.Heirs.eligible(game.session): preload("res://ui/heirs_panel.gd").entry(game,controls)
 	if game.album_page!=0: preload("res://ui/generation_panel.gd").entry(game,controls)
 	var picture: Dictionary = s
 	if game.album_page == 0:
 		picture = game.session.journal.get("start",s)
-		controls.add_child(game.label(GameText.format("Первый снимок · ход %d",picture.turn),14,game.MUTED,true))
+		controls.add_child(game.label(GameText.format("Первый снимок · ход %d",picture.turn-offset),14,game.MUTED,true))
 	elif game.album_page == 2:
 		controls.add_child(game.label("Если больше ничего не менять…",18,game.INK,true))
 		var choices = HBoxContainer.new()
@@ -122,9 +125,10 @@ static func render(game, v: Node) -> void:
 		rules.name = "FutureRules"; v.add_child(rules)
 	else:
 		if game.album_page == 1:
-			var film = game.button("Смотреть фильм",func(): game.open_utility("film"))
-			film.name = "WatchFilm"
-			controls.add_child(film)
+			if not s.has("heirs"):
+				var film = game.button("Смотреть фильм",func(): game.open_utility("film"))
+				film.name = "WatchFilm"
+				controls.add_child(film)
 			v.add_child(game.label("Решения, которые оставили след",18,game.INK,true))
 			moments(game,v,false)
 	var numbers = game.button("Благополучие, деньги и долг",func(): game.show_text("Состояние острова",GameText.format("Благополучие %d · казна %d · долг %d",[picture.wellbeing,picture.treasury,Simulation.total_debt(picture)])))
@@ -140,7 +144,7 @@ static func moments(game, v: Node, replay: bool = true) -> void:
 		var m: Dictionary = items[i]
 		var index = i
 		var card = game.panel(v,Color("e7f0e6"))
-		card.add_child(game.label(GameText.format("Ход %d · %s",[m.after.turn,IslandChronicle.title(m)]),18,game.INK,true))
+		card.add_child(game.label(GameText.format("Ход %d · %s",[m.after.turn-(m.after.heirs.from+Simulation.Heirs.YEARS if m.after.has("heirs") else 0),IslandChronicle.title(m)]),18,game.INK,true))
 		difference(game,card,m.before,m.after)
 		var b = game.button("Попробовать иначе",func(): game.begin_alternative(index))
 		b.name = "TryMoment_"+str(i); card.add_child(b)

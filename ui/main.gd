@@ -31,6 +31,7 @@ var idea_page = 0
 var crossing_page = 0
 var league_index = 0
 var generation_index = 0
+var heir_index = 0
 var sea_leader = 2
 var dispute_choice = "split"
 var selected_partner = "harbor"
@@ -616,7 +617,7 @@ func render() -> void:
 	count.name = "GoalProgress"
 	count.set_meta("phase",progress.phase)
 	goal_copy.add_child(count)
-	var goals_button = button("Цели",func(): open_utility("goals"))
+	var goals_button = button("Семьи" if s.has("heirs") else "Цели",func(): open_utility("heirs" if s.has("heirs") else "goals"))
 	goals_button.name = "OpenGoals"
 	header.add_child(goals_button)
 	if first_coach and session.tutorial_enabled and narrow_page == 0 and s.turn <= 2 and session.alternative.is_empty() and not (choosing_road and size.y < 700):
@@ -692,6 +693,8 @@ func render() -> void:
 		world_map.place_buttons()
 	if s.has("prosperity_turn") and ferry_expanded and expanded:
 		render_ferry(map_box,view)
+	elif s.has("heirs"):
+		preload("res://ui/heirs_panel.gd").strip(self,map_box)
 	elif s.has("chapter") or IslandChapter.available(s):
 		ChapterPanel.strip(self,map_box)
 	elif s.has("prosperity_turn") and expanded:
@@ -788,7 +791,9 @@ func render_toolbar(parent: Node) -> void:
 	funds.name = "TreasuryCaption"
 	funds.size_flags_horizontal = SIZE_EXPAND_FILL
 	status.add_child(funds)
-	status.add_child(label(tr("Ход %d/%d") % [mini(Simulation.turn_limit(session.preview()),s.turn+1),Simulation.turn_limit(session.preview())],14,Color("d0ebe4")))
+	var offset = s.heirs.from+Simulation.Heirs.YEARS if s.has("heirs") else 0
+	var last = Simulation.turn_limit(session.preview())-offset
+	status.add_child(label(tr("Ход %d/%d") % [mini(last,s.turn+1-offset),last],14,Color("d0ebe4")))
 
 func render_map_story(parent: Node) -> void:
 	var s = session.state
@@ -1365,6 +1370,7 @@ func plan_line(c: Dictionary) -> String:
 	match c.type:
 		"rebuild": return GameText.message(Simulation.Recovery.ACTION[Simulation.Recovery.KEYS.find(c.key)])
 		"initiative": return GameText.message(Simulation.Ideas.TITLES[Simulation.Ideas.ALL.find(c.key)])+" · "+GameText.message("Поддержать" if c.support else "Отказать")
+		"heir": return GameText.message(Simulation.Heirs.title(c))
 		"league_build": return GameText.message(Simulation.Leagues.SITES[Simulation.Leagues.KEYS.find(c.choice)])
 		"league": return GameText.message(Simulation.Leagues.NAMES[Simulation.Leagues.KEYS.find(c.choice)])
 		"joint": return GameText.message(Simulation.Joint.ITEMS[c.choice].title)
@@ -1403,8 +1409,8 @@ func render_plan(v: VBoxContainer) -> void:
 			var order = session.queued[i]
 			v.add_child(label(GameText.format("%d.  %s", [i+1,plan_line(order)]),16,INK,true))
 			if order.type=="outreach": v.add_child(button("Изменить решение",func(): AidPanel.open(self)))
-			if order.type in ["project","community","outreach","islands","joint","initiative","rebuild","contract","league","league_build"] or order.get("action") in ["food_pact","talk","campaign","purchase","ceasefire"]:
-				v.add_child(button("Отменить решение" if order.type in ["outreach","islands","initiative","rebuild","contract","league","league_build"] or order.get("action") in ["talk","campaign","purchase","ceasefire"] else "Снять стройку" if order.type in ["project","community","joint"] else "Отменить договор в плане",func():
+			if order.type in ["project","community","outreach","islands","joint","initiative","rebuild","contract","league","league_build","heir"] or order.get("action") in ["food_pact","talk","campaign","purchase","ceasefire"]:
+				v.add_child(button("Отменить решение" if order.type in ["outreach","islands","initiative","rebuild","contract","league","league_build","heir"] or order.get("action") in ["talk","campaign","purchase","ceasefire"] else "Снять стройку" if order.type in ["project","community","joint"] else "Отменить договор в плане",func():
 					var rest = session.queued.duplicate()
 					rest.erase(order)
 					if order.type=="outreach":
@@ -1638,6 +1644,7 @@ func back_to_future() -> void:
 
 func open_utility(kind: String, remember: bool = true) -> void:
 	if not session.alternative.is_empty() and kind in ["transfer","replay","future"]: kind = "compare"
+	if kind == "goals" and session.state.has("heirs"): kind = "heirs"
 	if kind == "updates" and OS.has_feature("google_play"): return
 	if kind == "market" and not world_map.market_can_act(): return
 	if kind == "sign" and world_map.sign_info.is_empty(): return
@@ -1669,6 +1676,7 @@ func open_utility(kind: String, remember: bool = true) -> void:
 	if kind == "initiative": titles.initiative = "Идея жителей"
 	if kind == "crossing": titles.crossing = "Два берега"
 	if kind == "joint": titles.joint = "Общие стройки"
+	if kind == "heirs": titles.heirs = "Наследство" if session.state.has("heirs") else "Передача острова"
 	if kind == "generation": titles.generation = "20 лет спустя"
 	if kind == "leagues": titles.leagues = "Союзы островов"
 	if kind == "pairs": titles.pairs = "Соседи между собой"
@@ -1757,6 +1765,10 @@ func open_utility(kind: String, remember: bool = true) -> void:
 		return
 	if kind == "joint":
 		preload("res://ui/joint_panel.gd").render(self,v,frame)
+		resize_overlay.call_deferred(future_overlay.get_instance_id())
+		return
+	if kind == "heirs":
+		preload("res://ui/heirs_panel.gd").render(self,v,frame)
 		resize_overlay.call_deferred(future_overlay.get_instance_id())
 		return
 	if kind == "generation":
@@ -1964,7 +1976,7 @@ func size_utility_card(card: Control, kind: String) -> void:
 		height = minf(650,size.y-24)
 	if kind == "community": height = minf(760,size.y-24)
 	if kind == "deals": height = minf(610,size.y-24)
-	if kind in ["request","routes","route_detail","chapter","community","outreach","diplomacy","pairs","leagues","generation","voices","bargain","dispute","islands","joint","crossing","initiative","recovery"]:
+	if kind in ["request","routes","route_detail","chapter","community","outreach","diplomacy","pairs","leagues","generation","heirs","voices","bargain","dispute","islands","joint","crossing","initiative","recovery"]:
 		var scroll = card.find_child("SheetScroll",true,false)
 		if scroll and scroll.get_child_count():
 			height = minf(size.y-24,card.get_combined_minimum_size().y + scroll.get_child(0).get_combined_minimum_size().y - scroll.get_combined_minimum_size().y)
@@ -2641,7 +2653,7 @@ func next_turn() -> void:
 	elif session.alternative.is_empty() and saved.is_empty() and not before.has("prosperity_turn") and session.state.has("prosperity_turn") and not is_instance_valid(play_course):
 		open_utility("celebration")
 	elif session.alternative.is_empty() and session.state.turn >= Simulation.turn_limit(session.state) and saved.is_empty() and not is_instance_valid(play_course):
-		open_utility("film")
+		open_utility("heirs" if session.state.has("heirs") else "film")
 
 func save_game() -> void:
 	var error = session.save_game()
