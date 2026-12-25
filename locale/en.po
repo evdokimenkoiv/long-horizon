@@ -9294,3 +9294,102 @@ msgstr "Accept for free"
 
 msgid "Предложение соседей"
 msgstr "Research offer"
+
+msgid "Три года спустя"
+msgstr "Three years later"
+
+msgid "Засуха"
+msgstr "Drought"
+
+msgid "Авария"
+msgstr "Outage"
+
+msgid "Шторм"
+msgstr "Storm"
+
+msgid "Посёлки с едой"
+msgstr "Villages with food"
+
+msgid "Посёлки со светом"
+msgstr "Villages with power"
+
+msgid "Посёлки с доставкой"
+msgstr "Villages receiving supplies"
+
+msgid "В теплицах вырастили рассаду на случай засухи."
+msgstr "Greenhouses grew seedlings for emergency gardens."
+
+msgid "До аварии мастера зарядили запасные батареи."
+msgstr "The makers charged spare batteries before the outage."
+
+msgid "Пока порт закрыт, паромы везут груз через бухты."
+msgstr "Small ferries took supplies to sheltered bays."
+
+msgid "Соседи прислали семена."
+msgstr "Our neighbours sent seeds."
+
+msgid "Соседи привезли батарею."
+msgstr "Our neighbours brought a battery."
+
+msgid "Соседи прислали паром."
+msgstr "Our neighbours sent a ferry."
+
+msgid "Через 3 года · кризис"
+msgstr "Crisis in 3 years"
+
+msgid "Образец не передан"
+msgstr "No sample sent"
+
+msgid "Оставили себе"
+msgstr "Kept at home"
+
+msgid "Продали лицензию"
+msgstr "Sold a licence"
+
+msgid "Подарили"
+msgstr "Gave away"
+
+msgid "Война остановила помощь."
+msgstr "War blocked relief."
+
+msgid "Мало доверия. Помощь не пришла."
+msgstr "Low trust. No relief arrived."
+
+msgid "Без образца сосед не смог подготовить резерв."
+msgstr "Without a sample, the neighbour could not prepare backups."
+
+msgid "Прогноз · зелёные дома спасены"
+msgstr "Forecast · green homes saved"
+
+msgid "Прогноз · без резерва"
+msgstr "Forecast · no backups"
+
+msgid "А без резерва?"
+msgstr "What if we had no backups?"
+
+msgid "Вернуть резерв"
+msgstr "Restore backups"
+
+msgid "Как считали?"
+msgstr "How does it work?"
+
+msgid "Это возможное будущее. В обоих случаях запасы и погода одинаковы. Меняется только аварийный резерв."
+msgstr "One possible future. Stocks and weather are identical. Only emergency backups change."
+
+msgid "Четыре дальних посёлка отрезаны. Остальным помогают обычные запасы и службы."
+msgstr "Four remote villages are cut off. Regular stocks and services help the rest."
+
+msgid "Образец помогает двум посёлкам соседа. При мире и доверии от 40 сосед помогает ещё одному у нас."
+msgstr "A sample helps two villages next door. In peace with trust of 40 or more, the neighbour helps one of ours."
+
+msgid "Улучшение защищает ещё один посёлок на каждом острове. Исследование — ещё один или два."
+msgstr "An upgrade protects one more village on each island. Research protects one or two more."
+
+msgid "От конца главы прошло 12 кварталов. Новых решений не принимали."
+msgstr "12 quarters passed after the chapter ended. No new decisions were made."
+
+msgid "Без резерва работают только обычные службы."
+msgstr "Without backups only regular services can help."
+
+msgid "Передашь образец — сосед подготовит резерв на случай кризиса."
+msgstr "Share a sample and your neighbour can prepare emergency backups."

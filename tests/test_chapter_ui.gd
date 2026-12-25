@@ -575,6 +575,21 @@ func flow(dim: Vector2i, language: String):
 	expect(Simulation.Exchange.received(game.session.state,0).get("total")==2,"Missing drip irrigation")
 	expect(game.session.state.heirs.inventions.size()==3,"Missing discoveries")
 	game.close_future()
+	await settle()
+	await tap("OpenGoals")
+	await tap("LegacyCrisis")
+	for scenario in [0,1,2]:
+		await tap("Crisis_"+str(scenario))
+		await snap("legacy"+str(scenario)); scan(game.future_overlay)
+		if scenario!=2:
+			var village = game.find_child("Villages_0",true,false)
+			var location = village.global_position
+			await tap("CompareCrisis")
+			expect(not village.actual and location.is_equal_approx(village.global_position),"Houses shifted during comparison")
+			expect(game.find_child("CompareCrisis",true,false).text==GameText.message("Вернуть резерв"),"Comparison did not change")
+			scan(game.future_overlay)
+			await tap("CompareCrisis")
+	game.close_future()
 	var islands = sample.opening(42,11)
 	islands.save_path = path
 	sample.quiet(islands)

@@ -187,5 +187,6 @@ static func render(game,v):
 		v.add_child(game.label(GameText.format("Сосед сэкономит 2 монеты за ход. С учётом цены лицензии к финалу · %+d",[net]),14,game.INK,true))
 	v.add_child(game.label("При продаже или подарке половина оборудования уедет соседу.",15,game.INK,true))
 	if waiting: v.add_child(game.label("Прогноз, если переждать событие.",14,game.MUTED,true))
+	v.add_child(game.label("Передашь образец — сосед подготовит резерв на случай кризиса.",14,game.INK,true))
 	v.add_child(game.label("Выпуск за ближайший ход. Платёж и доверие меняются один раз.",14,game.MUTED,true))
 	v.add_child(game.label("Нажми на вариант, чтобы добавить в план. После хода выбор окончательный.",14,game.MUTED,true))

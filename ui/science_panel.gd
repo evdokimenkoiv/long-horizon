@@ -113,6 +113,7 @@ static func render(game,v,frame):
 	var study = s.report.get("study",{})
 	var active = study.get("center",false)
 	var tech = preload("res://ui/discoveries_panel.gd")
+	preload("res://ui/science_legacy_panel.gd").entry(game,v)
 	if s.heirs.has("inventions"): preload("res://ui/grant_panel.gd").entry(game,v)
 	if tech.available(s): tech.entry(game,v)
 	if s.heirs.has("inventions"): preload("res://ui/research_panel.gd").entry(game,v)

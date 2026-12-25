@@ -148,6 +148,7 @@ static func render(game,v,frame):
 		v.add_child(game.label(goal,18,game.GREEN if h.won else game.INK,true))
 		v.add_child(game.label(GameText.format("Проекты %d/3 · благополучие %d/%d",[3-h.work.count(0),s.wellbeing,H.target(h)]),16,game.INK,true))
 		if not ended and not h.won: v.add_child(game.label(GameText.format("Мир и цель по благополучию · %d/2 подряд",[h.streak]),14,game.INK,true))
+	if playing and ended: preload("res://ui/science_legacy_panel.gd").entry(game,v)
 	strip(game,v,true)
 	travel(game,v,s,i)
 	var tile = game.panel(v,Color("def2ec"))

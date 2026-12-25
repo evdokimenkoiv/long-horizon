@@ -1290,7 +1290,40 @@ func grants(start):
 		G.receipt(trial.state,i).paid += 1
 		check(not GameSession.valid_state(trial.state),"Forged grant")
 
+func legacy(start):
+	var L = preload("res://core/science_legacy.gd")
+	var g = GameSession.from_transfer(start.transfer_code())
+	check(not L.available(g.state),"Premature epilogue")
+	for i in 3:
+		quiet(g)
+		check(g.queue_command({"type":"discover","choice":L.D.KEYS[i],"mode":["gift","license","keep"][i]})=="" and g.advance()=="","Legacy deal")
+	while g.state.turn<Simulation.turn_limit(g.state):
+		quiet(g)
+		if g.advance()!="":
+			check(false,"Could not finish legacy chapter")
+			return
+	var original = g.serialized_game()
+	var before = L.project(g.state)
+	check(before.turn==g.state.turn+11,"Projection date")
+	var snapshot = before.duplicate(true)
+	for i in 3:
+		var result = L.crisis(before,i)
+		check(result==L.crisis(before,i) and result.turn==g.state.turn+12,"Weather rerolled")
+		check(result.shared==(i!=2) and result.gain[1]==(2 if i!=2 else 0),"Wrong emergency contribution")
+		check(result.gain[0]==int(i!=2 and result.linked),"Incorrect relief")
+		for n in 2:
+			check(result.served[n]==result.ordinary[n]+result.gain[n] and result.served[n]<=10,"Emergency coverage")
+	check(original==g.serialized_game() and before==snapshot,"Projection mutated game")
+	before.security.war = true
+	check(L.assess(before,0,[4,5]).gain==[0,2],"Relief crossed blockade")
+	before.security.war = false
+	for trust in [39,40]:
+		before.sea.bond = trust
+		check(L.assess(before,0,[4,5]).gain==[int(trust==40),2],"Relief trust boundary")
+	check(L.assess(before,0,[10,10]).gain==[0,0],"Double-counted settlements")
+
 func discoveries(start):
+	legacy(start)
 	grants(start)
 	research(start)
 	var D = Simulation.Discoveries

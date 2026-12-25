@@ -33,6 +33,8 @@ var league_index = 0
 var generation_index = 0
 var heir_index = 0
 var lab_index = 0
+var legacy_index = 0
+var legacy_before = {}
 var grant_index = 0
 var research_index = 0
 var tech_index = 0
@@ -1692,6 +1694,7 @@ func open_utility(kind: String, remember: bool = true) -> void:
 	if kind == "initiative": titles.initiative = "Идея жителей"
 	if kind == "crossing": titles.crossing = "Два берега"
 	if kind == "joint": titles.joint = "Общие стройки"
+	if kind == "science_legacy": titles.science_legacy = "Три года спустя"
 	if kind == "grants": titles.grants = "Научная репутация"
 	if kind == "research": titles.research = "Общие опыты"
 	if kind == "discover": titles.discover = "Открытия"
@@ -1785,6 +1788,10 @@ func open_utility(kind: String, remember: bool = true) -> void:
 		return
 	if kind == "joint":
 		preload("res://ui/joint_panel.gd").render(self,v,frame)
+		resize_overlay.call_deferred(future_overlay.get_instance_id())
+		return
+	if kind == "science_legacy":
+		preload("res://ui/science_legacy_panel.gd").render(self,v,frame)
 		resize_overlay.call_deferred(future_overlay.get_instance_id())
 		return
 	if kind == "grants":
@@ -2012,7 +2019,7 @@ func size_utility_card(card: Control, kind: String) -> void:
 		height = minf(650,size.y-24)
 	if kind == "community": height = minf(760,size.y-24)
 	if kind == "deals": height = minf(610,size.y-24)
-	if kind in ["request","routes","route_detail","chapter","community","outreach","diplomacy","pairs","leagues","generation","heirs","science","discover","research","grants","voices","bargain","dispute","islands","joint","crossing","initiative","recovery"]:
+	if kind in ["request","routes","route_detail","chapter","community","outreach","diplomacy","pairs","leagues","generation","heirs","science","discover","research","grants","science_legacy","voices","bargain","dispute","islands","joint","crossing","initiative","recovery"]:
 		var scroll = card.find_child("SheetScroll",true,false)
 		if scroll and scroll.get_child_count():
 			height = minf(size.y-24,card.get_combined_minimum_size().y + scroll.get_child(0).get_combined_minimum_size().y - scroll.get_combined_minimum_size().y)
