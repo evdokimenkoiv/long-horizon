@@ -7986,3 +7986,168 @@ msgstr "I value reliability. Even if you promise Theo a shipment, I notice wheth
 
 msgid "Ценю взаимопомощь. При доверии от 65 продам зерно вдвое дешевле."
 msgstr "I value mutual aid. At 65 trust, I sell grain at half price."
+
+msgid "Лина и Рада"
+msgstr "Lina and Rada"
+
+msgid "Тео и Рада"
+msgstr "Theo and Rada"
+
+msgid "Лина и Тео"
+msgstr "Lina and Theo"
+
+msgid "Помирить Лину и Раду"
+msgstr "Reconcile Lina and Rada"
+
+msgid "Помирить Тео и Раду"
+msgstr "Reconcile Theo and Rada"
+
+msgid "Порт получил 8 монет. Рада снова готова торговать."
+msgstr "The port got 8 coins. Rada is ready to trade again."
+
+msgid "Лина и Рада помирились"
+msgstr "Lina and Rada made peace"
+
+msgid "Тео и Рада помирились"
+msgstr "Theo and Rada made peace"
+
+msgid "Лина и Рада в ссоре"
+msgstr "Lina and Rada fell out"
+
+msgid "Тео и Рада в ссоре"
+msgstr "Theo and Rada fell out"
+
+msgid "Соседи между собой"
+msgstr "Island friendships"
+
+msgid "Порт купил зерно у Рады."
+msgstr "The port bought grain from Rada."
+
+msgid "Рада прислала еду в подарок."
+msgstr "Rada sent food as a gift."
+
+msgid "Вместе построили мельницу."
+msgstr "They built a mill together."
+
+msgid "Ты отдал корабль другому порту."
+msgstr "You gave the other port priority."
+
+msgid "Ты поделил рейс. Зерно пришло."
+msgstr "You shared the ship. Grain arrived."
+
+msgid "Пропустили рейс и помирились."
+msgstr "They missed a trip and made peace."
+
+msgid "Порту не хватило денег на зерно."
+msgstr "The port couldn’t afford grain."
+
+msgid "Два заказа, а корабль один."
+msgstr "Two orders, one ship."
+
+msgid "Порты сами договорились."
+msgstr "The ports reached an agreement."
+
+msgid "Оба порта получили груз."
+msgstr "Both ports received cargo."
+
+msgid "Ты разделил место на корабле."
+msgstr "You split the cargo space."
+
+msgid "Ты нанял второй корабль."
+msgstr "You hired a second ship."
+
+msgid "Ты выбрал один порт из двух."
+msgstr "You chose one port over the other."
+
+msgid "Ты помог порту оплатить зерно."
+msgstr "You helped the port pay for grain."
+
+msgid "Как изменится дружба?"
+msgstr "How will ties change?"
+
+msgid "Кто с кем дружит?"
+msgstr "Who are friends?"
+
+msgid "Почему соседи спорят?"
+msgstr "Why are they arguing?"
+
+msgid "Как помирить соседей?"
+msgstr "How can we help?"
+
+msgid "Давний договор портов."
+msgstr "A long-standing shipping pact."
+
+msgid "Пока без общей истории."
+msgstr "No shared history yet."
+
+msgid "Дружба · дальше зерно по 1"
+msgstr "Friends · next grain price 1"
+
+msgid "Ссора · пропустят рейс"
+msgstr "Dispute · will miss a trip"
+
+msgid "Торговля · дальше зерно по 2"
+msgstr "Trading · next grain price 2"
+
+msgid "Спор · до мира %d х."
+msgstr "Dispute · peace in %d turns"
+
+msgid "Два рейса · ещё %d х."
+msgstr "Two trips · %d turns left"
+
+msgid "Дружба · делят рейсы сами"
+msgstr "Friends · share trips freely"
+
+msgid "Новый спор возможен"
+msgstr "Another dispute is possible"
+
+msgid "Без нас → с нашим решением"
+msgstr "Without us → with our help"
+
+msgid "сыты %d → %d из %d"
+msgstr "fed %d → %d of %d"
+
+msgid "запас еды %d → %d"
+msgstr "food stock %d → %d"
+
+msgid "У Рады зерно %d → %d"
+msgstr "Rada’s grain %d → %d"
+
+msgid "Наша казна %d → %d"
+msgstr "Our treasury %d → %d"
+
+msgid "Помирить · 8 монет"
+msgstr "Make peace · 8 coins"
+
+msgid "Дай порту 8 монет или дождись примирения после пропуска рейса."
+msgstr "Give the port 8 coins or wait for peace after a missed trip."
+
+msgid "Сравнить с ожиданием"
+msgstr "Compare with waiting"
+
+msgid "Друзья"
+msgstr "Friends"
+
+msgid "Ссора"
+msgstr "Rift"
+
+msgid "Союз"
+msgstr "Pact"
+
+msgid "Лина просит помирить её с Радой"
+msgstr "Lina asks for peace with Rada"
+
+msgid "Тео просит помирить его с Радой"
+msgstr "Theo asks for peace with Rada"
+
+msgid "Отношения сейчас → после хода"
+msgstr "Relations now → after this turn"
+
+msgid "без перемен в питании"
+msgstr "no change in food"
+
+msgid "У Рады монеты %d → %d"
+msgstr "Rada’s coins %d → %d"
+
+msgid "Торгуют"
+msgstr "Trade"

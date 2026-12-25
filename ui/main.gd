@@ -35,6 +35,8 @@ var selected_partner = "harbor"
 var deal_page = 0
 var offer_key = "materials"
 var offer_trial = false
+var pair_forecast = false
+var pair_choice = ""
 var voice_rows = []
 var voice_index = 0
 var voice_preview = false
@@ -1663,6 +1665,7 @@ func open_utility(kind: String, remember: bool = true) -> void:
 	if kind == "initiative": titles.initiative = "Идея жителей"
 	if kind == "crossing": titles.crossing = "Два берега"
 	if kind == "joint": titles.joint = "Общие стройки"
+	if kind == "pairs": titles.pairs = "Соседи между собой"
 	if kind == "voices": titles.voices = "Голоса островов"
 	if kind == "bargain": titles.bargain = "Условия заказа"
 	if kind == "dispute": titles.dispute = "Спор за зерно"
@@ -1748,6 +1751,10 @@ func open_utility(kind: String, remember: bool = true) -> void:
 		return
 	if kind == "joint":
 		preload("res://ui/joint_panel.gd").render(self,v,frame)
+		resize_overlay.call_deferred(future_overlay.get_instance_id())
+		return
+	if kind == "pairs":
+		preload("res://ui/port_relations.gd").render(self,v,frame)
 		resize_overlay.call_deferred(future_overlay.get_instance_id())
 		return
 	if kind == "voices":
@@ -1943,7 +1950,7 @@ func size_utility_card(card: Control, kind: String) -> void:
 		height = minf(650,size.y-24)
 	if kind == "community": height = minf(760,size.y-24)
 	if kind == "deals": height = minf(610,size.y-24)
-	if kind in ["request","routes","route_detail","chapter","community","outreach","diplomacy","voices","bargain","dispute","islands","joint","crossing","initiative","recovery"]:
+	if kind in ["request","routes","route_detail","chapter","community","outreach","diplomacy","pairs","voices","bargain","dispute","islands","joint","crossing","initiative","recovery"]:
 		var scroll = card.find_child("SheetScroll",true,false)
 		if scroll and scroll.get_child_count():
 			height = minf(size.y-24,card.get_combined_minimum_size().y + scroll.get_child(0).get_combined_minimum_size().y - scroll.get_combined_minimum_size().y)

@@ -65,6 +65,8 @@ static func decision(c: Dictionary, before: Dictionary, after: Dictionary) -> Di
 			var item = Simulation.Joint.ITEMS[c.choice]
 			return cue(id+":"+c.choice,2,"money",item.icon,item.title,"Все четыре острова внесли свою долю.",1)
 		"islands":
+			if c.choice in Simulation.Sea.Ties.SUPPORT:
+				return cue(id+":"+c.choice,2,"money","port",Simulation.Sea.ACTIONS[c.choice],"Порт получил 8 монет. Рада снова готова торговать.",1)
 			if c.choice in ["split","coast_first","school_first"]:
 				var fair = c.choice=="split"
 				return cue(id+":"+c.choice,2,"food","port",Simulation.Sea.ACTIONS[c.choice],"До двух порций каждому" if fair else "Второй порт ждёт и теряет доверие",1 if fair else -1)

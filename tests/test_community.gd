@@ -834,7 +834,56 @@ func characters():
 	quiet(war)
 	check(war.queue_command({"type":"security","action":"ceasefire"})=="" and war.advance()=="" and war.state.sea.bond==bond-9,"Peace not recognised")
 
+func port_ties():
+	var ties = Simulation.Sea.Ties
+	var g = opening(42,11)
+	quiet(g)
+	var legacy = g.state.duplicate(true)
+	legacy.sea.erase("stories")
+	legacy.sea.erase("ties")
+	check(GameSession.valid_state(legacy) and ties.score(legacy.sea,0)==50,"Legacy ports")
+	check(ties.record(g.state.sea,2).why=="fight","Missing ship dispute")
+	for i in 2:
+		var plan = GameSession.from_transfer(g.transfer_code())
+		var priority = "school_first" if i==0 else "coast_first"
+		check(plan.queue_command({"type":"islands","choice":priority})=="" and plan.advance()=="","Priority failed")
+		var x = plan.state.sea
+		check(ties.score(x,i)==38 and ties.score(x,1-i)==55 and x.peace==35,"Relations confused")
+		check(ties.record(x,i).why=="snub","No reason for rift")
+		quiet(plan)
+		var wait = GameSession.from_transfer(plan.transfer_code())
+		var offer = {"type":"islands","choice":ties.SUPPORT[i]}
+		var shortage_case = GameSession.from_transfer(plan.transfer_code())
+		shortage_case.state.sea.stock = 0
+		shortage_case.state.sea.mill = false
+		check(shortage_case.queue_command(offer)=="" and shortage_case.advance()=="","Mediation during shortage failed")
+		check(not shortage_case.state.sea.routes and ties.score(shortage_case.state.sea,i)==50,"Mediation created grain")
+		check(plan.queue_command(offer)=="" and plan.queue_command(offer)=="","Support failed")
+		check(plan.preview().treasury==plan.state.treasury-8 and ties.score(plan.state.sea,i)==38,"Preview changed real ties")
+		var expected = plan.forecast()
+		var saved = GameSession.from_transfer(plan.transfer_code())
+		check(saved!=null and saved.advance()=="" and expected.planned.sea==saved.state.sea,"Mediation replay")
+		check(ties.score(saved.state.sea,i)==50 and saved.state.report.command_spending==8,"Double cost")
+		check(not saved.queue_command(offer).is_empty(),"Repeated grant")
+		check(wait.advance()=="" and ties.record(wait.state.sea,i).why=="pause","No natural peace")
+		check(wait.state.sea.routes.all(func(r):return r.to!=Simulation.Sea.PORTS[i]),"Trade during pause")
+		var broken = saved.state.duplicate(true)
+		broken.sea.stories[i].turn += 1
+		check(not GameSession.valid_state(broken),"Future cause accepted")
+	var rows = {"harbor":{"stock":8,"cash":28},"academy":{"stock":16,"cash":40}}
+	var ports = Simulation.Sea.initial()
+	ties.change(ports,0,10,"share",10)
+	var funds = ports.cash+rows.harbor.cash
+	Simulation.Sea.sail(ports,rows,42,11)
+	check(ports.routes.size()==1 and ports.routes[0].cost==4 and ports.cash+rows.harbor.cash==funds,"Friend price or accounting")
+	var poor = Simulation.Sea.initial()
+	for t in range(10,13): Simulation.Sea.sail(poor,rows,42,t)
+	check(ties.score(poor,0)==35 and ties.record(poor,0).why=="unpaid","No autonomous rift")
+	Simulation.Sea.sail(poor,rows,42,13)
+	check(ties.score(poor,0)>=40 and ties.record(poor,0).why=="pause","No reconciliation")
+
 func _initialize():
+	port_ties()
 	characters()
 	enterprise_life()
 	businesses()

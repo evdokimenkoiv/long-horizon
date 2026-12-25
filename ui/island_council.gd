@@ -2,6 +2,7 @@ extends RefCounted
 
 const Sea = preload("res://core/archipelago.gd")
 const EVENTS = {
+	"fund_harbor":"Лина и Рада помирились","fund_academy":"Тео и Рада помирились",
 	"harbor":"Лина привезла 8 топлива","academy":"Тео провёл уроки в городе",
 	"arrival":"Новый сосед · Хлебный остров",
 	"quiet":"Архипелаг",
@@ -43,6 +44,12 @@ static func entry(game,v):
 	if s.has("joint") and not urgent and not s.sea.has("reaction"):
 		var route = preload("res://ui/project_route.gd")
 		if s.security.war or route.returned(s): title = route.headline(s)
+	if not s.security.war and not s.sea.dispute and not s.sea.has("reaction"):
+		for edge in 2:
+			if Sea.Ties.score(s.sea,edge)<Sea.Ties.COLD:
+				title = "Лина и Рада в ссоре" if edge==0 else "Тео и Рада в ссоре"
+				urgent = true
+				break
 	var b = game.button(GameText.message(title)+"  ›",func():
 		game.sea_leader = leader
 		game.open_utility("islands"))
@@ -66,6 +73,7 @@ static func render(game,v,frame):
 	chart.name = "SeaChart"
 	v.add_child(chart)
 	chart.setup(game,x,i)
+	preload("res://ui/port_relations.gd").entry(game,v,x,false)
 	preload("res://ui/crossing_panel.gd").entry(game,v)
 	var current = s.get("joint",{}).find_key(1)
 	var project_caption = GameText.message("Общие стройки")
@@ -93,7 +101,7 @@ static func render(game,v,frame):
 	for r in x.routes:
 		var price = GameText.message("В подарок") if not r.cost else GameText.format("%d монет",[r.cost])
 		card.add_child(game.label(GameText.message(Sea.NAMES[Sea.PORTS.find(r.to)])+"  ←  "+GameText.format("%d еды",[r.units])+" · "+price,15,game.INK,true))
-	card.add_child(game.label(GameText.format("Ладят друг с другом · %d/100",[x.peace]),14,game.MUTED,true))
+
 
 	var ties = x.bond if i==2 else Simulation.Security.relation(s,Sea.PORTS[i])
 	v.add_child(game.label(GameText.message(Sea.LEADERS[i])+" · "+GameText.format("Отношения %d",[ties]),17,game.INK,true))

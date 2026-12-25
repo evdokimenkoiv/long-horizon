@@ -94,6 +94,7 @@ static func render(game,v,frame):
 	var result = Simulation.step(s,orders,false)
 	if result.ok:
 		var x = result.state.sea
+		preload("res://ui/port_relations.gd").entry(game,card,x,true)
 		card.add_child(game.label("За рейс · доверие к нам",15,game.GREEN,true))
 		ledger(game,card,x,choice)
 		if not waiting: preload("res://ui/voices.gd").entry(game,v,result.state,true,choice)

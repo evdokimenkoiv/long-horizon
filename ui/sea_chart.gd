@@ -125,12 +125,20 @@ func _draw():
 		var at = Vector2(9+fmod(i*71.0,maxf(1,size.x-24)),12+(i*29)%156)
 		draw_line(at,at+Vector2(9,0),Color("c3f1e5"),2,true)
 	for i in 2:
-		draw_dashed_line(point(2),point(i),Color("f3ffef"),3,6,true,true)
+		var score = Sea.Ties.score(model,i)
+		var tint = GREEN if score>=Sea.Ties.FRIEND else RED if score<Sea.Ties.COLD else INK
+		draw_dashed_line(point(2),point(i),tint,3,6,true,true)
+		var inset = maxf(41,size.x*.21)
+		var tag = Vector2(inset if i==0 else size.x-inset,37)
+		draw_line(tag+Vector2(0,10),point(2).lerp(point(i),.48),tint,1.5,true)
+		var tag_text = GameText.message("Друзья" if score>=Sea.Ties.FRIEND else "Ссора" if score<Sea.Ties.COLD else "Торгуют")
+		pill(tag,76,23,tint)
+		draw_string(get_theme_default_font(),tag+Vector2(-38,5),tag_text,HORIZONTAL_ALIGNMENT_CENTER,76,14,Color.WHITE)
 	var center = (point(0)+point(1))*.5
-	var mood = RED if model.dispute else GREEN
+	var mood = RED if model.dispute or model.peace<Sea.Ties.COLD else GREEN if model.peace>=Sea.Ties.FRIEND else INK
 	draw_dashed_line(point(0),point(1),mood,3,5,true,true)
-	pill(center,48,22,mood)
-	draw_string(get_theme_default_font(),center+Vector2(-24,5),"!" if model.dispute else str(model.peace),HORIZONTAL_ALIGNMENT_CENTER,48,15,Color.WHITE)
+	pill(center,60,22,mood)
+	draw_string(get_theme_default_font(),center+Vector2(-30,5),GameText.message("!" if model.dispute else "Союз" if model.peace>=60 else "Ссора" if model.peace<40 else "Мир"),HORIZONTAL_ALIGNMENT_CENTER,60,14,Color.WHITE)
 	for i in 3:
 		var p = point(i)
 		pill(p+Vector2(0,14),78,32,Color("408f99"))
