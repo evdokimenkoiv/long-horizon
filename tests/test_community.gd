@@ -1243,6 +1243,7 @@ func discoveries(start):
 			check(g.queue_command(order)!="","Repeated license")
 			var d = D.record(g.state,i)
 			check(d.total==d.last and (i!=1 or d.last==D.capacity(i,mode)),"Output mismatch")
+			check(not Simulation.Exchange.ready(g.state,i),"Reply too soon")
 			var broken = g.state.duplicate(true)
 			D.record(broken,i).total+=1
 			check(not GameSession.valid_state(broken),"Forged discovery")
@@ -1250,8 +1251,60 @@ func discoveries(start):
 			quiet(g)
 			check(g.advance()=="" and not g.state.report.has("license_income"),"Repeated licence income")
 			check(D.record(g.state,i).total==d.last+D.record(g.state,i).last,"Incorrect running total")
+			exchange_test(g,i,mode)
 			D.run_plants(g.state,0)
 			if i!=1: check(D.record(g.state,i).last==0,"Unpowered equipment")
+
+func exchange_test(source,i,mode):
+	var R = Simulation.Exchange
+	var D = Simulation.Discoveries
+	var cmd = {"type":"exchange","choice":D.KEYS[i],"price":0}
+	if mode=="keep":
+		check(not R.ready(source.state,i) and source.queue_command(cmd)!="","Private equipment shared")
+		return
+	check(R.ready(source.state,i),"Missing answer")
+	for trust in [39,40,69,70,100]:
+		var g = GameSession.from_transfer(source.transfer_code())
+		var s = g.state
+		s.security.erase("ties")
+		s.security.relations = trust
+		s.sea.bond = trust
+		s.treasury = 20
+		quiet(g)
+		var cost = 0 if mode=="gift" else 4 if trust>=70 else 8
+		cmd.price = cost
+		var war = s.duplicate(true)
+		war.security.war = true
+		check(R.plan(war,cmd)!="","Crossed a blockade")
+		if trust<40:
+			check(g.queue_command(cmd)!="","Low trust ignored")
+			continue
+		var changed = cmd.duplicate()
+		changed.price = cost+1
+		check(g.queue_command(changed)!="","Price mismatch accepted")
+		var poor = s.duplicate(true)
+		poor.treasury = 0
+		if cost: check(R.plan(poor,cmd)!="","Overspent on an upgrade")
+		check(g.queue_command(cmd)=="" and g.queue_command(cmd)!="","Upgrade order")
+		var view = g.preview()
+		check(view.treasury==s.treasury-cost and D.partner(view,i).cash==D.partner(s,i).cash+cost,"Upgrade payment")
+		check(GameSession.from_transfer(g.transfer_code())!=null,"Missing exchange plan")
+		var f = g.forecast().planned
+		check(g.advance()=="" and g.state.heirs==f.heirs and g.state.stocks==f.stocks,"Exchange forecast mismatch")
+		balance(g,s)
+		var receipt = R.received(g.state,i)
+		check(receipt.paid==cost and receipt.trust==trust and g.queue_command(cmd)!="","Repeat exchange")
+		check(GameSession.from_transfer(g.transfer_code())!=null,"Upgrade could not be restored")
+		var fake = g.state.duplicate(true)
+		R.received(fake,i).paid+=1
+		check(not GameSession.valid_state(fake),"Forged cost")
+		if i!=1:
+			check(receipt.total==(2 if i==0 else 1),"Passive bonus")
+		else:
+			var lab = g.state.duplicate(true)
+			lab.heirs.inventions.greenhouse = {"mode":"gift","last":0,"total":0}
+			check(R.power(lab,0)==0 and R.received(lab,i).charge==2 and D.record(lab,0).last==3,"Stored power ignored")
+			check(R.power(lab,4)==2 and R.received(lab,i).charge==3,"Battery refill")
 
 func _initialize():
 	science()

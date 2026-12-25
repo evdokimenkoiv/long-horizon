@@ -86,6 +86,7 @@ static func entry(game,v):
 	if S.count(s)==3: text = GameText.message("Научный центр" if active else "Учёные · 3/3")
 	if preload("res://ui/discoveries_panel.gd").available(s) and S.count(s)==3:
 		text = GameText.message("Наука и открытия")
+	if preload("res://ui/reciprocity_panel.gd").first(s)>=0: text = GameText.message("Ответ соседей")
 	var b = game.button(text+" ›",func():
 		game.lab_index = i
 		game.open_utility("science"))

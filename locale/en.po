@@ -9045,3 +9045,114 @@ msgstr "Greenhouses get power before ferries."
 
 msgid "Сосед сэкономит 2 монеты за ход. С учётом цены лицензии к финалу · %+d"
 msgstr "The neighbour saves 2 coins per turn. Net after the licence by the end · %+d"
+
+msgid "Капельный полив"
+msgstr "Drip irrigation"
+
+msgid "Аккумулятор"
+msgstr "Battery"
+
+msgid "Парус для парома"
+msgstr "Ferry sail"
+
+msgid "Полив без насоса · +2 еды за ход"
+msgstr "Gravity irrigation · +2 food per turn"
+
+msgid "Запас до 3 энергии для теплиц и паромов"
+msgstr "Stores 3 power for greenhouses and ferries"
+
+msgid "Ветер помогает · +1 услуга за ход"
+msgstr "Wind power · +1 service per turn"
+
+msgid "Сосед ещё не готов."
+msgstr "The neighbour needs more time."
+
+msgid "Улучшение уже у нас."
+msgstr "Already installed."
+
+msgid "Для обмена нужно 40 доверия."
+msgstr "Exchange needs 40 trust."
+
+msgid "Цена изменилась. Проверь предложение."
+msgstr "The price changed. Check the offer."
+
+msgid "Всё осталось дома"
+msgstr "Kept everything at home"
+
+msgid "Лицензия за 8 монет"
+msgstr "Licence sold for 8 coins"
+
+msgid "Подарок соседу"
+msgstr "Gift to our neighbour"
+
+msgid "Еда +%d · всего +%d"
+msgstr "Food +%d · total +%d"
+
+msgid "Отдано энергии %d · всего %d"
+msgstr "Power supplied %d · total %d"
+
+msgid "Услуги +%d · всего +%d"
+msgstr "Services +%d · total +%d"
+
+msgid "Нет образца для опытов."
+msgstr "No equipment to experiment with."
+
+msgid "Глава закончится раньше, чем придёт ответ."
+msgstr "The chapter will end before a reply arrives."
+
+msgid "Ещё ход на испытания."
+msgstr "One more turn of testing."
+
+msgid "Цена · %d"
+msgstr "Price · %d"
+
+msgid "Заряд · %d/3"
+msgstr "Charge · %d/3"
+
+msgid "За ваш подарок делимся бесплатно!"
+msgstr "You gave us a gift. This one is on us!"
+
+msgid "Вы продали нам лицензию. Наша цена — 8 монет."
+msgstr "You sold us a licence. Our usual price is 8 coins."
+
+msgid "Цена %d · в казне %d"
+msgstr "Price %d · treasury %d"
+
+msgid "Купить · %d"
+msgstr "Buy · %d"
+
+msgid "Принять подарок"
+msgstr "Accept gift"
+
+msgid "Ответ соседей"
+msgstr "Neighbours reply"
+
+msgid "Итоги первого решения"
+msgstr "Original decision and results"
+
+msgid "В ответ"
+msgstr "In return"
+
+msgid "Подарок → бесплатно. Продажа → 4 или 8 монет."
+msgstr "Gift → free. Sale → 4 or 8 coins."
+
+msgid "Соседи улучшили наше изобретение."
+msgstr "Our neighbours improved the invention."
+
+msgid "Доверие · %d"
+msgstr "Trust · %d"
+
+msgid "Скидка 50%"
+msgstr "50% off"
+
+msgid "Скидка от 70"
+msgstr "Discount at 70"
+
+msgid "Упущенная возможность · %s"
+msgstr "Missed opportunity · %s"
+
+msgid "Полная цена"
+msgstr "Full price"
+
+msgid "Приедет заряженным. Копит избыток энергии."
+msgstr "Arrives fully charged. Stores surplus power."

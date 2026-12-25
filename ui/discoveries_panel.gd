@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Reply = preload("res://ui/reciprocity_panel.gd")
 const D = preload("res://core/discoveries.gd")
 const S = preload("res://core/science.gd")
 const SHORT = ["Теплицы","Солнце","Паромы"]
@@ -45,6 +46,8 @@ static func available(s):
 	return false
 
 static func focus_index(s):
+	var offer = Reply.first(s)
+	if offer>=0: return offer
 	for i in 3:
 		if D.record(s,i).get("turn",0)==s.turn: return i
 	for i in [1,0,2]:
@@ -57,6 +60,7 @@ static func entry(game,v):
 	var title = "Открытия"
 	if not D.record(s,i) and D.ready(s,i) and s.turn<Simulation.turn_limit(s): title = "Новое открытие!"
 	if D.record(s,i).get("turn",0)==s.turn: title = "Итог открытия"
+	if Reply.offer(s,i): title = "Ответ соседей"
 	var b = game.button(GameText.message(title)+" ›",func():
 		game.tech_index = i
 		game.open_utility("discover"),true)
@@ -70,7 +74,7 @@ static func render(game,v):
 	var tabs = HBoxContainer.new()
 	v.add_child(tabs)
 	for k in 3:
-		var b = game.button(SHORT[k],func():
+		var b = game.button(GameText.message(SHORT[k])+(" •" if Reply.offer(s,k) else ""),func():
 			game.tech_index = k
 			game.open_utility("discover",false),i==k)
 		b.name = "Tech_"+str(k)
@@ -92,7 +96,14 @@ static func render(game,v):
 	var partner = GameText.message(Simulation.Sea.NAMES[D.H.HOST[i]])
 	var d = D.record(s,i)
 	if d:
-		var home = game.panel(v,Color("dcf4e3"))
+		Reply.render(game,v,i)
+		var details = VBoxContainer.new()
+		var history = game.button("Итоги первого решения",func(): details.visible = not details.visible)
+		history.name = "TechHistory"
+		v.add_child(history)
+		v.add_child(details)
+		details.hide()
+		var home = game.panel(details,Color("dcf4e3"))
 		home.add_child(game.label(D.CHOICES[D.MODES.find(d.mode)],18,game.INK,true))
 		home.add_child(game.label(GameText.format("Ход %d",[d.turn-s.heirs.from-D.H.YEARS]),14,game.MUTED,true))
 		home.add_child(game.label(GameText.message("За этот ход")+" · "+GameText.format(HOME[i],d.last),17,game.GREEN,true))
@@ -100,7 +111,7 @@ static func render(game,v):
 		if not d.last: home.add_child(game.label("Нужна 1 свободная энергия. Проверь станции.",15,game.WARNING_INK,true))
 		if d.mode=="license": home.add_child(game.label("Казна получила 8 монет один раз.",15,game.INK,true))
 		if d.mode=="gift": home.add_child(game.label(GameText.format("Доверие при передаче · %d → %d",[d.trust,mini(100,d.trust+D.TRUST)]),15,game.INK,true))
-		var other = game.panel(v,Color("dceffa"))
+		var other = game.panel(details,Color("dceffa"))
 		other.add_child(game.label(partner,17,game.INK,true))
 		if d.mode=="keep":
 			other.add_child(game.label("Оборудование осталось у нас.",15,game.INK,true))
@@ -124,6 +135,10 @@ static func render(game,v):
 			v.add_child(game.label("За ход можно внедрить одно открытие.",15,game.MUTED,true))
 			return
 	v.add_child(game.label(GameText.format("Партнёр · %s",[partner]),15,game.INK,true))
+	if s.turn+2<Simulation.turn_limit(s):
+		v.add_child(game.label(GameText.message("В ответ")+" · "+GameText.message(Simulation.Exchange.NAMES[i]),15,game.GREEN,true))
+		v.add_child(game.label("Подарок → бесплатно. Продажа → 4 или 8 монет.",14,game.MUTED,true))
+	else: v.add_child(game.label("Глава закончится раньше, чем придёт ответ.",14,game.MUTED,true))
 	var waiting = not s.event.is_empty() and not g.queued.any(func(c): return c.type=="event")
 	var no_power = false
 	var sale = false

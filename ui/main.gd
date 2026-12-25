@@ -1379,6 +1379,7 @@ func plan_line(c: Dictionary) -> String:
 	match c.type:
 		"rebuild": return GameText.message(Simulation.Recovery.ACTION[Simulation.Recovery.KEYS.find(c.key)])
 		"initiative": return GameText.message(Simulation.Ideas.TITLES[Simulation.Ideas.ALL.find(c.key)])+" · "+GameText.message("Поддержать" if c.support else "Отказать")
+		"exchange": return GameText.message(Simulation.Exchange.NAMES[Simulation.Discoveries.KEYS.find(c.choice)])+" · "+GameText.format("Цена · %d",[c.price])
 		"discover": return GameText.message(Simulation.Discoveries.TITLES[Simulation.Discoveries.KEYS.find(c.choice)])+" · "+GameText.message(Simulation.Discoveries.CHOICES[Simulation.Discoveries.MODES.find(c.mode)])
 		"invite": return GameText.message(Simulation.Science.MOVES[Simulation.Heirs.KEYS.find(c.choice)])
 		"heir": return GameText.message(Simulation.Heirs.title(c))
@@ -1420,8 +1421,8 @@ func render_plan(v: VBoxContainer) -> void:
 			var order = session.queued[i]
 			v.add_child(label(GameText.format("%d.  %s", [i+1,plan_line(order)]),16,INK,true))
 			if order.type=="outreach": v.add_child(button("Изменить решение",func(): AidPanel.open(self)))
-			if order.type in ["project","community","outreach","islands","joint","initiative","rebuild","contract","league","league_build","heir","invite","discover"] or order.get("action") in ["food_pact","talk","campaign","purchase","ceasefire"]:
-				v.add_child(button("Отменить решение" if order.type in ["outreach","islands","initiative","rebuild","contract","league","league_build","heir","invite","discover"] or order.get("action") in ["talk","campaign","purchase","ceasefire"] else "Снять стройку" if order.type in ["project","community","joint"] else "Отменить договор в плане",func():
+			if order.type in ["project","community","outreach","islands","joint","initiative","rebuild","contract","league","league_build","heir","invite","discover","exchange"] or order.get("action") in ["food_pact","talk","campaign","purchase","ceasefire"]:
+				v.add_child(button("Отменить решение" if order.type in ["outreach","islands","initiative","rebuild","contract","league","league_build","heir","invite","discover","exchange"] or order.get("action") in ["talk","campaign","purchase","ceasefire"] else "Снять стройку" if order.type in ["project","community","joint"] else "Отменить договор в плане",func():
 					var rest = session.queued.duplicate()
 					rest.erase(order)
 					if order.type=="outreach":
@@ -2521,7 +2522,7 @@ func render_budget_report(v: VBoxContainer) -> void:
 	if not session.state.report.is_empty():
 		v.add_child(label("Кто кому платил · факт", 16, ACCENT))
 		var names = {"treasury": "Казна", "firms": "Предприятия", "households": "Жители", "external": "Внешний мир"}
-		var reasons = {"rebuild":"Вернуть мастеров","pact_food":"Еда по договору с соседом","market_order":"Закупка еды для рынка","market_payout":"Разовая выплата семьям","loan":"Ручной заём", "repayment":"Погашение", "emergency_loan":"Аварийный заём", "fuel_import":"Импорт топлива", "food_import":"Покупать еду у соседей", "wages":"Зарплаты", "income_tax":"Налог с зарплат", "upkeep":"Уход за постройками и армия", "interest":"Проценты", "social_support":"Социальные выплаты", "food_purchase":"Покупка еды", "service_purchase":"Покупка услуг", "material_export":"Продавать материалы соседям", "business_levy":"Сбор предприятий", "event_export":"Экспорт по событию"}
+		var reasons = {"technology:greenhouse":"Капельный полив","technology:solar":"Аккумулятор","technology:ferry":"Парус для парома","license":"Продать лицензию","rebuild":"Вернуть мастеров","pact_food":"Еда по договору с соседом","market_order":"Закупка еды для рынка","market_payout":"Разовая выплата семьям","loan":"Ручной заём", "repayment":"Погашение", "emergency_loan":"Аварийный заём", "fuel_import":"Импорт топлива", "food_import":"Покупать еду у соседей", "wages":"Зарплаты", "income_tax":"Налог с зарплат", "upkeep":"Уход за постройками и армия", "interest":"Проценты", "social_support":"Социальные выплаты", "food_purchase":"Покупка еды", "service_purchase":"Покупка услуг", "material_export":"Продавать материалы соседям", "business_levy":"Сбор предприятий", "event_export":"Экспорт по событию"}
 		reasons.crisis_sale = "Продажа еды в неурожай"
 		reasons.academy_vouchers = "Покупки за счёт мастерской"
 		reasons.fair_visitors = "Билеты гостей ярмарки"
