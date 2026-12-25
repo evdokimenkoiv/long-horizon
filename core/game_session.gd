@@ -348,7 +348,7 @@ static func valid_state(s) -> bool:
 			if not cargo is Dictionary or not cargo or not s.has("sea"): return false
 			for good in cargo:
 				var idx = Simulation.Leagues.GOODS.find(good)
-				if idx<0 or not cargo[good] is int or cargo[good]!=Simulation.Leagues.CARGO[idx]: return false
+				if idx<0 or not cargo[good] is int or cargo[good]!=Simulation.Leagues.shipment(idx,Simulation.Leagues.find(s.sea,idx),s.turn): return false
 				if not Simulation.Leagues.find(s.sea,idx).get("joined",0) or s.report.imports[good]<cargo[good]: return false
 		if s.report.has("road_effect"):
 			var road_effect = s.report.road_effect

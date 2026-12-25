@@ -8271,3 +8271,87 @@ msgstr "I trust you with my cargo!"
 
 msgid "Я доверяю тебе урожай!"
 msgstr "I trust you with my harvest!"
+
+msgid "Общий амбар"
+msgstr "Shared granary"
+
+msgid "Школа инженеров"
+msgstr "Engineering school"
+
+msgid "Ждём идею жителей."
+msgstr "Waiting for a proposal."
+
+msgid "Не успеем получить новый груз."
+msgstr "No time left for a bigger shipment."
+
+msgid "Строим вчетвером!"
+msgstr "All four islands are building!"
+
+msgid "Зерновой путь · еды на склад +%d"
+msgstr "Grain route · food in storage +%d"
+
+msgid "Амбар"
+msgstr "Granary"
+
+msgid "Школа"
+msgstr "School"
+
+msgid "Есть идея!"
+msgstr "An idea!"
+
+msgid "Построили!"
+msgstr "Built!"
+
+msgid "Ждём первый рейс"
+msgstr "Awaiting first trip"
+
+msgid "Жители предлагают стройку"
+msgstr "Islanders have a plan"
+
+msgid "Первый большой рейс!"
+msgstr "First big shipment!"
+
+msgid "Два рейса! Сложим зерно в общий амбар?"
+msgstr "Two trips! Can we store grain together?"
+
+msgid "Станки пришли дважды. Научим ребят собирать свои?"
+msgstr "Two tool deliveries! Can we teach kids to make their own?"
+
+msgid "Уже два рейса! Построим причал для больших судов?"
+msgstr "Two trips already! Build a dock for bigger ships?"
+
+msgid "Из амбара отправили ещё два мешка!"
+msgstr "Two extra sacks from our granary!"
+
+msgid "Ученики собрали ещё один станок!"
+msgstr "Students made an extra machine!"
+
+msgid "Теперь привозим больше материалов!"
+msgstr "Our ships bring more materials!"
+
+msgid "Построили! Ждём большой рейс."
+msgstr "Built! Waiting for a bigger shipment."
+
+msgid "Стройка в плане. Можно отменить."
+msgstr "Building planned. You can cancel."
+
+msgid "Ждём мира и дружбы основателей."
+msgstr "We need peace and friendly founders."
+
+msgid "Соседи вложат по 1 монете из этого рейса. Прибавка со следующего."
+msgstr "Each neighbour invests 1 coin from this trip. Gains start next trip."
+
+msgid "Груз на складе"
+msgstr "Cargo in storage"
+
+msgid "Построить за %d монет"
+msgstr "Build for %d coins"
+
+msgid "После двух рейсов жители предложат стройку."
+msgstr "After two trips, islanders will propose a project."
+
+msgid "За рейс · было → станет"
+msgstr "Per trip · before → after"
+
+msgid "За рейс · было → стало"
+msgstr "Per trip · before → now"

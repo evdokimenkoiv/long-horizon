@@ -129,6 +129,7 @@ static func command(s: Dictionary, c: Dictionary, import_factor: int = -1) -> St
 	match c.get("type", ""):
 		"rebuild": return Recovery.plan(s,c.get("key"))
 		"initiative": return Ideas.plan(s,c)
+		"league_build": return Leagues.upgrade(s,c)
 		"league": return Leagues.plan(s,c)
 		"joint": return Joint.plan(s,c)
 		"islands": return Sea.plan(s,c)

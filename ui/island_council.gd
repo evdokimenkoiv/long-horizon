@@ -55,6 +55,15 @@ static func entry(game,v):
 			if Simulation.Leagues.invited(s,k):
 				title = "Приглашение в союз"
 				break
+	if not urgent and not s.security.war:
+		for k in 3:
+			var job = Simulation.Leagues.find(s.sea,k)
+			if Simulation.Leagues.offered(s,job) and job.active and job.runs==2:
+				title = "Жители предлагают стройку"
+				break
+			if job.has("funded") and job.funded+1==s.turn and s.report.get("league_cargo",{}).has(Simulation.Leagues.GOODS[k]):
+				title = "Первый большой рейс!"
+				break
 	var b = game.button(GameText.message(title)+"  ›",func():
 		game.sea_leader = leader
 		game.open_utility("islands"))

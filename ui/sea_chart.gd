@@ -14,6 +14,7 @@ var elapsed = 0.0
 var targets = []
 var portrait_only = -1
 var worried = false
+var wages = [0,0,0]
 
 func setup(game,x,index):
 	model = x
@@ -34,6 +35,20 @@ func setup(game,x,index):
 		targets.append(b)
 		add_child(b)
 	var s = game.session.state
+	var y = 182
+	for k in 3:
+		var job = Simulation.Leagues.find(x,k)
+		if not job.has("funded") and not Simulation.Leagues.offered(s,job): continue
+		var quay = preload("res://ui/league_quay.gd").new()
+		add_child(quay)
+		quay.setup(game,k,s)
+		quay.set_anchors_preset(Control.PRESET_TOP_WIDE)
+		quay.offset_top = y
+		y += 68
+		quay.offset_bottom = y
+		if quay.delivered:
+			for n in 3: wages[n] += Simulation.Leagues.WAGES[k][n]
+	custom_minimum_size.y = y
 	if s.has("joint"):
 		var heading = game.label(Route.headline(s),14,Color.WHITE)
 		heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -41,25 +56,25 @@ func setup(game,x,index):
 		heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(heading)
 		heading.set_anchors_preset(Control.PRESET_TOP_WIDE)
-		heading.offset_top = 182
-		heading.offset_bottom = 210
+		heading.offset_top = y
+		heading.offset_bottom = y+28
 		var grid = GridContainer.new()
 		grid.columns = mini(2,s.joint.size())
 		grid.add_theme_constant_override("h_separation",4)
 		grid.add_theme_constant_override("v_separation",4)
 		add_child(grid)
 		grid.set_anchors_preset(Control.PRESET_TOP_WIDE)
-		grid.offset_top = 218
+		grid.offset_top = y+36
 		grid.offset_left = 4
 		grid.offset_right = -4
 		for id in s.joint:
 			var route = Route.new()
 			grid.add_child(route)
 			route.setup(game,id)
-		custom_minimum_size.y = 218+88*ceili(s.joint.size()/2.0)
+		custom_minimum_size.y = y+36+88*ceili(s.joint.size()/2.0)
 	resized.connect(place)
 	place()
-	set_process(game.map_motion and (not x.routes.is_empty() or x.event=="mill"))
+	set_process(game.map_motion and (wages[0]>0 or not x.routes.is_empty() or x.event=="mill"))
 	if not is_processing(): elapsed = 1.5
 
 func place():
@@ -145,6 +160,14 @@ func _draw():
 		pill(p+Vector2(0,10),78,32,CREAM)
 		pill(p+Vector2(0,8),70,28,Color("81b965"))
 		face(p-Vector2(0,12),i)
+		if wages[i]:
+			var side = -1 if i==1 else 1
+			var coin = p+Vector2(side*30,-19-5*sin(elapsed*PI))
+			pill(coin,40,21,CREAM)
+			draw_circle(coin-Vector2(12,0),6,Color("be741d"))
+			draw_circle(coin-Vector2(12,1),5,GOLD)
+			draw_line(coin-Vector2(12,4),coin-Vector2(12,-2),Color("ad6816"),1.5)
+			draw_string(get_theme_default_font(),coin+Vector2(-9,5),"+"+str(wages[i]),HORIZONTAL_ALIGNMENT_CENTER,28,14,INK)
 		var title = GameText.message(["Берег","Мастера","Хлебный"][i])
 		var w = minf(100,size.x*.44)
 		pill(p+Vector2(0,27),w,25,GOLD if selected==i else INK)

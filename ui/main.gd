@@ -1364,6 +1364,7 @@ func plan_line(c: Dictionary) -> String:
 	match c.type:
 		"rebuild": return GameText.message(Simulation.Recovery.ACTION[Simulation.Recovery.KEYS.find(c.key)])
 		"initiative": return GameText.message(Simulation.Ideas.TITLES[Simulation.Ideas.ALL.find(c.key)])+" · "+GameText.message("Поддержать" if c.support else "Отказать")
+		"league_build": return GameText.message(Simulation.Leagues.SITES[Simulation.Leagues.KEYS.find(c.choice)])
 		"league": return GameText.message(Simulation.Leagues.NAMES[Simulation.Leagues.KEYS.find(c.choice)])
 		"joint": return GameText.message(Simulation.Joint.ITEMS[c.choice].title)
 		"islands": return GameText.message(Simulation.Sea.ACTIONS[c.choice])
@@ -1401,8 +1402,8 @@ func render_plan(v: VBoxContainer) -> void:
 			var order = session.queued[i]
 			v.add_child(label(GameText.format("%d.  %s", [i+1,plan_line(order)]),16,INK,true))
 			if order.type=="outreach": v.add_child(button("Изменить решение",func(): AidPanel.open(self)))
-			if order.type in ["project","community","outreach","islands","joint","initiative","rebuild","contract","league"] or order.get("action") in ["food_pact","talk","campaign","purchase","ceasefire"]:
-				v.add_child(button("Отменить решение" if order.type in ["outreach","islands","initiative","rebuild","contract","league"] or order.get("action") in ["talk","campaign","purchase","ceasefire"] else "Снять стройку" if order.type in ["project","community","joint"] else "Отменить договор в плане",func():
+			if order.type in ["project","community","outreach","islands","joint","initiative","rebuild","contract","league","league_build"] or order.get("action") in ["food_pact","talk","campaign","purchase","ceasefire"]:
+				v.add_child(button("Отменить решение" if order.type in ["outreach","islands","initiative","rebuild","contract","league","league_build"] or order.get("action") in ["talk","campaign","purchase","ceasefire"] else "Снять стройку" if order.type in ["project","community","joint"] else "Отменить договор в плане",func():
 					var rest = session.queued.duplicate()
 					rest.erase(order)
 					if order.type=="outreach":
@@ -2398,7 +2399,7 @@ func render_policy(outer_v: VBoxContainer, view: Dictionary) -> void:
 			var ordinary_food = r.imports.food - pact_units - parcels - r.get("bridge_food",0) - r.get("league_cargo",{}).get("food",0)
 			var fuel_price = int(r.get("fuel_price",2))
 			var supply = tr("Ожидаемые поставки\nТопливо: %d × %d = %d денег предприятий.\nЕда: %d × 3 = %d денег предприятий.") % [r.imports.fuel,fuel_price,r.imports.fuel*fuel_price,ordinary_food,ordinary_food*3]
-			if r.get("league_cargo",{}).has("food"): supply += "\n"+GameText.message("Зерновой путь · 3 еды на склад")
+			if r.get("league_cargo",{}).has("food"): supply += "\n"+GameText.format("Зерновой путь · еды на склад +%d",[r.league_cargo.food])
 			if r.has("bridge_food"): supply += "\n"+GameText.message("По мосту бесплатно ещё 4 еды.")
 			if parcels: supply += "\n"+GameText.format("Бесплатных порций · %d",[parcels])
 			if pact_units: supply += tr("\nЕда по договору: %d × 2 = %d денег предприятий.") % [pact_units,pact_units*2]

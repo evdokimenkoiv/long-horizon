@@ -935,7 +935,78 @@ func leagues():
 		var goods = rules.settle(country.sea,country.neighbours,14,true)
 		check(goods.get(rules.GOODS[i])==rules.CARGO[i],"Wrong product")
 
+func league_projects():
+	var rules = Simulation.Leagues
+	var g = opening(42,11)
+	quiet(g)
+	g.queue_command({"type":"islands","choice":"split"})
+	g.advance()
+	quiet(g)
+	g.queue_command({"type":"league","choice":"grain"})
+	g.advance()
+	var cmd = {"type":"league_build","choice":"grain"}
+	check(g.queue_command(cmd)!="","Too early to build")
+	# Older saves know the join date but cannot prove completed shipments.
+	var legacy = g.state.duplicate(true)
+	legacy.sea.leagues.grain.erase("runs")
+	check(GameSession.valid_state(legacy),"Rejected 0.74 membership")
+	rules.settle(legacy.sea,legacy.neighbours,legacy.turn,true)
+	check(not rules.proposed(legacy.sea.leagues.grain),"Invented past cargo")
+	rules.settle(legacy.sea,legacy.neighbours,legacy.turn+1,false)
+	check(not rules.proposed(legacy.sea.leagues.grain),"War counted as a delivery")
+	rules.settle(legacy.sea,legacy.neighbours,legacy.turn+2,true)
+	check(rules.proposed(legacy.sea.leagues.grain),"Old membership cannot grow")
+	legacy.turn = Simulation.turn_limit(legacy)-1
+	check(not rules.offered(legacy,legacy.sea.leagues.grain) and rules.upgrade(legacy,cmd)!="","Offered too late")
+	quiet(g)
+	g.advance()
+	quiet(g)
+	var before = g.state.duplicate(true)
+	var control = GameSession.from_transfer(g.transfer_code())
+	check(g.queue_command(cmd)=="" and g.queue_command(cmd)!="","Project not unique")
+	check(g.queue_command({"type":"security","action":"campaign","partner":"harbor"})!="","War while funding")
+	check(g.state==before and g.preview().treasury==before.treasury-8,"Plan charged before turn")
+	var saved = GameSession.from_transfer(g.transfer_code())
+	check(saved!=null and saved.preview()==g.preview(),"Lost project plan")
+	var future = g.forecast().planned
+	check(control.advance()=="" and g.advance()=="","Cannot build granary")
+	check(g.state.sea==future.sea and g.state.report.command_spending==8,"Construction forecast mismatch")
+	balance(g,before)
+	check(g.state.report.league_cargo.food==3,"Early harvest")
+	for who in 3:
+		check(Simulation.Joint.partners(g.state)[who].cash==Simulation.Joint.partners(control.state)[who].cash-1,"Wrong co-investment")
+	check(g.queue_command(cmd)!="","Duplicate work")
+	quiet(g)
+	future = g.forecast().planned
+	g.advance()
+	check(g.state.report.league_cargo.food==5 and g.state.stocks==future.stocks,"Wrong granary output")
+	check(GameSession.from_transfer(g.transfer_code())!=null,"Lost upgraded league")
+	for i in 3:
+		var s = before.duplicate(true)
+		s.sea.leagues = {rules.KEYS[i]:{"active":true,"since":11,"joined":12,"runs":2}}
+		s.sea.dispute = 0
+		s.sea.peace = 55
+		s.sea.ties = [55,55]
+		s.treasury = 0
+		var project = {"choice":rules.KEYS[i]}
+		check(rules.upgrade(s,project)!="","Free upgrade")
+		s.treasury = 20
+		check(rules.upgrade(s,project)=="" and s.treasury==20-rules.BUILD[i],"Wrong project fee")
+		var rows = s.neighbours
+		var x = s.sea
+		rules.settle(x,rows,s.turn,true)
+		check(rules.settle(x,rows,s.turn+1,false).is_empty(),"Cargo during war")
+		var prior = Simulation.Joint.partners(s).duplicate(true)
+		var cargo = rules.settle(x,rows,s.turn+2,true)
+		check(cargo[rules.GOODS[i]]==rules.CARGO[i]+rules.BONUS[i],"No restart")
+		for who in 3:
+			var income = int(who in rules.PAIRS[i])+rules.EXTRA[i][who]+rules.WAGES[i][who]
+			check(Simulation.Joint.partners(s)[who].cash-prior[who].cash==income,"Wrong project wages")
+		x.leagues[rules.KEYS[i]].runs = 1
+		check(not rules.valid(x,s.turn+3),"Built without experience")
+
 func _initialize():
+	league_projects()
 	leagues()
 	port_ties()
 	characters()
